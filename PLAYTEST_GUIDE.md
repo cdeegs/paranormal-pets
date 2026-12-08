@@ -82,6 +82,11 @@ The phone buttons only appear on touch devices (use Studio's phone emulator).
 **Tune:** change room numbers in builder `80_house`.
 **Builders:** just `80_house`, then save.
 
+## Lighthouse Tower map
+**Built:** the whole map is one tall Lighthouse. Loot gets better floor by floor, the best at the top. Hide in closets and behind crates to lose the Lamplighter.
+**Try:** (1) Press Play: walk up the path and into the tower door. (2) Take the ramps up (west lane, then east lane, and so on). (3) Ground floor has cheap loot (Sheet Pup, candlestick), the top floors have Pumpkin Hounds and the clock. (4) Hide in a closet (open to the south) when the Lamplighter comes. (5) Carry loot back down the ramps to the boat. (6) Throw while walking forward: the item flies ahead of you and lands where the arc shows. (7) The Kitten is on floor 3, the portal on the ground floor back room.
+**Builders:** just `80_house`, then save.
+
 ## Coming next (from the build prompt)
 - **Feel Gate** (no code): you and 3 or more friends playtest carrying and tossing on phones. If most don't say it's fun, we redo Batches 2 and 3 before anything else.
 

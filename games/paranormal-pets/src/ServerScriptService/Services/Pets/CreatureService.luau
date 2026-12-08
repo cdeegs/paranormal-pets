@@ -15,6 +15,7 @@ local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local Relics = require(ReplicatedStorage.Shared.Config.Relics)
 local CarryRules = require(ReplicatedStorage.Shared.Pets.CarryRules)
 local BankRules = require(ReplicatedStorage.Shared.Pets.BankRules)
+local TierRules = require(ReplicatedStorage.Shared.Pets.TierRules)
 
 local CreatureService = {}
 
@@ -74,7 +75,7 @@ local function shuffledPoints(folderName: string): { BasePart }
 end
 
 -- Clones `count` models, each a weighted pick from `ids`, onto the first `count` of these points. Returns how many it placed.
-local function fill(points: { BasePart }, count: number, source: Instance?, ids: { string }, weights: { number }): number
+local function fill(points: { BasePart }, count: number, source: Instance?, ids: { string }, weights: { number }, values: { number }): number
 	local live = Workspace:FindFirstChild("Live")
 	local items = if live then live:FindFirstChild("Items") else nil
 	if source == nil or items == nil then
@@ -82,8 +83,21 @@ local function fill(points: { BasePart }, count: number, source: Instance?, ids:
 		return 0
 	end
 	local placed = 0
+	-- Floors: a marker with a Tier attribute favors the item whose value matches its floor (best loot at the top).
+	local tiers = 1
+	for _, point in points do
+		local t = point:GetAttribute("Tier")
+		if type(t) == "number" and t > tiers then
+			tiers = t
+		end
+	end
 	for i = 1, math.min(count, #points) do
-		local pick = BankRules.pickWeighted(weights, math.random())
+		local tier = points[i]:GetAttribute("Tier")
+		local useWeights = weights
+		if type(tier) == "number" and tiers > 1 then
+			useWeights = TierRules.weights(values, weights, tier, tiers)
+		end
+		local pick = BankRules.pickWeighted(useWeights, math.random())
 		local template = if pick then source:FindFirstChild(ids[pick]) else nil
 		if template and template:IsA("Model") then
 			local copy: any = template:Clone()
@@ -102,18 +116,22 @@ function CreatureService.spawnRun(): number
 	local models = ReplicatedStorage:FindFirstChild("Models")
 	local ids: { string } = {}
 	local weights: { number } = {}
+	local values: { number } = {}
 	for _, c in Creatures.List do
 		table.insert(ids, c.Id)
 		table.insert(weights, c.SpawnWeight)
+		table.insert(values, c.BankValue)
 	end
-	local placed = fill(shuffledPoints("Creature"), Expedition.CreatureSpawnsPerRun, if models then models:FindFirstChild("Creatures") else nil, ids, weights)
+	local placed = fill(shuffledPoints("Creature"), Expedition.CreatureSpawnsPerRun, if models then models:FindFirstChild("Creatures") else nil, ids, weights, values)
 	local relicIds: { string } = {}
 	local relicWeights: { number } = {}
+	local relicValues: { number } = {}
 	for _, r in Relics.List do
 		table.insert(relicIds, r.Id)
 		table.insert(relicWeights, r.SpawnWeight)
+		table.insert(relicValues, r.Value)
 	end
-	placed += fill(shuffledPoints("Relic"), Expedition.RelicSpawnsPerRun, if models then models:FindFirstChild("Relics") else nil, relicIds, relicWeights)
+	placed += fill(shuffledPoints("Relic"), Expedition.RelicSpawnsPerRun, if models then models:FindFirstChild("Relics") else nil, relicIds, relicWeights, relicValues)
 	return placed
 end
 
