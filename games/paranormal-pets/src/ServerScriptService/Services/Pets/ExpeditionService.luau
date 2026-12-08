@@ -19,6 +19,7 @@ local CreatureService = require(script.Parent.CreatureService)
 local LamplighterService = require(script.Parent.LamplighterService)
 local GhostService = require(script.Parent.GhostService)
 local FormService = require(script.Parent.FormService)
+local GlitchService = require(script.Parent.GlitchService)
 local SquadPoolService = require(script.Parent.SquadPoolService)
 
 local ExpeditionService = {}
@@ -126,6 +127,7 @@ local function startRun()
 		warn("[ExpeditionService] nothing spawned: run builders 80_house and 60_test_items")
 	end
 	LamplighterService.spawn()
+	GlitchService.onRunStart()
 	setState("Running", Expedition.DawnSeconds)
 end
 
@@ -133,6 +135,7 @@ end
 local function endRun(reason: string)
 	CarryService.dropEveryone()
 	LamplighterService.despawn()
+	GlitchService.onRunEnd()
 	local total = SquadPoolService.total()
 	local share = BankRules.share(total, #Players:GetPlayers())
 	local banked = SquadPoolService.bankedList()

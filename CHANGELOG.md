@@ -1,5 +1,34 @@
 # Changelog
 
+## Batch 8 - GL1TCH event and Reduce Flashing (2026-12-08)
+
+BATCH REPORT - Batch 8: GL1TCH event and settings
+
+Built:
+- The GL1TCH Kitten appears in the Nursery each run (`Config/Expedition.Glitch.SpawnChance = 1`, so every run while you test: lower it before launch). It is black with white text on its Book card, and medium weight.
+- The moment someone GRABS it, the event starts: the front door locks (a red see-through barrier turns solid), a glowing portal opens in the Library, a 45 second timer starts, the Lamplighter gets 25% faster and hears the grab from 80 studs away, and everyone gets a purple screen tint and a countdown banner ("GL1TCH! Carry the Kitten into the portal: 32").
+- Escape: carry (or toss) the Kitten into the portal in time and it escapes: banked for 500 coins, its Form unlocks for the squad, the door opens, the Lamplighter slows down, and a "The Kitten escaped! +500 coins" banner shows.
+- Fail: out of time and the Kitten glitches away. Whoever is holding it becomes a ghost, the door opens and the banner says "The glitch swallowed the Kitten..." (my recommendation: the holder pays, the rest of the squad keeps going).
+- Reduce Flashing: a Settings button (top-left, under Book) opens a panel with one switch, saved in your profile. With it on, the screen tint stops flickering (it becomes a steady tint) and the portal stops pulsing (steady glow). The flicker is only 2 per second and a small change (limit: under 3 per second, and the spec proves it), and no other effect in the game flashes (noise rings and poofs are slow one-time fades, ping markers are steady).
+- Tests: the escape, the clock and the flash limit (15 checks), including "with Reduce Flashing nothing changes over time".
+
+Files: `Shared/Pets/GlitchRules` (+ spec), `Config/Expedition.Glitch` (SpawnChance, PortalRadius, AlertRadius, FlickerHz), `Services/Pets/GlitchService`, `SettingsService`, `LamplighterService` (setGlitch), `ExpeditionService` (starts and ends the event with each run), `Controllers/Pets/GlitchController` and `SettingsController`, builders `56_settings_ui` (new), `45_run_hud` (tint and banner), `80_house` (portal, door barrier, Kitten marker) and `10_pets_layout` (Spawns.Glitch). Kit files: `Shared/Types` and `Shared/Config/Data` (Settings.ReduceFlashing).
+
+How to test: see PLAYTEST_GUIDE.md, "Batch 8".
+
+Known issues:
+- Not run in Studio by Claude (Charlie tests). Checked outside Studio: strict types (only the 2 old kit warnings), 39 specs, all 21 builders twice.
+- The Kitten art, the glitch sound and music are Batch 9. Everything is a gray-box and a purple tint for now.
+- The event happens once per run. If the Kitten is carried out another way (for example, banked at the van before the door shuts) the event ends as "swallowed".
+- Players who are ghosts still see the tint and banner (fine). The setting only affects your own screen.
+- If the Lamplighter catches the carrier, the Kitten drops where they were and anyone can pick it up again.
+
+Not done: nothing slipped.
+
+Parking Lot: a glitch sound and music change; the portal swirling instead of a disc; a bigger reward for escaping with fewer ghosts.
+
+Next batch: Batch 9 - Art and sound (Forma models, music, footsteps, barks, poof). Decide first: do you have the Forma dog and creature files ready to drop in? (They go in `ReplicatedStorage.Models`, replacing the gray boxes; keep the named parts.)
+
 ## Batch 7 - Forms and saving (2026-12-08)
 
 BATCH REPORT - Batch 7: Forms and saving

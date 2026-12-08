@@ -29,6 +29,7 @@ local lastSeenAt: Vector3? = nil
 local destination: Vector3? = nil -- where he is walking
 local heardAt: Vector3? = nil -- the loudest recent noise, waiting to be handled
 local lastCatch = -math.huge
+local glitch = false -- the GL1TCH event is on: he is faster
 local patrolIndex = 0
 local lastPath = -math.huge
 local pathing = false
@@ -229,7 +230,7 @@ local function onFrame()
 		heardAt = nil
 	end
 	setState(nextState :: Rules.State)
-	humanoid.WalkSpeed = Rules.speedFor(state)
+	humanoid.WalkSpeed = Rules.speedFor(state, glitch)
 
 	if state == "Patrol" then
 		local points = patrolPoints()
@@ -285,6 +286,11 @@ function LamplighterService.spawn(): boolean
 	return true
 end
 
+-- Turns the GL1TCH speed-up on or off (Config/Lamplighter.GlitchSpeedMultiplier).
+function LamplighterService.setGlitch(on: boolean)
+	glitch = on
+end
+
 -- Removes him (the end of a run).
 function LamplighterService.despawn()
 	if model then
@@ -292,6 +298,7 @@ function LamplighterService.despawn()
 		model = nil
 	end
 	Workspace:SetAttribute("LamplighterState", "")
+	glitch = false
 end
 
 -- Init: listens for noise. Must not yield.
