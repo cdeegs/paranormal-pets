@@ -18,7 +18,7 @@ All-ages co-op extraction game: blocky animals sneak into a haunted house in squ
 ## Install into Studio
 1. New place (Baseplate). Install `kit/src` and then `games/paranormal-pets/src` on top (same paths; this game's files win). With the Studio MCP connected, ask Claude to do it; `python -I -X utf8 kit/tools/check.py order` gives the install order.
 2. Insert ProfileStore (MadStudioRoblox) at `ReplicatedStorage/Packages/ProfileStore`.
-3. Edit mode, command bar, in order: `kit/tools/build_remotes.luau`, the kit UI builders `kit/builders/ui/10_hud`, `20_templates`, `30_screens`, `31_screens`, then `games/paranormal-pets/builders/10_pets_layout.luau`, `20_placeholder_dog.luau`, `30_dog_character.luau`, `40_dog_hud.luau` (same folder). Save the place.
+3. Edit mode, command bar, in order: `kit/tools/build_remotes.luau`, the kit UI builders `kit/builders/ui/10_hud`, `20_templates`, `30_screens`, `31_screens`, then `games/paranormal-pets/builders/10_pets_layout.luau`, `20_placeholder_dog.luau`, `30_dog_character.luau`, `40_dog_hud.luau`, `50_kit_authored.luau` (same folder). Save the place.
 
 ## Dog rig contract (for the Forma model)
 The dog faces -Z. Parts and sizes in studs (placeholder): Body 2 x 1.6 x 3.2, Head 1.6 x 1.5 x 1.6, Jaw 1.2 x 0.4 x 1.0, Leg_FL/FR/BL/BR 0.5 x 1.2 x 0.5, Tail 0.3 x 0.3 x 1.0, plus an invisible HumanoidRootPart the size of the Body.
