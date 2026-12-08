@@ -2,6 +2,7 @@
 -- 45_run_hud: EDIT-TIME BUILDER for Paranormal Pets (Batch 4). Run in Studio EDIT mode, then save.
 -- Builds StarterGui.RunHUD, the run info at the top of the screen. ExpeditionController finds it by name.
 --   Bar (Frame): State (TextLabel, e.g. "Dawn in"), Timer (TextLabel, "9:41"), Pool (TextLabel, "Squad pool: 120")
+--   Alert (TextLabel): "RUN! The Lamplighter sees you!" etc., shown while he is not on patrol
 --   Banner (TextLabel): "+60 Moth Bunny banked", hidden until something banks
 -- House rules: Scale positions, Offset sizes at 1280x720 with a UIScale named AutoScale, Fredoka, Ink strokes, no emoji.
 -- Top center is clear of the phone thumb zones. Idempotent: replaces the old RunHUD. Never yields.
@@ -75,6 +76,20 @@ local banner = make("TextLabel", {
 	Visible = false,
 }, gui)
 make("UIStroke", { Color = INK, Thickness = 2.5 }, banner)
+
+local alert = make("TextLabel", {
+	Name = "Alert",
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0.19, 0),
+	Size = UDim2.fromOffset(520, 40),
+	BackgroundTransparency = 1,
+	Text = "",
+	TextSize = 28,
+	TextColor3 = Color3.fromHex("FF6B6B"),
+	FontFace = Font.new(FREDOKA, Enum.FontWeight.Bold),
+	Visible = false,
+}, gui)
+make("UIStroke", { Color = INK, Thickness = 2.5 }, alert)
 
 print(`[45_run_hud] RunHUD built: {created} instances. Save the place.`)
 return `45_run_hud: {created} instances`

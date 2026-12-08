@@ -373,6 +373,11 @@ function CarryService.consume(player: Player): string?
 	return if type(id) == "string" then id else nil
 end
 
+-- Makes one player let go of what they carry, where they are (the Lamplighter caught them).
+function CarryService.dropFor(player: Player)
+	drop(player)
+end
+
 -- Everyone lets go (the end of a run, before items are cleared).
 function CarryService.dropEveryone()
 	for player in held do

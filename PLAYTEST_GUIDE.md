@@ -42,9 +42,14 @@ The phone buttons only appear on touch devices (use Studio's phone emulator).
 **Switch:** `Config/Expedition.Bank.Mode`: "Auto" (carry in) or "Drop" (let go or toss it into the zone and it banks after 0.5 s).
 **Builders:** `45_run_hud` (top bar), `80_house` (yard, van, house, spawn markers), then save. It also switches off other spawn points.
 
+## Batch 5: Lamplighter AI
+**Built:** a monster that patrols the house, comes to check on barks and loud creatures, chases you if he sees you, loses you if you break line of sight for 2.5 seconds, and catches you within 4 studs. Caught: you drop what you carry, a poof plays, and you're sent back to the yard. A red warning shows at the top while he is hunting.
+**Try:** (1) Press Play and wait for the run. A gray tall monster with a lantern walks room to room. (2) Stay quiet at the front door, then bark (F) in the yard or hall: the top says "He heard something..." and he walks to the spot. (3) Stand in front of him in the open: "RUN! The Lamplighter sees you!" and he chases (he's faster than a walk, slower than a sprint: hold Shift). (4) Break line of sight behind a wall for a few seconds: "He's looking for you...", then he goes back to patrolling. (5) Let him catch you while holding something: you appear in the yard with an empty mouth and the item stays where you were caught. (6) Carry the Pumpkin Hound (loud): he comes to check even when you don't bark. (7) At dawn he disappears with the run.
+**Tune:** `Config/Lamplighter` (speeds, vision range and angle, SearchTime, CatchDistance).
+**Builders:** `90_lamplighter` (his model), `80_house` (patrol markers), `45_run_hud` (warning label), then save.
+
 ## Coming next (from the build prompt)
 - **Feel Gate** (no code): you and 3 or more friends playtest carrying and tossing on phones. If most don't say it's fun, we redo Batches 2 and 3 before anything else.
-- **Batch 5 Lamplighter AI:** the monster patrols, hears barks and loud creatures, chases, loses you when you break line of sight.
 - **Batch 6 Ghost and results:** caught players become ghosts who float and ping; results screen with an even coin split.
 - **Batch 7 Forms and saving:** banked creatures unlock as skins; equip screen and Collection Book; saving.
 - **Batch 8 GL1TCH event, Batch 9 art and sound, Batch 10 polish and exploit tests.**

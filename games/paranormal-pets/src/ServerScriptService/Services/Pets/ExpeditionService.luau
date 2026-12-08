@@ -16,6 +16,7 @@ local BankRules = require(ReplicatedStorage.Shared.Pets.BankRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local CarryService = require(script.Parent.CarryService)
 local CreatureService = require(script.Parent.CreatureService)
+local LamplighterService = require(script.Parent.LamplighterService)
 local SquadPoolService = require(script.Parent.SquadPoolService)
 
 local ExpeditionService = {}
@@ -121,12 +122,14 @@ local function startRun()
 	if placed == 0 then
 		warn("[ExpeditionService] nothing spawned: run builders 80_house and 60_test_items")
 	end
+	LamplighterService.spawn()
 	setState("Running", Expedition.DawnSeconds)
 end
 
 -- Ends a run: everyone lets go, items are cleared, and the squad's payout is announced (the results screen is Batch 6).
 local function endRun()
 	CarryService.dropEveryone()
+	LamplighterService.despawn()
 	local total = SquadPoolService.total()
 	local share = BankRules.share(total, #Players:GetPlayers())
 	local banked = SquadPoolService.bankedList()

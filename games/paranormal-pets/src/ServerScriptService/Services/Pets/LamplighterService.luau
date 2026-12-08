@@ -1,12 +1,322 @@
 --!strict
--- LamplighterService: the Lamplighter's brain: Patrol, Investigate, Chase, Search, Catch. Vision, hearing and pathfinding.
--- Empty shell from Batch 0 (Setup). The real code arrives in Batch 5. Booted by Main.server (ORDER).
+-- LamplighterService: the Lamplighter's brain (Batch 5): Patrol, Investigate, Chase, Search, Catch. The server owns him.
+--   * Patrol: walks between the markers in Workspace.Spawns.Lamplighter (one per room).
+--   * Hearing: NoiseService tells him about barks and loud creatures; if one reaches him he goes to check (Investigate).
+--   * Vision: a cone (Config/Lamplighter.Vision) with a clear raycast to the dog. Seeing a dog starts a Chase.
+--   * Chase: pathfinds to the dog (repath every RepathEvery). If he loses sight for LoseSightAfter seconds he Searches the last spot.
+--   * Catch: within CatchDistance (and the cooldown is over) the dog drops what it carries, poofs, and is sent back to the yard.
+--     (Batch 6 turns a caught dog into a ghost; until then it just goes home so the run can go on.)
+-- The decisions are pure and tested in Pets/LamplighterRules. ExpeditionService calls spawn() and despawn() around each run.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
+local Workspace = game:GetService("Workspace")
+local PathfindingService = (game :: any):GetService("PathfindingService")
+
+local Config = require(ReplicatedStorage.Shared.Config.Lamplighter)
+local Rules = require(ReplicatedStorage.Shared.Pets.LamplighterRules)
+local Net = require(ReplicatedStorage.Shared.Net.Net)
+local NoiseService = require(script.Parent.NoiseService)
+local CarryService = require(script.Parent.CarryService)
+
 local LamplighterService = {}
 
--- Init: runs once when the server starts, before any Start. Must not yield.
-function LamplighterService:Init() end
+local model: Model? = nil
+local state: Rules.State = "Patrol"
+local stateSince = 0
+local target: Player? = nil -- the dog he is chasing
+local lastSeen = 0 -- os.clock() he last saw a dog
+local lastSeenAt: Vector3? = nil
+local destination: Vector3? = nil -- where he is walking
+local heardAt: Vector3? = nil -- the loudest recent noise, waiting to be handled
+local lastCatch = -math.huge
+local patrolIndex = 0
+local lastPath = -math.huge
+local pathing = false
+local waypoints: { Vector3 } = {}
 
--- Start: runs after every service has run Init. May yield.
-function LamplighterService:Start() end
+-- Returns his Humanoid and root, or nil if he isn't spawned.
+local function parts(): (any, BasePart?)
+	local m = model
+	if m == nil or m.Parent == nil then
+		return nil, nil
+	end
+	return m:FindFirstChildOfClass("Humanoid"), m:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+-- Returns a living dog's root part, or nil.
+local function dogRoot(player: Player): BasePart?
+	local character = player.Character
+	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
+	if character and humanoid and humanoid.Health > 0 then
+		return character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	end
+	return nil
+end
+
+-- Flat distance between two points.
+local function flat(a: Vector3, b: Vector3): number
+	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
+end
+
+-- True if he has a clear line to this dog (nothing but the dog's own body in the way).
+local function clearLine(from: Vector3, root: BasePart): boolean
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { model :: any }
+	local result = Workspace:Raycast(from, root.Position - from, params)
+	return result == nil or (root.Parent ~= nil and result.Instance:IsDescendantOf(root.Parent))
+end
+
+-- Returns the dog he sees right now (the nearest in the cone with a clear line) and how far it is, or nil.
+local function look(rootPart: BasePart): (Player?, number)
+	local best: Player? = nil
+	local bestDistance = math.huge
+	local facing = rootPart.CFrame.LookVector
+	local flatFacing = Vector3.new(facing.X, 0, facing.Z)
+	if flatFacing.Magnitude < 0.01 then
+		return nil, math.huge
+	end
+	flatFacing = flatFacing.Unit
+	local eye = rootPart.Position + Vector3.new(0, 2, 0)
+	for _, player in Players:GetPlayers() do
+		local root = dogRoot(player)
+		if root then
+			local offset = Vector3.new(root.Position.X - rootPart.Position.X, 0, root.Position.Z - rootPart.Position.Z)
+			local distance = offset.Magnitude
+			if distance < bestDistance then
+				local angle = if distance < 0.1 then 0 else math.deg(math.acos(math.clamp(flatFacing:Dot(offset.Unit), -1, 1)))
+				if Rules.inVision(distance, angle) and clearLine(eye, root) then
+					best = player
+					bestDistance = distance
+				end
+			end
+		end
+	end
+	return best, bestDistance
+end
+
+-- Returns the patrol marker positions, in name order.
+local function patrolPoints(): { Vector3 }
+	local spawns = Workspace:FindFirstChild("Spawns")
+	local folder = if spawns then spawns:FindFirstChild("Lamplighter") else nil
+	local list: { BasePart } = {}
+	if folder then
+		for _, child in folder:GetChildren() do
+			if child:IsA("BasePart") then
+				table.insert(list, child :: BasePart)
+			end
+		end
+	end
+	table.sort(list, function(a: BasePart, b: BasePart): boolean
+		return a.Name < b.Name
+	end)
+	local points: { Vector3 } = {}
+	for _, p in list do
+		table.insert(points, p.Position)
+	end
+	return points
+end
+
+-- Starts walking toward `point`: computes a path (async) and follows its waypoints; falls back to a straight walk.
+local function walkTo(point: Vector3, force: boolean?)
+	destination = point
+	local _, rootPart = parts()
+	if rootPart == nil or pathing then
+		return
+	end
+	local now = os.clock()
+	if not force and now - lastPath < Config.RepathEvery then
+		return
+	end
+	lastPath = now
+	pathing = true
+	local start = rootPart.Position
+	task.spawn(function()
+		local path: any = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 6, AgentCanJump = false })
+		local ok = pcall(function()
+			path:ComputeAsync(start, point)
+		end)
+		local list: { Vector3 } = {}
+		if ok and path.Status.Name == "Success" then
+			for _, wp in path:GetWaypoints() do
+				table.insert(list, wp.Position)
+			end
+		end
+		if #list == 0 then
+			list = { point }
+		end
+		waypoints = list
+		pathing = false
+	end)
+end
+
+-- Moves one step along the current waypoints (called every frame). Returns true when he has arrived at the destination.
+local function follow(humanoid: any, rootPart: BasePart): boolean
+	local dest = destination
+	if dest == nil then
+		return true
+	end
+	if flat(rootPart.Position, dest) < 3 then
+		waypoints = {}
+		return true
+	end
+	while #waypoints > 1 and flat(rootPart.Position, waypoints[1]) < 2.5 do
+		table.remove(waypoints, 1)
+	end
+	local nextPoint = if #waypoints > 0 then waypoints[1] else dest
+	humanoid:MoveTo(nextPoint)
+	return false
+end
+
+-- Changes state and publishes it (the client shows "He heard something...").
+local function setState(new: Rules.State)
+	if new == state then
+		return
+	end
+	state = new
+	stateSince = os.clock()
+	Workspace:SetAttribute("LamplighterState", state)
+	if new == "Patrol" then
+		destination = nil
+		waypoints = {}
+	end
+end
+
+-- Catches a dog: it drops what it carries, poofs, and is sent back to the yard. (Batch 6 makes it a ghost.)
+local function catchDog(player: Player)
+	lastCatch = os.clock()
+	CarryService.dropFor(player)
+	Net.Server.fireAll("BecameGhost", player.UserId)
+	local character = player.Character
+	local map = Workspace:FindFirstChild("Map")
+	local yard = if map then map:FindFirstChild("Yard") else nil
+	local home = if yard then yard:FindFirstChild("YardSpawn") else nil
+	if character and home and home:IsA("BasePart") then
+		(character :: any):PivotTo(CFrame.new((home :: BasePart).Position + Vector3.new(0, 4, 0)))
+	end
+	target = nil
+end
+
+-- Runs every frame while he is out: senses, state change, movement.
+local function onFrame()
+	local humanoid, rootPart = parts()
+	if humanoid == nil or rootPart == nil then
+		return
+	end
+	local now = os.clock()
+	local seen, seenDistance = look(rootPart)
+	if seen then
+		target = seen
+		lastSeen = now
+		local seenRoot = dogRoot(seen)
+		lastSeenAt = if seenRoot then seenRoot.Position else lastSeenAt
+	end
+	-- Distance to whoever he is chasing (even without a clear line, if they are right next to him).
+	local chaseRoot = if target then dogRoot(target) else nil
+	local targetDistance = if chaseRoot then flat(rootPart.Position, chaseRoot.Position) else math.huge
+	if seen then
+		targetDistance = seenDistance
+	end
+	local arrived = state == "Investigate" and destination ~= nil and flat(rootPart.Position, destination) < 3
+	local nextState = Rules.nextState({
+		state = state,
+		stateTime = now - stateSince,
+		seesTarget = seen ~= nil,
+		heardNoise = heardAt ~= nil,
+		sinceSeen = now - lastSeen,
+		atDestination = arrived,
+		targetDistance = targetDistance,
+		canCatch = now - lastCatch >= Config.CatchCooldown,
+	})
+	local fresh = nextState ~= state
+	if nextState == "Catch" and target then
+		catchDog(target)
+	end
+	if nextState == "Investigate" and heardAt then
+		walkTo(heardAt, true)
+		heardAt = nil
+	end
+	setState(nextState :: Rules.State)
+	humanoid.WalkSpeed = Rules.speedFor(state)
+
+	if state == "Patrol" then
+		local points = patrolPoints()
+		if #points > 0 and (destination == nil or follow(humanoid, rootPart)) then
+			patrolIndex = patrolIndex % #points + 1
+			walkTo(points[patrolIndex], true)
+		elseif destination then
+			follow(humanoid, rootPart)
+		end
+	elseif state == "Investigate" then
+		follow(humanoid, rootPart)
+	elseif state == "Chase" then
+		local goal = if chaseRoot and seen then chaseRoot.Position else lastSeenAt
+		if goal then
+			walkTo(goal, fresh)
+			follow(humanoid, rootPart)
+		end
+	elseif state == "Search" then
+		humanoid:MoveTo(rootPart.Position) -- stands still and turns on the spot
+		rootPart.CFrame = rootPart.CFrame * CFrame.Angles(0, math.rad(60) / 60, 0)
+	end
+end
+
+-- Puts him in the house at the first patrol marker. Returns false if his model or the markers are missing.
+function LamplighterService.spawn(): boolean
+	LamplighterService.despawn()
+	local storage = ServerStorage:FindFirstChild("Pets")
+	local template = if storage then storage:FindFirstChild("Lamplighter") else nil
+	local points = patrolPoints()
+	if template == nil or not template:IsA("Model") or #points == 0 then
+		warn("[LamplighterService] no Lamplighter model or patrol markers: run builders 80_house and 90_lamplighter")
+		return false
+	end
+	local live = Workspace:FindFirstChild("Live")
+	local copy: any = template:Clone()
+	copy:PivotTo(CFrame.new(points[#points] + Vector3.new(0, 4, 0)))
+	copy.Parent = live or Workspace
+	local root = copy:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if root then
+		root:SetNetworkOwner(nil) -- the server drives him
+	end
+	model = copy :: Model
+	state = "Patrol"
+	stateSince = os.clock()
+	patrolIndex = #points
+	destination = nil
+	waypoints = {}
+	target = nil
+	heardAt = nil
+	lastCatch = -math.huge
+	lastSeen = -math.huge
+	Workspace:SetAttribute("LamplighterState", "Patrol")
+	return true
+end
+
+-- Removes him (the end of a run).
+function LamplighterService.despawn()
+	if model then
+		model:Destroy()
+		model = nil
+	end
+	Workspace:SetAttribute("LamplighterState", "")
+end
+
+-- Init: listens for noise. Must not yield.
+function LamplighterService:Init()
+	NoiseService.OnNoise(function(position: Vector3, radius: number, _source: string)
+		local _, rootPart = parts()
+		if rootPart and Rules.hears(flat(position, rootPart.Position), radius) then
+			heardAt = position
+		end
+	end)
+end
+
+-- Start: the per-frame brain.
+function LamplighterService:Start()
+	RunService.Heartbeat:Connect(onFrame)
+end
 
 return LamplighterService
