@@ -22,6 +22,7 @@ local FormService = require(script.Parent.FormService)
 local GlitchService = require(script.Parent.GlitchService)
 local SquadPoolService = require(script.Parent.SquadPoolService)
 local BoatService = require(script.Parent.BoatService)
+local LobbyService = require(script.Parent.LobbyService)
 
 local ExpeditionService = {}
 
@@ -139,10 +140,12 @@ local function endRun(reason: string)
 	LamplighterService.despawn()
 	GlitchService.onRunEnd()
 	local total = SquadPoolService.total()
-	local share = BankRules.share(total, #Players:GetPlayers())
+	local share = BankRules.share(total, LobbyService.inMapCount())
 	local banked = SquadPoolService.bankedList()
 	for _, player in Players:GetPlayers() do
-		FormService.onRunFinished(player, share)
+		if LobbyService.isInMap(player) then
+			FormService.onRunFinished(player, share)
+		end
 	end
 	CreatureService.clearRun()
 	setState("Results", Expedition.ResultsSeconds)
@@ -152,7 +155,7 @@ end
 -- Advances the run clock once a frame: the lobby waits for players, the others wait for their timer.
 local function onFrame()
 	local now = Workspace:GetServerTimeNow()
-	local count = #Players:GetPlayers()
+	local count = LobbyService.inMapCount() -- only dogs that went through the lobby portal
 	if state == "Lobby" then
 		if count >= Expedition.MinPlayersToStart then
 			setState("Countdown", Expedition.CountdownSeconds)
@@ -172,6 +175,7 @@ local function onFrame()
 	elseif state == "Results" then
 		if now >= endsAt then
 			GhostService.reviveAll()
+			LobbyService.returnAll() -- everyone back to the lobby
 			setState("Lobby", 0)
 		end
 	end

@@ -1,5 +1,19 @@
 # Changelog
 
+## Lighthouse rebuild, lobby portal, boat fix (2026-12-08)
+
+BATCH REPORT - Screwpile lighthouse (3 stories), spinning lamp, lobby, far dock
+
+Built:
+- The lighthouse now follows the reference photo: story 1 a white hexagonal cottage with a railed balcony all around and a wide red hip roof, story 2 a smaller white story with a red roof edge and a gallery, story 3 a black lantern room with a gallery rail, caps and an antenna, all on red cross-braced steel stilts over the water.
+- The lamp spins: a bulb with two long light beams turns once every 8 seconds (`Config/Lamp`, `Controllers/Pets/LampController`).
+- Loot is spread over the 3 stories and still goes up in value (creatures 6, relics 9 per run; best relics inside the lantern room). The Lamplighter walks 2 spots per story.
+- Far start dock: you arrive on a dock 130 studs south of the lighthouse with the boat parked beside it. Sail north to the lighthouse dock.
+- Boat steering fixed: the whole boat is turned so the bow is the hull's LookVector. W drives toward the bow, the seat and the dog face the bow.
+- Lobby (builder `75_lobby`, `LobbyService`): you spawn in a small lobby island with one glowing portal. Walking in sends you to the start dock and into the run (attribute `InMap`). Only dogs in the map count for the run, ghosts and the Lamplighter. After the results everyone goes back to the lobby.
+
+Files: builders `75_lobby`, `80_house`; `LobbyService`, `BoatService`, `ExpeditionService`, `GhostService`, `LamplighterService`, `LampController`, `Config/Lamp`, `Config/Expedition`.
+
 ## Batch 9 - Art and sound (2026-12-08)
 
 BATCH REPORT - Batch 9: Art and sound

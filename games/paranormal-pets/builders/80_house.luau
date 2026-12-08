@@ -1,25 +1,21 @@
 --!strict
--- 80_house: EDIT-TIME BUILDER for Paranormal Pets (Batch 4, rebuilt as the Lighthouse Island map). Run in Studio EDIT mode after
--- 10_pets_layout, then save. All parts are blocky Roblox parts (no scripts, no waits, about 600 instances).
---   * Workspace.Map.Yard: the island (grass, sand ring, sea, rocks, an invisible edge wall), a stone path with lamp posts,
---     a pier, the player SpawnLocation, and the Van (a beached supply boat) with its green BankZone disc. The server banks
---     things carried into the disc; its radius is Config/Expedition.BankZoneRadius, the disc is 10 studs radius to match.
---   * Workspace.Map.House: the whole map is ONE tall Lighthouse: 5 floors joined by zigzag ramps, each with a pillar, a back wall
---     with doors, two closets to hide in, crates for cover and a lamp; a lantern and light beams on top. The front door faces the yard.
---   * Map.House.Portal (a see-through disc on the ground floor's back room, hidden until the GL1TCH event) and Map.House.ExitBlocker
---     (an invisible barrier across the front door that turns solid during the event). Spawns.Glitch: the Kitten's spot on floor 3.
---   * Workspace.Spawns.Creature / Relic: markers with a Tier attribute (the floor, 1..5): 2 creature and 3 relic markers per floor. The
---     best loot spawns on the top floors (Pets/TierRules).
---   * Workspace.Spawns.Lamplighter: Patrol_01 .. Patrol_10, two per floor, walked in order from the ground floor up.
--- Layout (studs): island centered x 0, z 170, radius 130. Open water; a stilt platform (radius 46) at x 0, z 215 with the Lighthouse (radius 36, 5 floors of 18 studs, roofs and spire above); a pier from z 78 to the platform; the boat at x 12, z 100.
+-- 80_house: EDIT-TIME BUILDER for Paranormal Pets: the Lighthouse Island map. Run in Studio EDIT mode after 10_pets_layout (and 75_lobby), then save.
+-- All parts are blocky Roblox parts (no scripts, no waits, about 1,100 instances).
+--   * Workspace.Map.Yard: open night sea with an invisible edge wall and sea stacks; the stilt platform (red cross-braced stilts) the lighthouse
+--     stands on; the staircase and lighthouse dock; the START DOCK far to the south (z 0) with the boat ("Van") parked beside it.
+--   * Workspace.Map.House.Lighthouse: a 3-story screwpile lighthouse like the reference photo: story 1 a white hexagonal cottage with a railed balcony
+--     and a wide red hip roof, story 2 a smaller white story with a red roof edge, story 3 a black lantern room with the LampRotor
+--     (a bulb with two light beams that Controllers/Pets/LampController spins). Ramps join the stories.
+--   * Map.House.Portal (a see-through disc in the cottage, hidden until the GL1TCH event) and Map.House.ExitBlocker (a barrier across the front door
+--     that turns solid during the event). Spawns.Glitch: the Kitten's spot on story 2.
+--   * Workspace.Spawns.Creature / Relic: 2 creature and 3 relic markers per story with a Tier attribute (1..3): the best loot is on top.
+--   * Workspace.Spawns.Lamplighter: Patrol_01 .. Patrol_06, two per story, walked in order from the bottom up.
+-- Dogs spawn in the lobby (builder 75_lobby); the portal there drops them on the start dock.
 -- Idempotent: it empties Map.Yard, Map.House and the spawn folders (builder-owned) and rebuilds them.
--- It also switches OFF any other SpawnLocation in Workspace so everyone spawns in the yard.
 local Workspace = game:GetService("Workspace")
 
 local GROUND = 14.2 -- the Lighthouse deck: 14 studs above the boat deck (y = 0.2), so you climb the staircase from the sea
 local DECK_Y = GROUND - 0.2
-local WALL_THICK = 1
-local DOOR_WIDTH = 8
 local created = 0
 
 -- Makes one anchored Part. EDIT-TIME ONLY: the result is saved into the place.
@@ -106,7 +102,7 @@ local sea = part(yard, "Sea", Vector3.new(1000, 1, 1000), Vector3.new(0, SEA_Y -
 sea.Transparency = 0.3
 part(yard, "SeaFloor", Vector3.new(1000, 1, 1000), Vector3.new(0, -42, CENTER_Z), Color3.fromRGB(14, 20, 30))
 -- An invisible wall around the sea so the boat and dogs stay in the level.
-ring(yard, "EdgeWall", CENTER_X, CENTER_Z, 150, 32, 60, 2, Color3.new(1, 1, 1), {}, SEA_Y - 5)
+ring(yard, "EdgeWall", CENTER_X, CENTER_Z, 205, 44, 60, 2, Color3.new(1, 1, 1), {}, SEA_Y - 5)
 for _, w in yard:GetChildren() do
 	if string.sub(w.Name, 1, 8) == "EdgeWall" then
 		invisible(w)
@@ -225,29 +221,51 @@ for i = 0, 4 do
 	end
 end
 
--- The spawn point is on the dock; BoatService puts every dog aboard the boat when it spawns.
-local spawn: any = Instance.new("SpawnLocation")
-spawn.Name = "YardSpawn"
-spawn.Size = Vector3.new(6, 0.4, 6)
-spawn.Position = Vector3.new(0, 0.2, DOCK_Z)
-spawn.Anchored = true
-spawn.Neutral = true
-spawn.Duration = 0
-spawn.Transparency = 0.6
-spawn.Color = Color3.fromRGB(255, 216, 74)
-spawn.Parent = yard
-created += 1
+-- The start dock, far south of the Lighthouse. The lobby portal drops you here and the boat is parked alongside: sail north to the Lighthouse dock.
+local START_Z = 0
+local startDock = part(yard, "StartDock", Vector3.new(14, 0.4, 16), Vector3.new(0, 0, START_Z), Color3.fromRGB(150, 110, 70))
+startDock.Material = Enum.Material.WoodPlanks -- top at y = 0.2
+local startWalls: { { any } } = {
+	{ "StartWallWest", Vector3.new(0.6, 14, 16), Vector3.new(-7.3, 7, START_Z) },
+	{ "StartWallSouth", Vector3.new(14, 14, 0.6), Vector3.new(0, 7, START_Z - 8.3) },
+	{ "StartWallNorth", Vector3.new(14, 14, 0.6), Vector3.new(0, 7, START_Z + 8.3) },
+}
+for _, rail in startWalls do
+	invisible(part(yard, rail[1], rail[2], rail[3], Color3.new(1, 1, 1)))
+end
+for _, dx in { -6, 6 } do
+	for _, dz in { -7, 7 } do
+		local pile = cylinder(yard, `StartPile_{dx}_{dz}`, 1.6, 40, dx, -18, START_Z + dz, Color3.fromRGB(70, 50, 34), Enum.Material.Wood)
+		pile.CanCollide = false
+	end
+end
+for _, dz in { -7, 7 } do
+	local pole = part(yard, `StartPole_{dz}`, Vector3.new(0.5, 5, 0.5), Vector3.new(-6.5, 2.7, START_Z + dz), Color3.fromRGB(40, 40, 46))
+	pole.CanCollide = false
+	local bulb = part(yard, `StartBulb_{dz}`, Vector3.new(1.4, 1.4, 1.4), Vector3.new(-6.5, 5.6, START_Z + dz), LAMP_GLOW)
+	bulb.Material = Enum.Material.Neon
+	bulb.CanCollide = false
+	light(bulb, 24, 1.2, LAMP_GLOW)
+end
+local startSpot = part(yard, "StartSpot", Vector3.new(4, 0.2, 4), Vector3.new(-1, 0.3, START_Z), Color3.fromRGB(255, 216, 74)) -- BoatService puts every dog here
+startSpot.Transparency = 0.7
+startSpot.CanCollide = false
+startSpot.CanQuery = false
+startSpot.CanTouch = false
 
--- The boat ("Van" is the name the server looks for): a drivable bank. You start aboard. Sit at the helm (G), drive with W A S D; carry loot onto the deck
+-- The boat ("Van" is the name the server looks for): a drivable bank. It waits at the start dock. Sit at the helm (G), drive with W A S D; carry loot onto the deck
 -- and it banks. Its BankZone moves with it. BoatService drives it; everything is welded to the Hull and nothing is anchored.
-local BOAT_X, BOAT_Z = 14, 132
+local BOAT_X, BOAT_Z = 14, START_Z + 2
 local boat: any = Instance.new("Model")
 boat.Name = "Van"
 boat.Parent = yard
 created += 1
 local HULL_COLOR = Color3.fromRGB(46, 92, 150)
 local function boatPart(name: string, size: Vector3, x: number, y: number, z: number, color: Color3, collide: boolean?): any
-	local bp = part(boat, name, size, Vector3.new(BOAT_X + x, y, BOAT_Z - z), color) -- bow (negative z in the numbers below) points to +Z, toward the Lighthouse
+	-- The numbers below are for a boat whose bow is at negative z; the whole boat is turned half a circle so the bow points to +Z (toward the
+	-- Lighthouse) and the hull's LookVector is the bow direction (W drives forward, the seat and the dog face the bow).
+	local bp = part(boat, name, size, Vector3.new(BOAT_X - x, y, BOAT_Z - z), color)
+	bp.CFrame = CFrame.new(BOAT_X - x, y, BOAT_Z - z) * CFrame.Angles(0, math.pi, 0)
 	bp.Anchored = false
 	if collide == false then
 		bp.CanCollide = false
@@ -280,7 +298,7 @@ light(lampBoat, 30, 1.2, LAMP_GLOW)
 local seat: any = Instance.new("VehicleSeat")
 seat.Name = "HelmSeat"
 seat.Size = Vector3.new(3, 0.6, 3)
-seat.Position = Vector3.new(BOAT_X, 0.6, BOAT_Z - 4)
+seat.CFrame = CFrame.new(BOAT_X, 0.6, BOAT_Z - 4) * CFrame.Angles(0, math.pi, 0)
 seat.Anchored = false
 seat.Disabled = true -- BoatService seats you when you use the prompt (no accidental sitting)
 seat.Transparency = 0.4
@@ -346,68 +364,98 @@ text.TextStrokeTransparency = 0.3
 text.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
 text.Parent = board
 created += 1
-
 -- The Lighthouse (the whole map) -------------------------------------------------------------------------------------------
--- One tall tower: 5 floors, 18 studs apart, joined by zigzag ramps. Local coordinates (lx, lz) are measured from the tower center.
--- Floor k (k = 0..4) has its floor top at y = GROUND + 18 k. Ramp k climbs from floor k to floor k+1; even ramps run toward +z in the
--- west lane (lx = -14), odd ramps toward -z in the east lane (lx = +14). The slab above each ramp has a hole over it.
--- Each floor has a pillar, a back wall with doors, closets to hide in, crates, and a lamp. Loot markers carry Tier = floor number
--- (best loot on top, Pets/TierRules). The front door is on the south side (z = -36 local).
+-- A screwpile lighthouse, 3 stories, like the reference photo: a white hexagonal cottage with a wraparound railed balcony and a wide red hip
+-- roof (story 1), a smaller white story with a red roof edge and a gallery rail (story 2), and a black lantern room on top with a spinning lamp
+-- (story 3). Ramps join the stories. Loot markers carry Tier = story number (best loot at the top, Pets/TierRules).
+-- A hexagon here has flat faces to the north and south. A = apothem (centre to the middle of a flat face). Local coordinates (lx, lz) are measured from
+-- the tower centre; the front door is on the south face (z = -A1 local).
 local house = fresh("Map", "House")
 local TX, TZ = TOWER_X, TOWER_Z
-local FLOORS = 5
-local FLOOR_H = 18
-local RADIUS = 36
-local RAMP_X = 14
-local RAMP_Z0, RAMP_Z1 = -22, 10
+local A1, A2, A3 = 26, 18, 12
+local H1, H2, H3 = 16, 14, 10
+local Y1 = GROUND
+local Y2 = Y1 + H1
+local Y3 = Y2 + H2
+local DOOR_W = 8
+local BLACK = Color3.fromRGB(34, 34, 40)
+local AMBER = Color3.fromRGB(255, 190, 100)
 local PROP_BROWN = Color3.fromRGB(139, 94, 60)
-
-local function floorY(k: number): number
-	return GROUND + FLOOR_H * k
-end
+local floorColor = Color3.fromRGB(150, 128, 104)
+local ROOF_RED = Color3.fromRGB(176, 52, 48)
+local CORNER = 1.1547 -- a hexagon's corner distance divided by its apothem
 
 -- A block in local coordinates: size (sx, sy, sz), center (lx, y, lz).
 local function box(parent: any, name: string, lx: number, y: number, lz: number, sx: number, sy: number, sz: number, color: Color3): any
 	return part(parent, name, Vector3.new(sx, sy, sz), Vector3.new(TX + lx, y, TZ + lz), color)
 end
 
--- A wall in local coordinates from y0 up `h`, along X (at z = fixed) or along Z (at x = fixed), with door gaps at `gaps`.
-local function lwall(parent: any, name: string, alongX: boolean, fixed: number, a: number, b: number, gaps: { number }, y0: number, h: number, color: Color3)
-	local cursor = a
-	local list: { number } = table.clone(gaps)
-	table.sort(list)
-	local cuts: { { number } } = {}
-	for _, g in list do
-		table.insert(cuts, { cursor, g - DOOR_WIDTH / 2 })
-		cursor = g + DOOR_WIDTH / 2
+-- Sets the look of a wall piece.
+local function finish(p: any, noCollide: boolean?, material: any?, transparency: number?)
+	if noCollide then
+		p.CanCollide = false
 	end
-	table.insert(cuts, { cursor, b })
-	for i, c in cuts do
-		local length = c[2] - c[1]
-		if length > 0.01 then
-			local mid = (c[1] + c[2]) / 2
-			if alongX then
-				box(parent, `{name}_{i}`, mid, y0 + h / 2, fixed, length, h, WALL_THICK, color)
-			else
-				box(parent, `{name}_{i}`, fixed, y0 + h / 2, mid, WALL_THICK, h, length, color)
+	if material then
+		p.Material = material
+	end
+	if transparency then
+		p.Transparency = transparency
+	end
+end
+
+-- A hexagonal wall: 6 flat segments around the tower centre at distance `a`. Face 3 is the south face; `door` leaves a gap of DOOR_W in it.
+local function hexWall(parent: any, name: string, a: number, height: number, thick: number, color: Color3, baseY: number, door: boolean, noCollide: boolean?, material: any?, transparency: number?)
+	local length = 2 * a * math.tan(math.pi / 6) * 1.04
+	for i = 0, 5 do
+		local theta = i * math.pi / 3
+		local px, pz = TX + a * math.sin(theta), TZ + a * math.cos(theta)
+		local py = baseY + height / 2
+		if door and i == 3 then
+			local piece = (length - DOOR_W) / 2
+			for _, side in { -1, 1 } do
+				local off = side * (DOOR_W / 2 + piece / 2)
+				local p = part(parent, `{name}_{i}_{side}`, Vector3.new(piece, height, thick), Vector3.new(px + off, py, pz), color)
+				p.CFrame = CFrame.new(px + off, py, pz) * CFrame.Angles(0, theta, 0)
+				finish(p, noCollide, material, transparency)
+			end
+		else
+			local p = part(parent, `{name}_{i}`, Vector3.new(length, height, thick), Vector3.new(px, py, pz), color)
+			p.CFrame = CFrame.new(px, py, pz) * CFrame.Angles(0, theta, 0)
+			finish(p, noCollide, material, transparency)
+		end
+	end
+end
+
+-- Two lit windows on each face (skipping the door face when `skipDoorFace`), with a white frame behind each.
+local function windows(parent: any, name: string, a: number, y: number, offsets: { number }, skipDoorFace: boolean)
+	for i = 0, 5 do
+		if not (skipDoorFace and i == 3) then
+			local theta = i * math.pi / 3
+			for j, off in offsets do
+				local wx = TX + (a + 0.7) * math.sin(theta) + off * math.cos(theta)
+				local wz = TZ + (a + 0.7) * math.cos(theta) - off * math.sin(theta)
+				local win = part(parent, `{name}Window_{i}_{j}`, Vector3.new(4.4, 6, 0.4), Vector3.new(wx, y, wz), AMBER)
+				win.CFrame = CFrame.new(wx, y, wz) * CFrame.Angles(0, theta, 0)
+				finish(win, true, Enum.Material.Neon, 0.35)
+				win.CanQuery = false
+				win.CanTouch = false
+				local frame = part(parent, `{name}Frame_{i}_{j}`, Vector3.new(5.4, 7, 0.3), Vector3.new(wx, y, wz), Color3.fromRGB(245, 245, 240))
+				frame.CFrame = CFrame.new(wx, y, wz) * CFrame.Angles(0, theta, 0)
+				frame.CanCollide = false
 			end
 		end
 	end
 end
 
--- A floor slab (2 studs thick, top at y) made of strips, with an optional rectangular hole (hx0, hx1, hz0, hz1) for a ramp.
-local function slab(parent: any, name: string, y: number, hole: { number }?, color: Color3)
+-- A hexagonal floor slab (2 studs thick, top at y), made of strips, with an optional hole {x0, x1, z0, z1} for a ramp.
+local function hexSlab(parent: any, name: string, y: number, a: number, hole: { number }?, color: Color3)
 	local STRIP = 3
-	local rows = math.floor(2 * RADIUS / STRIP)
+	local rows = math.ceil(2 * a / STRIP)
 	for r = 0, rows - 1 do
-		local z0 = -RADIUS + r * STRIP
-		local z1 = z0 + STRIP
-		local nearEdge = math.min(math.abs(z0), math.abs(z1))
-		if z0 < 0 and z1 > 0 then
-			nearEdge = 0
-		end
-		local half = math.sqrt(math.max(0, 35.5 * 35.5 - nearEdge * nearEdge))
-		if half > 1 then
+		local z0 = -a + r * STRIP
+		local z1 = math.min(z0 + STRIP, a)
+		local half = CORNER * a - 0.57735 * math.max(math.abs(z0), math.abs(z1)) - 0.1
+		if half > 1 and z1 > z0 then
 			local zc = (z0 + z1) / 2
 			local pieces: { { number } } = { { -half, half } }
 			if hole and z1 > hole[3] and z0 < hole[4] then
@@ -416,11 +464,32 @@ local function slab(parent: any, name: string, y: number, hole: { number }?, col
 			for i, piece in pieces do
 				local len = piece[2] - piece[1]
 				if len > 0.05 then
-					local p = box(parent, `{name}_{r}_{i}`, (piece[1] + piece[2]) / 2, y - 1, zc, len, 2, STRIP, color)
+					local p = box(parent, `{name}_{r}_{i}`, (piece[1] + piece[2]) / 2, y - 1, zc, len, 2, z1 - z0 + 0.05, color)
 					p.Material = Enum.Material.WoodPlanks
 				end
 			end
 		end
+	end
+end
+
+-- A ramp from (x, zBottom) at height yBottom up to zTop at yBottom + rise (8 wide), with handrails.
+local function ramp(parent: any, name: string, x: number, zBottom: number, zTop: number, yBottom: number, rise: number)
+	local run = math.abs(zTop - zBottom)
+	local angle = math.atan2(rise, run)
+	local length = math.sqrt(rise * rise + run * run)
+	local toPlusZ = zTop > zBottom
+	local midY = yBottom + rise / 2
+	local midZ = (zBottom + zTop) / 2
+	local tilt = if toPlusZ then -angle else angle
+	local ny = math.cos(angle)
+	local nz = if toPlusZ then -math.sin(angle) else math.sin(angle)
+	local r = part(parent, name, Vector3.new(8, 1, length), Vector3.new(TX + x, midY - ny * 0.5, TZ + midZ - nz * 0.5), Color3.fromRGB(176, 140, 96))
+	r.CFrame = CFrame.new(TX + x, midY - ny * 0.5, TZ + midZ - nz * 0.5) * CFrame.Angles(tilt, 0, 0)
+	r.Material = Enum.Material.WoodPlanks
+	for _, side in { -4.4, 4.4 } do
+		local rail = part(parent, `{name}Rail_{side}`, Vector3.new(0.4, 1.2, length), Vector3.new(TX + x + side, midY + 0.9, TZ + midZ), Color3.fromRGB(100, 70, 45))
+		rail.CFrame = CFrame.new(TX + x + side, midY + 0.9, TZ + midZ) * CFrame.Angles(tilt, 0, 0)
+		rail.CanCollide = false
 	end
 end
 
@@ -429,137 +498,106 @@ tower.Name = "Lighthouse"
 tower.Parent = house
 created += 1
 
-local floorColor = Color3.fromRGB(150, 128, 104)
-local stoneColor = Color3.fromRGB(110, 110, 118)
-cylinder(tower, "Foundation", 74, 0.5, TX, DECK_Y, TZ, stoneColor, Enum.Material.Slate)
+cylinder(tower, "Foundation", 74, 0.5, TX, DECK_Y, TZ, Color3.fromRGB(110, 110, 118), Enum.Material.Slate)
 
-for k = 0, FLOORS - 1 do
-	local y = floorY(k)
-	local wallColor = WHITE
-	-- The outer wall of this floor (from the slab bottom up to the next slab). Ground floor: a front door facing the yard.
-	local skip: { number } = if k == 0 then { 13, 14 } else {}
-	ring(tower, `Wall{k}`, TX, TZ, RADIUS, 28, if k == 0 then FLOOR_H - 2 else FLOOR_H, 2, wallColor, skip, if k == 0 then GROUND else y - 2)
-	-- Roofs: floors 2 and 4 (index 1 and 3) end in a wide red tiered roof like the reference; the others get a thin white trim.
-	if k == 1 or k == 3 then
-		local roofBase = y + FLOOR_H - 3.4
-		ring(tower, `RoofA{k}`, TX, TZ, RADIUS + 5, 32, 1.6, 8, RED, skip, roofBase, true)
-		ring(tower, `RoofB{k}`, TX, TZ, RADIUS + 3.4, 32, 1.6, 6, Color3.fromRGB(176, 52, 48), skip, roofBase + 1.6, true)
-		ring(tower, `RoofC{k}`, TX, TZ, RADIUS + 2.2, 32, 1.6, 4, RED, skip, roofBase + 3.2, true)
-	else
-		ring(tower, `Trim{k}`, TX, TZ, RADIUS + 1.6, 28, 1.2, 3, WHITE, skip, y + FLOOR_H - 3.2, true)
-	end
-	for j = 0, 9 do
-		if not (k == 0 and j == 5) then
-			local theta = j * math.pi / 5
-			local wx, wz = TX + (RADIUS + 1.15) * math.sin(theta), TZ + (RADIUS + 1.15) * math.cos(theta)
-			local win = part(tower, `Window{k}_{j}`, Vector3.new(4.4, 6, 0.5), Vector3.new(wx, y + 8, wz), Color3.fromRGB(255, 190, 100))
-			win.CFrame = CFrame.new(wx, y + 8, wz) * CFrame.Angles(0, theta, 0)
-			win.Material = Enum.Material.Neon
-			win.Transparency = 0.35
-			win.CanCollide = false
-			win.CanQuery = false
-			win.CanTouch = false
-			local frame = part(tower, `WindowFrame{k}_{j}`, Vector3.new(5.4, 7, 0.4), Vector3.new(wx, y + 8, wz), Color3.fromRGB(245, 245, 240))
-			frame.CFrame = CFrame.new(wx, y + 8, wz) * CFrame.Angles(0, theta, 0)
-			frame.CanCollide = false
-			frame.Transparency = 0.1
-		end
-	end
-	-- The slab this floor stands on (not for the ground floor), with the hole for the ramp that arrives here.
-	if k > 0 then
-		local cx = if (k - 1) % 2 == 0 then -RAMP_X else RAMP_X
-		local hole = if (k - 1) % 2 == 0 then { cx - 4.7, cx + 4.7, RAMP_Z0, RAMP_Z1 - 0.3 } else { cx - 4.7, cx + 4.7, RAMP_Z0 + 0.3, RAMP_Z1 }
-		slab(tower, `Slab{k}`, y, hole, floorColor)
-	end
-	-- Inner walls: a back wall with 3 doors, a front corridor wall on upper floors, a central pillar.
-	local top = y + FLOOR_H - 2
-	lwall(tower, `Back{k}`, true, 18, -30, 30, { -20, 0, 20 }, y, FLOOR_H - 2, Color3.fromRGB(226, 222, 212))
-	if k > 0 then
-		lwall(tower, `Front{k}`, true, -27, -22, 22, { -14, 14 }, y, FLOOR_H - 2, Color3.fromRGB(226, 222, 212))
-	end
-	local pillar = box(tower, `Pillar{k}`, 0, y + (FLOOR_H - 2) / 2, -3, 10, FLOOR_H - 2, 10, Color3.fromRGB(190, 70, 64))
-	pillar.Material = Enum.Material.Concrete
-	-- Closets (3 walls each, open to the south) to hide in, in the back room.
-	for _, cx in { -11, 11 } do
-		local name = `Closet{k}_{cx}`
-		box(tower, `{name}_Back`, cx, y + 4, 28, 6.4, 8, 1, PROP_BROWN)
-		box(tower, `{name}_W`, cx - 3, y + 4, 25, 1, 8, 6, PROP_BROWN)
-		box(tower, `{name}_E`, cx + 3, y + 4, 25, 1, 8, 6, PROP_BROWN)
-		box(tower, `{name}_Roof`, cx, y + 8.2, 25, 7, 0.4, 6.4, Color3.fromRGB(110, 70, 45))
-	end
-	-- Cover: crates and barrels to break the Lamplighter's line of sight.
-	local covers = { { -26, -6 }, { 26, -6 }, { -26, 8 }, { 26, 8 }, { -6, 13 }, { 6, 13 }, { 0, -18 } }
-	for i, c in covers do
-		if k > 0 or i ~= 7 then
-			local crate = box(tower, `Crate{k}_{i}`, c[1], y + 1.6, c[2], 3.2, 3.2, 3.2, Color3.fromRGB(160, 120, 70))
-			crate.Material = Enum.Material.Wood
-		end
-	end
-	-- A hanging lamp in the middle of the floor.
-	local lamp = part(tower, `Lamp{k}`, Vector3.new(2, 2, 2), Vector3.new(TX, top - 1.5, TZ + 12), LAMP_GLOW)
+-- Story 1: the white cottage, a railed balcony all around (the platform is its floor), a wide red hip roof ------------------------
+hexWall(tower, "Wall1", A1, H1, 1.5, WHITE, Y1, true)
+hexWall(tower, "Balcony", 33, 3, 0.4, WHITE, Y1, true) -- railing around the cottage; the staircase arrives at the gap in the south
+windows(tower, "S1", A1, Y1 + 8, { -8, 8 }, true)
+hexWall(tower, "Roof1A", 34, 1.6, 4, ROOF_RED, Y2 - 4.8, false, true) -- the hip roof steps up toward the cottage walls
+hexWall(tower, "Roof1B", 31.5, 1.6, 5, RED, Y2 - 3.2, false, true)
+hexWall(tower, "Roof1C", 28.5, 1.6, 5, ROOF_RED, Y2 - 1.6, false, true)
+part(tower, "DoorLintel", Vector3.new(DOOR_W + 3, 1.2, 2.4), Vector3.new(TX, Y1 + 12, TZ - A1), RED)
+-- Inside: closets to hide in, crates for cover, two hanging lamps.
+local function closet(parent: any, name: string, y: number, cx: number, zFront: number)
+	box(parent, `{name}_Back`, cx, y + 4, zFront + 3.5, 6.4, 8, 1, PROP_BROWN)
+	box(parent, `{name}_W`, cx - 3, y + 4, zFront + 1, 1, 8, 6, PROP_BROWN)
+	box(parent, `{name}_E`, cx + 3, y + 4, zFront + 1, 1, 8, 6, PROP_BROWN)
+	box(parent, `{name}_Roof`, cx, y + 8.2, zFront + 1, 7, 0.4, 6.4, Color3.fromRGB(110, 70, 45))
+end
+local function crate(parent: any, name: string, lx: number, lz: number, y: number)
+	local c = box(parent, name, lx, y + 1.6, lz, 3.2, 3.2, 3.2, Color3.fromRGB(160, 120, 70))
+	c.Material = Enum.Material.Wood
+end
+local function hangingLamp(parent: any, name: string, lx: number, lz: number, y: number)
+	local lamp = part(parent, name, Vector3.new(2, 2, 2), Vector3.new(TX + lx, y, TZ + lz), LAMP_GLOW)
 	lamp.Material = Enum.Material.Neon
 	lamp.CanCollide = false
-	light(lamp, 26, 0.9, Color3.fromRGB(255, 170, 90))
+	light(lamp, 30, 0.9, Color3.fromRGB(255, 170, 90))
 end
+closet(tower, "Closet1_W", Y1, -13, 18)
+closet(tower, "Closet1_E", Y1, 13, 18)
+crate(tower, "Crate1_1", -20, -6, Y1)
+crate(tower, "Crate1_2", 20, -6, Y1)
+crate(tower, "Crate1_3", 0, -16, Y1)
+crate(tower, "Crate1_4", 20, 6, Y1)
+hangingLamp(tower, "Lamp1_A", 14, 4, Y2 - 3.5)
+hangingLamp(tower, "Lamp1_B", -16, -10, Y2 - 3.5)
 
--- Roof: a wide red tiered roof, a slim striped tower and a lantern room on top (taller and narrower, like the reference lighthouse).
-local roofY = floorY(FLOORS)
-cylinder(tower, "RoofSlab", 74, 2, TX, roofY - 1, TZ, floorColor, Enum.Material.WoodPlanks)
-cylinder(tower, "Gallery", 82, 0.8, TX, roofY + 0.4, TZ, RED, Enum.Material.Metal)
-local tiers = { { 76, 5 }, { 62, 5 }, { 48, 5 }, { 34, 5 } }
-local tierY = roofY + 0.8
-for i, t in tiers do
-	cylinder(tower, `RoofTier{i}`, t[1], t[2], TX, tierY + t[2] / 2, TZ, RED, Enum.Material.Metal)
-	tierY += t[2]
-end
--- The slim tower: red and white bands, 8 studs each.
-local spireBase = tierY
+-- Story 2: the smaller story on top of the cottage: a terrace around it, white walls, a red roof edge ---------------------------------
+local RAMP1_X, RAMP1_Z0, RAMP1_Z1 = -8, -14, 10
+local RAMP2_X, RAMP2_Z0, RAMP2_Z1 = 0, 14, -10
+hexSlab(tower, "Slab2", Y2, A1, { RAMP1_X - 4.7, RAMP1_X + 4.7, RAMP1_Z0, RAMP1_Z1 - 0.3 }, floorColor)
+hexWall(tower, "TerraceRail", A1 - 0.8, 3, 0.4, WHITE, Y2, false)
+hexWall(tower, "Wall2", A2, H2, 1.5, WHITE, Y2, true)
+windows(tower, "S2", A2, Y2 + 8, { 0 }, true)
+closet(tower, "Closet2_E", Y2, 10, 8)
+crate(tower, "Crate2_1", 11, -8, Y2)
+crate(tower, "Crate2_2", -15, 4, Y2)
+crate(tower, "Crate2_3", -9, -14, Y2)
+hangingLamp(tower, "Lamp2_A", 10, -2, Y3 - 3.5)
+hangingLamp(tower, "Lamp2_B", -10, 6, Y3 - 3.5)
+ramp(tower, "Ramp1", RAMP1_X, RAMP1_Z0, RAMP1_Z1, Y1, H1)
+
+-- Story 3: a black lantern room on a gallery, with the spinning lamp -------------------------------------------------------------------
+hexSlab(tower, "Slab3", Y3, 23, { RAMP2_X - 4.7, RAMP2_X + 4.7, RAMP2_Z1, RAMP2_Z0 - 11.5 }, Color3.fromRGB(70, 70, 78))
+hexWall(tower, "Fascia3A", 21.5, 2.4, 5, RED, Y3 - 4.4, false, true) -- the red edge under the gallery (the roof of story 2)
+hexWall(tower, "Fascia3B", 23.4, 1.6, 3, ROOF_RED, Y3 - 3.2, false, true)
+hexWall(tower, "GalleryRail", 22.4, 3.2, 0.4, BLACK, Y3, false)
+ramp(tower, "Ramp2", RAMP2_X, RAMP2_Z0, RAMP2_Z1, Y2, H2)
+hexWall(tower, "LanternBase", A3, 1.4, 1.4, BLACK, Y3, true)
+hexWall(tower, "LanternGlass", A3, 7.4, 0.5, AMBER, Y3 + 1.4, true, false, Enum.Material.Neon, 0.5)
+hexWall(tower, "LanternBand", A3, 1.2, 1.4, BLACK, Y3 + 8.8, true)
 for i = 0, 5 do
-	cylinder(tower, `Spire{i}`, 24 - i * 1.2, 8, TX, spireBase + 4 + i * 8, TZ, if i == 2 or i == 3 then RED else WHITE, Enum.Material.Concrete)
+	local theta = i * math.pi / 3 + math.pi / 6
+	local post = part(tower, `LanternPost_{i}`, Vector3.new(1.2, H3, 1.2), Vector3.new(TX + CORNER * A3 * math.sin(theta), Y3 + H3 / 2, TZ + CORNER * A3 * math.cos(theta)), BLACK)
+	post.Material = Enum.Material.Metal
 end
-local spireTop = spireBase + 48
-cylinder(tower, "LanternGallery", 30, 1, TX, spireTop + 0.5, TZ, Color3.fromRGB(40, 40, 46), Enum.Material.Metal)
-ring(tower, "LanternRail", TX, TZ, 14.5, 20, 3, 0.4, Color3.fromRGB(40, 40, 46), {}, spireTop + 1, true)
-local lantern = cylinder(tower, "Lantern", 16, 12, TX, spireTop + 7, TZ, LAMP_GLOW, Enum.Material.Neon)
-lantern.Transparency = 0.15
-lantern.CanCollide = false
-light(lantern, 150, 3, LAMP_GLOW)
-cylinder(tower, "LanternRoof", 21, 2.5, TX, spireTop + 14.2, TZ, Color3.fromRGB(30, 30, 34), Enum.Material.Metal)
-cylinder(tower, "LanternCap", 6, 4, TX, spireTop + 17.5, TZ, Color3.fromRGB(40, 40, 46), Enum.Material.Metal)
-cylinder(tower, "Antenna", 0.6, 10, TX, spireTop + 24, TZ, Color3.fromRGB(40, 40, 46), Enum.Material.Metal)
+local roofCaps: { { any } } = { { "LanternRoofA", 30, 1.4, 10.7 }, { "LanternRoofB", 22, 1.6, 12.2 }, { "LanternCap", 8, 3, 14.5 } }
+for _, c in roofCaps do
+	local cap = cylinder(tower, c[1], c[2], c[3], TX, Y3 + c[4], TZ, BLACK, Enum.Material.Metal)
+	cap.CanCollide = false
+end
+local antenna = cylinder(tower, "Antenna", 0.6, 10, TX, Y3 + 20, TZ, BLACK, Enum.Material.Metal)
+antenna.CanCollide = false
+
+-- The lamp: a pedestal, then a rotor (bulb, cage and two long light beams) that the client spins (Controllers/Pets/LampController).
+local LAMP_Z = 6
+local pedestal = cylinder(tower, "LampPedestal", 4, 3, TX, Y3 + 1.5, TZ + LAMP_Z, BLACK, Enum.Material.Metal)
+local rotor: any = Instance.new("Model")
+rotor.Name = "LampRotor"
+rotor.Parent = tower
+created += 1
+local pivot = part(rotor, "Pivot", Vector3.new(0.4, 0.4, 0.4), Vector3.new(TX, Y3 + 5.5, TZ + LAMP_Z), BLACK)
+invisible(pivot)
+pivot.CanCollide = false
+local bulb = cylinder(rotor, "Bulb", 3.6, 4.2, TX, Y3 + 5.5, TZ + LAMP_Z, LAMP_GLOW, Enum.Material.Neon)
+bulb.CanCollide = false
+light(bulb, 90, 3, LAMP_GLOW)
+for _, dy in { -2.4, 2.4 } do
+	local cage = cylinder(rotor, `Cage_{dy}`, 5.2, 0.5, TX, Y3 + 5.5 + dy, TZ + LAMP_Z, BLACK, Enum.Material.Metal)
+	cage.CanCollide = false
+end
 for _, dir in { 1, -1 } do
-	local beam = part(tower, `Beam_{dir}`, Vector3.new(4, 4, 140), Vector3.new(TX, spireTop + 7, TZ + dir * 80), LAMP_GLOW)
+	local beam = part(rotor, `Beam_{dir}`, Vector3.new(3, 3, 120), Vector3.new(TX, Y3 + 5.5, TZ + LAMP_Z + dir * 62), LAMP_GLOW)
 	beam.Material = Enum.Material.Neon
-	beam.Transparency = 0.75
+	beam.Transparency = 0.7
 	beam.CanCollide = false
 	beam.CanQuery = false
 	beam.CanTouch = false
 end
-
--- The ramps, one per floor pair (zigzag).
-local RISE = FLOOR_H
-local RUN = RAMP_Z1 - RAMP_Z0
-local ANGLE = math.atan2(RISE, RUN)
-local LENGTH = math.sqrt(RISE * RISE + RUN * RUN)
-for k = 0, FLOORS - 2 do
-	local even = k % 2 == 0
-	local cx = if even then -RAMP_X else RAMP_X
-	local midY = floorY(k) + RISE / 2
-	local midZ = (RAMP_Z0 + RAMP_Z1) / 2
-	local nx, ny, nz = 0, math.cos(ANGLE), if even then -math.sin(ANGLE) else math.sin(ANGLE)
-	local ramp = part(tower, `Ramp{k}`, Vector3.new(8, 1, LENGTH), Vector3.new(TX + cx - nx * 0.5, midY - ny * 0.5, TZ + midZ - nz * 0.5), Color3.fromRGB(176, 140, 96))
-	ramp.CFrame = CFrame.new(TX + cx - nx * 0.5, midY - ny * 0.5, TZ + midZ - nz * 0.5) * CFrame.Angles(if even then -ANGLE else ANGLE, 0, 0)
-	ramp.Material = Enum.Material.WoodPlanks
-	-- Handrails along both sides.
-	for _, side in { -4.4, 4.4 } do
-		local rail = part(tower, `Rail{k}_{side}`, Vector3.new(0.4, 1.2, LENGTH), Vector3.new(TX + cx + side, midY + 0.9, TZ + midZ), Color3.fromRGB(100, 70, 45))
-		rail.CFrame = CFrame.new(TX + cx + side, midY + 0.9, TZ + midZ) * CFrame.Angles(if even then -ANGLE else ANGLE, 0, 0)
-		rail.CanCollide = false
-	end
-end
-
--- Door lintel and a red band, so the front door is easy to find from the path.
-part(tower, "DoorLintel", Vector3.new(16, 1.5, 2.2), Vector3.new(TX, GROUND + FLOOR_H - 3, TZ - RADIUS), RED)
+rotor.PrimaryPart = pivot
+pedestal.CanCollide = true
 
 -- Spawn markers -------------------------------------------------------------------------------------------------------
 local creatureSpawns = fresh("Spawns", "Creature")
@@ -568,40 +606,56 @@ local patrolSpawns = fresh("Spawns", "Lamplighter")
 local glitchSpawns = fresh("Spawns", "Glitch")
 local function marker(folder: any, name: string, lx: number, lz: number, y: number, color: Color3, tier: number)
 	local m = part(folder, name, Vector3.new(2, 0.2, 2), Vector3.new(TX + lx, y + 0.1, TZ + lz), color)
-	m:SetAttribute("Room", `Floor {tier}`)
+	m:SetAttribute("Room", `Story {tier}`)
 	m:SetAttribute("Tier", tier)
 	m.Transparency = 0.6
 	m.CanCollide = false
 	m.CanQuery = false
 end
-for k = 0, FLOORS - 1 do
-	local y = floorY(k)
-	local tier = k + 1
-	-- creatures hide in the closets; relics sit in the back room and the corners
-	marker(creatureSpawns, `F{tier}_C1`, -11, 25, y, Color3.fromRGB(179, 71, 240), tier)
-	marker(creatureSpawns, `F{tier}_C2`, 11, 25, y, Color3.fromRGB(179, 71, 240), tier)
-	marker(relicSpawns, `F{tier}_R1`, -20, 22, y, Color3.fromRGB(150, 110, 70), tier)
-	marker(relicSpawns, `F{tier}_R2`, 20, 22, y, Color3.fromRGB(150, 110, 70), tier)
-	marker(relicSpawns, `F{tier}_R3`, 0, 29, y, Color3.fromRGB(150, 110, 70), tier)
-	-- the Lamplighter walks the landing and the back room of every floor, bottom to top
-	marker(patrolSpawns, `Patrol_{string.format("%02d", k * 2 + 1)}`, 0, 12, y, Color3.fromRGB(255, 80, 80), tier)
-	marker(patrolSpawns, `Patrol_{string.format("%02d", k * 2 + 2)}`, 0, 26, y, Color3.fromRGB(255, 80, 80), tier)
+local CREATURE_COLOR = Color3.fromRGB(179, 71, 240)
+local RELIC_COLOR = Color3.fromRGB(150, 110, 70)
+-- Story 1 (tier 1): the closets and the sides of the cottage
+marker(creatureSpawns, "S1_C1", -13, 20, Y1, CREATURE_COLOR, 1)
+marker(creatureSpawns, "S1_C2", 13, 20, Y1, CREATURE_COLOR, 1)
+marker(relicSpawns, "S1_R1", -22, 8, Y1, RELIC_COLOR, 1)
+marker(relicSpawns, "S1_R2", 22, 8, Y1, RELIC_COLOR, 1)
+marker(relicSpawns, "S1_R3", 0, 22, Y1, RELIC_COLOR, 1)
+-- Story 2 (tier 2)
+marker(creatureSpawns, "S2_C1", 10, 9.5, Y2, CREATURE_COLOR, 2)
+marker(creatureSpawns, "S2_C2", -15, -4, Y2, CREATURE_COLOR, 2)
+marker(relicSpawns, "S2_R1", 14, -6, Y2, RELIC_COLOR, 2)
+marker(relicSpawns, "S2_R2", -14, 9, Y2, RELIC_COLOR, 2)
+marker(relicSpawns, "S2_R3", 0, -13, Y2, RELIC_COLOR, 2)
+-- Story 3 (tier 3): creatures on the gallery, the best relics inside the lantern room around the lamp
+marker(creatureSpawns, "S3_C1", -17, 4, Y3, CREATURE_COLOR, 3)
+marker(creatureSpawns, "S3_C2", 17, 4, Y3, CREATURE_COLOR, 3)
+marker(relicSpawns, "S3_R1", -8, 9, Y3, RELIC_COLOR, 3)
+marker(relicSpawns, "S3_R2", 8, 9, Y3, RELIC_COLOR, 3)
+marker(relicSpawns, "S3_R3", -9, -5, Y3, RELIC_COLOR, 3)
+-- The Lamplighter walks two spots on every story, bottom to top.
+local patrols: { { number } } = {
+	{ 10, -4, Y1, 1 }, { 0, 16, Y1, 1 },
+	{ 8, 4, Y2, 2 }, { 6, -10, Y2, 2 },
+	{ 16, 0, Y3, 3 }, { 6, 8, Y3, 3 },
+}
+for i, p in patrols do
+	marker(patrolSpawns, `Patrol_{string.format("%02d", i)}`, p[1], p[2], p[3], Color3.fromRGB(255, 80, 80), p[4])
 end
 
--- GL1TCH event pieces: the Kitten on floor 3, the portal on the ground floor's back room, the front-door barrier.
-local kittenMarker = part(glitchSpawns, "KittenSpot", Vector3.new(2, 0.2, 2), Vector3.new(TX - 18, floorY(2) + 0.1, TZ + 29), Color3.fromRGB(20, 20, 31))
+-- GL1TCH event pieces: the Kitten on story 2, the portal in the cottage, the front-door barrier.
+local kittenMarker = part(glitchSpawns, "KittenSpot", Vector3.new(2, 0.2, 2), Vector3.new(TX - 8, Y2 + 0.1, TZ + 14), Color3.fromRGB(20, 20, 31))
 kittenMarker.Transparency = 0.6
 kittenMarker.CanCollide = false
 kittenMarker.CanQuery = false
-local portal = part(house, "Portal", Vector3.new(0.3, 12, 12), Vector3.new(TX, GROUND + 0.25, TZ + 27), Color3.fromRGB(60, 255, 208))
+local portal = part(house, "Portal", Vector3.new(0.3, 12, 12), Vector3.new(TX, GROUND + 0.25, TZ + 20), Color3.fromRGB(60, 255, 208))
 portal.Shape = Enum.PartType.Cylinder
-portal.CFrame = CFrame.new(TX, GROUND + 0.25, TZ + 27) * CFrame.Angles(0, 0, math.pi / 2)
+portal.CFrame = CFrame.new(TX, GROUND + 0.25, TZ + 20) * CFrame.Angles(0, 0, math.pi / 2)
 portal.Transparency = 1
 portal.CanCollide = false
 portal.CanQuery = false
 portal.CanTouch = false
 portal.Material = Enum.Material.Neon
-local blocker = part(house, "ExitBlocker", Vector3.new(16, FLOOR_H - 2, 1.5), Vector3.new(TX, GROUND + (FLOOR_H - 2) / 2, TZ - RADIUS), Color3.fromRGB(255, 80, 80))
+local blocker = part(house, "ExitBlocker", Vector3.new(DOOR_W + 4, H1 - 2, 1.5), Vector3.new(TX, GROUND + (H1 - 2) / 2, TZ - A1), Color3.fromRGB(255, 80, 80))
 blocker.Transparency = 1
 blocker.CanCollide = false
 blocker.CanQuery = false
@@ -613,14 +667,16 @@ if baseplate then
 	baseplate:Destroy()
 end
 
--- Everyone spawns in the yard: turn off any other spawn (like the default one at the origin).
+-- Dogs spawn in the lobby (builder 75_lobby): turn off any other spawn (like the default one at the origin).
+local mapFolder: any = Workspace:FindFirstChild("Map")
+local lobby: any = if mapFolder then mapFolder:FindFirstChild("Lobby") else nil
 local switchedOff = 0
 for _, child in Workspace:GetDescendants() do
-	if child:IsA("SpawnLocation") and child ~= spawn then
+	if child:IsA("SpawnLocation") and not (lobby and child:IsDescendantOf(lobby)) then
 		(child :: any).Enabled = false
 		switchedOff += 1
 	end
 end
 
-print(`[80_house] lighthouse tower built: {created} instances; {switchedOff} other spawn(s) switched off. Save the place.`)
+print(`[80_house] lighthouse built: {created} instances; {switchedOff} other spawn(s) switched off. Save the place.`)
 return `80_house: {created} instances`

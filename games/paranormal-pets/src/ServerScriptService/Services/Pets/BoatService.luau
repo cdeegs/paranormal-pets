@@ -5,7 +5,8 @@
 --   * Use the prompt: you sit at the helm. Jump (Space) to get off.
 --   * The driver's W/A/S/D go to the server as BoatInput(throttle, steer). Only the seated driver counts. The SERVER moves the boat
 --     (it owns the boat's physics), with the math in Pets/BoatRules and numbers in Config/Boat. A dog standing on the deck rides along.
---   * reset() puts the boat back at its berth (a new run starts there).
+--   * reset() puts the boat back at its berth (a new run starts there) and every dog that is in the map (attribute InMap) on the start dock.
+--   * The boat's bow is the hull's LookVector, so W drives along LookVector and the helm seat faces the bow.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -28,6 +29,7 @@ local seat: any? = nil
 local prompt: any? = nil
 local berth: CFrame? = nil
 local speed = 0 -- forward speed along the hull's look direction (studs/s)
+local startSpot: any? = nil -- Map.Yard.StartSpot: where dogs arrive from the lobby
 
 -- Finds the boat parts once. Returns false if the map has no boat yet (builder 80_house not run).
 local function findBoat(): boolean
@@ -64,7 +66,7 @@ local function driver(): Player?
 end
 
 -- Puts a dog on the boat's deck (everyone starts aboard). `slot` spreads dogs out a little.
-local function placeAboard(player: Player, slot: number)
+function BoatService.placeAboard(player: Player, slot: number)
 	local h: any = hull
 	local character = player.Character
 	local root: any = if character then character:FindFirstChild("HumanoidRootPart") else nil
@@ -84,6 +86,42 @@ local function placeAboard(player: Player, slot: number)
 	MoveGuardService.reset(player)
 end
 
+-- Puts a dog on the start dock facing the sea (a run starts here; the boat is parked alongside). `slot` spreads dogs out.
+function BoatService.placeAtDock(player: Player, slot: number)
+	local character = player.Character
+	local root: any = if character then character:FindFirstChild("HumanoidRootPart") else nil
+	if root == nil or character == nil then
+		return
+	end
+	if startSpot == nil then
+		local map = Workspace:FindFirstChild("Map")
+		local yard = if map then map:FindFirstChild("Yard") else nil
+		startSpot = if yard then yard:FindFirstChild("StartSpot") else nil
+	end
+	local spot: any = startSpot
+	if spot == nil then
+		BoatService.placeAboard(player, slot)
+		return
+	end
+	local humanoid: any = character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.Sit = false
+	end
+	local column = (slot % 3) - 1
+	local row = math.floor(slot / 3)
+	root.AssemblyLinearVelocity = Vector3.zero
+	local model: any = character
+	local base: Vector3 = spot.Position
+	local target = Vector3.new(base.X + column * 3, base.Y + 3.5, base.Z + row * 3)
+	model:PivotTo(CFrame.new(target) * CFrame.Angles(0, math.pi, 0)) -- facing +Z, toward the Lighthouse
+	MoveGuardService.reset(player)
+end
+
+-- True if this dog has gone through the lobby portal (is in the map).
+local function inMap(player: Player): boolean
+	return player:GetAttribute("InMap") == true
+end
+
 -- Puts the boat back at its berth, stopped, and empties the helm.
 function BoatService.reset()
 	if not findBoat() then
@@ -100,9 +138,13 @@ function BoatService.reset()
 	h.AssemblyLinearVelocity = Vector3.zero
 	h.AssemblyAngularVelocity = Vector3.zero
 	speed = 0
-	-- Everyone starts the run aboard.
-	for i, player in Players:GetPlayers() do
-		placeAboard(player, i - 1)
+	-- Everyone who is in the map starts the run on the start dock, next to the boat.
+	local slot = 0
+	for _, player in Players:GetPlayers() do
+		if inMap(player) then
+			BoatService.placeAtDock(player, slot)
+			slot += 1
+		end
 	end
 end
 
@@ -121,8 +163,8 @@ local function step(dt: number)
 		end
 	end
 	speed = BoatRules.approach(speed, BoatRules.targetSpeed(throttle), dt)
-	-- The bow points to the hull's +Z (builder 80_house), which is the opposite of the part's LookVector.
-	local look: Vector3 = -h.CFrame.LookVector
+	-- The bow is the hull's LookVector (builder 80_house turns the whole boat half a circle so it is).
+	local look: Vector3 = h.CFrame.LookVector
 	local flat = Vector3.new(look.X, 0, look.Z)
 	local forward = if flat.Magnitude > 0.01 then flat.Unit else Vector3.new(0, 0, 1)
 	local current: Vector3 = h.AssemblyLinearVelocity
@@ -143,8 +185,8 @@ local function checkOverboard(dt: number)
 		local character = player.Character
 		local root: any = if character then character:FindFirstChild("HumanoidRootPart") else nil
 		local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
-		if root and humanoid and humanoid.Health > 0 and humanoid.SeatPart == nil and root.Position.Y < 0.3 and player:GetAttribute("Ghost") ~= true then
-			placeAboard(player, i - 1) -- in the water: climb back on
+		if root and humanoid and humanoid.Health > 0 and humanoid.SeatPart == nil and root.Position.Y < 0.3 and root.Position.X < 1000 and inMap(player) and player:GetAttribute("Ghost") ~= true then
+			BoatService.placeAboard(player, i - 1) -- in the water: climb back on
 		end
 	end
 end
@@ -184,22 +226,15 @@ function BoatService:Start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		inputs[player] = nil
 	end)
-	-- A dog that spawns (or respawns) starts aboard the boat.
+	-- A dog that respawns while it is in the map (a ghost coming back, say) starts on the start dock again. Lobby dogs spawn at the lobby spawn point.
 	local function onCharacter(player: Player)
 		player.CharacterAdded:Connect(function()
 			task.delay(0.15, function()
-				if hull ~= nil and player.Parent ~= nil then
-					placeAboard(player, #Players:GetPlayers() - 1)
+				if hull ~= nil and player.Parent ~= nil and inMap(player) then
+					BoatService.placeAtDock(player, #Players:GetPlayers() - 1)
 				end
 			end)
 		end)
-		if player.Character then
-			task.delay(0.15, function()
-				if hull ~= nil and player.Parent ~= nil then
-					placeAboard(player, 0)
-				end
-			end)
-		end
 	end
 	Players.PlayerAdded:Connect(onCharacter)
 	for _, player in Players:GetPlayers() do

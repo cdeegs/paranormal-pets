@@ -2,6 +2,8 @@
 
 Current phase: 1 (MVP)
 
+Latest: the lighthouse is rebuilt as 3 stories with a spinning lamp, a lobby portal and a far start dock (see CHANGELOG).
+
 Current batch: 10 - Polish and exploit tests (movement guard, teleport and spam tests built; waiting on Charlie's playtest). MVP batches are all built.
 
 Last finished: Batch 1 - Dog controller (playtested in Studio 2026-12-08: walk 16, sprint 24, 5 s stamina, jump, camera, bark with no sound yet). Batch 0 closed with it.

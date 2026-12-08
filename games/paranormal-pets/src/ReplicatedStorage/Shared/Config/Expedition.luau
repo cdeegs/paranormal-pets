@@ -30,8 +30,8 @@ local Expedition: ExpeditionConfig = {
 	},
 	MinPlayersToStart = 1, -- players needed before the countdown starts
 
-	CreatureSpawnsPerRun = 10, -- the Lighthouse has 2 creature markers per floor (5 floors): every marker fills
-	RelicSpawnsPerRun = 15, -- 3 relic markers per floor
+	CreatureSpawnsPerRun = 6, -- the Lighthouse has 2 creature markers per story (3 stories): every marker fills
+	RelicSpawnsPerRun = 9, -- 3 relic markers per story
 
 	Ghost = {
 		FloatSpeed = 20,

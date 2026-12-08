@@ -39,6 +39,7 @@ local ORDER = {
 	"Pets/AudioController", -- music and sound effects (ids in Config/Audio)
 	"Pets/SettingsController", -- the Settings panel (Reduce Flashing)
 	"Pets/BoatController", -- steering the bank boat
+	"Pets/LampController", -- spins the lighthouse lamp
 	"Pets/AdminController", -- Studio-only skin bar for testing
 }
 

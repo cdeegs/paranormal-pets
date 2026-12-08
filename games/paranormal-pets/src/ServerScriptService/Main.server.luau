@@ -34,6 +34,7 @@ local ORDER = {
 	"Pets/SettingsService", -- Reduce Flashing
 	"Pets/MoveGuardService", -- speed hacks and teleports (Batch 10)
 	"Pets/BoatService", -- the drivable bank boat
+	"Pets/LobbyService", -- the lobby portal that starts the game
 	"AdminService", -- server-gated commands
 	"LiveGuard", -- boot audit last: sees every other service's state
 }

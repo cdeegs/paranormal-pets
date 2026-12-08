@@ -80,7 +80,7 @@ local function look(rootPart: BasePart): (Player?, number)
 	flatFacing = flatFacing.Unit
 	local eye = rootPart.Position + Vector3.new(0, 2, 0)
 	for _, player in Players:GetPlayers() do
-		local root = dogRoot(player)
+		local root = if player:GetAttribute("InMap") == true then dogRoot(player) else nil -- dogs in the lobby are not hunted
 		if root then
 			local offset = Vector3.new(root.Position.X - rootPart.Position.X, 0, root.Position.Z - rootPart.Position.Z)
 			local distance = offset.Magnitude

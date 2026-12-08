@@ -97,3 +97,8 @@ The phone buttons only appear on touch devices (use Studio's phone emulator).
 - **Feel Gate** (no code): you and 3 or more friends playtest carrying and tossing on phones. If most don't say it's fun, we redo Batches 2 and 3 before anything else.
 
 For every batch I will post a short "what to test" message like the ones above, and add it here.
+
+## Lighthouse, lobby and boat (latest)
+**Built:** a 3-story screwpile lighthouse like the reference photo with a spinning lamp; a lobby with one portal; a far start dock; a boat that drives the right way.
+**Try:** spawn in the lobby and walk into the glowing portal. You arrive on the start dock; the boat is next to it. Walk to the wheel and hold G, then drive with W A S D (W goes toward the bow, the way the boat points). Sail north to the lighthouse dock and climb the stairs. Look up: the lamp and its two beams should turn. Climb the ramps (3 stories), grab loot, carry it back down onto the boat deck to bank it.
+**Builders:** copy the scripts, then run `75_lobby`, `80_house`, `85_lighting`. Save and publish.
