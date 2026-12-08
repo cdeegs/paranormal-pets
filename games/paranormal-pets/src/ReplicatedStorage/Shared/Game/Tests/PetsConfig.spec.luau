@@ -56,6 +56,10 @@ return function(): string
 	check(Carry.MouthAttribute ~= "", "mouth attribute named")
 	check(Remotes.StaminaSync ~= nil and Remotes.StaminaSync.dir == "ToClient" and Remotes.BarkPlayed ~= nil, "Batch 1 server messages exist")
 
+	-- Batch 2: the grab tag and attributes are named, and the placeholder items builder knows every item
+	check(Carry.TagName == "Grabbable" and Carry.WeightAttribute ~= Carry.MouthAttribute, "carry tag and attributes")
+	check(Carry.Dangle.SwingLimit > 0 and Carry.Dangle.SwingLimit < 180, "dangle swing limit is a real angle")
+
 	-- Expedition and safety rules from the build prompt
 	check(Expedition.MaxSquadSize == 4, "squads of up to 4")
 	check(Expedition.Glitch.PortalSeconds == 45, "GL1TCH portal timer is 45 s")

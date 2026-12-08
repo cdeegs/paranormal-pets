@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local DogConfig = require(ReplicatedStorage.Shared.Config.Dog)
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local Stamina = require(ReplicatedStorage.Shared.Pets.Stamina)
+local CarryRules = require(ReplicatedStorage.Shared.Pets.CarryRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 
@@ -79,7 +80,10 @@ local function stepPlayer(player: Player, entry: Entry, dt: number)
 	end
 	local moving = humanoid.MoveDirection.Magnitude > 0.1
 	Stamina.step(entry.state, DogConfig.Stamina, entry.wantsSprint, moving, dt)
-	humanoid.WalkSpeed = Stamina.speed(entry.state, DogConfig.WalkSpeed, DogConfig.SprintSpeed)
+	-- Heavier things in the mouth slow you down and lower your jump (Config/Carry.Weights).
+	local speedMul, jumpMul = CarryRules.multipliers(player:GetAttribute(CarryConfig.WeightAttribute), CarryConfig)
+	humanoid.WalkSpeed = Stamina.speed(entry.state, DogConfig.WalkSpeed, DogConfig.SprintSpeed) * speedMul
+	humanoid.JumpPower = DogConfig.JumpPower * jumpMul
 
 	entry.sinceSend += dt
 	if entry.sinceSend >= DogConfig.Stamina.SendEvery then

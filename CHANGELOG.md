@@ -1,5 +1,42 @@
 # Changelog
 
+## Batch 2 - Grab and dangle (2026-12-08)
+
+BATCH REPORT - Batch 2: Grab and dangle
+
+Built:
+- Grab and drop. PC: E. Gamepad: Y. Phone: a Grab button that turns into Drop while your mouth is full. You grab the nearest free item within 6 studs of your mouth.
+- The server decides every grab (your rule: the client asks, the server decides). It refuses a grab when the item isn't real or is already taken, your mouth is full, you grab again within 0.35 s, you move faster than 40 studs/s, or the item is more than 6 studs from your mouth.
+- The item hangs from the Jaw on its own BallSocketConstraint, so it swings as you run. The swing and twist limits are in `Config/Carry.Dangle`. The server hands you control of the item's physics so the swing is smooth on your screen.
+- Heavier items slow you down and lower your jump. Placeholder numbers: Light 95% speed, Medium 85%, Heavy 70% (jump 100%, 85%, 60%). Your screen and the server use the same numbers, so there's no rubber-banding.
+- A full mouth blocks barking and grabbing.
+- Dropping, dying, respawning or leaving lets go of the item. A normal drop nudges it forward.
+- Gray-box stand-ins for the 4 creatures and 4 relics, sized by weight class (Light small, Heavy big), plus a row of loose test copies on the test map.
+- A grab rules test (12 checks) and more config checks (48).
+
+Files: `Shared/Pets/CarryRules.luau` (+ `Tests/CarryRules.spec`), `Config/Carry.luau`, `Services/Pets/CarryService`, `Controllers/Pets/CarryController`, `DogService` and `DogController` (slowdown), builders `60_placeholder_items` and `40_dog_hud` (Grab button).
+
+How to test (Studio, after the Batch 0 and 1 steps):
+1. Run `builders/40_dog_hud.luau` again (adds the Grab button), then `builders/60_placeholder_items.luau`. Save.
+2. Press Play. Eight gray boxes sit in a row 15 studs in front of you. The small ones are Light, the medium ones Medium, the big ones Heavy (Pumpkin Hound and the Grandfather clock).
+3. Walk up to a small one and press E. It should hang from the dog's jaw and swing as you turn and run. Press E again to drop it.
+4. Grab a small box, then a big one: with the big one you should feel clearly slower and jump lower. F (bark) should do nothing while your mouth is full.
+5. Try to grab something from far away (phone or PC): nothing happens.
+6. Two players: one grabs a box. The other should see it hang from the first dog, and can't grab it.
+
+Known issues:
+- Not run in Studio yet. Outside Studio: strict types (only the 2 old kit warnings), 35 specs, both new builders twice in the fake Studio.
+- The slowdown numbers are placeholders (see STATUS.md open decisions).
+- Item physics is the first thing the Feel Gate checks: if the swing feels floaty or twitchy, tune `Config/Carry.Dangle`.
+- `Config/Carry.Dangle.RopeLength` was removed: a BallSocketConstraint hangs straight from the mouth point and has no length.
+- No glowing outline on the nearest item yet (Parking Lot).
+
+Not done: nothing slipped. Tossing and catching are Batch 3.
+
+Parking Lot: an outline on the item you're about to grab; a "carrying" icon; sound for grab and drop.
+
+Next batch: Batch 3 - Toss, catch and panic. Decide first: can you catch a toss with your mouth only, or by walking into the item? (Recommended: mouth only, within a short window, as the prompt says.)
+
 ## Batch 1 - Dog controller (2026-12-08)
 
 BATCH REPORT - Batch 1: Dog controller

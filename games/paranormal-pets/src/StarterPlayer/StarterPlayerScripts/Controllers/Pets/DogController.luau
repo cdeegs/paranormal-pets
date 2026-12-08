@@ -15,6 +15,7 @@ local UserInputService = game:GetService("UserInputService")
 local DogConfig = require(ReplicatedStorage.Shared.Config.Dog)
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local Stamina = require(ReplicatedStorage.Shared.Pets.Stamina)
+local CarryRules = require(ReplicatedStorage.Shared.Pets.CarryRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 
 local DogController = {}
@@ -95,7 +96,10 @@ local function onFrame(dt: number)
 		toggledSprint = false -- out of breath: the phone toggle switches itself off
 		wants = heldSprint
 	end
-	h.WalkSpeed = Stamina.speed(state, DogConfig.WalkSpeed, DogConfig.SprintSpeed)
+	-- Same slowdown the server applies for what's in your mouth, so there's no rubber-banding.
+	local speedMul, jumpMul = CarryRules.multipliers(player:GetAttribute(CarryConfig.WeightAttribute), CarryConfig)
+	h.WalkSpeed = Stamina.speed(state, DogConfig.WalkSpeed, DogConfig.SprintSpeed) * speedMul
+	h.JumpPower = DogConfig.JumpPower * jumpMul
 	if wants ~= lastSentWants then
 		lastSentWants = wants
 		Net.Client.fire("RequestSprint", wants)

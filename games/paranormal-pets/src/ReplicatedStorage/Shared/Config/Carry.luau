@@ -7,16 +7,22 @@ export type WeightInfo = { SpeedMultiplier: number, JumpMultiplier: number, Toss
 
 export type CarryConfig = {
 	MouthAttribute: string,
+	WeightAttribute: string,
 	GrabRange: number,
 	GrabCooldown: number,
 	MaxCarrySpeedCheck: number,
 	Weights: { Light: WeightInfo, Medium: WeightInfo, Heavy: WeightInfo },
-	Dangle: { RopeLength: number, MaxFrictionTorque: number, TwistLimit: number },
+	Dangle: { MaxFrictionTorque: number, TwistLimit: number, SwingLimit: number },
+	DropForwardSpeed: number,
+	TagName: string,
 	Toss: { MinCharge: number, ChargeTime: number, MinSpeed: number, MaxSpeed: number, UpAngle: number, CatchWindow: number },
 	Panic: { RunBackSpeed: number, RunBackDelay: number },
 }
 
 local Carry: CarryConfig = {
+	WeightAttribute = "CarryWeight", -- Player attribute with the held item's weight class (Light, Medium or Heavy); nil = empty mouth
+	TagName = "Grabbable", -- CollectionService tag on every item model you can pick up
+	DropForwardSpeed = 4, -- studs/s the item is nudged forward when dropped, so it doesn't land on your head
 	MouthAttribute = "CarryingItem", -- Player attribute CarryService sets to the item's id while the mouth is full (nil = empty)
 	GrabRange = 6, -- studs from the Jaw's MouthAttachment to the item; the server rejects anything further
 	GrabCooldown = 0.35, -- seconds between grab or drop requests
@@ -31,9 +37,9 @@ local Carry: CarryConfig = {
 
 	-- The item hangs from the Jaw on a BallSocketConstraint (Batch 2).
 	Dangle = {
-		RopeLength = 0.6, -- gap between the mouth and the item's grab point
 		MaxFrictionTorque = 8, -- higher = less wobbly swing
 		TwistLimit = 45, -- degrees the item can spin around the hanging axis
+		SwingLimit = 80, -- degrees the item can swing away from straight down
 	},
 
 	-- Hold to charge, let go to throw (Batch 3).
