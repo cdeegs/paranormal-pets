@@ -70,8 +70,13 @@ The phone buttons only appear on touch devices (use Studio's phone emulator).
 **Try:** (1) Press Play: your dog is tan with a red collar. (2) Walk to the test row: Sheet Pup (white), Moth Bunny (blue with wings), Pumpkin Hound (orange), candlestick, teacup, music box, grandfather clock: each looks different. (3) The Lamplighter has a tall hat and glowing eyes. (4) The house rooms have furniture and you can still get through every door. (5) Walk toward an item: it only glows when you're close, and when it glows, E always grabs it. Try it while running at it and while a creature is running home. (6) The bark is still silent: there are no sounds until we make them.
 **Builders:** `10_pets_layout`, then `20_placeholder_dog` AND `30_dog_character` (the new dog), `45_run_hud`, `55_forms_ui`, `56_settings_ui`, `60_test_items`, `70_effects`, `80_house`, `90_lamplighter`, then save.
 
+## Batch 10: Polish and exploit tests
+**Built:** the server now catches speed hacks and teleports, drops items that get far from the mouth, and caps jump power. Remote spam limits are tested.
+**Try:** (1) Play normally on PC and phone: walking, sprinting, jumping, tossing and chasing creatures should never snap you back. If you get yanked back during normal play, tell me. (2) In Studio's command bar while playing, run `game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame += Vector3.new(80,0,0)` : you should be put back where you were within half a second. (3) Run `game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = 100` : you still walk at normal speed. (4) Same with `JumpPower = 200`: jump height stays normal. (5) Carry an item and teleport yourself to the van as in (2): you are snapped back and nothing banks.
+**Tune:** `Config/AntiCheat` (SpeedSlack, StrikesToAct, StrikesToKick).
+**Builders:** none new. Just install the scripts, then save.
+
 ## Coming next (from the build prompt)
 - **Feel Gate** (no code): you and 3 or more friends playtest carrying and tossing on phones. If most don't say it's fun, we redo Batches 2 and 3 before anything else.
-- **Batch 10 polish and exploit tests.**
 
 For every batch I will post a short "what to test" message like the ones above, and add it here.
