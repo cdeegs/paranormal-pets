@@ -342,3 +342,7 @@ Built:
 Known issues: made of plain parts and not tested in Studio. The tower top is decorative (you can't climb it) and the beams are static. If the Lamplighter gets stuck going into the tower, move the Patrol_7..9 markers.
 
 Next: your playtest of the map.
+
+BATCH REPORT - Creatures stay put when dropped
+
+Dropped creatures no longer walk back to their start spot. `Config/Carry.Panic.RunBackEnabled = false` turns it off; set it to true to bring it back. Relics were never affected. Install: scripts only, no builders.

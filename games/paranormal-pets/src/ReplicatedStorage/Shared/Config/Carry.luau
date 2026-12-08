@@ -32,7 +32,7 @@ export type CarryConfig = {
 		PreviewDots: number,
 		PreviewStep: number,
 	},
-	Panic: { RunBackSpeed: number, RunBackDelay: number, StopDistance: number },
+	Panic: { RunBackEnabled: boolean, RunBackSpeed: number, RunBackDelay: number, StopDistance: number },
 	Noise: { Interval: number },
 }
 
@@ -80,6 +80,7 @@ local Carry: CarryConfig = {
 
 	-- Dropped creatures run back toward their room (Batch 3).
 	Panic = {
+		RunBackEnabled = false, -- off (Charlie): dropped creatures stay where they land. true = they walk back home
 		RunBackSpeed = 10,
 		RunBackDelay = 1.5, -- seconds on the floor before they start running
 		StopDistance = 3, -- studs from the home spot where they stop and settle

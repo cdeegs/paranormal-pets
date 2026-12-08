@@ -22,6 +22,9 @@ local looseSince: { [Instance]: number } = {} -- when each creature last became 
 
 -- Runs one frame for one creature: starts the loose timer, and runs it home once the delay has passed.
 local function stepCreature(item: any, now: number)
+	if not CarryConfig.Panic.RunBackEnabled then
+		return -- dropped creatures stay put
+	end
 	local body = item.PrimaryPart
 	local id = item:GetAttribute(CarryConfig.ItemIdAttribute)
 	if body == nil or type(id) ~= "string" or Creatures.ById[id] == nil then
