@@ -68,12 +68,13 @@ CLASS_TYPES = [
     "GuiService", "RunService",
     "TweenService", "RBXScriptSignal", "RBXScriptConnection", "Color3", "Vector2", "Vector3", "UDim", "UDim2", "CFrame",
     "Font", "InputObject", "EnumItem", "ColorSequence", "ColorSequenceKeypoint", "NumberSequence",
-    "NumberSequenceKeypoint",
+    "NumberSequenceKeypoint", "PhysicalProperties", "Attachment", "BallSocketConstraint", "Highlight", "PhysicsService",
+    "RaycastParams",
 ]
 VALUE_GLOBALS = [
     "game", "workspace", "task", "warn", "Instance", "Color3", "Vector2", "Vector3", "UDim", "UDim2", "CFrame",
     "TweenInfo", "Font", "Random", "DateTime", "tick", "ColorSequence", "ColorSequenceKeypoint", "NumberSequence",
-    "NumberSequenceKeypoint",
+    "NumberSequenceKeypoint", "PhysicalProperties", "RaycastParams",
 ]
 # Test builds also swap these for the fake engine's virtual-clock / fake-aware versions.
 TEST_ONLY_GLOBALS = ["typeof", "os"]

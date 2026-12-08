@@ -10,9 +10,15 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
-local Carry = require(ReplicatedStorage.Shared.Config.Carry)
-local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
-local Relics = require(ReplicatedStorage.Shared.Config.Relics)
+-- The game's config. In a plain fake Studio (the outside-Studio checks) the game code isn't installed, so this skips.
+local loaded, Carry: any, Creatures: any, Relics: any = pcall(function(): (any, any, any)
+	return require(ReplicatedStorage.Shared.Config.Carry),
+		require(ReplicatedStorage.Shared.Config.Creatures),
+		require(ReplicatedStorage.Shared.Config.Relics)
+end)
+if not loaded then
+	return "60_test_items: skipped (game code is not installed in this Studio)"
+end
 
 local SIZES = {
 	Light = Vector3.new(0.8, 0.8, 0.8),
@@ -114,7 +120,7 @@ row.Name = "TestItems"
 row.Parent = testMap
 created += 1
 for i, template in templates do
-	local copy = template:Clone()
+	local copy = template:Clone() :: Model
 	local x = (i - (#templates + 1) / 2) * 4
 	copy:PivotTo(CFrame.new(x, 0, -12) * template:GetPivot())
 	copy.Parent = row

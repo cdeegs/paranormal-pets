@@ -5,6 +5,9 @@
 --   Sprint  (TextButton) > Label  phone button, left of the Jump button (D6: nothing inside the right 15% x bottom 30%)
 --   Bark    (TextButton) > Label  phone button
 --   Grab    (TextButton) > Label  phone button (Batch 2): grab / drop; CarryController hides it when nothing is near
+--   Toss    (TextButton) > Label  phone button (Batch 3): HOLD to charge, LET GO to throw
+--   Charge  (Frame) > Fill        toss charge bar, above the stamina bar, hidden until you hold toss
+-- Two rows of buttons, both left of the Jump zone (right 15% x bottom 30%): Sprint and Bark below, Grab and Toss above.
 -- House rules: positions in Scale, sizes in Offset at 1280x720 scaled by a UIScale named AutoScale (UIController),
 -- tap targets 88 px (D4: 72 minimum), Title Case labels (D12), Ink text strokes (D10), no emoji (D13).
 -- DogController turns the whole gui on only for touch devices. Idempotent: replaces the old DogHUD.
@@ -38,11 +41,11 @@ local function rounded(parent: any, radius: number, thickness: number)
 end
 
 -- Makes a big phone button with a Title Case label inside.
-local function button(gui: any, name: string, label: string, fill: Color3, x: number): any
+local function button(gui: any, name: string, label: string, fill: Color3, x: number, y: number): any
 	local b = make("TextButton", {
 		Name = name,
 		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(x, 0, 0.95, 0),
+		Position = UDim2.new(x, 0, y, 0),
 		Size = UDim2.fromOffset(150, 88),
 		BackgroundColor3 = fill,
 		Text = "",
@@ -77,22 +80,32 @@ local gui = make("ScreenGui", {
 	ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets,
 }, StarterGui)
 
-local bar = make("Frame", {
-	Name = "Stamina",
-	AnchorPoint = Vector2.new(0.5, 1),
-	Position = UDim2.fromScale(0.5, 0.78),
-	Size = UDim2.fromOffset(320, 24),
-	BackgroundColor3 = NIGHT,
-	BackgroundTransparency = 0.15,
-}, gui)
-rounded(bar, 12, 3)
-make("UIScale", { Name = "AutoScale" }, bar)
-local fill = make("Frame", { Name = "Fill", Size = UDim2.fromScale(1, 1), BackgroundColor3 = SUN, BorderSizePixel = 0 }, bar)
-make("UICorner", { CornerRadius = UDim.new(0, 12) }, fill)
+-- A thin bar: stamina (yellow) or toss charge (green).
+local function bar(name: string, y: number, fillColor: Color3): any
+	local frame = make("Frame", {
+		Name = name,
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.fromScale(0.46, y),
+		Size = UDim2.fromOffset(320, 24),
+		BackgroundColor3 = NIGHT,
+		BackgroundTransparency = 0.15,
+	}, gui)
+	rounded(frame, 12, 3)
+	make("UIScale", { Name = "AutoScale" }, frame)
+	local fill = make("Frame", { Name = "Fill", Size = UDim2.fromScale(1, 1), BackgroundColor3 = fillColor, BorderSizePixel = 0 }, frame)
+	make("UICorner", { CornerRadius = UDim.new(0, 12) }, fill)
+	return frame
+end
 
-button(gui, "Sprint", "Sprint", SUN, 0.835)
-button(gui, "Bark", "Bark", SKY, 0.70)
-button(gui, "Grab", "Grab", LEAF, 0.565)
+bar("Stamina", 0.97, SUN)
+local charge = bar("Charge", 0.91, LEAF)
+charge.Visible = false
+charge.Fill.Size = UDim2.fromScale(0, 1)
+
+button(gui, "Sprint", "Sprint", SUN, 0.835, 0.95)
+button(gui, "Bark", "Bark", SKY, 0.70, 0.95)
+button(gui, "Grab", "Grab", LEAF, 0.835, 0.80)
+button(gui, "Toss", "Toss", Color3.fromHex("F546E6"), 0.70, 0.80)
 
 print(`[40_dog_hud] DogHUD built: {created} instances. Save the place.`)
 return `40_dog_hud: {created} instances`

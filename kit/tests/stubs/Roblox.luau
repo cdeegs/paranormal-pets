@@ -184,7 +184,11 @@ export type PVInstance = Instance & {
 	GetPivot: (self: PVInstance) -> CFrame,
 	PivotTo: (self: PVInstance, target: CFrame) -> (),
 }
-export type Model = PVInstance & { PrimaryPart: BasePart?, WorldPivot: CFrame }
+export type Model = PVInstance & {
+	PrimaryPart: BasePart?,
+	WorldPivot: CFrame,
+	GetBoundingBox: (self: Model) -> (CFrame, Vector3),
+}
 export type BasePart = PVInstance & {
 	Position: Vector3,
 	Orientation: Vector3,
@@ -199,6 +203,39 @@ export type BasePart = PVInstance & {
 	Material: EnumItem,
 	Touched: RBXScriptSignal,
 	TouchEnded: RBXScriptSignal,
+	Massless: boolean,
+	AssemblyLinearVelocity: Vector3,
+	AssemblyAngularVelocity: Vector3,
+	CollisionGroup: string,
+	CustomPhysicalProperties: PhysicalProperties?,
+	SetNetworkOwner: (self: BasePart, owner: Player?) -> (),
+	SetNetworkOwnershipAuto: (self: BasePart) -> (),
+}
+export type PhysicalProperties = { Density: number, Friction: number, Elasticity: number }
+export type Attachment = Instance & { Position: Vector3, WorldPosition: Vector3, CFrame: CFrame, WorldCFrame: CFrame }
+export type BallSocketConstraint = Instance & {
+	Attachment0: Attachment?,
+	Attachment1: Attachment?,
+	Enabled: boolean,
+	LimitsEnabled: boolean,
+	UpperAngle: number,
+	TwistLimitsEnabled: boolean,
+	TwistLowerAngle: number,
+	TwistUpperAngle: number,
+	MaxFrictionTorque: number,
+}
+export type Highlight = Instance & {
+	Adornee: Instance?,
+	Enabled: boolean,
+	FillColor: Color3,
+	OutlineColor: Color3,
+	FillTransparency: number,
+	OutlineTransparency: number,
+	DepthMode: EnumItem,
+}
+export type PhysicsService = Instance & {
+	RegisterCollisionGroup: (self: PhysicsService, name: string) -> (),
+	CollisionGroupSetCollidable: (self: PhysicsService, a: string, b: string, collidable: boolean) -> (),
 }
 export type Humanoid = Instance & {
 	WalkSpeed: number,
@@ -448,7 +485,14 @@ export type ConfigService = Instance & {
 	GetConfigAsync: (self: ConfigService) -> ConfigSnapshot,
 	GetConfigForPlayerAsync: (self: ConfigService, player: Player) -> ConfigSnapshot,
 }
-export type Workspace = Instance & { CurrentCamera: Camera?, GetServerTimeNow: (self: Workspace) -> number }
+export type RaycastResult = { Instance: BasePart, Position: Vector3, Normal: Vector3, Distance: number }
+export type RaycastParams = { FilterType: EnumItem, FilterDescendantsInstances: { Instance } }
+export type Workspace = Instance & {
+	CurrentCamera: Camera?,
+	Gravity: number,
+	GetServerTimeNow: (self: Workspace) -> number,
+	Raycast: (self: Workspace, origin: Vector3, direction: Vector3, params: RaycastParams?) -> RaycastResult?,
+}
 
 -- game:GetService("X") is rewritten to _RBX.services.X by kit/tools/check.py (a plain record type checks much
 -- faster than a 21-way overload). Add a service here when kit code starts using it.
@@ -476,6 +520,7 @@ export type Services = {
 	StarterGui: StarterGui,
 	StarterPlayer: Instance,
 	Lighting: Lighting,
+	PhysicsService: PhysicsService,
 }
 
 export type DataModel = Instance & {
@@ -575,6 +620,7 @@ local services_: Services = {
 	ContextActionService = Engine.service("ContextActionService"),
 	SoundService = Engine.service("SoundService"),
 	CollectionService = Engine.service("CollectionService"),
+	PhysicsService = Engine.service("PhysicsService"),
 	ConfigService = Engine.service("ConfigService"),
 	Workspace = Engine.service("Workspace"),
 	ReplicatedStorage = Engine.service("ReplicatedStorage"),
@@ -585,6 +631,11 @@ local services_: Services = {
 	Lighting = Engine.service("Lighting"),
 }
 local scriptAt_ = Engine.scriptAt :: (path: string) -> any
+local PhysicalProperties_ = {
+	new = function(density: number, friction: number, elasticity: number): PhysicalProperties
+		return { Density = density, Friction = friction, Elasticity = elasticity }
+	end,
+}
 local Engine_ = Engine
 -- The prelude calls this with every bound global so files that don't use one get no LocalUnused lint.
 local function use_(...: any) end
@@ -604,6 +655,8 @@ return {
 	CFrame = CFrame_,
 	TweenInfo = TweenInfo_,
 	Font = Font_,
+	PhysicalProperties = PhysicalProperties_,
+	RaycastParams = { new = function(): RaycastParams return { FilterType = nil :: any, FilterDescendantsInstances = {} } end },
 	Random = Random_,
 	DateTime = DateTime_,
 	ColorSequence = ColorSequence_,

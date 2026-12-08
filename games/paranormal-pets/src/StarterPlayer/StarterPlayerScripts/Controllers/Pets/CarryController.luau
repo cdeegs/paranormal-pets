@@ -2,8 +2,9 @@
 -- CarryController: grab and drop on YOUR screen (Batch 2).
 --   PC: E grabs the glowing item, E again drops it. Gamepad: R1. Phone: the Grab button (it says Drop while carrying).
 --   The nearest item you could grab glows (a local Highlight), so you know what E will pick up.
--- The client only ASKS (RequestGrab, RequestDrop). CarryService checks everything again and may say no; the reason
--- comes back as CarryRefused and shows as a toast. Batch 3 turns "drop" into a hold-to-charge toss.
+--   Toss (Batch 3): HOLD Q (gamepad R2, phone Toss button) to charge, LET GO to throw. A quick tap just drops it.
+-- The client only ASKS (RequestGrab, RequestDrop, RequestToss with a 0..1 charge). CarryService checks everything again and may say no; the reason
+-- comes back as CarryRefused and shows as a toast.
 local CollectionService = game:GetService("CollectionService")
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
@@ -23,13 +24,16 @@ local target: Model? = nil -- the item E would grab right now
 local glow: Highlight? = nil
 local grabButton: any? = nil
 local lastRequest = -math.huge
+local chargeBar: any? = nil
+local dots: { BasePart } = {} -- the aim arc shown while you charge
+local chargeStart: number? = nil -- os.clock() when you began holding toss; nil when not charging
 
 -- Returns your dog's MouthAttachment, or nil while you have no dog.
 local function mouth(): Attachment?
 	local character = player.Character
 	local jaw = if character then character:FindFirstChild("Jaw") else nil
 	local m = if jaw then jaw:FindFirstChild("MouthAttachment") else nil
-	return if m and m:IsA("Attachment") then m else nil
+	return if m and m:IsA("Attachment") then (m :: Attachment) else nil
 end
 
 -- True while your mouth holds something (the server sets this attribute).
@@ -41,7 +45,7 @@ end
 local function grabPointOf(item: Model): Vector3
 	local point = item:FindFirstChild("GrabPoint", true)
 	if point and point:IsA("Attachment") then
-		return point.WorldPosition
+		return (point :: Attachment).WorldPosition
 	end
 	local cf, size = item:GetBoundingBox()
 	return (cf * CFrame.new(0, size.Y / 2, 0)).Position
@@ -57,9 +61,10 @@ local function findTarget(): Model?
 	local bestDistance = CarryConfig.GrabRange - CarryConfig.TargetSlack
 	for _, inst in CollectionService:GetTagged(CarryConfig.Tag) do
 		if inst:IsA("Model") and inst:IsDescendantOf(Workspace) and inst:GetAttribute(CarryConfig.CarriedByAttribute) == nil then
-			local distance = (grabPointOf(inst) - m.WorldPosition).Magnitude
+			local model = inst :: Model
+			local distance = (grabPointOf(model) - m.WorldPosition).Magnitude
 			if distance <= bestDistance then
-				best = inst
+				best = model
 				bestDistance = distance
 			end
 		end
@@ -82,6 +87,113 @@ local function grabOrDrop()
 	end
 end
 
+-- Hides the aim arc.
+local function hideArc()
+	for _, d in dots do
+		d.Transparency = 1
+	end
+end
+
+-- Draws the arc your throw will take at the current charge, like a grenade. Uses the same rules as the server; stops where it hits something.
+local function drawArc(charge: number)
+	local character = player.Character
+	local root = if character then character.PrimaryPart else nil
+	local mouthAtt = mouth()
+	if root == nil or mouthAtt == nil then
+		hideArc()
+		return
+	end
+	local flatSpeed, upSpeed = CarryRules.tossComponents(charge, player:GetAttribute(CarryConfig.WeightAttribute) :: string?)
+	local look = root.CFrame.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z)
+	local dir = if flat.Magnitude > 0.01 then flat.Unit else look
+	local origin = mouthAtt.WorldPosition
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { (character :: any) :: Instance }
+	local last = origin
+	local hit = false
+	for i = 1, CarryConfig.Toss.PreviewDots do
+		local dot = dots[i]
+		if dot == nil then
+			local d = Instance.new("Part")
+			d.Name = "ArcDot"
+			d.Shape = Enum.PartType.Ball
+			d.Size = Vector3.new(0.6, 0.6, 0.6)
+			d.Material = Enum.Material.Neon
+			d.Color = Color3.fromRGB(255, 220, 90)
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanQuery = false
+			d.CanTouch = false
+			d.CastShadow = false
+			d.Parent = Workspace
+			dots[i] = d :: BasePart
+			dot = d
+		end
+		local dotPart = dot :: BasePart
+		local t = i * CarryConfig.Toss.PreviewStep
+		local fx, fy = CarryRules.arcPoint(flatSpeed, upSpeed, Workspace.Gravity, t)
+		local point = origin + dir * fx + Vector3.new(0, fy, 0)
+		if not hit then
+			local result = Workspace:Raycast(last, point - last, params)
+			if result then
+				point = result.Position
+				hit = true
+			end
+			last = point
+			dotPart.Position = point
+			dotPart.Transparency = 0.1
+		else
+			dotPart.Transparency = 1
+		end
+	end
+end
+
+-- Starts charging a toss, but only while something is in your mouth.
+local function beginCharge()
+	if carrying() then
+		chargeStart = os.clock()
+	end
+end
+
+-- Lets go: sends the charge (0..1) to the server, which turns it into a throw or a drop.
+local function endCharge()
+	local started = chargeStart
+	chargeStart = nil
+	if chargeBar then
+		chargeBar.Visible = false
+	end
+	hideArc()
+	if started == nil then
+		return
+	end
+	lastRequest = os.clock()
+	Net.Client.fire("RequestToss", math.clamp((os.clock() - started) / CarryConfig.Toss.ChargeTime, 0, 1))
+end
+
+-- Fills the charge bar while you hold toss (and cancels if your mouth empties).
+local function drawCharge()
+	local started = chargeStart
+	if started == nil or chargeBar == nil then
+		return
+	end
+	if not carrying() then
+		chargeStart = nil
+		chargeBar.Visible = false
+		hideArc()
+		return
+	end
+	local charge = math.clamp((os.clock() - started) / CarryConfig.Toss.ChargeTime, 0, 1)
+	chargeBar.Visible = true
+	chargeBar.Fill.Size = UDim2.new(charge, 0, 1, 0)
+	if CarryRules.isThrow(charge) then
+		drawArc(charge)
+	else
+		hideArc()
+	end
+end
+
 -- Runs every frame: picks the target, moves the glow onto it, and updates the phone button label.
 local function onFrame()
 	target = findTarget()
@@ -93,6 +205,7 @@ local function onFrame()
 		grabButton.Label.Text = if carrying() then "Drop" else "Grab"
 		grabButton.Visible = carrying() or target ~= nil
 	end
+	drawCharge()
 end
 
 -- Init: shows the server's refusals. Must not yield.
@@ -124,6 +237,30 @@ function CarryController:Start()
 	else
 		warn("[CarryController] no DogHUD.Grab button: run builders/40_dog_hud (phones can't grab without it)")
 	end
+
+	local toss = if gui then gui:FindFirstChild("Toss") else nil
+	chargeBar = if gui then gui:FindFirstChild("Charge") else nil
+	if toss then
+		toss.InputBegan:Connect(function(input: InputObject)
+			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+				beginCharge()
+			end
+		end)
+		toss.InputEnded:Connect(function(input: InputObject)
+			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+				endCharge()
+			end
+		end)
+	end
+
+	ContextActionService:BindActionAtPriority("DogToss", function(_name: string, inputState: EnumItem): EnumItem?
+		if inputState == Enum.UserInputState.Begin then
+			beginCharge()
+		elseif inputState == Enum.UserInputState.End or inputState == Enum.UserInputState.Cancel then
+			endCharge()
+		end
+		return Enum.ContextActionResult.Pass
+	end, false, 2000, Enum.KeyCode.Q, Enum.KeyCode.ButtonR2)
 
 	ContextActionService:BindActionAtPriority("DogGrab", function(_name: string, inputState: EnumItem): EnumItem?
 		if inputState == Enum.UserInputState.Begin then

@@ -49,6 +49,38 @@ return function(): string
 	local sl = CarryRules.multipliers("Light")
 	check(sl > sh, "Light is faster than Heavy")
 
+	-- Batch 3: toss, catch, landing and panic
+	local f, u = CarryRules.tossComponents(1, "Light")
+	check(u > f * 0.9, "a toss is a lob: it goes up at least as fast as it goes forward")
+	local px, py = CarryRules.arcPoint(f, u, 196.2, 0)
+	check(px == 0 and py == 0, "the arc starts at the mouth")
+	local _, peak = CarryRules.arcPoint(f, u, 196.2, u / 196.2)
+	check(peak > 5, "the lob rises well above the thrower")
+	check(CarryRules.tossSpeed(1, "Light") > CarryRules.tossSpeed(0.2, "Light"), "more charge throws faster")
+	check(CarryRules.tossSpeed(1, "Heavy") < CarryRules.tossSpeed(1, "Light"), "heavy items fly slower")
+	check(CarryRules.tossSpeed(5, "Light") == CarryRules.tossSpeed(1, "Light"), "charge is clamped to 1")
+	check(CarryRules.tossSpeed(-1, "Light") == CarryRules.tossSpeed(0, "Light"), "negative charge is clamped to 0")
+	check(not CarryRules.isThrow(Carry.Toss.MinCharge / 2) and CarryRules.isThrow(Carry.Toss.MinCharge), "tiny charge just drops")
+
+	local function canCatch(change: (CarryRules.CatchCheck) -> ()): boolean
+		local c: CarryRules.CatchCheck = { mouthFull = false, distance = 2, flightTime = 1, isThrower = false }
+		change(c)
+		return CarryRules.canCatch(c)
+	end
+	check(canCatch(function() end), "a teammate's empty mouth catches a close toss")
+	check(not canCatch(function(c) c.mouthFull = true end), "a full mouth can't catch")
+	check(not canCatch(function(c) c.distance = Carry.Toss.CatchRadius + 1 end), "too far to catch")
+	check(not canCatch(function(c) c.flightTime = Carry.Toss.FlightSeconds + 1 end), "too late to catch")
+	check(not canCatch(function(c) c.isThrower = true; c.flightTime = 0.1 end), "thrower can't catch at once")
+	check(canCatch(function(c) c.isThrower = true; c.flightTime = 1 end), "thrower can catch it on the way back")
+
+	check(CarryRules.hasLanded(0.5, 1) and not CarryRules.hasLanded(30, 1), "slow after a moment = landed")
+	check(not CarryRules.hasLanded(0.5, 0.1), "not landed in the first moment")
+	check(CarryRules.hasLanded(30, Carry.Toss.FlightSeconds), "flight time runs out")
+	check(not CarryRules.shouldRunBack(0.5, 20), "waits RunBackDelay before running")
+	check(CarryRules.shouldRunBack(Carry.Panic.RunBackDelay, 20), "runs back after the delay")
+	check(not CarryRules.shouldRunBack(10, Carry.Panic.StopDistance), "stops when home")
+
 	if #failures > 0 then
 		error(`CarryRules.spec failed {#failures}/{checks}: {table.concat(failures, "; ")}`)
 	end

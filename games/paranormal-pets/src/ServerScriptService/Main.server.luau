@@ -21,6 +21,7 @@ local ORDER = {
 	"PurchaseService", -- the one ProcessReceipt
 	"PassService",
 	-- Paranormal Pets (after Data/Analytics/Economy). TableKit and SimKit are not used by this game.
+	"Pets/NoiseService", -- who made a noise where (barks, loud creatures)
 	"Pets/DogService", -- stamina, sprint, bark
 	"Pets/CarryService", -- grab, drop, toss (the server owns who carries what)
 	"Pets/CreatureService", -- creature and relic spawns, run-back
