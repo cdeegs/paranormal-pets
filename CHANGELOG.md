@@ -1,5 +1,35 @@
 # Changelog
 
+## Batch 4 - House and banking (2026-12-08)
+
+BATCH REPORT - Batch 4: House and banking
+
+Built:
+- A gray-box world. The yard (100 x 100) has your spawn point and the Van with a green BankZone disc. The house (90 x 60, one floor, no roof) has 6 rooms: Parlor, Hall, Kitchen, Library, Bedroom, Nursery, with door gaps between them and a front door facing the yard. Builder `80_house` makes it and switches off any other spawn point (like the default one) so everyone spawns in the yard.
+- Spawn markers: 2 creature markers (purple) and 3 relic markers (brown) in each room, in `Workspace.Spawns`.
+- A run: Waiting, then a 5 s countdown, then Running with a 10 minute Dawn timer, then Run over for 15 s, then it starts again. It starts as soon as 1 player is in (`Config/Expedition.MinPlayersToStart`). Each run spawns 6 creatures (Sheet Pup 70 / Moth Bunny 25 / Pumpkin Hound 5 weights; the GL1TCH Kitten never comes from a normal spot) and 12 relics on random markers.
+- Banking, your recommended way: carry an item into the green zone (10 studs radius) and it banks by itself. The coins go into the squad pool. Creature value: Sheet Pup 25, Moth Bunny 60, Pumpkin Hound 150. Relics: Candlestick 10, Teacup 15, Music Box 40, Grandfather Clock 90. One word switches it: `Config/Expedition.Bank.Mode = "Drop"` banks an item only when you let go of it (or toss it) and it rests in the zone for 0.5 s.
+- The squad pool (`SquadPoolService`): one total for the whole squad, shown at the top of everyone's screen with the Dawn timer, plus a "+60 Moth Bunny banked" line. At dawn the run ends, everyone lets go, items are cleared, and the even split is worked out (the results screen is Batch 6).
+- Late joiners see the right state at once (it is a Workspace attribute, not just a message).
+- Tests: banking rules (19 checks).
+
+Files: `Shared/Pets/BankRules` (+ spec), `Config/Expedition` (Bank, MinPlayersToStart), `Services/Pets/ExpeditionService`, `SquadPoolService`, `CreatureService` (spawnRun, clearRun), `CarryService` (carriedItem, consume, dropEveryone), `Controllers/Pets/ExpeditionController`, builders `45_run_hud` and `80_house`.
+
+How to test: see PLAYTEST_GUIDE.md, "Batch 4".
+
+Known issues:
+- Not run in Studio by Claude (Charlie tests). Checked outside Studio: strict types (only the 2 old kit warnings), 36 specs, all 18 builders twice in the fake Studio.
+- The Lamplighter, ghosts and the results screen are later batches, so nothing can catch you yet and the run only ends at dawn.
+- The test row of boxes from Batch 2 and 3 is still near the world origin; those boxes can be banked too. Delete `Workspace.Map.TestMap.TestItems` if it's in the way.
+- Panic still runs in a straight line, so a creature that gets thrown into another room may get stuck on a wall (pathfinding comes with the Lamplighter).
+- If a player leaves while carrying, the item drops where they were.
+
+Not done: nothing slipped.
+
+Parking Lot: a bank sound and a coin pop; a mini-map arrow to the van; rooms with names on the floor.
+
+Next batch: Batch 5 - Lamplighter AI (after the Feel Gate if you want to playtest with friends first). Decide first: when the Lamplighter catches you, do you drop what you carry right there? (Recommended: yes, it drops where you were caught.)
+
 ## Batch 3 - Toss, catch and panic (2026-12-08)
 
 BATCH REPORT - Batch 3: Toss, catch and panic

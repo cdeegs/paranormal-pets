@@ -8,6 +8,8 @@ export type ExpeditionConfig = {
 	CountdownSeconds: number,
 	ResultsSeconds: number,
 	BankZoneRadius: number,
+	Bank: { Mode: "Auto" | "Drop", DropSettleSeconds: number },
+	MinPlayersToStart: number,
 	CreatureSpawnsPerRun: number,
 	RelicSpawnsPerRun: number,
 	Ghost: { FloatSpeed: number, PingCooldown: number, PingLifetime: number },
@@ -20,6 +22,13 @@ local Expedition: ExpeditionConfig = {
 	CountdownSeconds = 5, -- in the yard before the house opens
 	ResultsSeconds = 15, -- results screen, then back to the yard
 	BankZoneRadius = 10, -- studs around the van's bank zone
+	Bank = {
+		-- "Auto": carrying an item into the zone banks it (default). "Drop": it banks only when it is let go and rests in the zone
+		-- (so you can toss it in). One word to switch.
+		Mode = "Auto",
+		DropSettleSeconds = 0.5, -- "Drop" mode: how long a loose item must sit in the zone
+	},
+	MinPlayersToStart = 1, -- players needed before the countdown starts
 
 	CreatureSpawnsPerRun = 6,
 	RelicSpawnsPerRun = 12,
