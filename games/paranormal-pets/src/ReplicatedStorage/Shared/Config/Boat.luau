@@ -1,0 +1,24 @@
+--!strict
+-- Config/Boat: the drivable bank boat. Units: studs and seconds. BoatService drives it; BoatController sends the keys.
+
+export type BoatConfig = {
+	MaxSpeed: number, -- studs/s going forward (a dog sprints at 24, so you can jump off and keep up)
+	ReverseFactor: number, -- share of MaxSpeed when going backwards
+	Accel: number, -- how fast it speeds up and slows down (bigger = quicker)
+	TurnRate: number, -- radians per second at full steering
+	TurnNeedsSpeed: number, -- studs/s below which steering has less effect (no spinning on the spot)
+	InputTimeout: number, -- seconds without a key message before the boat coasts
+	PromptKey: string, -- shown on the prompt only; the key is set on the helm prompt by builder 80_house
+}
+
+local Boat: BoatConfig = {
+	MaxSpeed = 20,
+	ReverseFactor = 0.5,
+	Accel = 1.6,
+	TurnRate = 0.9,
+	TurnNeedsSpeed = 4,
+	InputTimeout = 0.5,
+	PromptKey = "G",
+}
+
+return Boat

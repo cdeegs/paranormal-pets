@@ -8,6 +8,7 @@
 --     player attribute (Form = "MothBunny", "" = none) so everyone's screen can show it.
 --   * onRunFinished(player, share): pays the player's even share through EconomyService (the only money path) and counts the run.
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
@@ -103,7 +104,9 @@ end
 function FormService:Init()
 	Net.Server.on("RequestEquipForm", Remotes.RequestEquipForm, function(player: Player, formId: string)
 		local pets = petsOf(player)
-		if pets == nil or not FormRules.canEquip(pets.Forms, formId) then
+		-- In Studio (testing) any Form can be worn: the Admin bar (AdminController) uses this to preview every skin. Never in a live server.
+		local studioPreview = RunService:IsStudio() and Creatures.ById[formId] ~= nil
+		if pets == nil or not (studioPreview or FormRules.canEquip(pets.Forms, formId)) then
 			return
 		end
 		pets.Equipped = FormRules.nextEquipped(pets.Equipped, formId)

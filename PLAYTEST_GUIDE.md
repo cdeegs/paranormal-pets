@@ -87,6 +87,12 @@ The phone buttons only appear on touch devices (use Studio's phone emulator).
 **Try:** (1) Press Play: walk up the path and into the tower door. (2) Take the ramps up (west lane, then east lane, and so on). (3) Ground floor has cheap loot (Sheet Pup, candlestick), the top floors have Pumpkin Hounds and the clock. (4) Hide in a closet (open to the south) when the Lamplighter comes. (5) Carry loot back down the ramps to the boat. (6) Throw while walking forward: the item flies ahead of you and lands where the arc shows. (7) The Kitten is on floor 3, the portal on the ground floor back room.
 **Builders:** just `80_house`, then save.
 
+## Stilt Lighthouse, boat bank, dark mood
+**Built:** the level is over water. You spawn on a pier; the Lighthouse is on stilts at the end of it. The bank is a boat you drive.
+**Try:** (1) Press Play: it is night, the inside of the tower is dark with warm lamps. (2) Walk onto the boat's deck. (3) Go to the wheel (back of the boat) and hold G to take the helm. W/S move, A/D steer. Space gets off. (4) Park the boat anywhere, carry loot onto the deck (inside the green disc): it banks. Try driving to the tower dock and loading there. (5) F2 shows the Admin bar (Studio only): press a creature name to wear its color. (6) Climb all 5 floors: roofs, red eaves and windows outside.
+**Tune:** `Config/Boat` (MaxSpeed, TurnRate, Accel).
+**Builders:** run `build_remotes` once, then `80_house` and `85_lighting`, save.
+
 ## Coming next (from the build prompt)
 - **Feel Gate** (no code): you and 3 or more friends playtest carrying and tossing on phones. If most don't say it's fun, we redo Batches 2 and 3 before anything else.
 

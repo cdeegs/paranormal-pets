@@ -360,3 +360,14 @@ Built:
 - Config: 10 creature and 15 relic markers per run (every marker fills).
 
 Known issues: not tested in Studio. Patrol markers are 2 per floor; if the Lamplighter gets stuck on a ramp, tell me which. The Blender art for the dog and creatures is separate.
+
+BATCH REPORT - Stilt Lighthouse over water, drivable bank boat, dark lighting, Studio skin bar
+
+Built:
+- The level is open water. The Lighthouse (taller: 5 floors of 18 studs, a tiered red roof, a slim red and white tower, lantern and beams, warm windows, red eaves) stands on a platform held up by red steel stilts, like the reference photo. A pier joins the platform to the boat berth. Climbing, closets and floor-by-floor loot are unchanged.
+- The bank is now a drivable boat (Map.Yard.Van): use the Drive prompt (G) at the wheel, drive with W A S D (or the stick), Space to get off. Carry loot onto the deck and it banks; the green disc moves with the boat. Config/Boat holds speed and turning, Pets/BoatRules the math (BoatRules.spec), BoatService drives it on the server, BoatController sends the keys (new remote BoatInput). The boat returns to its berth at the start of each run. BankZoneRadius is now 6.
+- Dark and spooky: new builder 85_lighting (night, dim blue ambient, fog, atmosphere, bloom, color grade) and dimmer warm lamps inside.
+- Studio-only Admin bar (AdminController, F2): equip any Form on your dog without unlocking it. Does nothing in a live server.
+
+Install: scripts, run `kit/tools/build_remotes.luau` (new remote BoatInput), then builders 80_house and 85_lighting, save.
+Known issues: not tested in Studio; the boat physics (sliding on the sea, dogs riding the deck) is the riskiest part. Tell me what feels wrong.

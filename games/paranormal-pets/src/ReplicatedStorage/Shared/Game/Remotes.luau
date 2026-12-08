@@ -74,6 +74,16 @@ local Remotes: { [string]: Def } = {
 		note = "(position: Vector3) ghosts only; server checks you are a ghost and the cooldown",
 	},
 
+	-- Boat (bank boat)
+	BoatInput = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.number({ min = -1, max = 1 }), Validate.number({ min = -1, max = 1 }) },
+		rate = 20,
+		burst = 30,
+		note = "(throttle -1..1, steer -1..1) only the seated driver's keys count; server drives the boat",
+	},
+
 	-- Batch 7: Forms
 	RequestEquipForm = {
 		dir = "ToServer",

@@ -21,6 +21,7 @@ local GhostService = require(script.Parent.GhostService)
 local FormService = require(script.Parent.FormService)
 local GlitchService = require(script.Parent.GlitchService)
 local SquadPoolService = require(script.Parent.SquadPoolService)
+local BoatService = require(script.Parent.BoatService)
 
 local ExpeditionService = {}
 
@@ -121,6 +122,7 @@ end
 -- Starts a run: empty pool, fresh creatures and relics.
 local function startRun()
 	SquadPoolService.reset()
+	BoatService.reset() -- the boat starts every run at its berth
 	restingSince = {}
 	local placed = CreatureService.spawnRun()
 	if placed == 0 then

@@ -634,7 +634,7 @@ local services_: Services = {
 }
 local scriptAt_ = Engine.scriptAt :: (path: string) -> any
 local PhysicalProperties_ = {
-	new = function(density: number, friction: number, elasticity: number): PhysicalProperties
+	new = function(density: number, friction: number, elasticity: number, frictionWeight: number?, elasticityWeight: number?): PhysicalProperties
 		return { Density = density, Friction = friction, Elasticity = elasticity }
 	end,
 }

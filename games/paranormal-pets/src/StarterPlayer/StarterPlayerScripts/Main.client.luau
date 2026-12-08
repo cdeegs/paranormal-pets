@@ -38,6 +38,8 @@ local ORDER = {
 	"Pets/GlitchController", -- the GL1TCH event: screen flicker, portal glow, countdown
 	"Pets/AudioController", -- music and sound effects (ids in Config/Audio)
 	"Pets/SettingsController", -- the Settings panel (Reduce Flashing)
+	"Pets/BoatController", -- steering the bank boat
+	"Pets/AdminController", -- Studio-only skin bar for testing
 }
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")

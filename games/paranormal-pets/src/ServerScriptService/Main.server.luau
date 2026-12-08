@@ -33,6 +33,7 @@ local ORDER = {
 	"Pets/GlitchService", -- the GL1TCH Kitten event
 	"Pets/SettingsService", -- Reduce Flashing
 	"Pets/MoveGuardService", -- speed hacks and teleports (Batch 10)
+	"Pets/BoatService", -- the drivable bank boat
 	"AdminService", -- server-gated commands
 	"LiveGuard", -- boot audit last: sees every other service's state
 }

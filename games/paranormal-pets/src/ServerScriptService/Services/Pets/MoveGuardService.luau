@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local AntiCheat = require(ReplicatedStorage.Shared.Config.AntiCheat)
 local DogConfig = require(ReplicatedStorage.Shared.Config.Dog)
 local ExpeditionConfig = require(ReplicatedStorage.Shared.Config.Expedition)
+local BoatConfig = require(ReplicatedStorage.Shared.Config.Boat)
 local MoveRules = require(ReplicatedStorage.Shared.Pets.MoveRules)
 local CarryService = require(script.Parent.CarryService)
 
@@ -49,6 +50,18 @@ end
 local function topSpeed(player: Player): number
 	if player:GetAttribute("Ghost") == true then
 		return ExpeditionConfig.Ghost.FloatSpeed
+	end
+	-- A dog on (or next to) the moving boat is carried by it: allow the boat's top speed on top of a sprint.
+	local map = workspace:FindFirstChild("Map")
+	local yard = if map then map:FindFirstChild("Yard") else nil
+	local van = if yard then yard:FindFirstChild("Van") else nil
+	local zone: any = if van then van:FindFirstChild("BankZone") else nil
+	local root = rootOf(player)
+	if zone and root then
+		local offset: Vector3 = zone.Position - root.Position
+		if Vector3.new(offset.X, 0, offset.Z).Magnitude < 25 then
+			return DogConfig.SprintSpeed + BoatConfig.MaxSpeed
+		end
 	end
 	return DogConfig.SprintSpeed
 end

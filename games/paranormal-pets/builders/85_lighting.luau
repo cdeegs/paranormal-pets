@@ -1,0 +1,55 @@
+--!strict
+-- 85_lighting: EDIT-TIME BUILDER for Paranormal Pets. Run in Studio EDIT mode (any time), then save.
+-- Makes the world dark and spooky: night sky, dim blue ambient light, thin fog, a dark atmosphere and a little bloom and contrast.
+-- Lamps, windows and the lantern are the light sources (builder 80_house). Change the numbers here and run it again.
+-- Idempotent: it reuses the effects it made (PetsAtmosphere, PetsBloom, PetsGrade) and sets the same properties each time.
+local Lighting: any = game:GetService("Lighting")
+
+local made = 0
+
+-- Returns Lighting's child of this class and name, making it the first time.
+local function effect(className: string, name: string): any
+	local found: any = Lighting:FindFirstChild(name)
+	if found then
+		return found
+	end
+	local e: any = Instance.new(className)
+	e.Name = name
+	e.Parent = Lighting
+	made += 1
+	return e
+end
+
+Lighting.ClockTime = 0
+Lighting.Brightness = 0.35
+Lighting.Ambient = Color3.fromRGB(34, 38, 62)
+Lighting.OutdoorAmbient = Color3.fromRGB(40, 46, 78)
+Lighting.ColorShift_Top = Color3.fromRGB(0, 0, 0)
+Lighting.EnvironmentDiffuseScale = 0.15
+Lighting.EnvironmentSpecularScale = 0.1
+Lighting.GlobalShadows = true
+Lighting.FogColor = Color3.fromRGB(18, 22, 40)
+Lighting.FogStart = 80
+Lighting.FogEnd = 520
+
+local atmo = effect("Atmosphere", "PetsAtmosphere")
+atmo.Density = 0.32
+atmo.Offset = 0.1
+atmo.Color = Color3.fromRGB(40, 52, 90)
+atmo.Decay = Color3.fromRGB(20, 24, 44)
+atmo.Glare = 0
+atmo.Haze = 1.2
+
+local bloom = effect("BloomEffect", "PetsBloom")
+bloom.Intensity = 0.6
+bloom.Size = 28
+bloom.Threshold = 1.4
+
+local grade = effect("ColorCorrectionEffect", "PetsGrade")
+grade.Brightness = -0.04
+grade.Contrast = 0.12
+grade.Saturation = 0.05
+grade.TintColor = Color3.fromRGB(225, 232, 255)
+
+print(`[85_lighting] night lighting set ({made} new effect(s)). Save the place.`)
+return `85_lighting: {made} instances`
