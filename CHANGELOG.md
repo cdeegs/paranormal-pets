@@ -1,5 +1,40 @@
 # Changelog
 
+## Batch 1 - Dog controller (2026-12-08)
+
+BATCH REPORT - Batch 1: Dog controller
+
+Built:
+- Walk, sprint, jump, a stamina bar, a bark (sound only) and a third-person camera.
+- Controls: PC hold Shift to sprint and F to bark; gamepad hold L2 and X; phone on-screen Sprint (tap to turn on and off) and Bark buttons. The phone buttons only show on touch devices.
+- Stamina is predicted on your screen and corrected by the server (your decision). The server owns real speed, stamina and the bark cooldown, and sends its stamina 10 times a second. If your screen drifts more than 15 points it snaps to the server's number; smaller drifts ease in.
+- Running out of breath stops the sprint, and you have to let go of sprint before you can start again, so it can't stutter.
+- A full mouth can't bark (Batch 2 sets the attribute that says the mouth is full).
+- Players spawn as the placeholder dog (StarterCharacter).
+- A stamina math test (16 checks) and more config checks (46).
+
+Files: `Shared/Pets/Stamina.luau` (+ `Tests/Stamina.spec`), `Config/Dog.luau`, `Config/Carry.luau`, `Game/Remotes.luau` (StaminaSync, BarkPlayed), `Services/Pets/DogService`, `Controllers/Pets/DogController` and `CameraController`, builders `30_dog_character` and `40_dog_hud`.
+
+How to test (Studio, after the Batch 0 install steps in README):
+1. Run `builders/30_dog_character.luau` and `builders/40_dog_hud.luau` in the command bar. Save.
+2. In `ReplicatedStorage.Assets.Sounds.Game.Bark`, paste a bark sound's id into SoundId (or put it in `Config/Dog.Bark.SoundId`). Without one the bark is silent.
+3. Press Play on a flat baseplate. You should spawn as the gray dog. Walk with WASD, jump with Space.
+4. Hold Shift: the dog speeds up from 16 to 24 and the stamina bar (phone view) drains in about 5 seconds. Let go: it refills. Press F: the bark plays, with at most 1 bark per 1.5 seconds.
+5. Phone check: in the emulator pick a phone, then tap Sprint and Bark. Confirm nothing sits over the thumbstick or the jump button.
+6. Test with 2 players (Test tab, 2 players): each sees the other's speed change, and hears the other's bark.
+
+Known issues:
+- Not run in Studio yet. Outside Studio: strict type checks (only the 2 old kit warnings), 34 specs, both builders twice in a fake Studio.
+- The placeholder dog is not rigged to animate: legs and jaw don't move when walking. That is the art batch.
+- A custom non-humanoid body can feel slightly different from the default avatar (jump height, landing). Tune `Config/Dog` after your first run.
+- Sprint feel is the first thing the Feel Gate checks. Tune stamina numbers in `Config/Dog.Stamina`.
+
+Not done: nothing slipped. (The bark sound itself is yours to add: pick one and set its id.)
+
+Parking Lot: stamina bar over the dog's head instead of the screen; dust puffs while sprinting; a panting sound when tired.
+
+Next batch: Batch 2 - Grab and dangle. Decide first: can any dog grab any creature, or do Heavy ones need a teammate to help? (Recommended: any dog can grab anything in the MVP, and Heavy just slows you down.)
+
 ## Batch 0 - Setup (2026-12-08)
 
 BATCH REPORT - Batch 0: Setup

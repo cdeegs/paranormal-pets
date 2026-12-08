@@ -31,12 +31,20 @@ return function(): string
 	check(s.sprinting and math.abs(s.value - 80) < 0.01, "1 s of sprint drains 20")
 
 	run(s, true, true, 10)
-	check(not s.sprinting and s.value == 0, "runs out after 5 s and stops sprinting")
+	check(not s.sprinting and s.exhausted, "runs out after 5 s and stops sprinting")
+	check(s.value > 0 and not s.sprinting, "holding sprint at empty only regenerates, it doesn't restart the sprint")
 
-	run(s, true, true, 0.5)
-	check(s.value == 0, "no regen during the regen delay")
-	run(s, false, true, 0.5)
-	check(s.value > 0, "regen starts after the delay")
+	local tired = Stamina.new(CFG)
+	run(tired, true, true, 5)
+	check(tired.value == 0, "exactly empty after 5 s")
+	run(tired, true, true, 0.5)
+	check(tired.value == 0, "no regen during the regen delay")
+
+	run(s, false, true, 0.05)
+	check(not s.exhausted, "letting go clears the out-of-breath lock")
+	run(s, false, true, 20)
+	run(s, true, true, 0.1)
+	check(s.sprinting, "after letting go and regenerating, sprint starts again")
 
 	local low = Stamina.new(CFG)
 	low.value = 10

@@ -6,6 +6,7 @@ export type WeightClass = "Light" | "Medium" | "Heavy"
 export type WeightInfo = { SpeedMultiplier: number, JumpMultiplier: number, TossMultiplier: number }
 
 export type CarryConfig = {
+	MouthAttribute: string,
 	GrabRange: number,
 	GrabCooldown: number,
 	MaxCarrySpeedCheck: number,
@@ -16,6 +17,7 @@ export type CarryConfig = {
 }
 
 local Carry: CarryConfig = {
+	MouthAttribute = "CarryingItem", -- Player attribute CarryService sets to the item's id while the mouth is full (nil = empty)
 	GrabRange = 6, -- studs from the Jaw's MouthAttachment to the item; the server rejects anything further
 	GrabCooldown = 0.35, -- seconds between grab or drop requests
 	MaxCarrySpeedCheck = 40, -- studs/s: a player moving faster than this can't grab (speed-hack guard)

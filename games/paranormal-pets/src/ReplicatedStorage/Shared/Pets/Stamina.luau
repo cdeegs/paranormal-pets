@@ -15,13 +15,14 @@ export type State = {
 	value: number, -- 0..Max
 	sprinting: boolean,
 	regenWait: number, -- seconds left before stamina starts coming back
+	exhausted: boolean, -- ran out: you must let go of sprint before you can start again (no stutter-sprinting)
 }
 
 local Stamina = {}
 
 -- Makes a full, not-sprinting state.
 function Stamina.new(cfg: Config): State
-	return { value = cfg.Max, sprinting = false, regenWait = 0 }
+	return { value = cfg.Max, sprinting = false, regenWait = 0, exhausted = false }
 end
 
 -- Moves the state forward by dt seconds. wantsSprint = the sprint input is on; moving = the dog is walking.
@@ -29,8 +30,13 @@ end
 function Stamina.step(state: State, cfg: Config, wantsSprint: boolean, moving: boolean, dt: number): State
 	dt = math.clamp(dt, 0, 1) -- a long frame hitch never drains or fills more than 1 second's worth
 
+	-- Letting go of sprint clears the out-of-breath lock.
+	if not wantsSprint then
+		state.exhausted = false
+	end
+
 	-- Start sprinting only with enough stamina, so the bar can't flicker on and off at empty.
-	if not state.sprinting and wantsSprint and moving and state.value >= cfg.MinToStart then
+	if not state.sprinting and wantsSprint and moving and not state.exhausted and state.value >= cfg.MinToStart then
 		state.sprinting = true
 	end
 
@@ -44,6 +50,7 @@ function Stamina.step(state: State, cfg: Config, wantsSprint: boolean, moving: b
 		state.value = math.max(0, state.value - cfg.DrainPerSecond * dt)
 		if state.value <= 0 then
 			state.sprinting = false
+			state.exhausted = true
 			state.regenWait = cfg.RegenDelay
 		end
 	elseif state.regenWait > 0 then
