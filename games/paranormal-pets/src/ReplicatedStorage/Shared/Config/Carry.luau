@@ -28,6 +28,7 @@ export type CarryConfig = {
 		CatchRadius: number,
 		FlightSeconds: number,
 		ThrowerGrace: number,
+		WalkLead: number,
 		LandedSpeed: number,
 		PreviewDots: number,
 		PreviewStep: number,
@@ -72,6 +73,7 @@ local Carry: CarryConfig = {
 		UpAngle = 50, -- degrees above the dog's look direction: a high lob, like a grenade
 		CatchRadius = 4, -- studs: a thrown item is caught when it passes this close to an EMPTY mouth (mouth only, no walking into it)
 		FlightSeconds = 3, -- longest an item counts as "in flight" (still catchable); then it's just a loose item
+		WalkLead = 0.15, -- seconds of the dog's forward walking speed the throw starts ahead by (the server sees a walking dog slightly behind its screen)
 		ThrowerGrace = 0.4, -- seconds before the thrower can catch their own toss
 		PreviewDots = 24, -- dots in the aim arc shown while charging (your screen only)
 		PreviewStep = 0.05, -- seconds of flight between dots
