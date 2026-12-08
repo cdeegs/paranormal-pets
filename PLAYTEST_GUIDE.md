@@ -53,9 +53,14 @@ The phone buttons only appear on touch devices (use Studio's phone emulator).
 **Try:** (1) Let the Lamplighter catch you: a white puff, you turn see-through and float, and whatever you carried drops. (2) As a ghost, click (or tap, or R2) on the floor: a blue marker appears for 5 seconds. Pings repeat at most every 2 seconds. (3) As a ghost, try E (grab) and F (bark): nothing happens, and the Lamplighter ignores you. (4) Two players: one caught, one free: the free one sees the ping markers and the ghost floating. (5) Get everyone caught: the results screen says "Everyone was caught!" at once. (6) Wait out a run (set `DawnSeconds = 30` to speed it up): "Dawn! You made it!" with the pool and "Your share" (pool split evenly). (7) After "Next run in 0" everyone is back in the yard as a normal dog.
 **Builders:** `45_run_hud` (Results panel), `70_effects` (ping marker), then save.
 
+## Batch 7: Forms and saving
+**Built:** banking a creature unlocks its Form for the whole squad. Press B (or the Book button) for the Collection Book: unlock status, how many you banked, and Equip. Your unlocked Forms, your equipped Form, your coins and your Book counts are saved.
+**Try:** (1) Press Play, start a run, bank a Sheet Pup: a big "New Form! Sheet Pup" pop-up. (2) Press B: Sheet Pup says Unlocked and Banked 1, the others say Locked. (3) Press Equip: your dog turns gray (rarity colors: Sheet Pup gray, Moth Bunny blue, Pumpkin Hound purple). Equip again to take it off. (4) Let the run end (set `DawnSeconds = 30`): the Book's Coins go up by your share. (5) Leave the game and rejoin in the published game: your Forms, equipped color and coins are still there. (6) Two players: the other player gets the same New Form! pop-up when you bank, and sees your color.
+**Saving needs:** the published game, or Studio with Game Settings > Security > Enable Studio Access to API Services turned on. Otherwise Studio uses a throwaway store.
+**Builders:** `55_forms_ui` (the Book), then save.
+
 ## Coming next (from the build prompt)
 - **Feel Gate** (no code): you and 3 or more friends playtest carrying and tossing on phones. If most don't say it's fun, we redo Batches 2 and 3 before anything else.
-- **Batch 7 Forms and saving:** banked creatures unlock as skins; equip screen and Collection Book; saving.
 - **Batch 8 GL1TCH event, Batch 9 art and sound, Batch 10 polish and exploit tests.**
 
 For every batch I will post a short "what to test" message like the ones above, and add it here.

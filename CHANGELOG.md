@@ -1,5 +1,33 @@
 # Changelog
 
+## Batch 7 - Forms and saving (2026-12-08)
+
+BATCH REPORT - Batch 7: Forms and saving
+
+Built:
+- Forms. Banking a creature unlocks its Form for EVERYONE in the run (my recommendation, from the build prompt). The big "New Form! <name>" pop-up shows for 3 seconds. Relics have no Form.
+- Equip. Press B (or the Book button, top-left) to open the Collection Book: a card per creature (Sheet Pup, Moth Bunny, Pumpkin Hound, GL1TCH Kitten) showing Locked or Unlocked with how many you banked, and an Equip / Unequip button. The server checks you really unlocked it.
+- The look (placeholder until Forma art, Batch 9): wearing a Form tints your dog's Body and Tail the creature's rarity color (gray, blue, purple, black). Everyone sees it, and it comes back after every respawn.
+- Saving. Your unlocked Forms, the one you wear, your Collection Book counts and runs finished are saved in your profile (`PlayerData.Pets`). Your coins are saved too: at the end of each run your even share is paid through the game's only money path (EconomyService, reason RunShare) and counted. The Book shows your coin total. Leave and rejoin and it's all still there.
+- Tests: Forms rules (22 checks).
+
+Files: `Shared/Pets/FormRules` (+ spec), `Services/Pets/FormService`, `ExpeditionService` (calls FormService on bank and at the end of a run), `Controllers/Pets/FormsController`, `ResultsController` ("(saved)"), builder `55_forms_ui`. Kit files extended: `Shared/Types` (PetsData), `Shared/Config/Data` (template and replicated key "Pets"), `Shared/Config/Economy` (RunShare reason). The save version stays 1: old saves just get the new empty fields.
+
+How to test: see PLAYTEST_GUIDE.md, "Batch 7". The save only works in a published game or Studio with API access for Studio (Game Settings > Security > Enable Studio Access to API Services) and the place published: in an unsaved/offline Studio it uses a mock store that forgets everything.
+
+Known issues:
+- Not run in Studio by Claude (Charlie tests). Checked outside Studio: strict types (only the 2 old kit warnings), 38 specs, all 20 builders twice.
+- Only creatures are saved as Forms and counts; coins are the only thing you can spend later (no shop yet).
+- The Book counts creatures banked while you were in the run, not ones you banked before joining.
+- GL1TCH Kitten never spawns in a normal run (Batch 8), so its Form stays locked for now.
+- Equipping tints the placeholder dog only; real skins come with Forma art.
+
+Not done: nothing slipped.
+
+Parking Lot: a Form preview in the card; a shop to spend coins; a "first time" fanfare; Collection Book completion reward.
+
+Next batch: Batch 8 - GL1TCH event and settings. Decide first: should the Reduce Flashing setting be in the Book screen or a separate Settings button? (Recommended: a small Settings button next to Book.)
+
 ## Batch 6 - Ghost and results (2026-12-08)
 
 BATCH REPORT - Batch 6: Ghost and results

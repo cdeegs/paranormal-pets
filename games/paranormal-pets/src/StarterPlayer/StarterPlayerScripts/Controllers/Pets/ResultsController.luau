@@ -56,7 +56,7 @@ local function show(results: Results)
 	end
 	f.Title.Text = if results.reason == "AllCaught" then "Everyone was caught!" elseif results.total > 0 then "Dawn! You made it!" else "Dawn came..."
 	f.Pool.Text = `Squad pool: {results.total} coins`
-	f.Share.Text = `Your share: {results.share} coins`
+	f.Share.Text = `Your share: {results.share} coins (saved)`
 	f.Banked.Text = summary(results.banked)
 	f.Visible = true
 end
