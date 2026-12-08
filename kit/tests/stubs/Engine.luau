@@ -242,6 +242,9 @@ Engine.NumberSequence = { new = function(a: Any, b: Any?): Any
 	end
 	return { Keypoints = { { Time = 0, Value = a }, { Time = 1, Value = b or a } }, __type = "NumberSequence" }
 end }
+Engine.NumberRange = { new = function(min: number, max: number?): Any
+	return { Min = min, Max = max or min, __type = "NumberRange" }
+end }
 Engine.NumberSequenceKeypoint = { new = function(time: number, value: number): Any
 	return { Time = time, Value = value, __type = "NumberSequenceKeypoint" }
 end }

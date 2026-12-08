@@ -12,7 +12,7 @@ export type ExpeditionConfig = {
 	MinPlayersToStart: number,
 	CreatureSpawnsPerRun: number,
 	RelicSpawnsPerRun: number,
-	Ghost: { FloatSpeed: number, PingCooldown: number, PingLifetime: number },
+	Ghost: { FloatSpeed: number, FloatHeight: number, Transparency: number, PingCooldown: number, PingLifetime: number },
 	Glitch: { PortalSeconds: number },
 }
 
@@ -35,6 +35,8 @@ local Expedition: ExpeditionConfig = {
 
 	Ghost = {
 		FloatSpeed = 20,
+		FloatHeight = 3, -- studs a ghost hovers above the floor
+		Transparency = 0.55, -- how see-through a ghost is
 		PingCooldown = 2,
 		PingLifetime = 5, -- seconds a ping marker stays for the squad
 	},

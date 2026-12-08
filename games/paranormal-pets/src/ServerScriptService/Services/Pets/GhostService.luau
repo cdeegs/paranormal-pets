@@ -1,12 +1,109 @@
 --!strict
--- GhostService: caught players become ghosts who float and ping. No revive in the MVP.
--- Empty shell from Batch 0 (Setup). The real code arrives in Batch 6. Booted by Main.server (ORDER).
+-- GhostService: caught players become ghosts who float and ping (Batch 6). No revive in the MVP: a ghost stays a ghost until the run ends.
+--   * A ghost is a Player attribute (Ghost = true). It floats FloatHeight studs up, is see-through, moves at FloatSpeed, drops
+--     what it carried, and can't grab, bark or be seen by the Lamplighter. CarryService, DogService and LamplighterService check isGhost.
+--   * Ghosts ping: RequestPing(position) shows a marker for the whole squad for PingLifetime seconds (a cooldown applies). Ghosts only.
+--   * ExpeditionService ends the run when every player is a ghost, and calls reviveAll() when the next run is about to start.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local DogConfig = require(ReplicatedStorage.Shared.Config.Dog)
+local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
+local Net = require(ReplicatedStorage.Shared.Net.Net)
+local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local CarryService = require(script.Parent.CarryService)
+
 local GhostService = {}
 
--- Init: runs once when the server starts, before any Start. Must not yield.
-function GhostService:Init() end
+local lastPing: { [Player]: number } = {}
 
--- Start: runs after every service has run Init. May yield.
+-- True if this player is a ghost right now.
+function GhostService.isGhost(player: Player): boolean
+	return player:GetAttribute("Ghost") == true
+end
+
+-- Gives the character the ghost look and float. Safe to call again (a respawned ghost gets it back).
+local function applyLook(player: Player)
+	local character = player.Character
+	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
+	if character == nil or humanoid == nil then
+		return
+	end
+	humanoid.HipHeight = DogConfig.HipHeight + Expedition.Ghost.FloatHeight
+	humanoid.WalkSpeed = Expedition.Ghost.FloatSpeed
+	for _, d in character:GetDescendants() do
+		if d:IsA("BasePart") and (d :: BasePart).Transparency < 1 then
+			(d :: BasePart).Transparency = Expedition.Ghost.Transparency
+		end
+	end
+end
+
+-- Turns a player into a ghost: they let go of what they carry, and everyone sees the poof. Does nothing if they already are one.
+function GhostService.makeGhost(player: Player)
+	if GhostService.isGhost(player) then
+		return
+	end
+	CarryService.dropFor(player)
+	player:SetAttribute("Ghost", true)
+	Net.Server.fireAll("BecameGhost", player.UserId)
+	applyLook(player)
+end
+
+-- True if there is at least one player and every one of them is a ghost.
+function GhostService.everyoneIsGhost(): boolean
+	local all = Players:GetPlayers()
+	if #all == 0 then
+		return false
+	end
+	for _, player in all do
+		if not GhostService.isGhost(player) then
+			return false
+		end
+	end
+	return true
+end
+
+-- Brings everyone back as a normal dog: clears the ghost flag and respawns them (in the yard).
+function GhostService.reviveAll()
+	for _, player in Players:GetPlayers() do
+		if GhostService.isGhost(player) then
+			player:SetAttribute("Ghost", nil)
+			local p: any = player
+			p:LoadCharacter()
+		end
+	end
+end
+
+-- Init: ping requests and ghost respawns. Must not yield.
+function GhostService:Init()
+	Net.Server.on("RequestPing", Remotes.RequestPing, function(player: Player, position: Vector3)
+		if not GhostService.isGhost(player) then
+			return
+		end
+		local now = os.clock()
+		if now - (lastPing[player] or -math.huge) < Expedition.Ghost.PingCooldown then
+			return
+		end
+		lastPing[player] = now
+		Net.Server.fireAll("PingPlaced", position, player.UserId)
+	end)
+	local function track(player: Player)
+		player.CharacterAdded:Connect(function()
+			if GhostService.isGhost(player) then
+				task.defer(applyLook, player) -- after DogService has set the dog up
+			end
+		end)
+	end
+	Players.PlayerAdded:Connect(track)
+	for _, player in Players:GetPlayers() do
+		track(player)
+	end
+	Players.PlayerRemoving:Connect(function(player: Player)
+		lastPing[player] = nil
+	end)
+end
+
+-- Start: nothing to start.
 function GhostService:Start() end
 
 return GhostService

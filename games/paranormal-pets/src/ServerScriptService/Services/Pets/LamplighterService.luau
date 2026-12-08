@@ -4,8 +4,7 @@
 --   * Hearing: NoiseService tells him about barks and loud creatures; if one reaches him he goes to check (Investigate).
 --   * Vision: a cone (Config/Lamplighter.Vision) with a clear raycast to the dog. Seeing a dog starts a Chase.
 --   * Chase: pathfinds to the dog (repath every RepathEvery). If he loses sight for LoseSightAfter seconds he Searches the last spot.
---   * Catch: within CatchDistance (and the cooldown is over) the dog drops what it carries, poofs, and is sent back to the yard.
---     (Batch 6 turns a caught dog into a ghost; until then it just goes home so the run can go on.)
+--   * Catch: within CatchDistance (and the cooldown is over) the dog drops what it carries, poofs, and becomes a ghost (Batch 6).
 -- The decisions are pure and tested in Pets/LamplighterRules. ExpeditionService calls spawn() and despawn() around each run.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,9 +15,8 @@ local PathfindingService = (game :: any):GetService("PathfindingService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Lamplighter)
 local Rules = require(ReplicatedStorage.Shared.Pets.LamplighterRules)
-local Net = require(ReplicatedStorage.Shared.Net.Net)
 local NoiseService = require(script.Parent.NoiseService)
-local CarryService = require(script.Parent.CarryService)
+local GhostService = require(script.Parent.GhostService)
 
 local LamplighterService = {}
 
@@ -49,7 +47,7 @@ end
 local function dogRoot(player: Player): BasePart?
 	local character = player.Character
 	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
-	if character and humanoid and humanoid.Health > 0 then
+	if character and humanoid and humanoid.Health > 0 and not GhostService.isGhost(player) then
 		return character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	end
 	return nil
@@ -184,18 +182,10 @@ local function setState(new: Rules.State)
 	end
 end
 
--- Catches a dog: it drops what it carries, poofs, and is sent back to the yard. (Batch 6 makes it a ghost.)
+-- Catches a dog: it becomes a ghost (GhostService drops what it carries and plays the poof, no gore).
 local function catchDog(player: Player)
 	lastCatch = os.clock()
-	CarryService.dropFor(player)
-	Net.Server.fireAll("BecameGhost", player.UserId)
-	local character = player.Character
-	local map = Workspace:FindFirstChild("Map")
-	local yard = if map then map:FindFirstChild("Yard") else nil
-	local home = if yard then yard:FindFirstChild("YardSpawn") else nil
-	if character and home and home:IsA("BasePart") then
-		(character :: any):PivotTo(CFrame.new((home :: BasePart).Position + Vector3.new(0, 4, 0)))
-	end
+	GhostService.makeGhost(player)
 	target = nil
 end
 

@@ -17,6 +17,7 @@ local Net = require(ReplicatedStorage.Shared.Net.Net)
 local CarryService = require(script.Parent.CarryService)
 local CreatureService = require(script.Parent.CreatureService)
 local LamplighterService = require(script.Parent.LamplighterService)
+local GhostService = require(script.Parent.GhostService)
 local SquadPoolService = require(script.Parent.SquadPoolService)
 
 local ExpeditionService = {}
@@ -127,7 +128,7 @@ local function startRun()
 end
 
 -- Ends a run: everyone lets go, items are cleared, and the squad's payout is announced (the results screen is Batch 6).
-local function endRun()
+local function endRun(reason: string)
 	CarryService.dropEveryone()
 	LamplighterService.despawn()
 	local total = SquadPoolService.total()
@@ -135,7 +136,7 @@ local function endRun()
 	local banked = SquadPoolService.bankedList()
 	CreatureService.clearRun()
 	setState("Results", Expedition.ResultsSeconds)
-	Net.Server.fireAll("ResultsShown", { total = total, share = share, banked = banked })
+	Net.Server.fireAll("ResultsShown", { total = total, share = share, banked = banked, reason = reason })
 end
 
 -- Advances the run clock once a frame: the lobby waits for players, the others wait for their timer.
@@ -154,10 +155,13 @@ local function onFrame()
 		end
 	elseif state == "Running" then
 		if count == 0 or now >= endsAt then
-			endRun()
+			endRun("Dawn")
+		elseif GhostService.everyoneIsGhost() then
+			endRun("AllCaught")
 		end
 	elseif state == "Results" then
 		if now >= endsAt then
+			GhostService.reviveAll()
 			setState("Lobby", 0)
 		end
 	end

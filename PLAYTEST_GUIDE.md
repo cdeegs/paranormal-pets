@@ -48,9 +48,13 @@ The phone buttons only appear on touch devices (use Studio's phone emulator).
 **Tune:** `Config/Lamplighter` (speeds, vision range and angle, SearchTime, CatchDistance).
 **Builders:** `90_lamplighter` (his model), `80_house` (patrol markers), `45_run_hud` (warning label), then save.
 
+## Batch 6: Ghost and results
+**Built:** being caught turns you into a see-through floating ghost who can ping. The run ends at dawn or when every player is a ghost, and a results screen shows the pool and your share before the next run.
+**Try:** (1) Let the Lamplighter catch you: a white puff, you turn see-through and float, and whatever you carried drops. (2) As a ghost, click (or tap, or R2) on the floor: a blue marker appears for 5 seconds. Pings repeat at most every 2 seconds. (3) As a ghost, try E (grab) and F (bark): nothing happens, and the Lamplighter ignores you. (4) Two players: one caught, one free: the free one sees the ping markers and the ghost floating. (5) Get everyone caught: the results screen says "Everyone was caught!" at once. (6) Wait out a run (set `DawnSeconds = 30` to speed it up): "Dawn! You made it!" with the pool and "Your share" (pool split evenly). (7) After "Next run in 0" everyone is back in the yard as a normal dog.
+**Builders:** `45_run_hud` (Results panel), `70_effects` (ping marker), then save.
+
 ## Coming next (from the build prompt)
 - **Feel Gate** (no code): you and 3 or more friends playtest carrying and tossing on phones. If most don't say it's fun, we redo Batches 2 and 3 before anything else.
-- **Batch 6 Ghost and results:** caught players become ghosts who float and ping; results screen with an even coin split.
 - **Batch 7 Forms and saving:** banked creatures unlock as skins; equip screen and Collection Book; saving.
 - **Batch 8 GL1TCH event, Batch 9 art and sound, Batch 10 polish and exploit tests.**
 

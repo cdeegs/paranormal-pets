@@ -58,8 +58,8 @@ end
 local function aliveHumanoid(player: Player): Humanoid?
 	local character = player.Character
 	local humanoid = (if character then character:FindFirstChildOfClass("Humanoid") else nil) :: Humanoid?
-	if humanoid and humanoid.Health > 0 then
-		return humanoid
+	if humanoid and humanoid.Health > 0 and player:GetAttribute("Ghost") ~= true then
+		return humanoid -- a ghost counts as not alive here: it can't grab, catch or toss
 	end
 	return nil
 end
