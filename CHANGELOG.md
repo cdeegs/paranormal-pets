@@ -309,3 +309,25 @@ Not done:
 Parking Lot: (empty)
 
 Next batch: Batch 1 - Dog controller. Decide first: does sprint stamina live on the server only, or does the client predict it and the server correct it? (Recommended: client predicts for smooth phones, server checks.)
+
+BATCH REPORT - Batch 10: Polish and exploit tests
+
+Built:
+- MoveGuardService: the server samples each dog's ground position 4 times a second. Moving faster than a full sprint (plus lag slack) twice in a row snaps the dog back to its last good spot; 8 snaps (forgiven slowly while clean) removes the player. Ghosts use their own float speed. A respawn starts a fresh trail.
+- It also caps JumpPower, and a carried item that ends up far from the dog's mouth is dropped. Together with the movement check, you can't teleport yourself or an item to the van.
+- Config/AntiCheat holds every number. Pets/MoveRules is the plain math; MoveRules.spec and Exploit.spec test it (speed, teleports, strikes, remote limits).
+- Remote spam: every player request already had a rate limit and argument checks from Batch 0; Exploit.spec now fails if any request loses them.
+- Numbers: weights and slowdowns stay as the placeholders (Charlie: they are good). Sounds are skipped for now (Charlie).
+
+How to test (in Studio): see PLAYTEST_GUIDE.md, Batch 10.
+
+Known issues:
+- Not run inside Studio. The spec math and strict type checks pass outside it (41 specs, 238,603 checks; only the 2 old PassService warnings).
+- SpeedSlack is 1.6 and the snap needs 2 bad samples; if a laggy phone gets snapped back in Studio tests, raise Config/AntiCheat.SpeedSlack.
+
+Not done: sounds, the Feel Gate, and the "half of testers name toss or GL1TCH" check (needs real testers).
+
+Parking Lot: sounds (ForgeGUI), Feel Gate with friends.
+
+Next batch: MVP is complete after your playtest. Phase 2 starts at Batch 11 (Jaw and Speed upgrade kiosk).
+
