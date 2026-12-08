@@ -87,6 +87,18 @@ function CarryRules.tossSpeed(charge: number, weight: string?): number
 	return (t.MinSpeed + (t.MaxSpeed - t.MinSpeed) * math.clamp(charge, 0, 1)) * mult
 end
 
+-- Split a toss into (flat speed along the dog's look, upward speed). Server and aim preview both use this, so the arc you see is the arc you get.
+function CarryRules.tossComponents(charge: number, weight: string?): (number, number)
+	local speed = CarryRules.tossSpeed(charge, weight)
+	local up = math.rad(Carry.Toss.UpAngle)
+	return speed * math.cos(up), speed * math.sin(up)
+end
+
+-- Height gained/horizontal travel after t seconds of a ballistic flight (gravity g, studs/s^2).
+function CarryRules.arcPoint(flat: number, upSpeed: number, g: number, t: number): (number, number)
+	return flat * t, upSpeed * t - 0.5 * g * t * t
+end
+
 -- True if a charge is big enough to throw. A smaller tap just drops the item.
 function CarryRules.isThrow(charge: number): boolean
 	return charge >= Carry.Toss.MinCharge

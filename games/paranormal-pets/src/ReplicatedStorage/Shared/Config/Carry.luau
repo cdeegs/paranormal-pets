@@ -28,6 +28,8 @@ export type CarryConfig = {
 		FlightSeconds: number,
 		ThrowerGrace: number,
 		LandedSpeed: number,
+		PreviewDots: number,
+		PreviewStep: number,
 	},
 	Panic: { RunBackSpeed: number, RunBackDelay: number, StopDistance: number },
 	Noise: { Interval: number },
@@ -63,12 +65,14 @@ local Carry: CarryConfig = {
 	Toss = {
 		MinCharge = 0.15, -- a tap below this just drops the item
 		ChargeTime = 1.0, -- seconds to reach full power
-		MinSpeed = 18, -- studs/s at the smallest charge
-		MaxSpeed = 55, -- studs/s at full charge (times the weight's TossMultiplier)
-		UpAngle = 25, -- degrees above the dog's look direction
+		MinSpeed = 25, -- studs/s at the smallest charge
+		MaxSpeed = 90, -- studs/s at full charge (times the weight's TossMultiplier)
+		UpAngle = 50, -- degrees above the dog's look direction: a high lob, like a grenade
 		CatchRadius = 4, -- studs: a thrown item is caught when it passes this close to an EMPTY mouth (mouth only, no walking into it)
 		FlightSeconds = 3, -- longest an item counts as "in flight" (still catchable); then it's just a loose item
 		ThrowerGrace = 0.4, -- seconds before the thrower can catch their own toss
+		PreviewDots = 24, -- dots in the aim arc shown while charging (your screen only)
+		PreviewStep = 0.05, -- seconds of flight between dots
 		LandedSpeed = 2, -- studs/s: slower than this after a moment in the air = landed
 	},
 

@@ -5,6 +5,7 @@
 BATCH REPORT - Batch 3: Toss, catch and panic
 
 Built:
+- Lob with aim arc (Charlie's feedback). The throw now goes up at 50 degrees, speed 25 to 90 studs/s (a full Light toss lands about 40 studs away), and while you hold Q a dotted yellow arc shows where it will land, like a grenade. It stops at the first wall or floor it hits. The charge bar is the power meter. Server and preview use the same rules (`CarryRules.tossComponents`, `arcPoint`). Tune `Config/Carry.Toss` (UpAngle, MinSpeed, MaxSpeed, PreviewDots).
 - Charged toss. Hold Q (R2 on a gamepad, the Toss button on phones), let go to throw. A charge bar fills over 1 second. A quick tap just drops the item. The server turns the charge into a speed (18 to 55 studs/s, times the weight: Light 100%, Medium 80%, Heavy 60%) and throws forward and 25 degrees up. The client only sends the charge, clamped to 0 to 1.
 - Mouth-only catching (your decision). A thrown item stays "in flight" until it lands (or 3 seconds). An empty mouth that it passes within 4 studs of catches it automatically, and the item hangs there like a normal grab. Walking into it does nothing. You can catch your own toss after 0.4 s. The server runs the flight so nobody can steer it.
 - Panic. A creature that is loose (not in a mouth, not flying) for 1.5 s runs back in a straight line to its home spot (where it first sat) and stops 3 studs away. Relics stay where they land.

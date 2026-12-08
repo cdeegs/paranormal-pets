@@ -228,12 +228,11 @@ local function onToss(player: Player, charge: number)
 		return
 	end
 	local item = h.item
-	local speed = CarryRules.tossSpeed(charge, player:GetAttribute(CarryConfig.WeightAttribute) :: string?)
+	local flatSpeed, upSpeed = CarryRules.tossComponents(charge, player:GetAttribute(CarryConfig.WeightAttribute) :: string?)
 	drop(player) -- lets go of the item (restores its physics); we then fling it
-	local up = math.rad(CarryConfig.Toss.UpAngle)
 	local look = dogRoot.CFrame.LookVector
 	local flat = Vector3.new(look.X, 0, look.Z)
-	local dir = (if flat.Magnitude > 0.01 then flat.Unit else look) * math.cos(up) + Vector3.new(0, math.sin(up), 0)
+	local dir = if flat.Magnitude > 0.01 then flat.Unit else look
 	-- In the air it passes through dogs (it can only be CAUGHT by a mouth) but still hits the world.
 	for _, d in item:GetDescendants() do
 		if d:IsA("BasePart") then
@@ -241,7 +240,7 @@ local function onToss(player: Player, charge: number)
 			part.CollisionGroup = "PetsCarried"
 		end
 	end
-	root.AssemblyLinearVelocity = dir * speed
+	root.AssemblyLinearVelocity = dir * flatSpeed + Vector3.new(0, upSpeed, 0)
 	root:SetNetworkOwner(nil) -- the server runs the flight, so nobody can steer or cheat it
 	item:SetAttribute("Thrown", true)
 	flights[item] = { item = item, root = root, thrower = player, since = now }

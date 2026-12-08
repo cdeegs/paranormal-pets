@@ -485,7 +485,14 @@ export type ConfigService = Instance & {
 	GetConfigAsync: (self: ConfigService) -> ConfigSnapshot,
 	GetConfigForPlayerAsync: (self: ConfigService, player: Player) -> ConfigSnapshot,
 }
-export type Workspace = Instance & { CurrentCamera: Camera?, GetServerTimeNow: (self: Workspace) -> number }
+export type RaycastResult = { Instance: BasePart, Position: Vector3, Normal: Vector3, Distance: number }
+export type RaycastParams = { FilterType: EnumItem, FilterDescendantsInstances: { Instance } }
+export type Workspace = Instance & {
+	CurrentCamera: Camera?,
+	Gravity: number,
+	GetServerTimeNow: (self: Workspace) -> number,
+	Raycast: (self: Workspace, origin: Vector3, direction: Vector3, params: RaycastParams?) -> RaycastResult?,
+}
 
 -- game:GetService("X") is rewritten to _RBX.services.X by kit/tools/check.py (a plain record type checks much
 -- faster than a 21-way overload). Add a service here when kit code starts using it.
@@ -649,6 +656,7 @@ return {
 	TweenInfo = TweenInfo_,
 	Font = Font_,
 	PhysicalProperties = PhysicalProperties_,
+	RaycastParams = { new = function(): RaycastParams return { FilterType = nil :: any, FilterDescendantsInstances = {} } end },
 	Random = Random_,
 	DateTime = DateTime_,
 	ColorSequence = ColorSequence_,

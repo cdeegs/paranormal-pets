@@ -50,6 +50,12 @@ return function(): string
 	check(sl > sh, "Light is faster than Heavy")
 
 	-- Batch 3: toss, catch, landing and panic
+	local f, u = CarryRules.tossComponents(1, "Light")
+	check(u > f * 0.9, "a toss is a lob: it goes up at least as fast as it goes forward")
+	local px, py = CarryRules.arcPoint(f, u, 196.2, 0)
+	check(px == 0 and py == 0, "the arc starts at the mouth")
+	local _, peak = CarryRules.arcPoint(f, u, 196.2, u / 196.2)
+	check(peak > 5, "the lob rises well above the thrower")
 	check(CarryRules.tossSpeed(1, "Light") > CarryRules.tossSpeed(0.2, "Light"), "more charge throws faster")
 	check(CarryRules.tossSpeed(1, "Heavy") < CarryRules.tossSpeed(1, "Light"), "heavy items fly slower")
 	check(CarryRules.tossSpeed(5, "Light") == CarryRules.tossSpeed(1, "Light"), "charge is clamped to 1")

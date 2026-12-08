@@ -25,6 +25,7 @@ local glow: Highlight? = nil
 local grabButton: any? = nil
 local lastRequest = -math.huge
 local chargeBar: any? = nil
+local dots: { BasePart } = {} -- the aim arc shown while you charge
 local chargeStart: number? = nil -- os.clock() when you began holding toss; nil when not charging
 
 -- Returns your dog's MouthAttachment, or nil while you have no dog.
@@ -86,6 +87,69 @@ local function grabOrDrop()
 	end
 end
 
+-- Hides the aim arc.
+local function hideArc()
+	for _, d in dots do
+		d.Transparency = 1
+	end
+end
+
+-- Draws the arc your throw will take at the current charge, like a grenade. Uses the same rules as the server; stops where it hits something.
+local function drawArc(charge: number)
+	local character = player.Character
+	local root = if character then character.PrimaryPart else nil
+	local mouthAtt = mouth()
+	if root == nil or mouthAtt == nil then
+		hideArc()
+		return
+	end
+	local flatSpeed, upSpeed = CarryRules.tossComponents(charge, player:GetAttribute(CarryConfig.WeightAttribute) :: string?)
+	local look = root.CFrame.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z)
+	local dir = if flat.Magnitude > 0.01 then flat.Unit else look
+	local origin = mouthAtt.WorldPosition
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { (character :: any) :: Instance }
+	local last = origin
+	local hit = false
+	for i = 1, CarryConfig.Toss.PreviewDots do
+		local dot = dots[i]
+		if dot == nil then
+			local d = Instance.new("Part")
+			d.Name = "ArcDot"
+			d.Shape = Enum.PartType.Ball
+			d.Size = Vector3.new(0.6, 0.6, 0.6)
+			d.Material = Enum.Material.Neon
+			d.Color = Color3.fromRGB(255, 220, 90)
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanQuery = false
+			d.CanTouch = false
+			d.CastShadow = false
+			d.Parent = Workspace
+			dots[i] = d :: BasePart
+			dot = d
+		end
+		local dotPart = dot :: BasePart
+		local t = i * CarryConfig.Toss.PreviewStep
+		local fx, fy = CarryRules.arcPoint(flatSpeed, upSpeed, Workspace.Gravity, t)
+		local point = origin + dir * fx + Vector3.new(0, fy, 0)
+		if not hit then
+			local result = Workspace:Raycast(last, point - last, params)
+			if result then
+				point = result.Position
+				hit = true
+			end
+			last = point
+			dotPart.Position = point
+			dotPart.Transparency = 0.1
+		else
+			dotPart.Transparency = 1
+		end
+	end
+end
+
 -- Starts charging a toss, but only while something is in your mouth.
 local function beginCharge()
 	if carrying() then
@@ -100,6 +164,7 @@ local function endCharge()
 	if chargeBar then
 		chargeBar.Visible = false
 	end
+	hideArc()
 	if started == nil then
 		return
 	end
@@ -116,10 +181,17 @@ local function drawCharge()
 	if not carrying() then
 		chargeStart = nil
 		chargeBar.Visible = false
+		hideArc()
 		return
 	end
+	local charge = math.clamp((os.clock() - started) / CarryConfig.Toss.ChargeTime, 0, 1)
 	chargeBar.Visible = true
-	chargeBar.Fill.Size = UDim2.new(math.clamp((os.clock() - started) / CarryConfig.Toss.ChargeTime, 0, 1), 0, 1, 0)
+	chargeBar.Fill.Size = UDim2.new(charge, 0, 1, 0)
+	if CarryRules.isThrow(charge) then
+		drawArc(charge)
+	else
+		hideArc()
+	end
 end
 
 -- Runs every frame: picks the target, moves the glow onto it, and updates the phone button label.

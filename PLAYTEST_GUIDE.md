@@ -32,6 +32,7 @@ The phone buttons only appear on touch devices (use Studio's phone emulator).
 
 ## Batch 3: Toss, catch and panic
 **Built:** hold Q (R2, or the Toss button), let go to throw what's in your mouth. More charge throws further (a quick tap just drops it), heavier items fly shorter. Another dog with an EMPTY mouth catches it if the item passes within 4 studs of their mouth (mouth only: walking into it does nothing). Creatures you drop or miss run back toward their home spot after 1.5 s. Loud creatures in your mouth make noise, and so does a bark: a yellow ring spreads out from the dog.
+**Lob and arc:** while you hold Q (R2 / Toss) a dotted yellow arc and the power bar show the throw. Hold longer = further. Check the dots end where the item really lands, and that heavy items give a shorter arc.
 **Try (2 players: Test tab, Players: 2):** player A grabs a box and holds Q, then lets go while facing player B 15 to 20 studs away. B stands with an empty mouth where it will land and the box should snap into their mouth. Then B throws it back. Try the Pumpkin Hound (loud and heavy): it makes rings while carried. Drop a creature and watch it walk back to where it started (relics stay put). Solo: throw at a wall, or catch your own toss after the 0.4 s grace.
 **Builders:** `40_dog_hud` (Toss button and charge bar), `60_test_items`, `70_effects` (the noise ring). Run them in edit mode, then save.
 
