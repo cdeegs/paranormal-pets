@@ -36,9 +36,14 @@ The phone buttons only appear on touch devices (use Studio's phone emulator).
 **Try (2 players: Test tab, Players: 2):** player A grabs a box and holds Q, then lets go while facing player B 15 to 20 studs away. B stands with an empty mouth where it will land and the box should snap into their mouth. Then B throws it back. Try the Pumpkin Hound (loud and heavy): it makes rings while carried. Drop a creature and watch it walk back to where it started (relics stay put). Solo: throw at a wall, or catch your own toss after the 0.4 s grace.
 **Builders:** `40_dog_hud` (Toss button and charge bar), `60_test_items`, `70_effects` (the noise ring). Run them in edit mode, then save.
 
+## Batch 4: House and banking
+**Built:** a yard with your spawn and the Van, a one-floor house with 6 rooms, creatures and relics scattered in the rooms each run, a squad coin pool and a Dawn timer at the top of the screen. Carry an item into the green zone by the van to bank it.
+**Try:** (1) Press Play: "Get ready 0:05", then "Dawn in 10:00" and the pool at 0. (2) Walk through the front door of the house. Boxes (creatures and relics) sit in the rooms. (3) Grab one, run back to the van and into the green disc: it vanishes, "+60 Moth Bunny banked" shows and the pool goes up. (4) Try a Pumpkin Hound (heavy, loud, 150 coins). (5) Two players: both see the same pool and timer. (6) Optional: to make the timer short, set `DawnSeconds = 30` in `ReplicatedStorage.Shared.Config.Expedition` and watch the run end: everyone drops what they carry, items clear, "Run over", then a new run.
+**Switch:** `Config/Expedition.Bank.Mode`: "Auto" (carry in) or "Drop" (let go or toss it into the zone and it banks after 0.5 s).
+**Builders:** `45_run_hud` (top bar), `80_house` (yard, van, house, spawn markers), then save. It also switches off other spawn points.
+
 ## Coming next (from the build prompt)
 - **Feel Gate** (no code): you and 3 or more friends playtest carrying and tossing on phones. If most don't say it's fun, we redo Batches 2 and 3 before anything else.
-- **Batch 4 House and banking:** a gray one-floor house with 6 rooms, spawn points for creatures and relics, the van bank zone, the shared squad coin pool, the Dawn timer.
 - **Batch 5 Lamplighter AI:** the monster patrols, hears barks and loud creatures, chases, loses you when you break line of sight.
 - **Batch 6 Ghost and results:** caught players become ghosts who float and ping; results screen with an even coin split.
 - **Batch 7 Forms and saving:** banked creatures unlock as skins; equip screen and Collection Book; saving.

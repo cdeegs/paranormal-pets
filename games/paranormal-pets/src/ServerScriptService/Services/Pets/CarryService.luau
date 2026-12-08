@@ -354,6 +354,32 @@ function CarryService:Start()
 	end)
 end
 
+-- Returns the item in this player's mouth, or nil.
+function CarryService.carriedItem(player: Player): Model?
+	local h = held[player]
+	return if h then h.item else nil
+end
+
+-- Banking: lets go of the item in this player's mouth and removes it from the world. Returns its id, or nil if the mouth was empty.
+function CarryService.consume(player: Player): string?
+	local h = held[player]
+	if h == nil then
+		return nil
+	end
+	local item = h.item
+	local id = item:GetAttribute(CarryConfig.ItemIdAttribute)
+	drop(player)
+	item:Destroy()
+	return if type(id) == "string" then id else nil
+end
+
+-- Everyone lets go (the end of a run, before items are cleared).
+function CarryService.dropEveryone()
+	for player in held do
+		drop(player)
+	end
+end
+
 -- True if this player has something in their mouth (for other services, e.g. banking in Batch 4).
 function CarryService.isCarrying(player: Player): boolean
 	return held[player] ~= nil

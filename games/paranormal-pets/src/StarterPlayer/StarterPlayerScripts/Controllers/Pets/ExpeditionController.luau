@@ -1,13 +1,88 @@
 --!strict
--- ExpeditionController: the Dawn timer, the squad pool counter and the van marker.
--- Empty shell from Batch 0 (Setup). The real code arrives in Batch 4. Booted by Main.client (ORDER).
--- Client code only asks the server (Net.Client.fire) and shows effects. It never decides outcomes.
+-- ExpeditionController: the run info bar at the top of the screen (Batch 4): the state, the Dawn timer and the squad pool,
+-- plus a short "+60 Moth Bunny banked" line. It only reads: the server owns the run (Workspace attributes RunState, RunEndsAt,
+-- SquadPool, and the SquadPoolChanged remote). Screen built by builders/45_run_hud.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
+local Relics = require(ReplicatedStorage.Shared.Config.Relics)
+local Net = require(ReplicatedStorage.Shared.Net.Net)
+
+local BANNER_SECONDS = 3
+
 local ExpeditionController = {}
+
+local stateLabel: any? = nil
+local timerLabel: any? = nil
+local poolLabel: any? = nil
+local banner: any? = nil
+local bannerUntil = 0
+
+-- Returns "m:ss" for a number of seconds.
+local function clock(seconds: number): string
+	local s = math.max(0, math.ceil(seconds))
+	return string.format("%d:%02d", s // 60, s % 60)
+end
+
+-- Returns the display name for a creature or relic id.
+local function nameOf(id: string): string
+	local creature = Creatures.ById[id]
+	if creature then
+		return creature.DisplayName
+	end
+	local relic = Relics.ById[id]
+	return if relic then relic.DisplayName else id
+end
+
+-- Writes the state, timer and pool labels from the server's attributes.
+local function refresh()
+	local state = Workspace:GetAttribute("RunState") or "Lobby"
+	local endsAt = Workspace:GetAttribute("RunEndsAt") or 0
+	local left = endsAt - Workspace:GetServerTimeNow()
+	if stateLabel then
+		stateLabel.Text = if state == "Running"
+			then "Dawn in"
+			elseif state == "Countdown" then "Get ready"
+			elseif state == "Results" then "Run over"
+			else "Waiting for players"
+	end
+	if timerLabel then
+		timerLabel.Text = if (state == "Running" or state == "Countdown" or state == "Results") then clock(left) else ""
+	end
+	if poolLabel then
+		poolLabel.Text = `Squad pool: {Workspace:GetAttribute("SquadPool") or 0}`
+	end
+	if banner and os.clock() > bannerUntil then
+		banner.Visible = false
+	end
+end
 
 -- Init: runs once when the client starts, before any Start. Must not yield.
 function ExpeditionController:Init() end
 
--- Start: runs after every controller has run Init. May yield.
-function ExpeditionController:Start() end
+-- Start: finds the run bar and keeps it up to date. May yield.
+function ExpeditionController:Start()
+	local gui = Players.LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("RunHUD", 15)
+	local bar = if gui then gui:FindFirstChild("Bar") else nil
+	if bar == nil then
+		warn("[ExpeditionController] RunHUD is missing: run builder 45_run_hud")
+		return
+	end
+	stateLabel = bar:FindFirstChild("State")
+	timerLabel = bar:FindFirstChild("Timer")
+	poolLabel = bar:FindFirstChild("Pool")
+	banner = if gui then gui:FindFirstChild("Banner") else nil
+	Net.Client.on("SquadPoolChanged", function(_total: number, delta: number, itemId: string)
+		if banner and delta > 0 then
+			banner.Text = `+{delta} {nameOf(itemId)} banked`
+			banner.Visible = true
+			bannerUntil = os.clock() + BANNER_SECONDS
+		end
+	end)
+	RunService.RenderStepped:Connect(refresh)
+end
 
 return ExpeditionController
