@@ -37,6 +37,21 @@ local function applyLook(player: Player)
 	local id: string = pets.Equipped
 	player:SetAttribute("Form", id)
 	local creature = Creatures.ById[id]
+	-- The Blender dog is MeshParts with a texture, so a Form tints it with a see-through Highlight over the whole dog.
+	local tint: any = character:FindFirstChild("FormTint")
+	if tint == nil then
+		tint = Instance.new("Highlight")
+		tint.Name = "FormTint"
+		tint.OutlineTransparency = 1
+		tint.FillTransparency = 0.5
+		tint.DepthMode = Enum.HighlightDepthMode.Occluded
+		tint.Adornee = character
+		tint.Parent = character
+	end
+	tint.Enabled = creature ~= nil
+	if creature then
+		tint.FillColor = Creatures.RarityColors[creature.Rarity]
+	end
 	for _, name in TINTED do
 		local part: any = character:FindFirstChild(name)
 		if part and part:IsA("BasePart") then

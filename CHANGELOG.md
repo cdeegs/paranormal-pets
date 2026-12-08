@@ -346,3 +346,7 @@ Next: your playtest of the map.
 BATCH REPORT - Creatures stay put when dropped
 
 Dropped creatures no longer walk back to their start spot. `Config/Carry.Panic.RunBackEnabled = false` turns it off; set it to true to bring it back. Relics were never affected. Install: scripts only, no builders.
+
+BATCH REPORT - Form tint on the Blender dog
+
+The Blender dog is textured MeshParts, so a Form now tints it with a see-through Highlight named FormTint over the whole dog (rarity color, 50% fill). The old Body/Tail tint stays for the placeholder dog. Install: scripts only.
