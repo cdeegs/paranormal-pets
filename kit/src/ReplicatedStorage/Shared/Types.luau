@@ -11,6 +11,7 @@ export type Stats = {
 export type Settings = {
 	Music: number, -- 0..1
 	Sfx: number, -- 0..1
+	ReduceFlashing: boolean, -- Paranormal Pets: turns off every flicker, pulse and flash (all-ages rule)
 }
 
 -- SimKit (kit/SimKit.md): collector/simulator progress. Additive (Reconcile fills it), so every kit game carries the

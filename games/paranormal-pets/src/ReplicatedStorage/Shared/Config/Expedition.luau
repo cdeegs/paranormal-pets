@@ -13,7 +13,7 @@ export type ExpeditionConfig = {
 	CreatureSpawnsPerRun: number,
 	RelicSpawnsPerRun: number,
 	Ghost: { FloatSpeed: number, FloatHeight: number, Transparency: number, PingCooldown: number, PingLifetime: number },
-	Glitch: { PortalSeconds: number },
+	Glitch: { PortalSeconds: number, SpawnChance: number, PortalRadius: number, AlertRadius: number, FlickerHz: number },
 }
 
 local Expedition: ExpeditionConfig = {
@@ -43,6 +43,10 @@ local Expedition: ExpeditionConfig = {
 
 	Glitch = {
 		PortalSeconds = 45, -- the escape timer after grabbing the GL1TCH Kitten
+		SpawnChance = 1, -- chance per run that the Kitten appears (1 = every run, for testing; lower it before launch)
+		PortalRadius = 6, -- studs: the Kitten must reach this close to the portal to escape
+		AlertRadius = 80, -- studs: grabbing it makes this much noise, so the Lamplighter comes
+		FlickerHz = 2, -- the glitch screen flicker, flashes per second (must stay under Config/Safety.MaxFlashesPerSecond)
 	},
 }
 

@@ -31,6 +31,7 @@ local spawns = folder(Workspace, "Spawns")
 folder(spawns, "Creature") -- Parts tagged by room, where creatures can appear (Batch 4)
 folder(spawns, "Relic")
 folder(spawns, "Lamplighter") -- patrol points (Batch 5)
+folder(spawns, "Glitch") -- where the GL1TCH Kitten can appear (Batch 8)
 local live = folder(Workspace, "Live")
 folder(live, "Items") -- creatures and relics in this run
 folder(live, "Pings") -- ghost ping markers

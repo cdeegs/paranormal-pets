@@ -59,8 +59,14 @@ The phone buttons only appear on touch devices (use Studio's phone emulator).
 **Saving needs:** the published game, or Studio with Game Settings > Security > Enable Studio Access to API Services turned on. Otherwise Studio uses a throwaway store.
 **Builders:** `55_forms_ui` (the Book), then save.
 
+## Batch 8: GL1TCH event and Reduce Flashing
+**Built:** a black Kitten in the Nursery. Grab it and the front door locks, a glowing portal opens in the Library, you have 45 seconds, and the Lamplighter gets faster. Carry it into the portal to escape with 500 coins and its Form. Run out of time and whoever holds it becomes a ghost. A Settings button has a Reduce Flashing switch.
+**Try:** (1) Press Play, walk to the Nursery (the far right back room) and grab the black box (GL1TCH Kitten). (2) The screen tints purple and flickers, the top shows "GL1TCH! Carry the Kitten into the portal", a glowing disc appears in the Library (left back room), and a red barrier appears at the front door. (3) The Lamplighter comes quickly. Carry the Kitten to the portal disc: "The Kitten escaped! +500 coins", the door opens, and its Form is in the Book. (4) Next run, grab it and wait 45 seconds: "The glitch swallowed the Kitten..." and you become a ghost. (5) Settings button (under Book): turn on Reduce Flashing, then do the event again: the tint stays steady and the portal doesn't pulse. (6) Rejoin: the switch is still on.
+**Tune:** `Config/Expedition.Glitch` (PortalSeconds, SpawnChance, AlertRadius), `Config/Lamplighter.GlitchSpeedMultiplier`.
+**Builders:** `10_pets_layout`, `45_run_hud`, `56_settings_ui`, `60_test_items`, `80_house`, then save.
+
 ## Coming next (from the build prompt)
 - **Feel Gate** (no code): you and 3 or more friends playtest carrying and tossing on phones. If most don't say it's fun, we redo Batches 2 and 3 before anything else.
-- **Batch 8 GL1TCH event, Batch 9 art and sound, Batch 10 polish and exploit tests.**
+- **Batch 9 art and sound, Batch 10 polish and exploit tests.**
 
 For every batch I will post a short "what to test" message like the ones above, and add it here.

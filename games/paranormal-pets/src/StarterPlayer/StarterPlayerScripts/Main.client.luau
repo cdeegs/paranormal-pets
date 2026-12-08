@@ -35,6 +35,8 @@ local ORDER = {
 	"Pets/GhostController",
 	"Pets/ResultsController",
 	"Pets/FormsController",
+	"Pets/GlitchController", -- the GL1TCH event: screen flicker, portal glow, countdown
+	"Pets/SettingsController", -- the Settings panel (Reduce Flashing)
 }
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")

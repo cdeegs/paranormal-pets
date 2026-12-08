@@ -31,6 +31,7 @@ local ORDER = {
 	"Pets/GhostService", -- caught players float and ping
 	"Pets/FormService", -- Forms unlock and equip
 	"Pets/GlitchService", -- the GL1TCH Kitten event
+	"Pets/SettingsService", -- Reduce Flashing
 	"AdminService", -- server-gated commands
 	"LiveGuard", -- boot audit last: sees every other service's state
 }

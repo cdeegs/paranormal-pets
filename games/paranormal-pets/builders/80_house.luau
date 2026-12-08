@@ -6,6 +6,8 @@
 --   * Workspace.Map.House: a one-floor house, 90 x 60 studs, 6 rooms (Parlor, Hall, Kitchen / Library, Bedroom, Nursery) with
 --     door gaps between them and one front door on the yard side. No roof, so the camera can see in.
 --   * Workspace.Spawns.Creature / Relic: small see-through markers where creatures and relics can appear (2 and 3 per room).
+--   * Map.House.Portal (a see-through disc in the Library, hidden until the GL1TCH event) and Map.House.ExitBlocker (an invisible
+--     barrier across the front door that turns solid during the event). Spawns.Glitch: one marker in the Nursery for the Kitten.
 --   * Workspace.Spawns.Lamplighter: one patrol marker in the middle of each room (Patrol_1 .. Patrol_6, he walks them in order).
 -- Layout (studs): yard floor x -50..50, z 70..170; house x -45..45, z 170..230. Ground top is y = 0.2.
 -- Idempotent: it empties Map.Yard, Map.House and the two spawn folders (builder-owned) and rebuilds them.
@@ -132,6 +134,7 @@ wall(house, "RowSplit", true, 200, -45, 45, { -30, 0, 30 })
 local creatureSpawns = fresh("Spawns", "Creature")
 local relicSpawns = fresh("Spawns", "Relic")
 local patrolSpawns = fresh("Spawns", "Lamplighter")
+local glitchSpawns = fresh("Spawns", "Glitch")
 local rooms: { { name: string, x: number, z: number } } = {
 	{ name = "Parlor", x = -30, z = 185 },
 	{ name = "Hall", x = 0, z = 185 },
@@ -167,6 +170,25 @@ for i, room in rooms do
 	m.CanCollide = false
 	m.CanQuery = false
 end
+
+-- GL1TCH event pieces (Batch 8): the Kitten's marker, the portal and the front-door barrier.
+local kittenMarker = part(glitchSpawns, "KittenSpot", Vector3.new(2, 0.2, 2), Vector3.new(30, GROUND + 0.1, 215), Color3.fromRGB(20, 20, 31))
+kittenMarker.Transparency = 0.6
+kittenMarker.CanCollide = false
+kittenMarker.CanQuery = false
+local portal = part(house, "Portal", Vector3.new(0.3, 12, 12), Vector3.new(-30, GROUND + 0.25, 215), Color3.fromRGB(60, 255, 208))
+portal.Shape = Enum.PartType.Cylinder
+portal.CFrame = CFrame.new(-30, GROUND + 0.25, 215) * CFrame.Angles(0, 0, math.pi / 2)
+portal.Transparency = 1
+portal.CanCollide = false
+portal.CanQuery = false
+portal.CanTouch = false
+portal.Material = Enum.Material.Neon
+local blocker = part(house, "ExitBlocker", Vector3.new(DOOR_WIDTH, WALL_HEIGHT, 1.5), Vector3.new(0, GROUND + WALL_HEIGHT / 2, 170), Color3.fromRGB(255, 80, 80))
+blocker.Transparency = 1
+blocker.CanCollide = false
+blocker.CanQuery = false
+blocker.Material = Enum.Material.Neon
 
 -- Everyone spawns in the yard: turn off any other spawn (like the default one at the origin).
 local switchedOff = 0
