@@ -1,5 +1,5 @@
 --!strict
--- ExpeditionController: the run info bar at the top of the screen (Batch 4): the state, the Dawn timer and the squad pool,
+-- ExpeditionController: the run info bar at the top of the screen (Batch 4): the state, the Dawn timer, the squad pool and a warning while the Lamplighter hunts,
 -- plus a short "+60 Moth Bunny banked" line. It only reads: the server owns the run (Workspace attributes RunState, RunEndsAt,
 -- SquadPool, and the SquadPoolChanged remote). Screen built by builders/45_run_hud.
 local Players = game:GetService("Players")
@@ -19,6 +19,7 @@ local stateLabel: any? = nil
 local timerLabel: any? = nil
 local poolLabel: any? = nil
 local banner: any? = nil
+local alert: any? = nil
 local bannerUntil = 0
 
 -- Returns "m:ss" for a number of seconds.
@@ -55,6 +56,15 @@ local function refresh()
 	if poolLabel then
 		poolLabel.Text = `Squad pool: {Workspace:GetAttribute("SquadPool") or 0}`
 	end
+	if alert then
+		local lamp = Workspace:GetAttribute("LamplighterState")
+		local text = if lamp == "Investigate" then "He heard something..."
+			elseif lamp == "Chase" then "RUN! The Lamplighter sees you!"
+			elseif lamp == "Search" then "He's looking for you..."
+			else ""
+		alert.Text = text
+		alert.Visible = text ~= "" and state == "Running"
+	end
 	if banner and os.clock() > bannerUntil then
 		banner.Visible = false
 	end
@@ -75,6 +85,7 @@ function ExpeditionController:Start()
 	timerLabel = bar:FindFirstChild("Timer")
 	poolLabel = bar:FindFirstChild("Pool")
 	banner = if gui then gui:FindFirstChild("Banner") else nil
+	alert = if gui then gui:FindFirstChild("Alert") else nil
 	Net.Client.on("SquadPoolChanged", function(_total: number, delta: number, itemId: string)
 		if banner and delta > 0 then
 			banner.Text = `+{delta} {nameOf(itemId)} banked`

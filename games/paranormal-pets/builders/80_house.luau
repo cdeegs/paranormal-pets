@@ -6,6 +6,7 @@
 --   * Workspace.Map.House: a one-floor house, 90 x 60 studs, 6 rooms (Parlor, Hall, Kitchen / Library, Bedroom, Nursery) with
 --     door gaps between them and one front door on the yard side. No roof, so the camera can see in.
 --   * Workspace.Spawns.Creature / Relic: small see-through markers where creatures and relics can appear (2 and 3 per room).
+--   * Workspace.Spawns.Lamplighter: one patrol marker in the middle of each room (Patrol_1 .. Patrol_6, he walks them in order).
 -- Layout (studs): yard floor x -50..50, z 70..170; house x -45..45, z 170..230. Ground top is y = 0.2.
 -- Idempotent: it empties Map.Yard, Map.House and the two spawn folders (builder-owned) and rebuilds them.
 -- It also switches OFF any other SpawnLocation in Workspace so everyone spawns in the yard. No scripts, no waits.
@@ -130,6 +131,7 @@ wall(house, "RowSplit", true, 200, -45, 45, { -30, 0, 30 })
 -- Spawn markers -------------------------------------------------------------------------------------------------------
 local creatureSpawns = fresh("Spawns", "Creature")
 local relicSpawns = fresh("Spawns", "Relic")
+local patrolSpawns = fresh("Spawns", "Lamplighter")
 local rooms: { { name: string, x: number, z: number } } = {
 	{ name = "Parlor", x = -30, z = 185 },
 	{ name = "Hall", x = 0, z = 185 },
@@ -156,6 +158,14 @@ for _, room in rooms do
 		m.CanCollide = false
 		m.CanQuery = false
 	end
+end
+
+for i, room in rooms do
+	local m = part(patrolSpawns, `Patrol_{i}`, Vector3.new(2, 0.2, 2), Vector3.new(room.x, GROUND + 0.1, room.z), Color3.fromRGB(255, 80, 80))
+	m:SetAttribute("Room", room.name)
+	m.Transparency = 0.6
+	m.CanCollide = false
+	m.CanQuery = false
 end
 
 -- Everyone spawns in the yard: turn off any other spawn (like the default one at the origin).

@@ -1,5 +1,36 @@
 # Changelog
 
+## Batch 5 - Lamplighter AI (2026-12-08)
+
+BATCH REPORT - Batch 5: Lamplighter AI
+
+Built:
+- The Lamplighter: a tall gray-box monster with a glowing lantern. He appears at the start of each run in the house and is removed at dawn.
+- Five states. Patrol: walks the 6 room-center markers in order (speed 8). Investigate: a bark or a loud creature that reaches him sends him to that spot (speed 12). Chase: he sees you and runs after you (speed 19, between a walking dog 16 and a sprinting dog 24). Search: he stands and looks around for 8 seconds, then goes back to Patrol. Catch: described below.
+- Hearing: he hears any noise within its radius (bark 60, Moth Bunny 15, Pumpkin Hound 35, GL1TCH Kitten 50). It uses the noise system from Batch 3.
+- Vision: an 80 degree cone, 45 studs, with a clear line (walls block it). Break line of sight for 2.5 seconds and the chase becomes a Search at your last spot.
+- Pathfinding: he walks around walls and through doors, re-planning every 0.5 s while chasing.
+- Catch (your decision): within 4 studs he catches you. You drop what you carry right there, a poof plays, and you're sent back to the yard so the run can go on. Batch 6 turns this into a ghost. He can't catch again for 3 seconds, then he Searches where he caught you.
+- A warning at the top of the screen: "He heard something...", "RUN! The Lamplighter sees you!", "He's looking for you..." (only while the run is on).
+- Tests: his senses and states (31 checks).
+
+Files: `Shared/Pets/LamplighterRules` (+ spec), `Services/Pets/LamplighterService`, `ExpeditionService` (spawns and removes him), `CarryService` (dropFor), `Controllers/Pets/ExpeditionController` (warning), builders `90_lamplighter` (his model), `80_house` (patrol markers) and `45_run_hud` (warning label). All his numbers are in `Config/Lamplighter`.
+
+How to test: see PLAYTEST_GUIDE.md, "Batch 5".
+
+Known issues:
+- Not run in Studio by Claude (Charlie tests). Checked outside Studio: strict types (only the 2 old kit warnings), 37 specs, all 19 builders twice in the fake Studio. Pathfinding and the vision raycast could only be written, not run.
+- The Lamplighter has no animation, sound or art (Batch 9), and no real "looking around" yet: in Search he just turns slowly on the spot.
+- Dogs that are caught go back to the yard, so there's no way to lose the run until Batch 6 (ghosts, "everyone is a ghost" ends the run).
+- If he gets stuck on something, tune `AgentRadius` in `LamplighterService.walkTo` or the house walls.
+- The test boxes near the world origin can still be banked (as in Batch 4).
+
+Not done: nothing slipped.
+
+Parking Lot: a scary-cute lantern sway; footstep sounds that get louder as he gets close; a short "!" over his head when he notices you.
+
+Next batch: Batch 6 - Ghost and results. Then the Feel Gate. Decide first: when the whole squad is caught, should the run end right away? (Recommended: yes, as in the build prompt.)
+
 ## Batch 4 - House and banking (2026-12-08)
 
 BATCH REPORT - Batch 4: House and banking
