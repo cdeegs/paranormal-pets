@@ -1,5 +1,34 @@
 # Changelog
 
+## Batch 3 - Toss, catch and panic (2026-12-08)
+
+BATCH REPORT - Batch 3: Toss, catch and panic
+
+Built:
+- Charged toss. Hold Q (R2 on a gamepad, the Toss button on phones), let go to throw. A charge bar fills over 1 second. A quick tap just drops the item. The server turns the charge into a speed (18 to 55 studs/s, times the weight: Light 100%, Medium 80%, Heavy 60%) and throws forward and 25 degrees up. The client only sends the charge, clamped to 0 to 1.
+- Mouth-only catching (your decision). A thrown item stays "in flight" until it lands (or 3 seconds). An empty mouth that it passes within 4 studs of catches it automatically, and the item hangs there like a normal grab. Walking into it does nothing. You can catch your own toss after 0.4 s. The server runs the flight so nobody can steer it.
+- Panic. A creature that is loose (not in a mouth, not flying) for 1.5 s runs back in a straight line to its home spot (where it first sat) and stops 3 studs away. Relics stay where they land.
+- Noise. A new NoiseService is the one place that says "something made a noise here, this loud". Barks (60 studs), carried loud creatures (every 1.5 s, radius from Config/Creatures: Moth Bunny 15, Pumpkin Hound 35, GL1TCH Kitten 50) and a loud creature landing all use it. Clients draw a spreading yellow ring. The Lamplighter will listen in Batch 5.
+- More tests: rules for toss, catch, landing and panic (29 checks in CarryRules).
+- PLAYTEST_GUIDE.md: what each batch built and how to test it in Studio.
+
+Files: `Shared/Pets/CarryRules.luau` (+ spec), `Config/Carry.luau`, `Services/Pets/CarryService`, `CreatureService`, `NoiseService` (new), `DogService` (bark noise), `Controllers/Pets/CarryController` (toss input), `NoiseController` (new), the boot ORDERs, builders `40_dog_hud` (Toss button, charge bar, two rows of buttons) and `70_effects` (noise ring), PLAYTEST_GUIDE.md.
+
+How to test: see PLAYTEST_GUIDE.md, "Batch 3". Short version: run builders 40 and 70, save, press Play with 2 players, throw a box across the room and catch it with the other dog's mouth.
+
+Known issues:
+- Not run in Studio by Claude (Charlie tests). Built on the Studio-tested Batch 2 (E / R1 grab, glow, toasts). Outside Studio: strict types (only the 2 old kit warnings), 35 specs, all builders twice in the fake Studio.
+- Panic is a straight line, so a creature stops at a wall. Real routes come with the house and pathfinding (Batches 4 and 5).
+- Items thrown at a wall bounce like loose boxes; tune bounciness later if it feels off.
+- Throw numbers (speed, angle, catch radius) are first guesses: tune `Config/Carry.Toss` in the Feel Gate.
+- Config change: `Toss.CatchWindow` is replaced by `CatchRadius`, `FlightSeconds`, `ThrowerGrace` and `LandedSpeed`.
+
+Not done: nothing slipped. Bark sound id and the item art are still yours/Batch 9.
+
+Parking Lot: a trajectory arc while charging; a catch sound and effect; creatures hopping instead of sliding; a panicking creature squeaking.
+
+Next batch: Batch 4 - House and banking. Then the Feel Gate. Decide first: is the banking zone just the van's back area (walk in and drop), or does the item have to be dropped inside it? (Recommended: carrying an item into the zone banks it automatically.)
+
 ## Batch 2 - Grab & dangle (2026-12-08)
 
 BATCH REPORT - Batch 2: Grab & dangle

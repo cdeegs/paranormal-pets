@@ -30,6 +30,7 @@ local ORDER = {
 	"Pets/DogController",
 	"Pets/CameraController",
 	"Pets/CarryController",
+	"Pets/NoiseController",
 	"Pets/ExpeditionController",
 	"Pets/GhostController",
 	"Pets/ResultsController",

@@ -11,7 +11,13 @@ local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
 
-local SoundsConfig = require(ReplicatedStorage.Shared.Config.Sounds)
+-- The kit's sound list. In a plain fake Studio (the outside-Studio checks) the kit code isn't installed, so this skips.
+local loaded, SoundsConfig: any = pcall(function(): any
+	return require(ReplicatedStorage.Shared.Config.Sounds)
+end)
+if not loaded then
+	return "50_kit_authored: skipped (kit code is not installed in this Studio)"
+end
 
 local created = 0
 

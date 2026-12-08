@@ -16,6 +16,13 @@ export type GrabCheck = {
 	carriedBy: number?, -- the item's CarriedBy attribute (a UserId), nil when nobody holds it
 }
 
+export type CatchCheck = {
+	mouthFull: boolean,
+	distance: number, -- studs from the dog's MouthAttachment to the flying item
+	flightTime: number, -- seconds since it was thrown
+	isThrower: boolean,
+}
+
 local CarryRules = {}
 
 -- Returns the weight class for a creature or relic id, or nil if the id is not a real item.
@@ -70,6 +77,44 @@ end
 -- True for reasons worth showing the player (not the quiet ones like a double tap).
 function CarryRules.shouldShow(reason: string?): boolean
 	return reason ~= nil and reason ~= "too soon" and reason ~= "dead"
+end
+
+-- Returns the throw speed (studs/s) for a charge from 0 to 1 and the carried item's weight class. Heavier = shorter throw.
+function CarryRules.tossSpeed(charge: number, weight: string?): number
+	local t = Carry.Toss
+	local info = if weight then (Carry.Weights :: any)[weight] else nil
+	local mult = if info then info.TossMultiplier else 1
+	return (t.MinSpeed + (t.MaxSpeed - t.MinSpeed) * math.clamp(charge, 0, 1)) * mult
+end
+
+-- True if a charge is big enough to throw. A smaller tap just drops the item.
+function CarryRules.isThrow(charge: number): boolean
+	return charge >= Carry.Toss.MinCharge
+end
+
+-- Mouth-only catch: an item in flight is caught only by an EMPTY mouth that it passes within CatchRadius of.
+-- Walking into it with your body does nothing. The thrower must wait ThrowerGrace seconds before catching their own toss.
+function CarryRules.canCatch(c: CatchCheck): boolean
+	if c.mouthFull or c.flightTime > Carry.Toss.FlightSeconds then
+		return false
+	end
+	if c.isThrower and c.flightTime < Carry.Toss.ThrowerGrace then
+		return false
+	end
+	return c.distance <= Carry.Toss.CatchRadius
+end
+
+-- True when a thrown item has landed: it slowed right down after a moment in the air, or its flight time ran out.
+function CarryRules.hasLanded(speed: number, flightTime: number): boolean
+	if flightTime >= Carry.Toss.FlightSeconds then
+		return true
+	end
+	return flightTime > 0.3 and speed < Carry.Toss.LandedSpeed
+end
+
+-- True when a loose creature should be running back to its room: loose long enough, and not home yet.
+function CarryRules.shouldRunBack(looseSeconds: number, distanceToHome: number): boolean
+	return looseSeconds >= Carry.Panic.RunBackDelay and distanceToHome > Carry.Panic.StopDistance
 end
 
 return CarryRules

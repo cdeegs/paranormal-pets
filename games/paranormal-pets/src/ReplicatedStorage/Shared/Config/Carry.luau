@@ -18,8 +18,19 @@ export type CarryConfig = {
 	MaxCarrySpeedCheck: number,
 	Weights: { Light: WeightInfo, Medium: WeightInfo, Heavy: WeightInfo },
 	Dangle: { RopeLength: number, MaxFrictionTorque: number, TwistLimit: number },
-	Toss: { MinCharge: number, ChargeTime: number, MinSpeed: number, MaxSpeed: number, UpAngle: number, CatchWindow: number },
-	Panic: { RunBackSpeed: number, RunBackDelay: number },
+	Toss: {
+		MinCharge: number,
+		ChargeTime: number,
+		MinSpeed: number,
+		MaxSpeed: number,
+		UpAngle: number,
+		CatchRadius: number,
+		FlightSeconds: number,
+		ThrowerGrace: number,
+		LandedSpeed: number,
+	},
+	Panic: { RunBackSpeed: number, RunBackDelay: number, StopDistance: number },
+	Noise: { Interval: number },
 }
 
 local Carry: CarryConfig = {
@@ -55,13 +66,22 @@ local Carry: CarryConfig = {
 		MinSpeed = 18, -- studs/s at the smallest charge
 		MaxSpeed = 55, -- studs/s at full charge (times the weight's TossMultiplier)
 		UpAngle = 25, -- degrees above the dog's look direction
-		CatchWindow = 0.5, -- seconds a thrown item stays catchable by a teammate's mouth after it leaves
+		CatchRadius = 4, -- studs: a thrown item is caught when it passes this close to an EMPTY mouth (mouth only, no walking into it)
+		FlightSeconds = 3, -- longest an item counts as "in flight" (still catchable); then it's just a loose item
+		ThrowerGrace = 0.4, -- seconds before the thrower can catch their own toss
+		LandedSpeed = 2, -- studs/s: slower than this after a moment in the air = landed
 	},
 
 	-- Dropped creatures run back toward their room (Batch 3).
 	Panic = {
 		RunBackSpeed = 10,
 		RunBackDelay = 1.5, -- seconds on the floor before they start running
+		StopDistance = 3, -- studs from the home spot where they stop and settle
+	},
+
+	-- Loud creatures make noise while you carry them (Config/Creatures.Loudness is the radius).
+	Noise = {
+		Interval = 1.5, -- seconds between noises while a loud creature is in your mouth
 	},
 }
 

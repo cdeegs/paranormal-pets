@@ -8,16 +8,22 @@
 --   * While carrying: Player attributes CarryingItem (the item id) and CarryWeight (its weight class) are set. Dog speed
 --     and jump read them (DogService, DogController); a full mouth can't bark or grab.
 --   * RequestDrop(), death, respawn and leaving all drop the item where it is.
--- Batch 3 adds toss and catch on top of grab and drop.
+--   * Batch 3: RequestToss(charge) throws what you hold (a tiny charge just drops it). The server runs the flight. A thrown
+--     item is "in flight" until it lands (or Toss.FlightSeconds); an EMPTY mouth that it passes within Toss.CatchRadius of
+--     catches it (mouth only; the thrower waits Toss.ThrowerGrace). Loud creatures in your mouth call NoiseService every
+--     Noise.Interval seconds, and a loud creature landing makes a noise too.
 local CollectionService = game:GetService("CollectionService")
 local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local DogConfig = require(ReplicatedStorage.Shared.Config.Dog)
+local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local CarryRules = require(ReplicatedStorage.Shared.Pets.CarryRules)
+local NoiseService = require(script.Parent.NoiseService)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 
@@ -29,25 +35,29 @@ type Held = {
 	socket: BallSocketConstraint,
 	hang: Attachment, -- made on the item; removed on drop
 	saved: { [BasePart]: { group: string, props: PhysicalProperties? } }, -- restored on drop
+	nextNoise: number, -- os.clock() of the next carried-creature noise
 }
+
+type Flight = { item: Model, root: BasePart, thrower: Player, since: number }
 
 local CarryService = {}
 
 local held: { [Player]: Held } = {}
 local lastAction: { [Player]: number } = {} -- os.clock() of the last accepted grab or drop
+local flights: { [Model]: Flight } = {} -- items thrown and still in the air
 
 -- Returns the dog's MouthAttachment, or nil while it has no character or no Jaw.
 local function mouthOf(player: Player): Attachment?
 	local character = player.Character
 	local jaw = if character then character:FindFirstChild("Jaw") else nil
 	local mouth = if jaw then jaw:FindFirstChild("MouthAttachment") else nil
-	return if mouth and mouth:IsA("Attachment") then mouth else nil
+	return if mouth and mouth:IsA("Attachment") then (mouth :: Attachment) else nil
 end
 
 -- Returns the living Humanoid of the player's dog, or nil.
 local function aliveHumanoid(player: Player): Humanoid?
 	local character = player.Character
-	local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
+	local humanoid = (if character then character:FindFirstChildOfClass("Humanoid") else nil) :: Humanoid?
 	if humanoid and humanoid.Health > 0 then
 		return humanoid
 	end
@@ -58,7 +68,7 @@ end
 local function grabPointOf(item: Model): Vector3
 	local point = item:FindFirstChild("GrabPoint", true)
 	if point and point:IsA("Attachment") then
-		return point.WorldPosition
+		return (point :: Attachment).WorldPosition
 	end
 	local cf, size = item:GetBoundingBox()
 	return (cf * CFrame.new(0, size.Y / 2, 0)).Position
@@ -66,7 +76,24 @@ end
 
 -- Returns the item's root part (PrimaryPart, else its first part), or nil if it has no parts.
 local function rootOf(item: Model): BasePart?
-	return item.PrimaryPart or item:FindFirstChildWhichIsA("BasePart", true)
+	return item.PrimaryPart or (item:FindFirstChildWhichIsA("BasePart", true) :: BasePart?)
+end
+
+-- Returns how far (studs) this item can be heard when it makes noise, from Config/Creatures. Relics are silent.
+local function loudnessOf(item: Model): number
+	local id = item:GetAttribute(CarryConfig.ItemIdAttribute)
+	local creature = if type(id) == "string" then Creatures.ById[id] else nil
+	return if creature then creature.Loudness else 0
+end
+
+-- Puts every part of a thrown item back in the normal collision group (it flew in the carried group so it passes dogs).
+local function restoreGroups(item: Model)
+	for _, d in item:GetDescendants() do
+		if d:IsA("BasePart") then
+			local part = d :: BasePart
+			part.CollisionGroup = "Default"
+		end
+	end
 end
 
 -- Sets the jump height from the dog's config and what it carries now (server-set, so everyone agrees).
@@ -121,13 +148,16 @@ local function attach(player: Player, item: Model, mouth: Attachment, itemId: st
 	local saved: { [BasePart]: { group: string, props: PhysicalProperties? } } = {}
 	for _, d in item:GetDescendants() do
 		if d:IsA("BasePart") then
-			saved[d] = { group = d.CollisionGroup, props = d.CustomPhysicalProperties }
-			d.Anchored = false
-			d.CollisionGroup = CARRIED_GROUP
-			d.CustomPhysicalProperties = PhysicalProperties.new(CarryConfig.CarriedDensity, 0.3, 0.2)
+			local part = d :: BasePart
+			saved[part] = { group = part.CollisionGroup, props = part.CustomPhysicalProperties }
+			part.Anchored = false
+			part.CollisionGroup = CARRIED_GROUP
+			part.CustomPhysicalProperties = PhysicalProperties.new(CarryConfig.CarriedDensity, 0.3, 0.2)
 		end
 	end
 
+	flights[item] = nil -- caught in the air: no longer in flight
+	item:SetAttribute("Thrown", nil)
 	local socket = Instance.new("BallSocketConstraint")
 	socket.Name = "CarrySocket"
 	socket.Attachment0 = mouth
@@ -141,7 +171,7 @@ local function attach(player: Player, item: Model, mouth: Attachment, itemId: st
 	socket.Parent = hang
 
 	root:SetNetworkOwner(player)
-	held[player] = { item = item, socket = socket, hang = hang, saved = saved }
+	held[player] = { item = item, socket = socket, hang = hang, saved = saved, nextNoise = os.clock() + CarryConfig.Noise.Interval }
 	item:SetAttribute(CarryConfig.CarriedByAttribute, player.UserId)
 	player:SetAttribute(CarryConfig.MouthAttribute, itemId)
 	player:SetAttribute(CarryConfig.WeightAttribute, weight)
@@ -175,14 +205,101 @@ local function onGrab(player: Player, item: Model)
 	end
 	lastAction[player] = now
 	local id = itemId :: string
-	attach(player, item, mouth :: Attachment, id, CarryRules.weightOf(id) :: string)
+	attach(player, item, mouth :: Attachment, id, (CarryRules.weightOf(id) :: any) :: string)
+end
+
+-- Handles RequestToss(charge 0..1): a tiny charge drops the item, a bigger one throws it ahead and up.
+local function onToss(player: Player, charge: number)
+	local h = held[player]
+	local now = os.clock()
+	if h == nil or now - (lastAction[player] or -math.huge) < CarryConfig.GrabCooldown then
+		return
+	end
+	lastAction[player] = now
+	if not CarryRules.isThrow(charge) then
+		drop(player)
+		return
+	end
+	local character = player.Character
+	local dogRoot = if character then character.PrimaryPart else nil
+	local root = rootOf(h.item)
+	if dogRoot == nil or root == nil then
+		drop(player)
+		return
+	end
+	local item = h.item
+	local speed = CarryRules.tossSpeed(charge, player:GetAttribute(CarryConfig.WeightAttribute) :: string?)
+	drop(player) -- lets go of the item (restores its physics); we then fling it
+	local up = math.rad(CarryConfig.Toss.UpAngle)
+	local look = dogRoot.CFrame.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z)
+	local dir = (if flat.Magnitude > 0.01 then flat.Unit else look) * math.cos(up) + Vector3.new(0, math.sin(up), 0)
+	-- In the air it passes through dogs (it can only be CAUGHT by a mouth) but still hits the world.
+	for _, d in item:GetDescendants() do
+		if d:IsA("BasePart") then
+			local part = d :: BasePart
+			part.CollisionGroup = "PetsCarried"
+		end
+	end
+	root.AssemblyLinearVelocity = dir * speed
+	root:SetNetworkOwner(nil) -- the server runs the flight, so nobody can steer or cheat it
+	item:SetAttribute("Thrown", true)
+	flights[item] = { item = item, root = root, thrower = player, since = now }
+end
+
+-- Runs every frame: catches items in flight with an empty mouth, ends flights that landed, makes carried noise.
+local function onFrame()
+	local now = os.clock()
+	for item, flight in flights do
+		local root = flight.root
+		if root.Parent == nil then
+			flights[item] = nil
+		else
+			local time = now - flight.since
+			local caught = false
+			local id = item:GetAttribute(CarryConfig.ItemIdAttribute)
+			local weight = if type(id) == "string" then CarryRules.weightOf(id) else nil
+			if weight then
+				for _, player in Players:GetPlayers() do
+					local mouth = mouthOf(player)
+					if mouth and held[player] == nil and aliveHumanoid(player) then
+						local distance = (root.Position - mouth.WorldPosition).Magnitude
+						if CarryRules.canCatch({ mouthFull = false, distance = distance, flightTime = time, isThrower = player == flight.thrower }) then
+							restoreGroups(item) -- attach saves the groups it finds, so put them right first
+							attach(player, item, mouth, id :: string, weight)
+							caught = true
+							break
+						end
+					end
+				end
+			end
+			if not caught and CarryRules.hasLanded(root.AssemblyLinearVelocity.Magnitude, time) then
+				flights[item] = nil
+				item:SetAttribute("Thrown", nil)
+				restoreGroups(item)
+				root:SetNetworkOwnershipAuto()
+				NoiseService.Emit(root.Position, loudnessOf(item), tostring(id)) -- a loud creature hits the floor
+			end
+		end
+	end
+	for player, h in held do
+		if now >= h.nextNoise then
+			h.nextNoise = now + CarryConfig.Noise.Interval
+			local character = player.Character
+			local dogRoot = if character then character.PrimaryPart else nil
+			if dogRoot then
+				NoiseService.Emit(dogRoot.Position, loudnessOf(h.item), tostring(h.item:GetAttribute(CarryConfig.ItemIdAttribute)))
+			end
+		end
+	end
 end
 
 -- Puts a fresh dog's parts in the dog collision group, so carried items never push their carrier.
 local function groupCharacter(character: Model)
 	for _, d in character:GetDescendants() do
 		if d:IsA("BasePart") then
-			d.CollisionGroup = DOG_GROUP
+			local part = d :: BasePart
+			part.CollisionGroup = DOG_GROUP
 		end
 	end
 end
@@ -192,8 +309,8 @@ local function track(player: Player)
 	player.CharacterAdded:Connect(function(character: Model)
 		drop(player) -- the old body is gone; whatever it held falls where it was
 		groupCharacter(character)
-		local humanoid = character:WaitForChild("Humanoid", 10)
-		if humanoid and humanoid:IsA("Humanoid") then
+		local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
+		if humanoid then
 			humanoid.Died:Connect(function()
 				drop(player)
 			end)
@@ -204,13 +321,14 @@ local function track(player: Player)
 	end
 end
 
--- Init: collision groups and the two remotes. Must not yield.
+-- Init: collision groups and the three remotes. Must not yield.
 function CarryService:Init()
 	PhysicsService:RegisterCollisionGroup(DOG_GROUP)
 	PhysicsService:RegisterCollisionGroup(CARRIED_GROUP)
 	PhysicsService:CollisionGroupSetCollidable(DOG_GROUP, CARRIED_GROUP, false)
 
 	Net.Server.on("RequestGrab", Remotes.RequestGrab, onGrab)
+	Net.Server.on("RequestToss", Remotes.RequestToss, onToss)
 	Net.Server.on("RequestDrop", Remotes.RequestDrop, function(player: Player)
 		if held[player] == nil then
 			return
@@ -224,8 +342,9 @@ function CarryService:Init()
 	end)
 end
 
--- Start: tracks everyone, and drops for players who leave. May yield.
+-- Start: tracks everyone, drops for players who leave, and runs the per-frame catch and noise loop. May yield.
 function CarryService:Start()
+	RunService.Heartbeat:Connect(onFrame)
 	Players.PlayerAdded:Connect(track)
 	for _, player in Players:GetPlayers() do
 		track(player)

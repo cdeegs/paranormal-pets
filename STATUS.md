@@ -2,15 +2,17 @@
 
 Current phase: 1 (MVP)
 
-Current batch: 2 - Grab & dangle (code done, installed and smoke-tested in Studio, published v7; waiting on Charlie's playtest)
+Current batch: 3 - Toss, catch & panic (code done, checks green, not yet run in Studio; waiting on Charlie's playtest)
 
 Last finished: Batch 1 - Dog controller (playtested in Studio 2026-12-08: walk 16, sprint 24, 5 s stamina, jump, camera, bark with no sound yet). Batch 0 closed with it.
 
-Feel Gate: not yet
+Feel Gate: after Batch 3 playtest
 
 Open decisions:
 - Decided: sprint stamina is predicted on the player's screen and corrected by the server (Charlie, 2026-12-08).
 - Decided: carrying is mouth only. Any dog can grab any item; Heavy just slows you more (Charlie, 2026-12-08).
+- Next decision (Batch 4): does carrying an item into the van zone bank it automatically? (recommended) or must it be dropped inside?
+- Weight/slowdown percentages are placeholders until Charlie pastes his spec numbers.
 - Does the Forma dog's part list and sizes match the placeholder rig (see README, "Dog rig contract")? If Forma's dog is a different size, change `Config/Dog.HipHeight` and builder 20 together.
 - Pick a bark sound id (Config/Dog.Bark.SoundId). The bark is silent until then.
 
