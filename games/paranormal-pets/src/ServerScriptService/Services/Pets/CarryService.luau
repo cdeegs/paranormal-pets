@@ -38,7 +38,15 @@ type Held = {
 	nextNoise: number, -- os.clock() of the next carried-creature noise
 }
 
-type Flight = { item: Model, root: BasePart, thrower: Player, since: number }
+type Flight = {
+	item: Model,
+	root: BasePart,
+	thrower: Player,
+	since: number,
+	velocity: Vector3, -- the launch velocity, applied again if the item hasn't moved (the hand-off to the server can stall it)
+	origin: Vector3,
+	left: boolean, -- the item has flown clear of the thrower's mouth: only then can the thrower catch it
+}
 
 local CarryService = {}
 
@@ -93,6 +101,7 @@ local function restoreGroups(item: Model)
 		if d:IsA("BasePart") then
 			local part = d :: BasePart
 			part.CollisionGroup = "Default"
+			part.CustomPhysicalProperties = nil -- the grippy flight material comes off
 		end
 	end
 end
@@ -250,14 +259,21 @@ local function onToss(player: Player, charge: number)
 			part.CollisionGroup = "PetsCarried"
 		end
 	end
-	root.AssemblyLinearVelocity = dir * flatSpeed + Vector3.new(0, upSpeed, 0)
+	-- Grippy and not bouncy in the air, so a heavy item lands where the arc ends instead of rolling off (taken off at the landing).
+	for _, d in item:GetDescendants() do
+		if d:IsA("BasePart") then
+			(d :: BasePart).CustomPhysicalProperties = PhysicalProperties.new(0.7, 1.5, 0.05)
+		end
+	end
+	local velocity = dir * flatSpeed + Vector3.new(0, upSpeed, 0)
+	root.AssemblyLinearVelocity = velocity
 	root:SetNetworkOwner(nil) -- the server runs the flight, so nobody can steer or cheat it
 	item:SetAttribute("Thrown", true)
-	flights[item] = { item = item, root = root, thrower = player, since = now }
+	flights[item] = { item = item, root = root, thrower = player, since = now, velocity = velocity, origin = root.Position, left = false }
 end
 
 -- Runs every frame: catches items in flight with an empty mouth, ends flights that landed, makes carried noise.
-local function onFrame()
+local function onFrame(dt: number)
 	local now = os.clock()
 	for item, flight in flights do
 		local root = flight.root
@@ -266,6 +282,26 @@ local function onFrame()
 		else
 			local time = now - flight.since
 			local caught = false
+			-- The hand-off of the item's physics from the thrower to the server can freeze it for a moment: push it again.
+			if time < 0.8 and (root.Position - flight.origin).Magnitude < 1.5 and root.AssemblyLinearVelocity.Magnitude < 8 then
+				root.AssemblyLinearVelocity = flight.velocity
+			end
+			-- Heavy things must not roll away: a quick brake while it is on the ground, and limited spin in the air.
+			local av = root.AssemblyAngularVelocity
+			if av.Magnitude > 8 then
+				root.AssemblyAngularVelocity = av.Unit * 8
+			end
+			if time > 0.25 then
+				local params = RaycastParams.new()
+				params.FilterType = Enum.RaycastFilterType.Exclude
+				params.FilterDescendantsInstances = { item :: any }
+				if Workspace:Raycast(root.Position, Vector3.new(0, -(root.Size.Y / 2 + 0.8), 0), params) then
+					local brake = math.exp(-6 * dt)
+					local v = root.AssemblyLinearVelocity
+					root.AssemblyLinearVelocity = Vector3.new(v.X * brake, v.Y, v.Z * brake)
+					root.AssemblyAngularVelocity = root.AssemblyAngularVelocity * brake
+				end
+			end
 			local id = item:GetAttribute(CarryConfig.ItemIdAttribute)
 			local weight = if type(id) == "string" then CarryRules.weightOf(id) else nil
 			if weight then
@@ -273,7 +309,13 @@ local function onFrame()
 					local mouth = mouthOf(player)
 					if mouth and held[player] == nil and aliveHumanoid(player) then
 						local distance = (root.Position - mouth.WorldPosition).Magnitude
-						if CarryRules.canCatch({ mouthFull = false, distance = distance, flightTime = time, isThrower = player == flight.thrower }) then
+						local isThrower = player == flight.thrower
+						if isThrower and distance > CarryConfig.Toss.CatchRadius + 2 then
+							flight.left = true -- it has flown clear of the thrower's own mouth
+						end
+						-- The thrower can't catch their own toss until it has left their mouth (not just after a fixed time).
+						local flightTime = if isThrower and not flight.left then 0 else time
+						if CarryRules.canCatch({ mouthFull = false, distance = distance, flightTime = flightTime, isThrower = isThrower }) then
 							restoreGroups(item) -- attach saves the groups it finds, so put them right first
 							attach(player, item, mouth, id :: string, weight)
 							caught = true
