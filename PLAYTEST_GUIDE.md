@@ -76,6 +76,12 @@ The phone buttons only appear on touch devices (use Studio's phone emulator).
 **Tune:** `Config/AntiCheat` (SpeedSlack, StrikesToAct, StrikesToKick).
 **Builders:** none new. Just install the scripts, then save.
 
+## Lighthouse Island map
+**Built:** the plain house is now a lighthouse island with a cottage and a tall red and white Lighthouse to match the Lamplighter. Everything works as before.
+**Try:** (1) Press Play: you start on the island by the path, the lamp posts glow, the pier and the beached boat are on the south side, and the Lighthouse beam shows above the cottage. (2) Carry something to the green disc by the boat: it banks. (3) Walk through the cottage, out the Bedroom's back door, along the walkway into the Lighthouse's Lamp Room: it has items and the Lamplighter patrols it. (4) You can't walk into the sea or off the island. (5) GL1TCH still works: Kitten in the Nursery, portal in the Library, front door locks.
+**Tune:** change room numbers in builder `80_house`.
+**Builders:** just `80_house`, then save.
+
 ## Coming next (from the build prompt)
 - **Feel Gate** (no code): you and 3 or more friends playtest carrying and tossing on phones. If most don't say it's fun, we redo Batches 2 and 3 before anything else.
 

@@ -331,3 +331,14 @@ Parking Lot: sounds (ForgeGUI), Feel Gate with friends.
 
 Next batch: MVP is complete after your playtest. Phase 2 starts at Batch 11 (Jaw and Speed upgrade kiosk).
 
+
+BATCH REPORT - Lighthouse Island map (replaces the plain house)
+
+Built:
+- Builder 80_house now makes a lighthouse island: a grass island with a sand ring, sea, boulders, an invisible edge wall, a cobblestone path with lamp posts, a pier, and the Van as a beached supply boat (same Map.Yard.Van.BankZone, same spot).
+- The Keeper's Cottage keeps the same 6 rooms and doors (white-washed walls, nautical props). A covered walkway leaves the Bedroom to the Lighthouse: red and white stripes, a glowing lantern with two light beams, and a ring-shaped Lamp Room around the column (3 relic markers, 2 creature markers, 3 Lamplighter patrol points).
+- Everything the game systems look for is unchanged (Portal in the Library, ExitBlocker at the front door, Kitten spot in the Nursery, Spawns folders, Patrol_1..9).
+
+Known issues: made of plain parts and not tested in Studio. The tower top is decorative (you can't climb it) and the beams are static. If the Lamplighter gets stuck going into the tower, move the Patrol_7..9 markers.
+
+Next: your playtest of the map.
