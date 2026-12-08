@@ -24,6 +24,7 @@ local target: Model? = nil -- the item E would grab right now
 local glow: Highlight? = nil
 local grabButton: any? = nil
 local lastRequest = -math.huge
+local lastGrabAt = -math.huge -- when you last asked to grab: for a moment after it, the server hasn't told you the mouth is full yet
 local chargeBar: any? = nil
 local dots: { BasePart } = {} -- the aim arc shown while you charge
 local chargeStart: number? = nil -- os.clock() when you began holding toss; nil when not charging
@@ -83,6 +84,7 @@ local function grabOrDrop()
 		Net.Client.fire("RequestDrop")
 	elseif target then
 		lastRequest = now
+		lastGrabAt = now
 		Net.Client.fire("RequestGrab", target)
 	end
 end
@@ -150,9 +152,14 @@ local function drawArc(charge: number)
 	end
 end
 
--- Starts charging a toss, but only while something is in your mouth.
+-- True if something is in your mouth, or you just asked to grab it and the server's answer is still on its way.
+local function holdingOrGrabbing(): boolean
+	return carrying() or os.clock() - lastGrabAt < 0.8
+end
+
+-- Starts charging a toss, but only while something is in your mouth (or a grab is about to land).
 local function beginCharge()
-	if carrying() then
+	if holdingOrGrabbing() then
 		chargeStart = os.clock()
 	end
 end
@@ -178,7 +185,7 @@ local function drawCharge()
 	if started == nil or chargeBar == nil then
 		return
 	end
-	if not carrying() then
+	if not holdingOrGrabbing() then
 		chargeStart = nil
 		chargeBar.Visible = false
 		hideArc()

@@ -50,8 +50,8 @@ local Carry: CarryConfig = {
 	-- How much a carried thing slows you down. Light = a Sheet Pup or a small relic.
 	Weights = {
 		Light = { SpeedMultiplier = 0.95, JumpMultiplier = 1.0, TossMultiplier = 1.0 },
-		Medium = { SpeedMultiplier = 0.85, JumpMultiplier = 0.85, TossMultiplier = 0.8 },
-		Heavy = { SpeedMultiplier = 0.7, JumpMultiplier = 0.6, TossMultiplier = 0.6 },
+		Medium = { SpeedMultiplier = 0.85, JumpMultiplier = 0.85, TossMultiplier = 0.9 },
+		Heavy = { SpeedMultiplier = 0.7, JumpMultiplier = 0.6, TossMultiplier = 0.8 },
 	},
 
 	-- The item hangs from the Jaw on a BallSocketConstraint (Batch 2).
