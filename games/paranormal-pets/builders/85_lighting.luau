@@ -22,8 +22,8 @@ end
 
 Lighting.ClockTime = 0
 Lighting.Brightness = 0.35
-Lighting.Ambient = Color3.fromRGB(34, 38, 62)
-Lighting.OutdoorAmbient = Color3.fromRGB(40, 46, 78)
+Lighting.Ambient = Color3.fromRGB(46, 52, 84)
+Lighting.OutdoorAmbient = Color3.fromRGB(56, 64, 100)
 Lighting.ColorShift_Top = Color3.fromRGB(0, 0, 0)
 Lighting.EnvironmentDiffuseScale = 0.15
 Lighting.EnvironmentSpecularScale = 0.1
@@ -31,6 +31,14 @@ Lighting.GlobalShadows = true
 Lighting.FogColor = Color3.fromRGB(18, 22, 40)
 Lighting.FogStart = 80
 Lighting.FogEnd = 520
+
+-- Remove any other Atmosphere, Sky effects or Bloom left over from the template, so only ours applies.
+for _, child in Lighting:GetChildren() do
+	local c: any = child
+	if (c:IsA("Atmosphere") or c:IsA("BloomEffect")) and string.sub(c.Name, 1, 4) ~= "Pets" then
+		c:Destroy()
+	end
+end
 
 local atmo = effect("Atmosphere", "PetsAtmosphere")
 atmo.Density = 0.32

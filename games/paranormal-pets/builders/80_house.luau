@@ -96,7 +96,7 @@ local WHITE = Color3.fromRGB(240, 238, 230)
 local RED = Color3.fromRGB(200, 60, 56)
 local STONE = Color3.fromRGB(128, 128, 134)
 local DARK_STONE = Color3.fromRGB(92, 92, 100)
-local LAMP_GLOW = Color3.fromRGB(255, 214, 120)
+local LAMP_GLOW = Color3.fromRGB(214, 160, 84)
 local CENTER_X, CENTER_Z = 0, 170
 
 -- Yard (open water, a platform on stilts, a staircase from the sea, a dock and the boat) -------------------------------------
@@ -286,7 +286,7 @@ prompt.ActionText = "Drive the boat"
 prompt.ObjectText = "Hold G"
 prompt.KeyboardKeyCode = Enum.KeyCode.G
 prompt.HoldDuration = 0.3
-prompt.MaxActivationDistance = 9
+prompt.MaxActivationDistance = 14
 prompt.RequiresLineOfSight = false
 prompt.Parent = wheel
 created += 1
@@ -596,6 +596,12 @@ blocker.Transparency = 1
 blocker.CanCollide = false
 blocker.CanQuery = false
 blocker.Material = Enum.Material.Neon
+
+-- The level is open water: remove the template Baseplate (a 2048-stud grey slab would hide the sea and the stilts).
+local baseplate: any = Workspace:FindFirstChild("Baseplate")
+if baseplate then
+	baseplate:Destroy()
+end
 
 -- Everyone spawns in the yard: turn off any other spawn (like the default one at the origin).
 local switchedOff = 0

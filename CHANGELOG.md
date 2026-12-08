@@ -371,3 +371,7 @@ Built:
 
 Install: scripts, run `kit/tools/build_remotes.luau` (new remote BoatInput), then builders 80_house and 85_lighting, save.
 Known issues: not tested in Studio; the boat physics (sliding on the sea, dogs riding the deck) is the riskiest part. Tell me what feels wrong.
+
+BATCH REPORT - Fix: the sea was hidden by the template Baseplate; start aboard; staircase from the sea; Form costumes
+
+Found by a real Studio playtest: v30 looked unchanged because the template Baseplate (grey slab at y=0) covered the Sea and stilts. Builder 80_house now deletes the Baseplate. Also: the deck is raised 14 studs on cross-braced stilts; a 16-step staircase and a landing dock join the sea to the deck; you start aboard the boat (BoatService places each dog on the deck; the boat returns to the berth each run); the tower is white with wide red tiered roofs; 85_lighting removes leftover Atmosphere/Bloom effects and is a little brighter; Forms are now a real creature costume welded to the dog (the Studio admin bar previews any Form without saving).
