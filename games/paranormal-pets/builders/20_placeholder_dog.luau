@@ -1,5 +1,5 @@
 --!strict
--- 20_placeholder_dog: EDIT-TIME BUILDER for Paranormal Pets (Batch 0). Run in Studio EDIT mode after
+-- 20_placeholder_dog: EDIT-TIME BUILDER for Paranormal Pets (Batch 0; Batch 9 gave the dog its looks: tan fur, ears, snout, eyes, collar). Run in Studio EDIT mode after
 -- 10_pets_layout, then save. It builds the gray placeholder Dog rig the art rules ask for (build prompt 3.3):
 --   * separate named parts: Body, Head, Jaw, Leg_FL, Leg_FR, Leg_BL, Leg_BR, Tail (+ HumanoidRootPart)
 --   * Motor6D joints made in Studio (not Blender), with every pivot at its joint (PivotOffset), so the Forma
@@ -14,8 +14,11 @@ local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local HIP_HEIGHT = 1.2 -- must match Config/Dog.HipHeight (the legs are this tall)
-local GRAY = Color3.fromRGB(163, 162, 165)
-local DARK = Color3.fromRGB(99, 95, 98)
+local GRAY = Color3.fromRGB(214, 164, 104) -- warm tan fur (was gray before the art batch)
+local DARK = Color3.fromRGB(122, 82, 52) -- darker brown: jaw, tail
+local CREAM = Color3.fromRGB(250, 238, 214)
+local INK = Color3.fromRGB(28, 24, 30)
+local PINK = Color3.fromRGB(255, 150, 170)
 local created = 0
 
 type PartDef = {
@@ -114,6 +117,45 @@ local function buildDog(): any
 				C1 = CFrame.new(def.joint - def.center),
 			}, parts[def.parent])
 		end
+	end
+
+	-- Looks (Batch 9): small blocky extras welded to the named parts, so the rig contract (the parts above) is untouched.
+	-- They are massless and never collide. Forma art can replace the whole dog later by keeping the named parts.
+	local function decor(name: string, parentName: string, size: Vector3, center: Vector3, color: Color3, material: any?)
+		local d = make("Part", {
+			Name = name,
+			Size = size,
+			CFrame = CFrame.new(center),
+			Color = color,
+			Material = material or Enum.Material.SmoothPlastic,
+			CanCollide = false,
+			CanQuery = false,
+			Massless = true,
+			Anchored = false,
+		}, dog)
+		make("WeldConstraint", { Part0 = parts[parentName], Part1 = d }, d)
+	end
+	local H = Vector3.new(0, 2.9, -1.9) -- head center
+	decor("Ear_L", "Head", Vector3.new(0.4, 0.8, 0.5), H + Vector3.new(-0.55, 1.0, 0.1), DARK)
+	decor("Ear_R", "Head", Vector3.new(0.4, 0.8, 0.5), H + Vector3.new(0.55, 1.0, 0.1), DARK)
+	decor("Snout", "Head", Vector3.new(0.9, 0.7, 0.5), H + Vector3.new(0, -0.3, -1.0), CREAM)
+	decor("Nose", "Head", Vector3.new(0.4, 0.3, 0.2), H + Vector3.new(0, -0.05, -1.3), INK)
+	decor("Eye_L", "Head", Vector3.new(0.25, 0.3, 0.1), H + Vector3.new(-0.45, 0.3, -0.83), INK)
+	decor("Eye_R", "Head", Vector3.new(0.25, 0.3, 0.1), H + Vector3.new(0.45, 0.3, -0.83), INK)
+	decor("Cheek_L", "Head", Vector3.new(0.3, 0.2, 0.1), H + Vector3.new(-0.62, -0.1, -0.83), PINK)
+	decor("Cheek_R", "Head", Vector3.new(0.3, 0.2, 0.1), H + Vector3.new(0.62, -0.1, -0.83), PINK)
+	decor("Chest", "Body", Vector3.new(1.2, 0.9, 0.5), BODY_CENTER + Vector3.new(0, -0.2, -1.45), CREAM)
+	decor("Collar", "Body", Vector3.new(2.1, 0.3, 0.5), BODY_CENTER + Vector3.new(0, 0.55, -1.4), Color3.fromRGB(230, 70, 70))
+	decor("Tag", "Body", Vector3.new(0.3, 0.3, 0.1), BODY_CENTER + Vector3.new(0, 0.2, -1.7), Color3.fromRGB(255, 216, 74), Enum.Material.Neon)
+	decor("TailTip", "Tail", Vector3.new(0.34, 0.34, 0.35), Vector3.new(0, 2.5, 2.55), CREAM)
+	for _, leg in { "Leg_FL", "Leg_FR", "Leg_BL", "Leg_BR" } do
+		local def: PartDef = PARTS[1]
+		for _, d in PARTS do
+			if d.name == leg then
+				def = d
+			end
+		end
+		decor("Paw_" .. string.sub(leg, 5), leg, Vector3.new(0.56, 0.3, 0.6), Vector3.new(def.center.X, 0.15, def.center.Z - 0.03), CREAM)
 	end
 
 	-- Carried items hang from here (Batch 2). Front tip of the jaw, a little below it.

@@ -1,0 +1,32 @@
+--!strict
+-- Config/Audio: every sound id in the game (Batch 9). Paste an asset id ("rbxassetid://123") into a slot to turn that sound on;
+-- an empty string means silent, so nothing breaks while sounds are missing. AudioController plays them. All sounds must be original
+-- or licensed (no copyrighted music). The bark's id stays in Config/Dog.Bark.SoundId (DogController plays it).
+
+export type AudioConfig = {
+	Volume: { Music: number, Sfx: number },
+	Music: { Run: string, Yard: string, Chase: string, Glitch: string }, -- loops: in the house, in the yard, while chased, during the GL1TCH event
+	Sfx: { Footstep: string, Grab: string, Drop: string, Toss: string, Catch: string, Bank: string, Poof: string, Ping: string, Portal: string, NewForm: string, LamplighterStep: string },
+	FootstepEvery: number,
+}
+
+local Audio: AudioConfig = {
+	Volume = { Music = 0.35, Sfx = 0.7 },
+	Music = { Run = "", Yard = "", Chase = "", Glitch = "" },
+	Sfx = {
+		Footstep = "", -- your dog's paws while it runs
+		Grab = "", -- a chomp when a mouth closes on something
+		Drop = "",
+		Toss = "",
+		Catch = "",
+		Bank = "", -- coins into the van
+		Poof = "", -- a dog becomes a ghost (soft, never loud)
+		Ping = "",
+		Portal = "", -- the GL1TCH portal hum
+		NewForm = "",
+		LamplighterStep = "", -- his heavy steps get louder as he gets close (tension comes from footsteps, not jump scares)
+	},
+	FootstepEvery = 0.32, -- seconds between paw steps while moving
+}
+
+return Audio

@@ -65,8 +65,13 @@ The phone buttons only appear on touch devices (use Studio's phone emulator).
 **Tune:** `Config/Expedition.Glitch` (PortalSeconds, SpawnChance, AlertRadius), `Config/Lamplighter.GlitchSpeedMultiplier`.
 **Builders:** `10_pets_layout`, `45_run_hud`, `56_settings_ui`, `60_test_items`, `80_house`, then save.
 
+## Batch 9: Art and sound
+**Built:** the dog, the 4 creatures, the 4 relics, the Lamplighter and the house furniture all have blocky looks now (no gray boxes). Sound slots and a sound player exist, but the sounds aren't made yet. Fix: a highlighted item is never "too far".
+**Try:** (1) Press Play: your dog is tan with a red collar. (2) Walk to the test row: Sheet Pup (white), Moth Bunny (blue with wings), Pumpkin Hound (orange), candlestick, teacup, music box, grandfather clock: each looks different. (3) The Lamplighter has a tall hat and glowing eyes. (4) The house rooms have furniture and you can still get through every door. (5) Walk toward an item: it only glows when you're close, and when it glows, E always grabs it. Try it while running at it and while a creature is running home. (6) The bark is still silent: there are no sounds until we make them.
+**Builders:** `10_pets_layout`, then `20_placeholder_dog` AND `30_dog_character` (the new dog), `45_run_hud`, `55_forms_ui`, `56_settings_ui`, `60_test_items`, `70_effects`, `80_house`, `90_lamplighter`, then save.
+
 ## Coming next (from the build prompt)
 - **Feel Gate** (no code): you and 3 or more friends playtest carrying and tossing on phones. If most don't say it's fun, we redo Batches 2 and 3 before anything else.
-- **Batch 9 art and sound, Batch 10 polish and exploit tests.**
+- **Batch 10 polish and exploit tests.**
 
 For every batch I will post a short "what to test" message like the ones above, and add it here.

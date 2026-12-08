@@ -2,7 +2,7 @@
 
 Current phase: 1 (MVP)
 
-Current batch: 8 - GL1TCH event & Reduce Flashing (code done, checks green, not yet run in Studio; waiting on Charlie's playtest)
+Current batch: 9 - Art & sound (blocky art done in builders, sound slots built; the sound files are not made yet; waiting on Charlie's playtest)
 
 Last finished: Batch 1 - Dog controller (playtested in Studio 2026-12-08: walk 16, sprint 24, 5 s stamina, jump, camera, bark with no sound yet). Batch 0 closed with it.
 
@@ -16,7 +16,8 @@ Open decisions:
 - Decided by default (Batch 6): the run ends right away when every player is a ghost.
 - Decided by default (Batch 7): banking a creature unlocks its Form for the whole squad; coins are saved (EconomyService, RunShare) for a later shop.
 - Decided by default (Batch 8): a Settings button next to Book holds Reduce Flashing; if the GL1TCH timer runs out, the Kitten's holder becomes a ghost.
-- Next decision (Batch 9): are the Forma dog and creature files ready to drop in (ReplicatedStorage.Models, keep the named parts)?
+- Decided (Charlie): Claude makes the art; Forma if good, else Blender. Forma and Blender aren't connected here, so the blocky art is built by the builders.
+- Open: OK to spend ForgeGUI credits generating the sounds (bark, footsteps, music...)? Needed for the Config/Audio ids.
 - Weight/slowdown percentages are placeholders until Charlie pastes his spec numbers.
 - Does the Forma dog's part list and sizes match the placeholder rig (see README, "Dog rig contract")? If Forma's dog is a different size, change `Config/Dog.HipHeight` and builder 20 together.
 - Pick a bark sound id (Config/Dog.Bark.SoundId). The bark is silent until then.
