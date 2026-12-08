@@ -115,6 +115,11 @@ local Remotes: { [string]: Def } = {
 		kind = "Event",
 		note = "(carrierUserId: number, itemId: string?) nil itemId = mouth is empty",
 	},
+	CarryRefused = {
+		dir = "ToClient",
+		kind = "Event",
+		note = "(reason: string) why the server turned down your grab, shown as a short toast",
+	},
 	ExpeditionStateChanged = {
 		dir = "ToClient",
 		kind = "Event",

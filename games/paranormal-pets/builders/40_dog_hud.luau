@@ -4,6 +4,7 @@
 --   Stamina (Frame) > Fill      bottom-center, above the jump zone
 --   Sprint  (TextButton) > Label  phone button, left of the Jump button (D6: nothing inside the right 15% x bottom 30%)
 --   Bark    (TextButton) > Label  phone button
+--   Grab    (TextButton) > Label  phone button (Batch 2): grab / drop; CarryController hides it when nothing is near
 -- House rules: positions in Scale, sizes in Offset at 1280x720 scaled by a UIScale named AutoScale (UIController),
 -- tap targets 88 px (D4: 72 minimum), Title Case labels (D12), Ink text strokes (D10), no emoji (D13).
 -- DogController turns the whole gui on only for touch devices. Idempotent: replaces the old DogHUD.
@@ -16,6 +17,7 @@ local INK = Color3.fromHex("0C0C0C")
 local NIGHT = Color3.fromHex("1C1D33")
 local SUN = Color3.fromHex("FFD84A")
 local SKY = Color3.fromHex("3CBEFF")
+local LEAF = Color3.fromHex("5BCB5B")
 local created = 0
 
 -- Makes one instance with these properties. EDIT-TIME ONLY: the result is saved into the place.
@@ -90,6 +92,7 @@ make("UICorner", { CornerRadius = UDim.new(0, 12) }, fill)
 
 button(gui, "Sprint", "Sprint", SUN, 0.835)
 button(gui, "Bark", "Bark", SKY, 0.70)
+button(gui, "Grab", "Grab", LEAF, 0.565)
 
 print(`[40_dog_hud] DogHUD built: {created} instances. Save the place.`)
 return `40_dog_hud: {created} instances`
