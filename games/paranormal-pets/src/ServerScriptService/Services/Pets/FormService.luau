@@ -86,6 +86,12 @@ local function setCostume(character: any, id: string)
 			d.Massless = true
 		end
 	end
+	-- Small creatures are scaled up so they fill the dog's body (about 3 studs long), never down.
+	local _, rawSize = copy:GetBoundingBox()
+	local longest = math.max(rawSize.X, rawSize.Z)
+	if longest > 0.1 then
+		copy:ScaleTo(math.clamp(3 / longest, 1, 3))
+	end
 	-- Stand it on the ground under the dog, facing the same way, centered on the dog's body.
 	local groundY = rootPart.Position.Y - rootPart.Size.Y / 2 - humanoid.HipHeight
 	local rootCf: CFrame = rootPart.CFrame

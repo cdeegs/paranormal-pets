@@ -168,18 +168,28 @@ local STAIR_Z0, STAIR_Z1 = 138, TOWER_Z - PLATFORM_R + 1 -- 138 .. 170
 local STEPS = 16
 local rise = (GROUND - 0.2) / STEPS
 local run = (STAIR_Z1 - STAIR_Z0) / STEPS
+-- The steps are for looks only (no collision): a dog's collision box can't climb a 0.9 stud rise, so an invisible smooth ramp along the
+-- step edges carries you up.
 for i = 1, STEPS do
 	local top = 0.2 + rise * i
 	local h = top + 1
 	local step = part(yard, `Step_{i}`, Vector3.new(12, h, run + 0.05), Vector3.new(0, top - h / 2, STAIR_Z0 + run * (i - 0.5)), Color3.fromRGB(235, 232, 225))
 	step.Material = Enum.Material.Concrete
-	step.CanCollide = true
+	step.CanCollide = false
 	if i % 2 == 0 then
 		step.Color = Color3.fromRGB(215, 212, 205)
 	end
 end
 local stairAngle = math.atan2(GROUND - 0.2, STAIR_Z1 - STAIR_Z0)
 local stairLength = math.sqrt((GROUND - 0.2) ^ 2 + (STAIR_Z1 - STAIR_Z0) ^ 2)
+do
+	local midY = (GROUND + 0.2) / 2
+	local midZ = (STAIR_Z0 + STAIR_Z1) / 2
+	local nY, nZ = math.cos(stairAngle), -math.sin(stairAngle)
+	local walkRamp = part(yard, "StairRamp", Vector3.new(12, 1, stairLength + 1), Vector3.new(0, midY - nY * 0.5, midZ - nZ * 0.5), Color3.fromRGB(235, 232, 225))
+	walkRamp.CFrame = CFrame.new(0, midY - nY * 0.5, midZ - nZ * 0.5) * CFrame.Angles(-stairAngle, 0, 0)
+	invisible(walkRamp)
+end
 for _, side in { -6.3, 6.3 } do
 	local midY = (GROUND + 0.2) / 2 + 2
 	local rail = part(yard, `StairRail_{side}`, Vector3.new(0.5, 0.6, stairLength), Vector3.new(side, midY, (STAIR_Z0 + STAIR_Z1) / 2), WHITE)
@@ -241,6 +251,7 @@ local function boatPart(name: string, size: Vector3, x: number, y: number, z: nu
 	bp.Anchored = false
 	if collide == false then
 		bp.CanCollide = false
+		bp.CanQuery = false -- the camera can see through it (the wheelhouse must not block the view while you drive)
 	end
 	return bp
 end
@@ -257,11 +268,11 @@ for _, side in { -5.7, 5.7 } do
 	boatPart(`RailA_{side}`, Vector3.new(0.5, 1.6, 9), side, 1.0, 8, WHITE)
 	boatPart(`RailB_{side}`, Vector3.new(0.5, 1.6, 9), side, 1.0, -8, WHITE)
 end
-boatPart("RailStern", Vector3.new(12, 1.6, 0.5), 0, 1.0, 12.7, WHITE)
-boatPart("Cabin", Vector3.new(8, 6, 5), 0, 3.2, 9.5, WHITE)
-boatPart("CabinRoof", Vector3.new(9.6, 0.8, 6.6), 0, 6.5, 9.5, RED)
+boatPart("RailStern", Vector3.new(12, 1.6, 0.5), 0, 1.0, 12.7, WHITE, false)
+boatPart("Cabin", Vector3.new(8, 6, 5), 0, 3.2, 9.5, WHITE, false)
+boatPart("CabinRoof", Vector3.new(9.6, 0.8, 6.6), 0, 6.5, 9.5, RED, false)
 boatPart("CabinWindow", Vector3.new(5, 2, 0.3), 0, 4, 6.9, Color3.fromRGB(255, 205, 110), false).Material = Enum.Material.Neon
-boatPart("Mast", Vector3.new(0.5, 9, 0.5), 0, 9.5, -2, Color3.fromRGB(100, 70, 45))
+boatPart("Mast", Vector3.new(0.5, 9, 0.5), 0, 9.5, -2, Color3.fromRGB(100, 70, 45), false)
 local lampBoat = boatPart("BoatLamp", Vector3.new(1.4, 1.4, 1.4), 0, 14, -2, LAMP_GLOW, false)
 lampBoat.Material = Enum.Material.Neon
 light(lampBoat, 30, 1.2, LAMP_GLOW)
