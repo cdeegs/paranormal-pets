@@ -48,6 +48,28 @@ local function findBoat(): boolean
 	seat = model:FindFirstChild("HelmSeat")
 	prompt = model:FindFirstChildWhichIsA("ProximityPrompt", true)
 	berth = h.CFrame
+	-- The boat never collides with the docks, the stairs or their invisible rails (it used to fuse with them and jam). Dogs still stand on both.
+	local physics: any = game:GetService("PhysicsService")
+	pcall(function()
+		physics:RegisterCollisionGroup("Boat")
+		physics:RegisterCollisionGroup("Dock")
+	end)
+	pcall(function()
+		physics:CollisionGroupSetCollidable("Boat", "Dock", false)
+	end)
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			(d :: any).CollisionGroup = "Boat"
+		end
+	end
+	if yard then
+		for _, d in yard:GetChildren() do
+			local n = d.Name
+			if d:IsA("BasePart") and (string.sub(n, 1, 4) == "Dock" or string.sub(n, 1, 5) == "Start" or string.sub(n, 1, 5) == "Stair") and n ~= "StartSpot" then
+				(d :: any).CollisionGroup = "Dock"
+			end
+		end
+	end
 	h:SetNetworkOwner(nil) -- the server runs the boat, so nobody can steer it from their own computer
 	-- Low friction on the water so it glides; set here because builders can't make PhysicalProperties.
 	h.CustomPhysicalProperties = PhysicalProperties.new(0.6, 0.15, 0, 1, 1)
@@ -83,6 +105,23 @@ function BoatService.placeAboard(player: Player, slot: number)
 	root.AssemblyLinearVelocity = Vector3.zero
 	local model: any = character
 	model:PivotTo(spot)
+	MoveGuardService.reset(player)
+end
+
+-- Puts a dog at a world position (facing the Lighthouse), standing, off the helm.
+function BoatService.placeAt(player: Player, position: Vector3)
+	local character = player.Character
+	local root: any = if character then character:FindFirstChild("HumanoidRootPart") else nil
+	if root == nil or character == nil then
+		return
+	end
+	local humanoid: any = character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.Sit = false
+	end
+	root.AssemblyLinearVelocity = Vector3.zero
+	local model: any = character
+	model:PivotTo(CFrame.new(position) * CFrame.Angles(0, math.pi, 0))
 	MoveGuardService.reset(player)
 end
 
@@ -226,6 +265,29 @@ function BoatService:Start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		inputs[player] = nil
 	end)
+	-- Step-on / step-off prompts on the dock posts (builder 80_house): reliable ways between the boat and the docks.
+	local map = Workspace:FindFirstChild("Map")
+	local yardFolder = if map then map:FindFirstChild("Yard") else nil
+	if yardFolder then
+		for _, d in yardFolder:GetDescendants() do
+			if d:IsA("ProximityPrompt") and (d.Name == "StepOff" or d.Name == "StepOn") then
+				local pr: any = d
+				pr.Triggered:Connect(function(player: Player)
+					if player:GetAttribute("InMap") ~= true or player:GetAttribute("Ghost") == true then
+						return
+					end
+					if pr.Name == "StepOn" then
+						BoatService.placeAboard(player, 0)
+					else
+						local spot: any = yardFolder:FindFirstChild("DockSpot")
+						if spot then
+							BoatService.placeAt(player, spot.Position + Vector3.new(0, 3.5, 0))
+						end
+					end
+				end)
+			end
+		end
+	end
 	-- A dog that respawns while it is in the map (a ghost coming back, say) starts on the start dock again. Lobby dogs spawn at the lobby spawn point.
 	local function onCharacter(player: Player)
 		player.CharacterAdded:Connect(function()

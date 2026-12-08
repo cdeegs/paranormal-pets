@@ -107,3 +107,6 @@ For every batch I will post a short "what to test" message like the ones above, 
 **Built:** the lamp spins in the top lantern room; the Lamplighter is an old man with a lantern; z-fighting fixes; a furnished interior; two vents.
 **Try:** look up from the boat: the lamp and beams should turn in the black lantern room. Inside story 1, walk to the north-west corner (behind the bookshelves): a dark vent opening leads up a duct to the terrace outside story 2. In story 2, the vent near the north-west corner leads up to the gallery beside the lantern room. Check the boat deck, stairs and floors for flickering surfaces.
 **Builders:** copy scripts, then run `75_lobby` (unchanged), `80_house`, `90_lamplighter`, `85_lighting`. Save and publish.
+
+## Boat and docks
+**Try:** drive the boat into both docks: it should slide through them without sticking. Near the lighthouse dock, press E on the dock post prompt to climb onto the dock from the boat, F to hop back; at the start dock press E to hop on the boat. Builder: re-run `80_house`.

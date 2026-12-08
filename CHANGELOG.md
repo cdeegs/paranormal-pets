@@ -1,5 +1,9 @@
 # Changelog
 
+## Boat dock fixes (2026-12-08)
+- The boat no longer collides with the docks, the stairs or their invisible rails (collision groups "Boat" and "Dock", set in BoatService), so it can't fuse with a dock. Dogs still stand on both.
+- Step-on / step-off prompts on dock posts: at the lighthouse dock E = "Climb onto the dock" (from the boat) and F = "Back on the boat"; at the start dock E = "Hop on the boat". They work from up to 30 studs away, so leaving the boat never depends on how it is parked. Builder `80_house` (posts and DockSpot), `BoatService`.
+
 ## Lighthouse round 2 (2026-12-08)
 
 BATCH REPORT - Interior, vents, Lamplighter, z-fighting

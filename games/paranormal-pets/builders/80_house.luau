@@ -254,6 +254,33 @@ startSpot.CanCollide = false
 startSpot.CanQuery = false
 startSpot.CanTouch = false
 
+-- Step-on / step-off posts, so getting between the boat and the docks never depends on the boat sitting just right.
+-- BoatService wires the prompts: "StepOff" puts you on the lighthouse dock, "StepOn" puts you on the boat's deck.
+local dockSpot = part(yard, "DockSpot", Vector3.new(4, 0.2, 4), Vector3.new(-2, 0.3, DOCK_Z), Color3.fromRGB(255, 216, 74))
+dockSpot.Transparency = 1
+dockSpot.CanCollide = false
+dockSpot.CanQuery = false
+dockSpot.CanTouch = false
+local function postWithPrompt(name: string, x: number, z: number, promptName: string, action: string, key: any)
+	local post = part(yard, name, Vector3.new(0.6, 4, 0.6), Vector3.new(x, 2.2, z), Color3.fromRGB(40, 40, 46))
+	local knob = part(yard, `{name}_Light`, Vector3.new(1.2, 1.2, 1.2), Vector3.new(x, 4.6, z), LAMP_GLOW)
+	knob.Material = Enum.Material.Neon
+	knob.CanCollide = false
+	local pr: any = Instance.new("ProximityPrompt")
+	pr.Name = promptName
+	pr.ActionText = action
+	pr.ObjectText = "Dock"
+	pr.KeyboardKeyCode = key
+	pr.HoldDuration = 0.2
+	pr.MaxActivationDistance = 30
+	pr.RequiresLineOfSight = false
+	pr.Parent = post
+	created += 1
+end
+postWithPrompt("DockPost_Off", -5.8, DOCK_Z + 6, "StepOff", "Climb onto the dock", Enum.KeyCode.E)
+postWithPrompt("DockPost_On", -5.8, DOCK_Z - 6, "StepOn", "Back on the boat", Enum.KeyCode.F)
+postWithPrompt("StartPost_On", -5.8, START_Z + 6, "StepOn", "Hop on the boat", Enum.KeyCode.E)
+
 -- The boat ("Van" is the name the server looks for): a drivable bank. It waits at the start dock. Sit at the helm (G), drive with W A S D; carry loot onto the deck
 -- and it banks. Its BankZone moves with it. BoatService drives it; everything is welded to the Hull and nothing is anchored.
 local BOAT_X, BOAT_Z = 14, START_Z + 2
