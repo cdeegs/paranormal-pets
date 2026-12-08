@@ -32,6 +32,8 @@ local lastCatch = -math.huge
 local glitch = false -- the GL1TCH event is on: he is faster
 local patrolIndex = 0
 local lastPath = -math.huge
+local probeAt = 0 -- stuck check: when we last compared his position
+local probePos = Vector3.zero
 local pathing = false
 local waypoints: { Vector3 } = {}
 
@@ -197,6 +199,26 @@ local function onFrame()
 		return
 	end
 	local now = os.clock()
+	-- Stuck check (every 3 s): if he is meant to be walking but has barely moved, he skips to the next patrol point (so he always
+	-- visits every story, even where pathfinding fails).
+	if now - probeAt >= 3 then
+		local moved = flat(rootPart.Position, probePos)
+		probeAt = now
+		probePos = rootPart.Position
+		if moved < 1 and (state == "Patrol" or state == "Investigate") then
+			local points = patrolPoints()
+			if #points > 0 then
+				patrolIndex = patrolIndex % #points + 1
+				local model2: any = model
+				if model2 then
+					model2:PivotTo(CFrame.new(points[patrolIndex] + Vector3.new(0, 4, 0)))
+				end
+				destination = nil
+				waypoints = {}
+				pathing = false
+			end
+		end
+	end
 	local seen, seenDistance = look(rootPart)
 	if seen then
 		target = seen
@@ -266,7 +288,14 @@ function LamplighterService.spawn(): boolean
 	end
 	local live = Workspace:FindFirstChild("Live")
 	local copy: any = template:Clone()
-	copy:PivotTo(CFrame.new(points[#points] + Vector3.new(0, 4, 0)))
+	-- He starts on the middle story (so he has to come down to hunt) and nothing in him may be anchored, or he cannot walk.
+	local startIndex = math.max(1, math.ceil(#points / 2))
+	copy:PivotTo(CFrame.new(points[startIndex] + Vector3.new(0, 4, 0)))
+	for _, d in copy:GetDescendants() do
+		if d:IsA("BasePart") then
+			(d :: any).Anchored = false
+		end
+	end
 	copy.Parent = live or Workspace
 	local root = copy:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if root then
@@ -275,10 +304,12 @@ function LamplighterService.spawn(): boolean
 	model = copy :: Model
 	state = "Patrol"
 	stateSince = os.clock()
-	patrolIndex = #points
+	patrolIndex = startIndex
 	destination = nil
 	waypoints = {}
 	target = nil
+	probeAt = os.clock()
+	probePos = points[startIndex]
 	heardAt = nil
 	lastCatch = -math.huge
 	lastSeen = -math.huge

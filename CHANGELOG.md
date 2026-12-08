@@ -1,5 +1,9 @@
 # Changelog
 
+## Darker night and Lamplighter movement (2026-12-08)
+- Much darker: lighting Brightness 0.25, ambient and outdoor ambient far lower, exposure -0.5, denser fog (40..520) and atmosphere, stronger contrast. Interior lamps, sconces and the desk lamp are dimmer and shorter-range. The lamps and windows are what light the lighthouse now. Run builders `85_lighting` and `80_house`.
+- The Lamplighter now starts on the middle story instead of the top, every part of him is unanchored when he spawns (an anchored imported model could not walk), and a stuck check every 3 s sends him to the next patrol point if he has barely moved, so he always patrols all three stories.
+
 ## Boat dock fixes (2026-12-08)
 - The boat no longer collides with the docks, the stairs or their invisible rails (collision groups "Boat" and "Dock", set in BoatService), so it can't fuse with a dock. Dogs still stand on both.
 - Step-on / step-off prompts on dock posts: at the lighthouse dock E = "Climb onto the dock" (from the boat) and F = "Back on the boat"; at the start dock E = "Hop on the boat". They work from up to 30 studs away, so leaving the boat never depends on how it is parked. Builder `80_house` (posts and DockSpot), `BoatService`.

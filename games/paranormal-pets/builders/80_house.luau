@@ -566,7 +566,7 @@ local function hangingLamp(parent: any, name: string, lx: number, lz: number, y:
 	local lamp = part(parent, name, Vector3.new(2, 2, 2), Vector3.new(TX + lx, y, TZ + lz), LAMP_GLOW)
 	lamp.Material = Enum.Material.Neon
 	lamp.CanCollide = false
-	light(lamp, 30, 0.9, Color3.fromRGB(255, 170, 90))
+	light(lamp, 22, 0.55, Color3.fromRGB(255, 160, 80))
 end
 -- Props (small ones don't collide) ---------------------------------------------------------------------------------------------------
 local WOOD_DARK = Color3.fromRGB(96, 64, 40)
@@ -619,7 +619,7 @@ end
 local function sconce(parent: any, name: string, lx: number, lz: number, y: number)
 	local sc = deco(box(parent, name, lx, y, lz, 0.8, 1.2, 0.6, LAMP_GLOW))
 	sc.Material = Enum.Material.Neon
-	light(sc, 18, 0.8, Color3.fromRGB(255, 170, 90))
+	light(sc, 14, 0.5, Color3.fromRGB(255, 160, 80))
 end
 local function painting(parent: any, name: string, lx: number, lz: number, y: number, w: number, h: number, color: Color3)
 	deco(box(parent, `{name}_Frame`, lx, y, lz, w + 0.6, h + 0.6, 0.2, Color3.fromRGB(150, 110, 60)))
@@ -729,7 +729,7 @@ chair(tower, "DeskChair2", -13, -5.4, Y2, 1)
 deco(box(tower, "Desk2_Book", -14, Y2 + 3.2, -8, 1.2, 0.4, 1.6, Color3.fromRGB(176, 52, 48)))
 local deskLamp = deco(box(tower, "Desk2_Lamp", -11.8, Y2 + 3.4, -8, 0.8, 0.8, 0.8, LAMP_GLOW))
 deskLamp.Material = Enum.Material.Neon
-light(deskLamp, 16, 0.9, Color3.fromRGB(255, 190, 110))
+light(deskLamp, 12, 0.6, Color3.fromRGB(255, 190, 110))
 barrel(tower, "Barrel2_A", -16, -3, Y2)
 barrel(tower, "Barrel2_B", -13.4, -1.6, Y2)
 -- a brass telescope on a stand by the door
