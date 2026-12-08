@@ -350,3 +350,13 @@ Dropped creatures no longer walk back to their start spot. `Config/Carry.Panic.R
 BATCH REPORT - Form tint on the Blender dog
 
 The Blender dog is textured MeshParts, so a Form now tints it with a see-through Highlight named FormTint over the whole dog (rarity color, 50% fill). The old Body/Tail tint stays for the placeholder dog. Install: scripts only.
+
+BATCH REPORT - Lighthouse Tower map, loot by floor, throw while walking
+
+Built:
+- The whole map is now one tall Lighthouse (5 floors, zigzag ramps, doors, closets to hide in, crates for cover, lamps, a lantern on top). The island, path, pier and boat (the bank) stay outside.
+- Loot is tiered by floor: markers have a Tier attribute and Pets/TierRules makes each floor favor the item whose value matches it (Sheet Pup and Candlestick low, Pumpkin Hound and Grandfather Clock on top). The Kitten is on floor 3; its portal is on the ground floor.
+- Throwing while walking: the throw now keeps your forward walking speed and starts a little ahead (Config/Carry.Toss.WalkLead), so a walking dog no longer outruns or sits on its own throw.
+- Config: 10 creature and 15 relic markers per run (every marker fills).
+
+Known issues: not tested in Studio. Patrol markers are 2 per floor; if the Lamplighter gets stuck on a ramp, tell me which. The Blender art for the dog and creatures is separate.

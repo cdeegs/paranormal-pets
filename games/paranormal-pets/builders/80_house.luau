@@ -4,21 +4,19 @@
 --   * Workspace.Map.Yard: the island (grass, sand ring, sea, rocks, an invisible edge wall), a stone path with lamp posts,
 --     a pier, the player SpawnLocation, and the Van (a beached supply boat) with its green BankZone disc. The server banks
 --     things carried into the disc; its radius is Config/Expedition.BankZoneRadius, the disc is 10 studs radius to match.
---   * Workspace.Map.House: the Keeper's Cottage (6 rooms: Parlor, Hall, Kitchen / Library, Bedroom, Nursery, one front door on
---     the yard side, no roof so the camera can see in), a covered walkway out of the Bedroom, and Map.House.Lighthouse: the
---     red and white tower with a ring-shaped Lamp Room around its column and a glowing lantern on top.
---   * Map.House.Portal (a see-through disc in the Library, hidden until the GL1TCH event) and Map.House.ExitBlocker (an invisible
---     barrier across the front door that turns solid during the event). Spawns.Glitch: one marker in the Nursery for the Kitten.
---   * Workspace.Spawns.Creature / Relic: small see-through markers (2 and 3 per room, plus the Lamp Room).
---   * Workspace.Spawns.Lamplighter: patrol markers Patrol_1 .. Patrol_9 (six rooms, then three in the Lamp Room), walked in order.
--- Layout (studs): island centered x 0, z 170, radius 130. Yard x -50..50, z 70..170; cottage x -45..45, z 170..230;
--- tower centered x 0, z 262, wall radius 18, column radius 8. Ground top is y = 0.2.
+--   * Workspace.Map.House: the whole map is ONE tall Lighthouse: 5 floors joined by zigzag ramps, each with a pillar, a back wall
+--     with doors, two closets to hide in, crates for cover and a lamp; a lantern and light beams on top. The front door faces the yard.
+--   * Map.House.Portal (a see-through disc on the ground floor's back room, hidden until the GL1TCH event) and Map.House.ExitBlocker
+--     (an invisible barrier across the front door that turns solid during the event). Spawns.Glitch: the Kitten's spot on floor 3.
+--   * Workspace.Spawns.Creature / Relic: markers with a Tier attribute (the floor, 1..5): 2 creature and 3 relic markers per floor. The
+--     best loot spawns on the top floors (Pets/TierRules).
+--   * Workspace.Spawns.Lamplighter: Patrol_01 .. Patrol_10, two per floor, walked in order from the ground floor up.
+-- Layout (studs): island centered x 0, z 170, radius 130. Yard z 70..180; Lighthouse tower centered x 0, z 215, radius 36, 5 floors of 16 studs.
 -- Idempotent: it empties Map.Yard, Map.House and the spawn folders (builder-owned) and rebuilds them.
 -- It also switches OFF any other SpawnLocation in Workspace so everyone spawns in the yard.
 local Workspace = game:GetService("Workspace")
 
 local GROUND = 0.2
-local WALL_HEIGHT = 12
 local WALL_THICK = 1
 local DOOR_WIDTH = 8
 local created = 0
@@ -48,28 +46,6 @@ local function fresh(root: string, name: string): any
 	folder:ClearAllChildren()
 	return folder
 end
-
--- A wall along X (alongX = true: runs from `a` to `b` at z = fixed) or along Z (x = fixed), with door gaps centered at `gaps`.
-local function wall(parent: any, name: string, alongX: boolean, fixed: number, a: number, b: number, gaps: { number })
-	local cuts: { { number } } = {}
-	local cursor = a
-	table.sort(gaps)
-	for _, g in gaps do
-		table.insert(cuts, { cursor, g - DOOR_WIDTH / 2 })
-		cursor = g + DOOR_WIDTH / 2
-	end
-	table.insert(cuts, { cursor, b })
-	for i, c in cuts do
-		local length = c[2] - c[1]
-		if length > 0.01 then
-			local mid = (c[1] + c[2]) / 2
-			local size = if alongX then Vector3.new(length, WALL_HEIGHT, WALL_THICK) else Vector3.new(WALL_THICK, WALL_HEIGHT, length)
-			local pos = if alongX then Vector3.new(mid, GROUND + WALL_HEIGHT / 2, fixed) else Vector3.new(fixed, GROUND + WALL_HEIGHT / 2, mid)
-			part(parent, `{name}_{i}`, size, pos, Color3.fromRGB(236, 232, 222))
-		end
-	end
-end
-
 
 -- A flat/standing cylinder: `height` along Y, `diameter` across, centered at (x, y, z).
 local function cylinder(parent: any, name: string, diameter: number, height: number, x: number, y: number, z: number, color: Color3, material: any?): any
@@ -146,7 +122,7 @@ for i = 0, 23 do
 end
 
 -- Stone path from the pier to the cottage door, and the pier.
-local path = part(yard, "Path", Vector3.new(8, 0.5, 100), Vector3.new(0, 0, 120), Color3.fromRGB(150, 148, 150))
+local path = part(yard, "Path", Vector3.new(8, 0.5, 109), Vector3.new(0, 0, 124.5), Color3.fromRGB(150, 148, 150))
 path.Material = Enum.Material.Cobblestone
 local pier = part(yard, "Pier", Vector3.new(10, 0.6, 56), Vector3.new(30, 0.0, 14), WOOD)
 pier.Material = Enum.Material.WoodPlanks
@@ -222,156 +198,223 @@ text.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontW
 text.Parent = board
 created += 1
 
--- The Keeper's Cottage ---------------------------------------------------------------------------------------------------
+-- The Lighthouse (the whole map) -------------------------------------------------------------------------------------------
+-- One tall tower: 5 floors, 16 studs apart, joined by zigzag ramps. Local coordinates (lx, lz) are measured from the tower center.
+-- Floor k (k = 0..4) has its floor top at y = GROUND + 16 k. Ramp k climbs from floor k to floor k+1; even ramps run toward +z in the
+-- west lane (lx = -14), odd ramps toward -z in the east lane (lx = +14). The slab above each ramp has a hole over it.
+-- Each floor has a pillar, a back wall with doors, closets to hide in, crates, and a lamp. Loot markers carry Tier = floor number
+-- (best loot on top, Pets/TierRules). The front door is on the south side (z = -36 local).
 local house = fresh("Map", "House")
-local floor = part(house, "Floor", Vector3.new(90, 0.5, 60), Vector3.new(0, 0, 200), Color3.fromRGB(150, 128, 104))
-floor.Material = Enum.Material.WoodPlanks
--- Outer walls. The front (south, z = 170) has the door at x = 0; the back (north, z = 230) has a door at x = 0 to the walkway.
-wall(house, "FrontWall", true, 170, -45, 45, { 0 })
-wall(house, "BackWall", true, 230, -45, 45, { 0 })
-wall(house, "WestWall", false, -45, 170, 230, {})
-wall(house, "EastWall", false, 45, 170, 230, {})
--- Inner walls: two columns split (x = -15, 15) with doors in each row, one row split (z = 200) with a door in each column.
-wall(house, "SplitWest", false, -15, 170, 230, { 185, 215 })
-wall(house, "SplitEast", false, 15, 170, 230, { 185, 215 })
-wall(house, "RowSplit", true, 200, -45, 45, { -30, 0, 30 })
--- Red trim over the front door, so you can find it from the path.
-part(house, "DoorLintel", Vector3.new(10, 1.5, 1.6), Vector3.new(0, GROUND + WALL_HEIGHT - 0.25, 170), RED)
--- Covered walkway from the Bedroom to the tower door.
-wall(house, "WalkwayWest", false, -4.5, 230, 244, {})
-wall(house, "WalkwayEast", false, 4.5, 230, 244, {})
-local walkFloor = part(house, "WalkwayFloor", Vector3.new(9, 0.5, 14), Vector3.new(0, 0, 237), Color3.fromRGB(150, 148, 150))
-walkFloor.Material = Enum.Material.Cobblestone
-
--- Cottage props: blocky furniture, kept clear of the doors and spawn markers.
+local TX, TZ = 0, 215
+local FLOORS = 5
+local FLOOR_H = 16
+local RADIUS = 36
+local RAMP_X = 14
+local RAMP_Z0, RAMP_Z1 = -22, 10
 local PROP_BROWN = Color3.fromRGB(139, 94, 60)
-type Prop = { name: string, x: number, z: number, size: Vector3, color: Color3 }
-local props: { Prop } = {
-	{ name = "Sofa", x = -39, z = 196, size = Vector3.new(6, 2.2, 2.5), color = Color3.fromRGB(60, 100, 150) },
-	{ name = "SideTable", x = -21, z = 174, size = Vector3.new(3, 1.6, 3), color = PROP_BROWN },
-	{ name = "CoatRack", x = -11, z = 174, size = Vector3.new(1, 5, 1), color = PROP_BROWN },
-	{ name = "Plant", x = 11, z = 174, size = Vector3.new(2, 3.5, 2), color = Color3.fromRGB(70, 140, 80) },
-	{ name = "Counter", x = 42.5, z = 185, size = Vector3.new(2.5, 3, 10), color = Color3.fromRGB(200, 200, 210) },
-	{ name = "KitchenTable", x = 21, z = 195, size = Vector3.new(4, 1.8, 4), color = PROP_BROWN },
-	{ name = "Bookshelf", x = -30, z = 229, size = Vector3.new(12, 8, 1.5), color = Color3.fromRGB(110, 70, 45) },
-	{ name = "ReadingChair", x = -41, z = 205, size = Vector3.new(3, 2.4, 3), color = Color3.fromRGB(80, 100, 150) },
-	{ name = "Bed", x = 9, z = 223, size = Vector3.new(5, 1.6, 8), color = Color3.fromRGB(230, 220, 240) },
-	{ name = "Nightstand", x = -9, z = 228, size = Vector3.new(2, 1.8, 2), color = PROP_BROWN },
-	{ name = "Crib", x = 39, z = 224, size = Vector3.new(4, 2.6, 6), color = Color3.fromRGB(245, 235, 210) },
-	{ name = "ToyBox", x = 20, z = 225, size = Vector3.new(3, 2, 3), color = Color3.fromRGB(240, 180, 60) },
-	{ name = "SeaChest", x = -39, z = 175, size = Vector3.new(4, 2, 2.5), color = Color3.fromRGB(110, 70, 45) },
-	{ name = "Barrel", x = 41, z = 174, size = Vector3.new(2.5, 3, 2.5), color = PROP_BROWN },
-}
-for _, def in props do
-	part(house, def.name, def.size, Vector3.new(def.x, GROUND + def.size.Y / 2, def.z), def.color)
+
+local function floorY(k: number): number
+	return GROUND + FLOOR_H * k
 end
 
--- The Lighthouse ---------------------------------------------------------------------------------------------------------
+-- A block in local coordinates: size (sx, sy, sz), center (lx, y, lz).
+local function box(parent: any, name: string, lx: number, y: number, lz: number, sx: number, sy: number, sz: number, color: Color3): any
+	return part(parent, name, Vector3.new(sx, sy, sz), Vector3.new(TX + lx, y, TZ + lz), color)
+end
+
+-- A wall in local coordinates from y0 up `h`, along X (at z = fixed) or along Z (at x = fixed), with door gaps at `gaps`.
+local function lwall(parent: any, name: string, alongX: boolean, fixed: number, a: number, b: number, gaps: { number }, y0: number, h: number, color: Color3)
+	local cursor = a
+	local list: { number } = table.clone(gaps)
+	table.sort(list)
+	local cuts: { { number } } = {}
+	for _, g in list do
+		table.insert(cuts, { cursor, g - DOOR_WIDTH / 2 })
+		cursor = g + DOOR_WIDTH / 2
+	end
+	table.insert(cuts, { cursor, b })
+	for i, c in cuts do
+		local length = c[2] - c[1]
+		if length > 0.01 then
+			local mid = (c[1] + c[2]) / 2
+			if alongX then
+				box(parent, `{name}_{i}`, mid, y0 + h / 2, fixed, length, h, WALL_THICK, color)
+			else
+				box(parent, `{name}_{i}`, fixed, y0 + h / 2, mid, WALL_THICK, h, length, color)
+			end
+		end
+	end
+end
+
+-- A floor slab (2 studs thick, top at y) made of strips, with an optional rectangular hole (hx0, hx1, hz0, hz1) for a ramp.
+local function slab(parent: any, name: string, y: number, hole: { number }?, color: Color3)
+	local STRIP = 3
+	local rows = math.floor(2 * RADIUS / STRIP)
+	for r = 0, rows - 1 do
+		local z0 = -RADIUS + r * STRIP
+		local z1 = z0 + STRIP
+		local nearEdge = math.min(math.abs(z0), math.abs(z1))
+		if z0 < 0 and z1 > 0 then
+			nearEdge = 0
+		end
+		local half = math.sqrt(math.max(0, 35.5 * 35.5 - nearEdge * nearEdge))
+		if half > 1 then
+			local zc = (z0 + z1) / 2
+			local pieces: { { number } } = { { -half, half } }
+			if hole and z1 > hole[3] and z0 < hole[4] then
+				pieces = { { -half, math.min(half, hole[1]) }, { math.max(-half, hole[2]), half } }
+			end
+			for i, piece in pieces do
+				local len = piece[2] - piece[1]
+				if len > 0.05 then
+					local p = box(parent, `{name}_{r}_{i}`, (piece[1] + piece[2]) / 2, y - 1, zc, len, 2, STRIP, color)
+					p.Material = Enum.Material.WoodPlanks
+				end
+			end
+		end
+	end
+end
+
 local tower: any = Instance.new("Folder")
 tower.Name = "Lighthouse"
 tower.Parent = house
 created += 1
-local TX, TZ = 0, 262
-cylinder(tower, "LampRoomFloor", 38, 0.5, TX, 0, TZ, Color3.fromRGB(110, 110, 118), Enum.Material.Slate)
--- Wall ring (18 blocks; segments 8 and 9 face the cottage and are left out as the door).
-ring(tower, "LampRoomWall", TX, TZ, 18, 18, WALL_HEIGHT, 1.2, WHITE, { 8, 9 })
--- A red band along the top of the wall.
-ring(tower, "WallBand", TX, TZ, 18, 18, 1.6, 1.6, RED, { 8, 9 }, GROUND + WALL_HEIGHT - 1.2)
--- The column: red and white stripes, 6 x 11 studs up to y = 66.
-for i = 0, 5 do
-	cylinder(tower, `Column_{i}`, 16 - i * 0.8, 11, TX, GROUND + 5.5 + i * 11, TZ, if i % 2 == 0 then RED else WHITE, Enum.Material.Concrete)
+
+local floorColor = Color3.fromRGB(150, 128, 104)
+local stoneColor = Color3.fromRGB(110, 110, 118)
+cylinder(tower, "Foundation", 74, 0.5, TX, 0, TZ, stoneColor, Enum.Material.Slate)
+
+for k = 0, FLOORS - 1 do
+	local y = floorY(k)
+	local wallColor = if k % 2 == 0 then WHITE else RED
+	-- The outer wall of this floor (from the slab bottom up to the next slab). Ground floor: a front door facing the yard.
+	local skip: { number } = if k == 0 then { 13, 14 } else {}
+	ring(tower, `Wall{k}`, TX, TZ, RADIUS, 28, if k == 0 then FLOOR_H - 2 else FLOOR_H, 2, wallColor, skip, if k == 0 then GROUND else y - 2)
+	-- The slab this floor stands on (not for the ground floor), with the hole for the ramp that arrives here.
+	if k > 0 then
+		local cx = if (k - 1) % 2 == 0 then -RAMP_X else RAMP_X
+		local hole = if (k - 1) % 2 == 0 then { cx - 4.7, cx + 4.7, RAMP_Z0, RAMP_Z1 - 0.3 } else { cx - 4.7, cx + 4.7, RAMP_Z0 + 0.3, RAMP_Z1 }
+		slab(tower, `Slab{k}`, y, hole, floorColor)
+	end
+	-- Inner walls: a back wall with 3 doors, a front corridor wall on upper floors, a central pillar.
+	local top = y + 14
+	lwall(tower, `Back{k}`, true, 18, -30, 30, { -20, 0, 20 }, y, 14, Color3.fromRGB(226, 222, 212))
+	if k > 0 then
+		lwall(tower, `Front{k}`, true, -27, -22, 22, { -14, 14 }, y, 14, Color3.fromRGB(226, 222, 212))
+	end
+	local pillar = box(tower, `Pillar{k}`, 0, y + 7, -3, 10, 14, 10, Color3.fromRGB(190, 70, 64))
+	pillar.Material = Enum.Material.Concrete
+	-- Closets (3 walls each, open to the south) to hide in, in the back room.
+	for _, cx in { -11, 11 } do
+		local name = `Closet{k}_{cx}`
+		box(tower, `{name}_Back`, cx, y + 4, 28, 6.4, 8, 1, PROP_BROWN)
+		box(tower, `{name}_W`, cx - 3, y + 4, 25, 1, 8, 6, PROP_BROWN)
+		box(tower, `{name}_E`, cx + 3, y + 4, 25, 1, 8, 6, PROP_BROWN)
+		box(tower, `{name}_Roof`, cx, y + 8.2, 25, 7, 0.4, 6.4, Color3.fromRGB(110, 70, 45))
+	end
+	-- Cover: crates and barrels to break the Lamplighter's line of sight.
+	local covers = { { -26, -6 }, { 26, -6 }, { -26, 8 }, { 26, 8 }, { -6, 13 }, { 6, 13 }, { 0, -18 } }
+	for i, c in covers do
+		if k > 0 or i ~= 7 then
+			local crate = box(tower, `Crate{k}_{i}`, c[1], y + 1.6, c[2], 3.2, 3.2, 3.2, Color3.fromRGB(160, 120, 70))
+			crate.Material = Enum.Material.Wood
+		end
+	end
+	-- A hanging lamp in the middle of the floor.
+	local lamp = part(tower, `Lamp{k}`, Vector3.new(2, 2, 2), Vector3.new(TX, top - 1.5, TZ + 12), LAMP_GLOW)
+	lamp.Material = Enum.Material.Neon
+	lamp.CanCollide = false
+	light(lamp, 60, 1.5, LAMP_GLOW)
 end
-cylinder(tower, "Gallery", 22, 1, TX, GROUND + 66.5, TZ, Color3.fromRGB(60, 60, 66), Enum.Material.Metal)
-ring(tower, "GalleryRail", TX, TZ, 10.5, 12, 3, 0.4, Color3.fromRGB(60, 60, 66), {}, GROUND + 67, true)
-local lantern = cylinder(tower, "Lantern", 9, 7, TX, GROUND + 71, TZ, LAMP_GLOW, Enum.Material.Neon)
+
+-- Roof slab, gallery and lantern.
+local roofY = floorY(FLOORS)
+cylinder(tower, "RoofSlab", 74, 2, TX, roofY - 1, TZ, floorColor, Enum.Material.WoodPlanks)
+cylinder(tower, "Gallery", 78, 1, TX, roofY + 0.5, TZ, Color3.fromRGB(60, 60, 66), Enum.Material.Metal)
+ring(tower, "GalleryRail", TX, TZ, 38, 28, 3, 0.4, Color3.fromRGB(60, 60, 66), {}, roofY + 1, true)
+cylinder(tower, "Dome", 56, 6, TX, roofY + 4, TZ, RED, Enum.Material.Metal)
+cylinder(tower, "DomeTop", 36, 6, TX, roofY + 10, TZ, WHITE, Enum.Material.Metal)
+local lantern = cylinder(tower, "Lantern", 22, 12, TX, roofY + 19, TZ, LAMP_GLOW, Enum.Material.Neon)
 lantern.Transparency = 0.15
 lantern.CanCollide = false
-light(lantern, 120, 3, LAMP_GLOW)
-cylinder(tower, "LanternRoof", 12, 1.5, TX, GROUND + 75.5, TZ, RED, Enum.Material.Metal)
-cylinder(tower, "LanternTip", 2, 3, TX, GROUND + 77.5, TZ, Color3.fromRGB(60, 60, 66), Enum.Material.Metal)
--- Two static light beams across the sea (the real thing would spin; no scripts in the map).
+light(lantern, 150, 3, LAMP_GLOW)
+cylinder(tower, "LanternRoof", 28, 2, TX, roofY + 26, TZ, RED, Enum.Material.Metal)
+cylinder(tower, "LanternCap", 10, 4, TX, roofY + 29, TZ, Color3.fromRGB(60, 60, 66), Enum.Material.Metal)
 for _, dir in { 1, -1 } do
-	local beam = part(tower, `Beam_{dir}`, Vector3.new(3, 3, 90), Vector3.new(TX, GROUND + 71, TZ + dir * 53), LAMP_GLOW)
+	local beam = part(tower, `Beam_{dir}`, Vector3.new(4, 4, 120), Vector3.new(TX, roofY + 19, TZ + dir * 80), LAMP_GLOW)
 	beam.Material = Enum.Material.Neon
 	beam.Transparency = 0.7
 	beam.CanCollide = false
 	beam.CanQuery = false
 	beam.CanTouch = false
 end
--- Lamp Room props: crates and barrels against the wall and column.
-for i, def in { { -13, 262 }, { 13, 262 }, { 0, 276 }, { 9, 270 } } do
-	local crate = part(tower, `Crate_{i}`, Vector3.new(3, 3, 3), Vector3.new(TX + def[1] * 0.78, GROUND + 1.5, def[2]), Color3.fromRGB(160, 120, 70))
-	crate.Material = Enum.Material.Wood
+
+-- The ramps, one per floor pair (zigzag).
+local RISE = FLOOR_H
+local RUN = RAMP_Z1 - RAMP_Z0
+local ANGLE = math.atan2(RISE, RUN)
+local LENGTH = math.sqrt(RISE * RISE + RUN * RUN)
+for k = 0, FLOORS - 2 do
+	local even = k % 2 == 0
+	local cx = if even then -RAMP_X else RAMP_X
+	local midY = floorY(k) + RISE / 2
+	local midZ = (RAMP_Z0 + RAMP_Z1) / 2
+	local nx, ny, nz = 0, math.cos(ANGLE), if even then -math.sin(ANGLE) else math.sin(ANGLE)
+	local ramp = part(tower, `Ramp{k}`, Vector3.new(8, 1, LENGTH), Vector3.new(TX + cx - nx * 0.5, midY - ny * 0.5, TZ + midZ - nz * 0.5), Color3.fromRGB(176, 140, 96))
+	ramp.CFrame = CFrame.new(TX + cx - nx * 0.5, midY - ny * 0.5, TZ + midZ - nz * 0.5) * CFrame.Angles(if even then -ANGLE else ANGLE, 0, 0)
+	ramp.Material = Enum.Material.WoodPlanks
+	-- Handrails along both sides.
+	for _, side in { -4.4, 4.4 } do
+		local rail = part(tower, `Rail{k}_{side}`, Vector3.new(0.4, 1.2, LENGTH), Vector3.new(TX + cx + side, midY + 0.9, TZ + midZ), Color3.fromRGB(100, 70, 45))
+		rail.CFrame = CFrame.new(TX + cx + side, midY + 0.9, TZ + midZ) * CFrame.Angles(if even then -ANGLE else ANGLE, 0, 0)
+		rail.CanCollide = false
+	end
 end
--- Door lintel.
-part(tower, "TowerDoorLintel", Vector3.new(11, 1.5, 1.8), Vector3.new(0, GROUND + WALL_HEIGHT - 0.25, 244), RED)
+
+-- Door lintel and a red band, so the front door is easy to find from the path.
+part(tower, "DoorLintel", Vector3.new(16, 1.5, 2.2), Vector3.new(TX, GROUND + FLOOR_H - 3, TZ - RADIUS), RED)
 
 -- Spawn markers -------------------------------------------------------------------------------------------------------
 local creatureSpawns = fresh("Spawns", "Creature")
 local relicSpawns = fresh("Spawns", "Relic")
 local patrolSpawns = fresh("Spawns", "Lamplighter")
 local glitchSpawns = fresh("Spawns", "Glitch")
-local rooms: { { name: string, x: number, z: number } } = {
-	{ name = "Parlor", x = -30, z = 185 },
-	{ name = "Hall", x = 0, z = 185 },
-	{ name = "Kitchen", x = 30, z = 185 },
-	{ name = "Library", x = -30, z = 215 },
-	{ name = "Bedroom", x = 0, z = 215 },
-	{ name = "Nursery", x = 30, z = 215 },
-}
-local CREATURE_OFFSETS = { Vector2.new(-6, -5), Vector2.new(6, 5) }
-local RELIC_OFFSETS = { Vector2.new(-8, 6), Vector2.new(8, -6), Vector2.new(0, 0) }
-local function marker(folder: any, name: string, x: number, z: number, color: Color3, room: string)
-	local m = part(folder, name, Vector3.new(2, 0.2, 2), Vector3.new(x, GROUND + 0.1, z), color)
-	m:SetAttribute("Room", room)
+local function marker(folder: any, name: string, lx: number, lz: number, y: number, color: Color3, tier: number)
+	local m = part(folder, name, Vector3.new(2, 0.2, 2), Vector3.new(TX + lx, y + 0.1, TZ + lz), color)
+	m:SetAttribute("Room", `Floor {tier}`)
+	m:SetAttribute("Tier", tier)
 	m.Transparency = 0.6
 	m.CanCollide = false
 	m.CanQuery = false
 end
-for _, room in rooms do
-	for i, o in CREATURE_OFFSETS do
-		marker(creatureSpawns, `{room.name}_C{i}`, room.x + o.X, room.z + o.Y, Color3.fromRGB(179, 71, 240), room.name)
-	end
-	for i, o in RELIC_OFFSETS do
-		marker(relicSpawns, `{room.name}_R{i}`, room.x + o.X, room.z + o.Y, Color3.fromRGB(150, 110, 70), room.name)
-	end
-end
--- The Lamp Room: markers on the floor ring at radius 13 (angle from +Z toward +X; the door faces 180 degrees).
-local function ringPoint(deg: number): (number, number)
-	local t = math.rad(deg)
-	return TX + 13 * math.sin(t), TZ + 13 * math.cos(t)
-end
-for i, deg in { 40, 320 } do
-	local x, z = ringPoint(deg)
-	marker(creatureSpawns, `LampRoom_C{i}`, x, z, Color3.fromRGB(179, 71, 240), "LampRoom")
-end
-for i, deg in { 0, 90, 270 } do
-	local x, z = ringPoint(deg)
-	marker(relicSpawns, `LampRoom_R{i}`, x, z, Color3.fromRGB(150, 110, 70), "LampRoom")
+for k = 0, FLOORS - 1 do
+	local y = floorY(k)
+	local tier = k + 1
+	-- creatures hide in the closets; relics sit in the back room and the corners
+	marker(creatureSpawns, `F{tier}_C1`, -11, 25, y, Color3.fromRGB(179, 71, 240), tier)
+	marker(creatureSpawns, `F{tier}_C2`, 11, 25, y, Color3.fromRGB(179, 71, 240), tier)
+	marker(relicSpawns, `F{tier}_R1`, -20, 22, y, Color3.fromRGB(150, 110, 70), tier)
+	marker(relicSpawns, `F{tier}_R2`, 20, 22, y, Color3.fromRGB(150, 110, 70), tier)
+	marker(relicSpawns, `F{tier}_R3`, 0, 29, y, Color3.fromRGB(150, 110, 70), tier)
+	-- the Lamplighter walks the landing and the back room of every floor, bottom to top
+	marker(patrolSpawns, `Patrol_{string.format("%02d", k * 2 + 1)}`, 0, 12, y, Color3.fromRGB(255, 80, 80), tier)
+	marker(patrolSpawns, `Patrol_{string.format("%02d", k * 2 + 2)}`, 0, 26, y, Color3.fromRGB(255, 80, 80), tier)
 end
 
-for i, room in rooms do
-	marker(patrolSpawns, `Patrol_{i}`, room.x, room.z, Color3.fromRGB(255, 80, 80), room.name)
-end
-for i, deg in { 270, 0, 90 } do
-	local x, z = ringPoint(deg)
-	marker(patrolSpawns, `Patrol_{6 + i}`, x, z, Color3.fromRGB(255, 80, 80), "LampRoom")
-end
-
--- GL1TCH event pieces (Batch 8): the Kitten's marker, the portal and the front-door barrier.
-local kittenMarker = part(glitchSpawns, "KittenSpot", Vector3.new(2, 0.2, 2), Vector3.new(30, GROUND + 0.1, 215), Color3.fromRGB(20, 20, 31))
+-- GL1TCH event pieces: the Kitten on floor 3, the portal on the ground floor's back room, the front-door barrier.
+local kittenMarker = part(glitchSpawns, "KittenSpot", Vector3.new(2, 0.2, 2), Vector3.new(TX - 18, floorY(2) + 0.1, TZ + 29), Color3.fromRGB(20, 20, 31))
 kittenMarker.Transparency = 0.6
 kittenMarker.CanCollide = false
 kittenMarker.CanQuery = false
-local portal = part(house, "Portal", Vector3.new(0.3, 12, 12), Vector3.new(-30, GROUND + 0.25, 215), Color3.fromRGB(60, 255, 208))
+local portal = part(house, "Portal", Vector3.new(0.3, 12, 12), Vector3.new(TX, GROUND + 0.25, TZ + 27), Color3.fromRGB(60, 255, 208))
 portal.Shape = Enum.PartType.Cylinder
-portal.CFrame = CFrame.new(-30, GROUND + 0.25, 215) * CFrame.Angles(0, 0, math.pi / 2)
+portal.CFrame = CFrame.new(TX, GROUND + 0.25, TZ + 27) * CFrame.Angles(0, 0, math.pi / 2)
 portal.Transparency = 1
 portal.CanCollide = false
 portal.CanQuery = false
 portal.CanTouch = false
 portal.Material = Enum.Material.Neon
-local blocker = part(house, "ExitBlocker", Vector3.new(DOOR_WIDTH, WALL_HEIGHT, 1.5), Vector3.new(0, GROUND + WALL_HEIGHT / 2, 170), Color3.fromRGB(255, 80, 80))
+local blocker = part(house, "ExitBlocker", Vector3.new(16, FLOOR_H - 2, 1.5), Vector3.new(TX, GROUND + (FLOOR_H - 2) / 2, TZ - RADIUS), Color3.fromRGB(255, 80, 80))
 blocker.Transparency = 1
 blocker.CanCollide = false
 blocker.CanQuery = false
@@ -386,5 +429,5 @@ for _, child in Workspace:GetDescendants() do
 	end
 end
 
-print(`[80_house] lighthouse island built: {created} instances; {switchedOff} other spawn(s) switched off. Save the place.`)
+print(`[80_house] lighthouse tower built: {created} instances; {switchedOff} other spawn(s) switched off. Save the place.`)
 return `80_house: {created} instances`
