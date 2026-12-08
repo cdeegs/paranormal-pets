@@ -27,7 +27,7 @@ local function nameOf(id: string): string
 	return if relic then relic.DisplayName else id
 end
 
--- Turns a list of ids into "Sheet Pup x2, Candlestick x1".
+-- Turns a list of ids into "Sheet Pup x2, Bone Treat x1".
 local function summary(banked: { string }): string
 	if #banked == 0 then
 		return "Nothing banked this time."

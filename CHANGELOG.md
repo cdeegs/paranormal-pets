@@ -1,5 +1,8 @@
 # Changelog
 
+## Dog loot (2026-12-08)
+- The relics are now dog things: Bone Treat (10), Squeaky Chew Toy (15), Chewed-Up Sneaker (40), Golden Bone (90). Same weights and spawn odds, so the best loot is still at the top of the lighthouse. Ids: DogTreat, ChewToy, Sneaker, GoldenBone (`Config/Relics`). Builder `60_test_items` makes blocky stand-ins until the Blender models replace them.
+
 ## Darker night and Lamplighter movement (2026-12-08)
 - Much darker: lighting Brightness 0.25, ambient and outdoor ambient far lower, exposure -0.5, denser fog (40..520) and atmosphere, stronger contrast. Interior lamps, sconces and the desk lamp are dimmer and shorter-range. The lamps and windows are what light the lighthouse now. Run builders `85_lighting` and `80_house`.
 - The Lamplighter now starts on the middle story instead of the top, every part of him is unanchored when he spawns (an anchored imported model could not walk), and a stuck check every 3 s sends him to the next patrol point if he has barely moved, so he always patrols all three stories.
