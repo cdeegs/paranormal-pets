@@ -3,6 +3,7 @@
 -- Builds StarterGui.RunHUD, the run info at the top of the screen. ExpeditionController finds it by name.
 --   Bar (Frame): State (TextLabel, e.g. "Dawn in"), Timer (TextLabel, "9:41"), Pool (TextLabel, "Squad pool: 120")
 --   Alert (TextLabel): "RUN! The Lamplighter sees you!" etc., shown while he is not on patrol
+--   Results (Frame): Title, Pool, Share, Banked, Next (TextLabels), hidden until the run ends (ResultsController)
 --   Banner (TextLabel): "+60 Moth Bunny banked", hidden until something banks
 -- House rules: Scale positions, Offset sizes at 1280x720 with a UIScale named AutoScale, Fredoka, Ink strokes, no emoji.
 -- Top center is clear of the phone thumb zones. Idempotent: replaces the old RunHUD. Never yields.
@@ -90,6 +91,37 @@ local alert = make("TextLabel", {
 	Visible = false,
 }, gui)
 make("UIStroke", { Color = INK, Thickness = 2.5 }, alert)
+
+local results = make("Frame", {
+	Name = "Results",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.45),
+	Size = UDim2.fromOffset(460, 330),
+	BackgroundColor3 = NIGHT,
+	BackgroundTransparency = 0.1,
+	Visible = false,
+}, gui)
+make("UICorner", { CornerRadius = UDim.new(0, 16) }, results)
+make("UIStroke", { Color = INK, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, results)
+local function row(name: string, y: number, h: number, size: number, color: Color3)
+	local l = make("TextLabel", {
+		Name = name,
+		BackgroundTransparency = 1,
+		Position = UDim2.new(0.05, 0, 0, y),
+		Size = UDim2.new(0.9, 0, 0, h),
+		Text = "",
+		TextSize = size,
+		TextColor3 = color,
+		TextWrapped = true,
+		FontFace = Font.new(FREDOKA, Enum.FontWeight.Bold),
+	}, results)
+	make("UIStroke", { Color = INK, Thickness = 2 }, l)
+end
+row("Title", 16, 50, 38, SUN)
+row("Pool", 80, 40, 28, Color3.new(1, 1, 1))
+row("Share", 124, 50, 34, Color3.fromHex("5BCB5B"))
+row("Banked", 182, 90, 22, Color3.new(1, 1, 1))
+row("Next", 282, 34, 20, Color3.fromHex("BFBFD0"))
 
 print(`[45_run_hud] RunHUD built: {created} instances. Save the place.`)
 return `45_run_hud: {created} instances`

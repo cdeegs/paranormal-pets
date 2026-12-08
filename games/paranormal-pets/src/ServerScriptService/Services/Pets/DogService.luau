@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local DogConfig = require(ReplicatedStorage.Shared.Config.Dog)
+local ExpeditionConfig = require(ReplicatedStorage.Shared.Config.Expedition)
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local Stamina = require(ReplicatedStorage.Shared.Pets.Stamina)
 local CarryRules = require(ReplicatedStorage.Shared.Pets.CarryRules)
@@ -84,6 +85,9 @@ local function stepPlayer(player: Player, entry: Entry, dt: number)
 	-- Carrying something heavy slows you down (Config/Carry.Weights; CarryService sets the weight attribute).
 	local carrySpeed = CarryRules.multipliers(player:GetAttribute(CarryConfig.WeightAttribute) :: string?)
 	humanoid.WalkSpeed = Stamina.speed(entry.state, DogConfig.WalkSpeed, DogConfig.SprintSpeed) * carrySpeed
+	if player:GetAttribute("Ghost") == true then
+		humanoid.WalkSpeed = ExpeditionConfig.Ghost.FloatSpeed -- ghosts float at their own speed (GhostService)
+	end
 
 	entry.sinceSend += dt
 	if entry.sinceSend >= DogConfig.Stamina.SendEvery then
@@ -103,7 +107,7 @@ function DogService:Init()
 
 	Net.Server.on("RequestBark", Remotes.RequestBark, function(player: Player)
 		local entry = entries[player]
-		if entry == nil or mouthFull(player) then
+		if entry == nil or mouthFull(player) or player:GetAttribute("Ghost") == true then
 			return -- a full mouth can't bark
 		end
 		local now = os.clock()

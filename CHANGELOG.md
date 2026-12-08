@@ -1,5 +1,33 @@
 # Changelog
 
+## Batch 6 - Ghost and results (2026-12-08)
+
+BATCH REPORT - Batch 6: Ghost and results
+
+Built:
+- Ghosts. When the Lamplighter catches you, you become a ghost right where you were caught: you drop what you carry, a soft white puff plays (no gore), and you turn see-through and float 3 studs up. Ghosts move at 20, can't grab, bark or toss, and the Lamplighter can't see them. There's no revive in the MVP.
+- Pings. A ghost clicks (PC), taps (phone) or presses R2 (gamepad, pings straight ahead) to ping a spot. A glowing blue marker shows for the whole squad for 5 seconds. The server only allows ghosts, one ping per 2 seconds.
+- The run ends when the Dawn timer runs out OR every player is a ghost (my recommendation, from the build prompt).
+- Results screen: "Dawn! You made it!" / "Dawn came..." / "Everyone was caught!", the squad pool, "Your share" (the pool split evenly, rounded down), what was banked ("Sheet Pup x2, Candlestick x1") and a "Next run in" countdown. It shows for 15 seconds, then everyone is revived in the yard and the next run starts.
+- Tests: the even split was already in the banking spec (BankRules.share). No new spec: the new rules are small (a flag, a timer, a split).
+
+Files: `Services/Pets/GhostService`, `LamplighterService` (a catch makes a ghost), `ExpeditionService` (all-ghost end, revive), `CarryService` and `DogService` (ghosts can't grab or bark, ghost speed), `Controllers/Pets/GhostController` and `ResultsController`, `Config/Expedition.Ghost` (FloatHeight, Transparency), builders `45_run_hud` (Results panel) and `70_effects` (PingMarker). Kit test stubs: NumberRange.
+
+How to test: see PLAYTEST_GUIDE.md, "Batch 6".
+
+Known issues:
+- Not run in Studio by Claude (Charlie tests). Checked outside Studio: strict types (only the 2 old kit warnings), 37 specs, all 19 builders twice.
+- Your share is shown but NOT saved: coins and Forms saving is Batch 7.
+- A ghost still bumps into walls (it only floats up), and can still be shoved by other dogs.
+- A player who joins mid-run is a normal dog. A ghost who leaves is just gone.
+- Reviving respawns everyone, so a ghost's name stays as set by the game's character setup.
+
+Not done: nothing slipped.
+
+Parking Lot: a ghost trail; a ghost-only "boo" button; a sound for pings and the poof; ghosts passing through walls.
+
+Next batch: Batch 7 - Forms and saving. Then the Feel Gate. Decide first: should the coins from your share unlock Forms, or does banking a creature unlock its Form for free? (Recommended: banking a creature unlocks its Form for the whole squad, as in the build prompt; coins are for a later shop.)
+
 ## Batch 5 - Lamplighter AI (2026-12-08)
 
 BATCH REPORT - Batch 5: Lamplighter AI

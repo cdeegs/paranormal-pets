@@ -139,6 +139,7 @@ export type TweenInfo = { Time: number, RepeatCount: number, Reverses: boolean, 
 export type ColorSequenceKeypoint = { Time: number, Value: Color3 }
 export type ColorSequence = { Keypoints: { ColorSequenceKeypoint } }
 export type NumberSequenceKeypoint = { Time: number, Value: number }
+export type NumberRange = { Min: number, Max: number }
 export type NumberSequence = { Keypoints: { NumberSequenceKeypoint } }
 export type Rect = { Min: Vector2, Max: Vector2, Width: number, Height: number }
 
@@ -599,6 +600,7 @@ local Random_ = Engine.Random :: {
 	}
 local ColorSequence_ = Engine.ColorSequence :: { new: (keypoints: { ColorSequenceKeypoint } | Color3, last: Color3?) -> ColorSequence }
 local ColorSequenceKeypoint_ = Engine.ColorSequenceKeypoint :: { new: (time: number, color: Color3) -> ColorSequenceKeypoint }
+local NumberRange_ = Engine.NumberRange :: { new: (min: number, max: number?) -> NumberRange }
 local NumberSequence_ = Engine.NumberSequence :: { new: (keypoints: { NumberSequenceKeypoint } | number, last: number?) -> NumberSequence }
 local NumberSequenceKeypoint_ = Engine.NumberSequenceKeypoint :: { new: (time: number, value: number) -> NumberSequenceKeypoint }
 local DateTime_ = Engine.DateTime :: { now: () -> { UnixTimestamp: number, UnixTimestampMillis: number } }
@@ -662,6 +664,7 @@ return {
 	ColorSequence = ColorSequence_,
 	ColorSequenceKeypoint = ColorSequenceKeypoint_,
 	NumberSequence = NumberSequence_,
+	NumberRange = NumberRange_,
 	NumberSequenceKeypoint = NumberSequenceKeypoint_,
 	os = os_,
 	typeof = typeof_,
