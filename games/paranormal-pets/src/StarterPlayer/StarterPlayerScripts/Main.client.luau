@@ -36,6 +36,7 @@ local ORDER = {
 	"Pets/ResultsController",
 	"Pets/FormsController",
 	"Pets/GlitchController", -- the GL1TCH event: screen flicker, portal glow, countdown
+	"Pets/AudioController", -- music and sound effects (ids in Config/Audio)
 	"Pets/SettingsController", -- the Settings panel (Reduce Flashing)
 }
 

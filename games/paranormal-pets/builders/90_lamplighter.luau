@@ -1,6 +1,6 @@
 --!strict
 -- 90_lamplighter: EDIT-TIME BUILDER for Paranormal Pets (Batch 5). Run in Studio EDIT mode after 10_pets_layout, then save.
--- Builds the Lamplighter's gray-box stand-in: ServerStorage.Pets.Lamplighter, a Model with a Humanoid, a tall body, a head and a
+-- Builds the Lamplighter (Batch 9: blocky and scary-cute, no longer plain gray): ServerStorage.Pets.Lamplighter, a Model with a Humanoid, a tall body, a head and a
 -- glowing lantern, so he can walk and path. LamplighterService clones it into Workspace.Live at the start of each run.
 -- Idempotent: it replaces the empty Lamplighter folder from builder 10, or the model if it has the attribute Placeholder = true, so Forma art is never overwritten.
 -- Named parts to keep when art arrives: HumanoidRootPart, Head, Lantern, and the Humanoid. No scripts, no waits.
@@ -62,6 +62,20 @@ light.Range = 20
 light.Color = Color3.fromRGB(255, 200, 80)
 light.Parent = lantern
 created += 1
+
+-- Looks (Batch 9): a tall hat, glowing eyes, a long coat and a lantern arm. Blocky, scary-cute: a worried night watchman.
+local DARKCOAT = Color3.fromRGB(34, 30, 52)
+local brim = part(model, "HatBrim", Vector3.new(4, 0.3, 4), Vector3.new(0, 5.5, 0), DARKCOAT, nil, root)
+local crown = part(model, "HatCrown", Vector3.new(2.4, 1.8, 2.4), Vector3.new(0, 6.5, 0), DARKCOAT, nil, root)
+part(model, "HatBand", Vector3.new(2.5, 0.4, 2.5), Vector3.new(0, 5.9, 0), Color3.fromRGB(200, 70, 70), nil, root)
+local eyeL = part(model, "Eye_L", Vector3.new(0.5, 0.6, 0.15), Vector3.new(-0.55, 4.4, -1.25), Color3.fromRGB(255, 230, 90), nil, root)
+local eyeR = part(model, "Eye_R", Vector3.new(0.5, 0.6, 0.15), Vector3.new(0.55, 4.4, -1.25), Color3.fromRGB(255, 230, 90), nil, root)
+eyeL.Material = Enum.Material.Neon
+eyeR.Material = Enum.Material.Neon
+part(model, "Coat", Vector3.new(3.6, 3.5, 2.6), Vector3.new(0, -1.1, 0), Color3.fromRGB(52, 46, 84), nil, root)
+part(model, "Arm", Vector3.new(0.5, 0.5, 2.2), Vector3.new(2.2, 1.0, -1.0), DARKCOAT, nil, root)
+brim.CanQuery = false
+crown.CanQuery = false
 
 local humanoid: any = Instance.new("Humanoid")
 humanoid.HipHeight = 0

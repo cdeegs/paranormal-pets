@@ -130,6 +130,27 @@ wall(house, "SplitWest", false, -15, 170, 230, { 185, 215 })
 wall(house, "SplitEast", false, 15, 170, 230, { 185, 215 })
 wall(house, "RowSplit", true, 200, -45, 45, { -30, 0, 30 })
 
+-- Props (Batch 9): a few blocky furniture pieces per room, kept clear of the doors and spawn markers. Names say what they are.
+local PROP_BROWN = Color3.fromRGB(139, 94, 60)
+type Prop = { name: string, x: number, z: number, size: Vector3, color: Color3 }
+local props: { Prop } = {
+	{ name = "Sofa", x = -39, z = 196, size = Vector3.new(6, 2.2, 2.5), color = Color3.fromRGB(176, 76, 96) },
+	{ name = "SideTable", x = -21, z = 174, size = Vector3.new(3, 1.6, 3), color = PROP_BROWN },
+	{ name = "CoatRack", x = -11, z = 174, size = Vector3.new(1, 5, 1), color = PROP_BROWN },
+	{ name = "Plant", x = 11, z = 174, size = Vector3.new(2, 3.5, 2), color = Color3.fromRGB(70, 140, 80) },
+	{ name = "Counter", x = 42.5, z = 185, size = Vector3.new(2.5, 3, 10), color = Color3.fromRGB(200, 200, 210) },
+	{ name = "KitchenTable", x = 21, z = 195, size = Vector3.new(4, 1.8, 4), color = PROP_BROWN },
+	{ name = "Bookshelf", x = -30, z = 229, size = Vector3.new(12, 8, 1.5), color = Color3.fromRGB(110, 70, 45) },
+	{ name = "ReadingChair", x = -41, z = 205, size = Vector3.new(3, 2.4, 3), color = Color3.fromRGB(80, 100, 150) },
+	{ name = "Bed", x = 9, z = 223, size = Vector3.new(5, 1.6, 8), color = Color3.fromRGB(230, 220, 240) },
+	{ name = "Nightstand", x = -4, z = 228, size = Vector3.new(2, 1.8, 2), color = PROP_BROWN },
+	{ name = "Crib", x = 39, z = 224, size = Vector3.new(4, 2.6, 6), color = Color3.fromRGB(245, 235, 210) },
+	{ name = "ToyBox", x = 20, z = 225, size = Vector3.new(3, 2, 3), color = Color3.fromRGB(240, 180, 60) },
+}
+for _, def in props do
+	part(house, def.name, def.size, Vector3.new(def.x, GROUND + def.size.Y / 2, def.z), def.color)
+end
+
 -- Spawn markers -------------------------------------------------------------------------------------------------------
 local creatureSpawns = fresh("Spawns", "Creature")
 local relicSpawns = fresh("Spawns", "Relic")

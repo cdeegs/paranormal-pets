@@ -1,5 +1,35 @@
 # Changelog
 
+## Batch 9 - Art and sound (2026-12-08)
+
+BATCH REPORT - Batch 9: Art and sound
+
+Built:
+- No more gray boxes. The art is built in Studio from blocky named parts by the builders (as the art rules ask: rounded-box style, separate named parts, colors in Studio). Forma and Blender aren't connected to this project's tools, so I made it in the builders instead: they replace the placeholder pieces and keep every named part, so Forma or Blender models can still drop in later.
+- The dog: warm tan fur, cream chest and paws, floppy brown ears, a snout and nose, eyes and pink cheeks, a red collar with a gold tag, a cream tail tip. The rig contract is unchanged (Body, Head, Jaw, Leg_FL/FR/BL/BR, Tail, MouthAttachment); the extras are welded on.
+- The 4 creatures, each with its own look: Sheet Pup (white sheet with ears, eyes and blush), Moth Bunny (blue body, long ears, see-through wings, a puff tail), Pumpkin Hound (orange, green stem and leaf, glowing yellow eyes and grin), GL1TCH Kitten (black with cyan eyes and glitchy magenta and cyan stripes).
+- The 4 relics: Candlestick (brass with a glowing flame), Haunted Teacup (porcelain, handle, steam wisp), Music Box (wood, gold lid, crank), Tiny Grandfather Clock (clock face, pendulum window, cap).
+- The Lamplighter: a tall hat with a red band, glowing yellow eyes, a long coat, a lantern arm. Scary-cute.
+- The house: furniture in every room (sofa, side table, coat rack, plant, counter, kitchen table, bookshelf, reading chair, bed, nightstand, crib, toy box), placed clear of doors and spawn markers.
+- Sound: every sound has a slot in `Config/Audio` (music for the yard, the house, a chase and the GL1TCH event; footsteps, grab, drop, bank, poof, ping, portal, new form, the Lamplighter's steps). AudioController plays them, follows the run, fades the music, and plays your footsteps. An empty id is silent, so the game works with no audio. The sounds themselves are NOT made yet (see Not done).
+- Fix from your playtest: an item could glow and still say "too far to pick up". The highlight now only shows items well inside range (3.5 studs of the 6), and the server forgives the movement since your screen looked (0.15 s of speed), so a glowing item always grabs. Config: `Carry.TargetSlack` 2.5, `Carry.LagGrace` 0.15.
+
+Files: builders `20_placeholder_dog`, `60_test_items`, `80_house`, `90_lamplighter`; `Config/Audio`, `Controllers/Pets/AudioController`; `Config/Carry`, `CarryService` (the grab fix).
+
+How to test: see PLAYTEST_GUIDE.md, "Batch 9". Re-run builders 20 then 30 so players spawn as the new dog.
+
+Known issues:
+- Not run in Studio by Claude (Charlie tests). Checked outside Studio: strict types (only the 2 old kit warnings), 39 specs, all 21 builders twice.
+- Looks come from code-built blocks: no textures, no animations (walk cycle, tail wag, idle) and no face decals yet.
+- Forms tint only the dog's Body and Tail (the rarity color), so a tinted dog keeps its tan ears and cream paws.
+- Dog sizes are unchanged so the camera and doors still fit.
+
+Not done: the sound files. The sounds need to be made and uploaded as Roblox audio (a bark, footsteps, a chomp, coins, a poof, a ping, a portal hum, and 3 to 4 music loops). I can generate them with the ForgeGUI audio tools and publish them to your account, but that spends your ForgeGUI credits, so I haven't. Say go and I'll do it and paste the ids into `Config/Audio` and `Config/Dog.Bark.SoundId`. Also not done: the bark SoundId, animations and face decals.
+
+Parking Lot: a walk and tail-wag animation; face decals; textures; Forma or Blender models to replace the blocks; a weather and light pass for the house (dim warm lamps).
+
+Next batch: Batch 10 - Polish and exploit tests. Decide first: should the exploit tests (teleporting items, remote spam, speed hacks) be a script you can run in Studio? (Recommended: yes, a spec for the rules and a Studio test script for the live checks.)
+
 ## Batch 8 - GL1TCH event and Reduce Flashing (2026-12-08)
 
 BATCH REPORT - Batch 8: GL1TCH event and settings

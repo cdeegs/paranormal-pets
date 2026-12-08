@@ -197,13 +197,18 @@ local function onGrab(player: Player, item: Model)
 	local valid = item:IsDescendantOf(Workspace) and CollectionService:HasTag(item, CarryConfig.Tag) and rootOf(item) ~= nil
 	local itemId = if valid then item:GetAttribute(CarryConfig.ItemIdAttribute) else nil
 	local root = if humanoid then (humanoid.Parent :: Model).PrimaryPart else nil
+	-- Your screen picked this item a moment ago; since then you (and maybe it) moved. Forgive that much, so a highlighted item is never "too far".
+	local itemRoot = if valid then rootOf(item) else nil
+	local moved = (if root then root.AssemblyLinearVelocity.Magnitude else 0) + (if itemRoot then itemRoot.AssemblyLinearVelocity.Magnitude else 0)
+	local rawDistance = if mouth and valid then (grabPointOf(item) - mouth.WorldPosition).Magnitude else math.huge
+	local distance = math.max(0, rawDistance - moved * CarryConfig.LagGrace)
 
 	local ok, reason = CarryRules.canGrab({
 		alive = humanoid ~= nil and mouth ~= nil,
 		mouthFull = held[player] ~= nil,
 		sinceLast = now - (lastAction[player] or -math.huge),
 		speed = if root then root.AssemblyLinearVelocity.Magnitude else 0,
-		distance = if mouth and valid then (grabPointOf(item) - mouth.WorldPosition).Magnitude else math.huge,
+		distance = distance,
 		itemId = if type(itemId) == "string" then itemId else nil,
 		carriedBy = if valid then item:GetAttribute(CarryConfig.CarriedByAttribute) :: number? else nil,
 	})
