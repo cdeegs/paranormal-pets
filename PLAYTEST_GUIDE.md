@@ -102,3 +102,8 @@ For every batch I will post a short "what to test" message like the ones above, 
 **Built:** a 3-story screwpile lighthouse like the reference photo with a spinning lamp; a lobby with one portal; a far start dock; a boat that drives the right way.
 **Try:** spawn in the lobby and walk into the glowing portal. You arrive on the start dock; the boat is next to it. Walk to the wheel and hold G, then drive with W A S D (W goes toward the bow, the way the boat points). Sail north to the lighthouse dock and climb the stairs. Look up: the lamp and its two beams should turn. Climb the ramps (3 stories), grab loot, carry it back down onto the boat deck to bank it.
 **Builders:** copy the scripts, then run `75_lobby`, `80_house`, `85_lighting`. Save and publish.
+
+## Lighthouse round 2
+**Built:** the lamp spins in the top lantern room; the Lamplighter is an old man with a lantern; z-fighting fixes; a furnished interior; two vents.
+**Try:** look up from the boat: the lamp and beams should turn in the black lantern room. Inside story 1, walk to the north-west corner (behind the bookshelves): a dark vent opening leads up a duct to the terrace outside story 2. In story 2, the vent near the north-west corner leads up to the gallery beside the lantern room. Check the boat deck, stairs and floors for flickering surfaces.
+**Builders:** copy scripts, then run `75_lobby` (unchanged), `80_house`, `90_lamplighter`, `85_lighting`. Save and publish.

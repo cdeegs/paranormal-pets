@@ -1,5 +1,19 @@
 # Changelog
 
+## Lighthouse round 2 (2026-12-08)
+
+BATCH REPORT - Interior, vents, Lamplighter, z-fighting
+
+Built:
+- The lamp spin no longer depends on the model pivot: LampController turns each lamp part around the Pivot part's position, so the lamp stays in the top lantern room.
+- The Lamplighter is now an old voxel-style watchman: white beard and brows, tall hat, long coat, a lantern held out in front (builder `90_lamplighter`).
+- Z-fighting fixes: the boat's decks sit above the hull and bow, X-braces under the platform have different thicknesses, floor slabs use exact strips (no overlaps), walls and roof edges stop a hair below the slabs, the foundation is hidden under the deck, closets no longer share faces.
+- Interior: story 1 living room (rug, table and chairs, two bookshelves, a stove with chimney, barrels, rope, a chest, paintings, wall lights), story 2 bedroom and study (bunk bed, desk with lamp and book, rug, barrels, a brass telescope, paintings), story 3 keeper's desk with logbook, oil barrels, a telescope and lamp posts on the gallery. Door headers close the gaps over the doors.
+- Two secret vents (metal crawl ducts): Vent1 climbs along the north wall of story 1 from the corner by the bookshelves to the terrace outside story 2; Vent2 climbs from the north-west of story 2 to the gallery beside the lantern room. Both skip the main ramps.
+- The portal (GL1TCH event) moved to the east side of story 1 and the Kitten's spot to story 2 east, to stay clear of the vents.
+
+Files: `builders/80_house`, `builders/90_lamplighter`, `Controllers/Pets/LampController`.
+
 ## Lighthouse rebuild, lobby portal, boat fix (2026-12-08)
 
 BATCH REPORT - Screwpile lighthouse (3 stories), spinning lamp, lobby, far dock

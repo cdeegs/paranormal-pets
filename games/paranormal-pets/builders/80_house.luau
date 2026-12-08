@@ -144,17 +144,18 @@ for i = 0, 5 do
 	post.CanCollide = false
 end
 -- Cross braces (an X between each pair of neighbouring outer stilts) and two ring beams.
-local function brace(name: string, a: Vector3, b: Vector3)
+local function brace(name: string, a: Vector3, b: Vector3, thick: number?)
 	local length = (b - a).Magnitude
 	local mid = (a + b) / 2
-	local br = part(yard, name, Vector3.new(0.9, 0.9, length), mid, STEEL)
+	local t = thick or 0.9
+	local br = part(yard, name, Vector3.new(t, t, length), mid, STEEL)
 	br.CFrame = CFrame.new(mid, b)
 	br.CanCollide = false
 end
 for i = 1, 12 do
 	local j = if i == 12 then 1 else i + 1
 	brace(`BraceA_{i}`, stiltBottoms[i], stiltTops[j])
-	brace(`BraceB_{i}`, stiltBottoms[j], stiltTops[i])
+	brace(`BraceB_{i}`, stiltBottoms[j], stiltTops[i], 0.75) -- thinner, so the two braces of an X never share a surface where they cross
 	brace(`BeamLow_{i}`, stiltBottoms[i], stiltBottoms[j])
 	brace(`BeamHigh_{i}`, stiltTops[i], stiltTops[j])
 end
@@ -274,12 +275,12 @@ local function boatPart(name: string, size: Vector3, x: number, y: number, z: nu
 	return bp
 end
 local hull = boatPart("Hull", Vector3.new(12, 2.7, 26), 0, -1.15, 0, HULL_COLOR)
-local bow = boatPart("Bow", Vector3.new(8.5, 2.7, 8.5), 0, -1.15, -13, HULL_COLOR)
+local bow = boatPart("Bow", Vector3.new(8.5, 2.6, 8.5), 0, -1.2, -13, HULL_COLOR) -- a hair lower than the hull, so their tops never share a surface
 bow.Orientation = Vector3.new(0, 45, 0)
-local bowDeck = boatPart("BowDeck", Vector3.new(8.5, 0.1, 8.5), 0, 0.15, -13, Color3.fromRGB(150, 110, 70))
+local bowDeck = boatPart("BowDeck", Vector3.new(8.5, 0.1, 8.5), 0, 0.21, -13, Color3.fromRGB(150, 110, 70))
 bowDeck.Orientation = Vector3.new(0, 45, 0)
 boatPart("Stripe", Vector3.new(12.2, 0.8, 26.2), 0, -0.4, 0, WHITE, false)
-local deckBoards = boatPart("Deck", Vector3.new(11, 0.2, 25), 0, 0.1, 0, Color3.fromRGB(150, 110, 70))
+local deckBoards = boatPart("Deck", Vector3.new(11, 0.2, 25), 0, 0.12, 0, Color3.fromRGB(150, 110, 70))
 deckBoards.Material = Enum.Material.WoodPlanks
 -- Solid rails on the sides and the stern (the pier side has a gap midships so dogs can hop on).
 for _, side in { -5.7, 5.7 } do
@@ -447,8 +448,8 @@ local function windows(parent: any, name: string, a: number, y: number, offsets:
 	end
 end
 
--- A hexagonal floor slab (2 studs thick, top at y), made of strips, with an optional hole {x0, x1, z0, z1} for a ramp.
-local function hexSlab(parent: any, name: string, y: number, a: number, hole: { number }?, color: Color3)
+-- A hexagonal floor slab (2 studs thick, top at y), made of strips, with holes {x0, x1, z0, z1} for ramps. Strips touch but never overlap.
+local function hexSlab(parent: any, name: string, y: number, a: number, holes: { { number } }, color: Color3)
 	local STRIP = 3
 	local rows = math.ceil(2 * a / STRIP)
 	for r = 0, rows - 1 do
@@ -458,13 +459,28 @@ local function hexSlab(parent: any, name: string, y: number, a: number, hole: { 
 		if half > 1 and z1 > z0 then
 			local zc = (z0 + z1) / 2
 			local pieces: { { number } } = { { -half, half } }
-			if hole and z1 > hole[3] and z0 < hole[4] then
-				pieces = { { -half, math.min(half, hole[1]) }, { math.max(-half, hole[2]), half } }
+			for _, h in holes do
+				if z1 > h[3] and z0 < h[4] then
+					local nextPieces: { { number } } = {}
+					for _, pc in pieces do
+						if pc[2] <= h[1] or pc[1] >= h[2] then
+							table.insert(nextPieces, pc)
+						else
+							if pc[1] < h[1] then
+								table.insert(nextPieces, { pc[1], h[1] })
+							end
+							if pc[2] > h[2] then
+								table.insert(nextPieces, { h[2], pc[2] })
+							end
+						end
+					end
+					pieces = nextPieces
+				end
 			end
 			for i, piece in pieces do
 				local len = piece[2] - piece[1]
 				if len > 0.05 then
-					local p = box(parent, `{name}_{r}_{i}`, (piece[1] + piece[2]) / 2, y - 1, zc, len, 2, z1 - z0 + 0.05, color)
+					local p = box(parent, `{name}_{r}_{i}`, (piece[1] + piece[2]) / 2, y - 1, zc, len, 2, z1 - z0, color)
 					p.Material = Enum.Material.WoodPlanks
 				end
 			end
@@ -498,21 +514,21 @@ tower.Name = "Lighthouse"
 tower.Parent = house
 created += 1
 
-cylinder(tower, "Foundation", 74, 0.5, TX, DECK_Y, TZ, Color3.fromRGB(110, 110, 118), Enum.Material.Slate)
+cylinder(tower, "Foundation", 74, 0.5, TX, DECK_Y - 0.6, TZ, Color3.fromRGB(110, 110, 118), Enum.Material.Slate)
 
 -- Story 1: the white cottage, a railed balcony all around (the platform is its floor), a wide red hip roof ------------------------
-hexWall(tower, "Wall1", A1, H1, 1.5, WHITE, Y1, true)
+hexWall(tower, "Wall1", A1, H1 - 0.1, 1.5, WHITE, Y1, true)
 hexWall(tower, "Balcony", 33, 3, 0.4, WHITE, Y1, true) -- railing around the cottage; the staircase arrives at the gap in the south
 windows(tower, "S1", A1, Y1 + 8, { -8, 8 }, true)
 hexWall(tower, "Roof1A", 34, 1.6, 4, ROOF_RED, Y2 - 4.8, false, true) -- the hip roof steps up toward the cottage walls
 hexWall(tower, "Roof1B", 31.5, 1.6, 5, RED, Y2 - 3.2, false, true)
-hexWall(tower, "Roof1C", 28.5, 1.6, 5, ROOF_RED, Y2 - 1.6, false, true)
+hexWall(tower, "Roof1C", 28.5, 1.6, 5, ROOF_RED, Y2 - 1.8, false, true)
 part(tower, "DoorLintel", Vector3.new(DOOR_W + 3, 1.2, 2.4), Vector3.new(TX, Y1 + 12, TZ - A1), RED)
 -- Inside: closets to hide in, crates for cover, two hanging lamps.
 local function closet(parent: any, name: string, y: number, cx: number, zFront: number)
 	box(parent, `{name}_Back`, cx, y + 4, zFront + 3.5, 6.4, 8, 1, PROP_BROWN)
-	box(parent, `{name}_W`, cx - 3, y + 4, zFront + 1, 1, 8, 6, PROP_BROWN)
-	box(parent, `{name}_E`, cx + 3, y + 4, zFront + 1, 1, 8, 6, PROP_BROWN)
+	box(parent, `{name}_W`, cx - 3, y + 4, zFront + 0.9, 1, 8, 5.8, PROP_BROWN)
+	box(parent, `{name}_E`, cx + 3, y + 4, zFront + 0.9, 1, 8, 5.8, PROP_BROWN)
 	box(parent, `{name}_Roof`, cx, y + 8.2, zFront + 1, 7, 0.4, 6.4, Color3.fromRGB(110, 70, 45))
 end
 local function crate(parent: any, name: string, lx: number, lz: number, y: number)
@@ -525,21 +541,143 @@ local function hangingLamp(parent: any, name: string, lx: number, lz: number, y:
 	lamp.CanCollide = false
 	light(lamp, 30, 0.9, Color3.fromRGB(255, 170, 90))
 end
-closet(tower, "Closet1_W", Y1, -13, 18)
-closet(tower, "Closet1_E", Y1, 13, 18)
-crate(tower, "Crate1_1", -20, -6, Y1)
-crate(tower, "Crate1_2", 20, -6, Y1)
-crate(tower, "Crate1_3", 0, -16, Y1)
-crate(tower, "Crate1_4", 20, 6, Y1)
+-- Props (small ones don't collide) ---------------------------------------------------------------------------------------------------
+local WOOD_DARK = Color3.fromRGB(96, 64, 40)
+local BOOK_COLORS = { Color3.fromRGB(176, 52, 48), Color3.fromRGB(60, 100, 160), Color3.fromRGB(70, 130, 80), Color3.fromRGB(200, 160, 60), Color3.fromRGB(120, 70, 140) }
+local function deco(p: any): any
+	p.CanCollide = false
+	return p
+end
+local function barrel(parent: any, name: string, lx: number, lz: number, y: number)
+	cylinder(parent, name, 2.6, 3.2, TX + lx, y + 1.6, TZ + lz, PROP_BROWN, Enum.Material.Wood)
+	deco(cylinder(parent, `{name}_BandA`, 2.75, 0.3, TX + lx, y + 0.8, TZ + lz, Color3.fromRGB(60, 60, 66), Enum.Material.Metal))
+	deco(cylinder(parent, `{name}_BandB`, 2.75, 0.3, TX + lx, y + 2.4, TZ + lz, Color3.fromRGB(60, 60, 66), Enum.Material.Metal))
+end
+local function bookshelf(parent: any, name: string, lx: number, lz: number, y: number, w: number)
+	box(parent, `{name}_Back`, lx, y + 3.5, lz + 0.7, w, 6.9, 0.3, WOOD_DARK)
+	box(parent, `{name}_L`, lx - w / 2 + 0.2, y + 3.5, lz, 0.4, 7, 1.6, PROP_BROWN)
+	box(parent, `{name}_R`, lx + w / 2 - 0.2, y + 3.5, lz, 0.4, 7, 1.6, PROP_BROWN)
+	for row = 0, 3 do
+		box(parent, `{name}_Shelf{row}`, lx, y + 0.3 + row * 2.2, lz, w - 0.8, 0.3, 1.5, PROP_BROWN)
+		if row < 3 then
+			for k = 0, 3 do
+				local bk = box(parent, `{name}_Book{row}_{k}`, lx - w / 2 + 1.2 + k * ((w - 2.4) / 3), y + 1.2 + row * 2.2, lz, 0.6, 1.4, 1.0, BOOK_COLORS[(row + k) % 5 + 1])
+				deco(bk)
+			end
+		end
+	end
+end
+local function table_(parent: any, name: string, lx: number, lz: number, y: number, w: number, d: number)
+	box(parent, `{name}_Top`, lx, y + 2.8, lz, w, 0.4, d, WOOD_DARK)
+	for _, sx in { -1, 1 } do
+		for _, sz in { -1, 1 } do
+			box(parent, `{name}_Leg{sx}{sz}`, lx + sx * (w / 2 - 0.4), y + 1.3, lz + sz * (d / 2 - 0.4), 0.5, 2.6, 0.5, PROP_BROWN)
+		end
+	end
+end
+local function chair(parent: any, name: string, lx: number, lz: number, y: number, backDir: number)
+	box(parent, `{name}_Seat`, lx, y + 1.6, lz, 1.8, 0.3, 1.8, PROP_BROWN)
+	box(parent, `{name}_Legs`, lx, y + 0.75, lz, 1.2, 1.4, 1.2, WOOD_DARK)
+	box(parent, `{name}_Back`, lx, y + 2.9, lz + backDir * 0.8, 1.8, 2.2, 0.3, PROP_BROWN)
+end
+local function rug(parent: any, name: string, lx: number, lz: number, y: number, d: number, c1: Color3, c2: Color3)
+	deco(cylinder(parent, name, d, 0.15, TX + lx, y + 0.1, TZ + lz, c1, Enum.Material.Fabric))
+	deco(cylinder(parent, `{name}_Inner`, d * 0.6, 0.15, TX + lx, y + 0.13, TZ + lz, c2, Enum.Material.Fabric))
+end
+local function chest(parent: any, name: string, lx: number, lz: number, y: number)
+	box(parent, `{name}_Body`, lx, y + 0.9, lz, 3.2, 1.8, 2, PROP_BROWN)
+	box(parent, `{name}_Lid`, lx, y + 2.05, lz, 3.3, 0.5, 2.1, WOOD_DARK)
+	deco(box(parent, `{name}_Clasp`, lx, y + 1.7, lz - 1.05, 0.5, 0.7, 0.15, Color3.fromRGB(230, 180, 70)))
+end
+local function sconce(parent: any, name: string, lx: number, lz: number, y: number)
+	local sc = deco(box(parent, name, lx, y, lz, 0.8, 1.2, 0.6, LAMP_GLOW))
+	sc.Material = Enum.Material.Neon
+	light(sc, 18, 0.8, Color3.fromRGB(255, 170, 90))
+end
+local function painting(parent: any, name: string, lx: number, lz: number, y: number, w: number, h: number, color: Color3)
+	deco(box(parent, `{name}_Frame`, lx, y, lz, w + 0.6, h + 0.6, 0.2, Color3.fromRGB(150, 110, 60)))
+	deco(box(parent, `{name}_Canvas`, lx, y, lz + 0.15, w, h, 0.15, color))
+end
+local function stove(parent: any, name: string, lx: number, lz: number, y: number, topY: number)
+	box(parent, `{name}_Body`, lx, y + 2, lz, 3.6, 4, 3, Color3.fromRGB(70, 70, 78))
+	local fire = deco(box(parent, `{name}_Fire`, lx, y + 1.6, lz - 1.55, 2, 1.6, 0.15, Color3.fromRGB(255, 140, 50)))
+	fire.Material = Enum.Material.Neon
+	light(fire, 22, 1, Color3.fromRGB(255, 140, 60))
+	local height = topY - (y + 4)
+	cylinder(parent, `{name}_Chimney`, 1.6, height, TX + lx, y + 4 + height / 2, TZ + lz, Color3.fromRGB(50, 50, 58), Enum.Material.Metal)
+end
+local function coil(parent: any, name: string, lx: number, lz: number, y: number)
+	deco(cylinder(parent, name, 3, 0.5, TX + lx, y + 0.3, TZ + lz, Color3.fromRGB(190, 160, 110), Enum.Material.Fabric))
+	deco(cylinder(parent, `{name}_Core`, 1.2, 0.55, TX + lx, y + 0.3, TZ + lz, WOOD_DARK, Enum.Material.Wood))
+end
+
+-- A crawl duct (a "vent"): a metal ramp along the X axis with side walls and ribs. Climb it to skip the main ramps.
+local DUCT = Color3.fromRGB(78, 84, 98)
+local function duct(parent: any, name: string, z: number, width: number, xBottom: number, xTop: number, yBottom: number, rise: number, ribs: { number })
+	local run = math.abs(xTop - xBottom)
+	local angle = math.atan2(rise, run)
+	local length = math.sqrt(rise * rise + run * run)
+	local toPlusX = xTop > xBottom
+	local midX = (xBottom + xTop) / 2
+	local midY = yBottom + rise / 2
+	local tilt = if toPlusX then angle else -angle
+	local nx = if toPlusX then -math.sin(angle) else math.sin(angle)
+	local ny = math.cos(angle)
+	local floorPart = part(parent, name, Vector3.new(length, 1, width), Vector3.new(TX + midX - nx * 0.5, midY - ny * 0.5, TZ + z), DUCT)
+	floorPart.CFrame = CFrame.new(TX + midX - nx * 0.5, midY - ny * 0.5, TZ + z) * CFrame.Angles(0, 0, tilt)
+	floorPart.Material = Enum.Material.DiamondPlate
+	for _, side in { -1, 1 } do
+		local wz = TZ + z + side * (width / 2 + 0.2)
+		local wall = part(parent, `{name}_Wall{side}`, Vector3.new(length, 3, 0.4), Vector3.new(TX + midX + nx * 1.5, midY + ny * 1.5, wz), DUCT)
+		wall.CFrame = CFrame.new(TX + midX + nx * 1.5, midY + ny * 1.5, wz) * CFrame.Angles(0, 0, tilt)
+		wall.Material = Enum.Material.Metal
+	end
+	for i, x in ribs do
+		local surfaceY = yBottom + rise * (x - xBottom) / (xTop - xBottom)
+		local rib = part(parent, `{name}_Rib{i}`, Vector3.new(0.5, 0.5, width + 0.8), Vector3.new(TX + x, surfaceY + 3.4, TZ + z), DUCT)
+		rib.Material = Enum.Material.Metal
+		rib.CanCollide = false
+	end
+	-- the opening at the bottom end: a dark frame and loose slats you can walk through
+	local frameX = TX + xBottom + (if toPlusX then -0.3 else 0.3)
+	deco(part(parent, `{name}_FrameTop`, Vector3.new(0.5, 0.5, width + 1.2), Vector3.new(frameX, yBottom + 3.6, TZ + z), Color3.fromRGB(30, 30, 36)))
+	for k = 0, 3 do
+		deco(part(parent, `{name}_Slat{k}`, Vector3.new(0.3, 3.2, 0.3), Vector3.new(frameX, yBottom + 1.9, TZ + z - width / 2 + 0.3 + k * ((width - 0.6) / 3)), Color3.fromRGB(30, 30, 36)))
+	end
+end
+
+-- Story 1 interior: a living room (rug, table and chairs, bookshelves, stove), a barrel corner, a chest, paintings and sconces.
+crate(tower, "Crate1_1", -16, -16, Y1)
+crate(tower, "Crate1_3", -8, -21, Y1)
+crate(tower, "Crate1_4", 20, 10, Y1)
+rug(tower, "Rug1", 10, 4, Y1, 14, Color3.fromRGB(150, 50, 50), Color3.fromRGB(220, 190, 110))
+table_(tower, "Table1", 10, 4, Y1, 6, 4)
+chair(tower, "Chair1_A", 10, 0.6, Y1, -1)
+chair(tower, "Chair1_B", 10, 7.4, Y1, 1)
+bookshelf(tower, "Shelf1_A", -24, 4, Y1, 6)
+bookshelf(tower, "Shelf1_B", -19, 12, Y1, 6)
+stove(tower, "Stove1", -22, -8, Y1, Y2 - 2.2)
+barrel(tower, "Barrel1_A", 25, 0, Y1)
+barrel(tower, "Barrel1_B", 22.6, 2.6, Y1)
+barrel(tower, "Barrel1_C", 25, 3.4, Y1)
+coil(tower, "Coil1", 22, -2, Y1)
+chest(tower, "Chest1", 7, -21, Y1)
+painting(tower, "Painting1_A", -12, -25.1, Y1 + 8, 6, 4, Color3.fromRGB(70, 110, 150))
+painting(tower, "Painting1_B", 12, -25.1, Y1 + 8, 6, 4, Color3.fromRGB(150, 110, 70))
+sconce(tower, "Sconce1_A", -7, -24.9, Y1 + 8)
+sconce(tower, "Sconce1_B", 7, -24.9, Y1 + 8)
 hangingLamp(tower, "Lamp1_A", 14, 4, Y2 - 3.5)
 hangingLamp(tower, "Lamp1_B", -16, -10, Y2 - 3.5)
+-- The north vent: a crawl duct along the north wall, from the corner by the bookshelves up to the terrace outside story 2.
+duct(tower, "Vent1", 21, 4, -15.5, 15.5, Y1, H1, { -12, -6, 0 })
+part(tower, "DoorHeader1", Vector3.new(DOOR_W, H1 - 12.7, 1.5), Vector3.new(TX, Y1 + 12.6 + (H1 - 12.7) / 2, TZ - A1), WHITE)
 
 -- Story 2: the smaller story on top of the cottage: a terrace around it, white walls, a red roof edge ---------------------------------
 local RAMP1_X, RAMP1_Z0, RAMP1_Z1 = -8, -14, 10
 local RAMP2_X, RAMP2_Z0, RAMP2_Z1 = 0, 14, -10
-hexSlab(tower, "Slab2", Y2, A1, { RAMP1_X - 4.7, RAMP1_X + 4.7, RAMP1_Z0, RAMP1_Z1 - 0.3 }, floorColor)
+hexSlab(tower, "Slab2", Y2, A1, { { RAMP1_X - 4.7, RAMP1_X + 4.7, RAMP1_Z0, RAMP1_Z1 - 0.3 }, { 5, 15.3, 18.6, 23.4 } }, floorColor)
 hexWall(tower, "TerraceRail", A1 - 0.8, 3, 0.4, WHITE, Y2, false)
-hexWall(tower, "Wall2", A2, H2, 1.5, WHITE, Y2, true)
+hexWall(tower, "Wall2", A2, H2 - 0.1, 1.5, WHITE, Y2, true)
 windows(tower, "S2", A2, Y2 + 8, { 0 }, true)
 closet(tower, "Closet2_E", Y2, 10, 8)
 crate(tower, "Crate2_1", 11, -8, Y2)
@@ -547,10 +685,42 @@ crate(tower, "Crate2_2", -15, 4, Y2)
 crate(tower, "Crate2_3", -9, -14, Y2)
 hangingLamp(tower, "Lamp2_A", 10, -2, Y3 - 3.5)
 hangingLamp(tower, "Lamp2_B", -10, 6, Y3 - 3.5)
+-- Story 2 interior: a bedroom and study (bunk bed, desk, rug, barrels, telescope, paintings).
+rug(tower, "Rug2", 0, -6, Y2, 11, Color3.fromRGB(60, 100, 150), Color3.fromRGB(230, 220, 190))
+for _, level in { 0, 1 } do
+	local by = Y2 + 1.2 + level * 2.6
+	box(tower, `Bunk_Bed{level}`, 15, by, 1, 3, 0.6, 6.4, Color3.fromRGB(70, 110, 170))
+	deco(box(tower, `Bunk_Pillow{level}`, 15, by + 0.55, 3.6, 2, 0.5, 1.2, Color3.fromRGB(240, 238, 230)))
+end
+for _, sx in { -1, 1 } do
+	for _, sz in { -1, 1 } do
+		box(tower, `Bunk_Post{sx}{sz}`, 15 + sx * 1.6, Y2 + 3, 1 + sz * 3.3, 0.4, 6, 0.4, WOOD_DARK)
+	end
+end
+table_(tower, "Desk2", -13, -8, Y2, 5, 2.4)
+chair(tower, "DeskChair2", -13, -5.4, Y2, 1)
+deco(box(tower, "Desk2_Book", -14, Y2 + 3.2, -8, 1.2, 0.4, 1.6, Color3.fromRGB(176, 52, 48)))
+local deskLamp = deco(box(tower, "Desk2_Lamp", -11.8, Y2 + 3.4, -8, 0.8, 0.8, 0.8, LAMP_GLOW))
+deskLamp.Material = Enum.Material.Neon
+light(deskLamp, 16, 0.9, Color3.fromRGB(255, 190, 110))
+barrel(tower, "Barrel2_A", -16, -3, Y2)
+barrel(tower, "Barrel2_B", -13.4, -1.6, Y2)
+-- a brass telescope on a stand by the door
+box(tower, "Telescope_Stand", 7, Y2 + 1.8, -14.5, 0.4, 3.6, 0.4, WOOD_DARK)
+deco(box(tower, "Telescope_Tube", 7, Y2 + 3.9, -14.9, 0.9, 0.9, 3.6, Color3.fromRGB(200, 160, 70)))
+local lens = deco(box(tower, "Telescope_Lens", 7, Y2 + 3.9, -16.75, 0.7, 0.7, 0.15, Color3.fromRGB(150, 220, 255)))
+lens.Material = Enum.Material.Neon
+painting(tower, "Painting2_A", -8, -17.1, Y2 + 7, 4, 3, Color3.fromRGB(110, 150, 90))
+painting(tower, "Painting2_B", 8, -17.1, Y2 + 7, 4, 3, Color3.fromRGB(150, 90, 110))
+sconce(tower, "Sconce2_A", -3, -16.9, Y2 + 7)
+sconce(tower, "Sconce2_B", 3, -16.9, Y2 + 7)
+part(tower, "DoorHeader2", Vector3.new(DOOR_W, H2 - 10.1, 1.5), Vector3.new(TX, Y2 + 10 + (H2 - 10.1) / 2, TZ - A2), WHITE)
+-- The inside vent: from the north-west corner of this story up to the gallery, beside the lantern room.
+duct(tower, "Vent2", 15.55, 3.1, -10.5, 10.5, Y2, H2, { -8, -3 })
 ramp(tower, "Ramp1", RAMP1_X, RAMP1_Z0, RAMP1_Z1, Y1, H1)
 
 -- Story 3: a black lantern room on a gallery, with the spinning lamp -------------------------------------------------------------------
-hexSlab(tower, "Slab3", Y3, 23, { RAMP2_X - 4.7, RAMP2_X + 4.7, RAMP2_Z1, RAMP2_Z0 - 11.5 }, Color3.fromRGB(70, 70, 78))
+hexSlab(tower, "Slab3", Y3, 23, { { RAMP2_X - 4.7, RAMP2_X + 4.7, RAMP2_Z1, RAMP2_Z0 - 11.5 }, { 2.4, 10.9, 14.1, 17.2 } }, Color3.fromRGB(70, 70, 78))
 hexWall(tower, "Fascia3A", 21.5, 2.4, 5, RED, Y3 - 4.4, false, true) -- the red edge under the gallery (the roof of story 2)
 hexWall(tower, "Fascia3B", 23.4, 1.6, 3, ROOF_RED, Y3 - 3.2, false, true)
 hexWall(tower, "GalleryRail", 22.4, 3.2, 0.4, BLACK, Y3, false)
@@ -598,6 +768,25 @@ for _, dir in { 1, -1 } do
 end
 rotor.PrimaryPart = pivot
 pedestal.CanCollide = true
+-- Story 3 props: the keeper's logbook desk, oil barrels, a telescope and lamp posts on the gallery.
+table_(tower, "Desk3", 7, -6, Y3, 4.5, 2.4)
+chair(tower, "DeskChair3", 7, -3.6, Y3, 1)
+deco(box(tower, "Desk3_Logbook", 7, Y3 + 3.2, -6, 1.6, 0.3, 1.2, Color3.fromRGB(70, 60, 120)))
+barrel(tower, "Oil3_A", -10, 3, Y3)
+barrel(tower, "Oil3_B", -10, 5.6, Y3)
+barrel(tower, "Oil3_C", 10, 3, Y3)
+coil(tower, "Coil3", 6, 9, Y3)
+box(tower, "Telescope3_Stand", 17, Y3 + 1.8, -10, 0.4, 3.6, 0.4, BLACK)
+deco(box(tower, "Telescope3_Tube", 17, Y3 + 3.9, -10.4, 0.9, 0.9, 3.6, Color3.fromRGB(200, 160, 70)))
+barrel(tower, "Oil3_G", -18, -4, Y3)
+barrel(tower, "Oil3_H", -19.8, -1.6, Y3)
+for i = 0, 5 do
+	local theta = i * math.pi / 3 + math.pi / 6
+	local lx, lz = 21 * math.sin(theta), 21 * math.cos(theta)
+	box(tower, `GalleryPost_{i}`, lx, Y3 + 2.5, lz, 0.4, 5, 0.4, BLACK)
+	local gl = deco(box(tower, `GalleryBulb_{i}`, lx, Y3 + 5.4, lz, 1.2, 1.2, 1.2, LAMP_GLOW))
+	gl.Material = Enum.Material.Neon
+end
 
 -- Spawn markers -------------------------------------------------------------------------------------------------------
 local creatureSpawns = fresh("Spawns", "Creature")
@@ -615,11 +804,11 @@ end
 local CREATURE_COLOR = Color3.fromRGB(179, 71, 240)
 local RELIC_COLOR = Color3.fromRGB(150, 110, 70)
 -- Story 1 (tier 1): the closets and the sides of the cottage
-marker(creatureSpawns, "S1_C1", -13, 20, Y1, CREATURE_COLOR, 1)
-marker(creatureSpawns, "S1_C2", 13, 20, Y1, CREATURE_COLOR, 1)
-marker(relicSpawns, "S1_R1", -22, 8, Y1, RELIC_COLOR, 1)
-marker(relicSpawns, "S1_R2", 22, 8, Y1, RELIC_COLOR, 1)
-marker(relicSpawns, "S1_R3", 0, 22, Y1, RELIC_COLOR, 1)
+marker(creatureSpawns, "S1_C1", -19, 6, Y1, CREATURE_COLOR, 1)
+marker(creatureSpawns, "S1_C2", 18, 14, Y1, CREATURE_COLOR, 1)
+marker(relicSpawns, "S1_R1", -22, 14, Y1, RELIC_COLOR, 1)
+marker(relicSpawns, "S1_R2", 22, 6, Y1, RELIC_COLOR, 1)
+marker(relicSpawns, "S1_R3", 4, 14, Y1, RELIC_COLOR, 1)
 -- Story 2 (tier 2)
 marker(creatureSpawns, "S2_C1", 10, 9.5, Y2, CREATURE_COLOR, 2)
 marker(creatureSpawns, "S2_C2", -15, -4, Y2, CREATURE_COLOR, 2)
@@ -643,13 +832,13 @@ for i, p in patrols do
 end
 
 -- GL1TCH event pieces: the Kitten on story 2, the portal in the cottage, the front-door barrier.
-local kittenMarker = part(glitchSpawns, "KittenSpot", Vector3.new(2, 0.2, 2), Vector3.new(TX - 8, Y2 + 0.1, TZ + 14), Color3.fromRGB(20, 20, 31))
+local kittenMarker = part(glitchSpawns, "KittenSpot", Vector3.new(2, 0.2, 2), Vector3.new(TX + 12, Y2 + 0.1, TZ - 4), Color3.fromRGB(20, 20, 31))
 kittenMarker.Transparency = 0.6
 kittenMarker.CanCollide = false
 kittenMarker.CanQuery = false
-local portal = part(house, "Portal", Vector3.new(0.3, 12, 12), Vector3.new(TX, GROUND + 0.25, TZ + 20), Color3.fromRGB(60, 255, 208))
+local portal = part(house, "Portal", Vector3.new(0.3, 12, 12), Vector3.new(TX + 16, GROUND + 0.25, TZ - 12), Color3.fromRGB(60, 255, 208))
 portal.Shape = Enum.PartType.Cylinder
-portal.CFrame = CFrame.new(TX, GROUND + 0.25, TZ + 20) * CFrame.Angles(0, 0, math.pi / 2)
+portal.CFrame = CFrame.new(TX + 16, GROUND + 0.25, TZ - 12) * CFrame.Angles(0, 0, math.pi / 2)
 portal.Transparency = 1
 portal.CanCollide = false
 portal.CanQuery = false
