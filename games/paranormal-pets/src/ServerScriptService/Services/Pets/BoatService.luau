@@ -121,13 +121,32 @@ local function step(dt: number)
 		end
 	end
 	speed = BoatRules.approach(speed, BoatRules.targetSpeed(throttle), dt)
-	local look: Vector3 = h.CFrame.LookVector
+	-- The bow points to the hull's +Z (builder 80_house), which is the opposite of the part's LookVector.
+	local look: Vector3 = -h.CFrame.LookVector
 	local flat = Vector3.new(look.X, 0, look.Z)
-	local forward = if flat.Magnitude > 0.01 then flat.Unit else Vector3.new(0, 0, -1)
+	local forward = if flat.Magnitude > 0.01 then flat.Unit else Vector3.new(0, 0, 1)
 	local current: Vector3 = h.AssemblyLinearVelocity
 	h.AssemblyLinearVelocity = Vector3.new(forward.X * speed, current.Y, forward.Z * speed)
 	-- Only turn around the up axis (positive steer = right = clockwise seen from above = negative Y rotation).
 	h.AssemblyAngularVelocity = Vector3.new(0, -BoatRules.turnRate(steer, speed), 0)
+end
+
+-- A dog that ends up in the water (walking on the sea) goes back aboard the boat.
+local overboardTimer = 0
+local function checkOverboard(dt: number)
+	overboardTimer += dt
+	if overboardTimer < 0.5 or hull == nil then
+		return
+	end
+	overboardTimer = 0
+	for i, player in Players:GetPlayers() do
+		local character = player.Character
+		local root: any = if character then character:FindFirstChild("HumanoidRootPart") else nil
+		local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
+		if root and humanoid and humanoid.Health > 0 and humanoid.SeatPart == nil and root.Position.Y < 0.3 and player:GetAttribute("Ghost") ~= true then
+			placeAboard(player, i - 1) -- in the water: climb back on
+		end
+	end
 end
 
 -- Init: the key messages and the Drive prompt are connected in Start (the boat is in the map). Must not yield.
@@ -186,7 +205,10 @@ function BoatService:Start()
 	for _, player in Players:GetPlayers() do
 		onCharacter(player)
 	end
-	RunService.Heartbeat:Connect(step)
+	RunService.Heartbeat:Connect(function(dt: number)
+		step(dt)
+		checkOverboard(dt)
+	end)
 end
 
 return BoatService

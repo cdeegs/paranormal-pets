@@ -102,8 +102,8 @@ local CENTER_X, CENTER_Z = 0, 170
 -- Yard (open water, a platform on stilts, a staircase from the sea, a dock and the boat) -------------------------------------
 local yard = fresh("Map", "Yard")
 local SEA_Y = -2.5 -- water surface
-local sea = part(yard, "Sea", Vector3.new(1000, 1, 1000), Vector3.new(0, SEA_Y - 0.5, CENTER_Z), Color3.fromRGB(26, 70, 110))
-sea.Transparency = 0.2
+local sea = part(yard, "Sea", Vector3.new(1000, 1, 1000), Vector3.new(0, SEA_Y - 0.5, CENTER_Z), Color3.fromRGB(34, 96, 146))
+sea.Transparency = 0.3
 part(yard, "SeaFloor", Vector3.new(1000, 1, 1000), Vector3.new(0, -42, CENTER_Z), Color3.fromRGB(14, 20, 30))
 -- An invisible wall around the sea so the boat and dogs stay in the level.
 ring(yard, "EdgeWall", CENTER_X, CENTER_Z, 150, 32, 60, 2, Color3.new(1, 1, 1), {}, SEA_Y - 5)
@@ -190,12 +190,11 @@ for _, side in { -6.3, 6.3 } do
 end
 local DOCK_Z = 130
 part(yard, "Dock", Vector3.new(14, 0.4, 16), Vector3.new(0, 0, DOCK_Z), Color3.fromRGB(150, 110, 70)).Material = Enum.Material.WoodPlanks -- top at y = 0.2
-part(yard, "DockBack", Vector3.new(14, 30, 0.6), Vector3.new(0, 14, DOCK_Z + 8.3), Color3.new(1, 1, 1)).Transparency = 1
-for _, w in yard:GetChildren() do
-	if w.Name == "DockBack" then
-		invisible(w :: any)
-	end
-end
+-- Invisible rails on the dock's west side and south end (the east side is open to the boat).
+local dockWest = part(yard, "DockWallWest", Vector3.new(0.6, 14, 16), Vector3.new(-7.3, 7, DOCK_Z), Color3.new(1, 1, 1))
+invisible(dockWest)
+local dockSouth = part(yard, "DockWallSouth", Vector3.new(14, 14, 0.6), Vector3.new(0, 7, DOCK_Z - 8.3), Color3.new(1, 1, 1))
+invisible(dockSouth)
 for _, dx in { -6, 6 } do
 	for _, dz in { -7, 7 } do
 		local pile = cylinder(yard, `DockPile_{dx}_{dz}`, 1.6, 40, dx, -18, DOCK_Z + dz, Color3.fromRGB(70, 50, 34), Enum.Material.Wood)
@@ -238,7 +237,7 @@ boat.Parent = yard
 created += 1
 local HULL_COLOR = Color3.fromRGB(46, 92, 150)
 local function boatPart(name: string, size: Vector3, x: number, y: number, z: number, color: Color3, collide: boolean?): any
-	local bp = part(boat, name, size, Vector3.new(BOAT_X + x, y, BOAT_Z + z), color)
+	local bp = part(boat, name, size, Vector3.new(BOAT_X + x, y, BOAT_Z - z), color) -- bow (negative z in the numbers below) points to +Z, toward the Lighthouse
 	bp.Anchored = false
 	if collide == false then
 		bp.CanCollide = false
@@ -270,7 +269,7 @@ light(lampBoat, 30, 1.2, LAMP_GLOW)
 local seat: any = Instance.new("VehicleSeat")
 seat.Name = "HelmSeat"
 seat.Size = Vector3.new(3, 0.6, 3)
-seat.Position = Vector3.new(BOAT_X, 0.6, BOAT_Z + 4)
+seat.Position = Vector3.new(BOAT_X, 0.6, BOAT_Z - 4)
 seat.Anchored = false
 seat.Disabled = true -- BoatService seats you when you use the prompt (no accidental sitting)
 seat.Transparency = 0.4
@@ -303,7 +302,7 @@ end
 boat.PrimaryPart = hull
 local zone = boatPart("BankZone", Vector3.new(0.3, 12, 12), 0, 0.35, -2, Color3.fromRGB(91, 203, 91), false)
 zone.Shape = Enum.PartType.Cylinder
-zone.CFrame = CFrame.new(BOAT_X, 0.35, BOAT_Z - 2) * CFrame.Angles(0, 0, math.pi / 2) -- a Cylinder's axis is X: stand it on end, lying flat
+zone.CFrame = CFrame.new(BOAT_X, 0.35, BOAT_Z + 2) * CFrame.Angles(0, 0, math.pi / 2) -- a Cylinder's axis is X: stand it on end, lying flat
 zone.Transparency = 0.6
 zone.CanQuery = false
 zone.CanTouch = false
