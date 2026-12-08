@@ -12,6 +12,7 @@ local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local Stamina = require(ReplicatedStorage.Shared.Pets.Stamina)
 local CarryRules = require(ReplicatedStorage.Shared.Pets.CarryRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
+local NoiseService = require(script.Parent.NoiseService)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 
 type Entry = {
@@ -112,7 +113,10 @@ function DogService:Init()
 		end
 		entry.lastBark = now
 		Net.Server.fireAll("BarkPlayed", player.UserId)
-		-- Batch 5: the Lamplighter hears DogConfig.Bark.Loudness studs around this dog.
+		local root: any = if player.Character then player.Character:FindFirstChild("HumanoidRootPart") else nil
+		if root then
+			NoiseService.Emit(root.Position, DogConfig.Bark.Loudness, "Bark") -- the Lamplighter hears this (Batch 5)
+		end
 	end)
 end
 
