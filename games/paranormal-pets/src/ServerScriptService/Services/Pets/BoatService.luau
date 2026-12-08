@@ -14,6 +14,7 @@ local Workspace = game:GetService("Workspace")
 local BoatConfig = require(ReplicatedStorage.Shared.Config.Boat)
 local BoatRules = require(ReplicatedStorage.Shared.Pets.BoatRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
+local MoveGuardService = require(script.Parent.MoveGuardService)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 
 local BoatService = {}
@@ -62,6 +63,27 @@ local function driver(): Player?
 	return if occupant then Players:GetPlayerFromCharacter(occupant.Parent) else nil
 end
 
+-- Puts a dog on the boat's deck (everyone starts aboard). `slot` spreads dogs out a little.
+local function placeAboard(player: Player, slot: number)
+	local h: any = hull
+	local character = player.Character
+	local root: any = if character then character:FindFirstChild("HumanoidRootPart") else nil
+	if h == nil or root == nil or character == nil then
+		return
+	end
+	local column = (slot % 3) - 1
+	local row = math.floor(slot / 3)
+	local spot: CFrame = h.CFrame * CFrame.new(column * 3, 4.5, -2 + row * 3)
+	local humanoid: any = character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.Sit = false
+	end
+	root.AssemblyLinearVelocity = Vector3.zero
+	local model: any = character
+	model:PivotTo(spot)
+	MoveGuardService.reset(player)
+end
+
 -- Puts the boat back at its berth, stopped, and empties the helm.
 function BoatService.reset()
 	if not findBoat() then
@@ -73,10 +95,15 @@ function BoatService.reset()
 	if occupant then
 		occupant.Sit = false
 	end
-	(boat :: any):PivotTo(berth :: CFrame)
+	local model: any = boat
+	model:PivotTo(berth :: CFrame)
 	h.AssemblyLinearVelocity = Vector3.zero
 	h.AssemblyAngularVelocity = Vector3.zero
 	speed = 0
+	-- Everyone starts the run aboard.
+	for i, player in Players:GetPlayers() do
+		placeAboard(player, i - 1)
+	end
 end
 
 -- One physics step: speed up or slow down along the look direction, turn, and stay flat on the water.
@@ -138,6 +165,27 @@ function BoatService:Start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		inputs[player] = nil
 	end)
+	-- A dog that spawns (or respawns) starts aboard the boat.
+	local function onCharacter(player: Player)
+		player.CharacterAdded:Connect(function()
+			task.delay(0.15, function()
+				if hull ~= nil and player.Parent ~= nil then
+					placeAboard(player, #Players:GetPlayers() - 1)
+				end
+			end)
+		end)
+		if player.Character then
+			task.delay(0.15, function()
+				if hull ~= nil and player.Parent ~= nil then
+					placeAboard(player, 0)
+				end
+			end)
+		end
+	end
+	Players.PlayerAdded:Connect(onCharacter)
+	for _, player in Players:GetPlayers() do
+		onCharacter(player)
+	end
 	RunService.Heartbeat:Connect(step)
 end
 

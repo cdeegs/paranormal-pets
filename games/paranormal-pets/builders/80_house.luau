@@ -16,7 +16,8 @@
 -- It also switches OFF any other SpawnLocation in Workspace so everyone spawns in the yard.
 local Workspace = game:GetService("Workspace")
 
-local GROUND = 0.2
+local GROUND = 14.2 -- the Lighthouse deck: 14 studs above the boat deck (y = 0.2), so you climb the staircase from the sea
+local DECK_Y = GROUND - 0.2
 local WALL_THICK = 1
 local DOOR_WIDTH = 8
 local created = 0
@@ -95,18 +96,17 @@ local WHITE = Color3.fromRGB(240, 238, 230)
 local RED = Color3.fromRGB(200, 60, 56)
 local STONE = Color3.fromRGB(128, 128, 134)
 local DARK_STONE = Color3.fromRGB(92, 92, 100)
-local WOOD = Color3.fromRGB(150, 110, 70)
 local LAMP_GLOW = Color3.fromRGB(255, 214, 120)
 local CENTER_X, CENTER_Z = 0, 170
 
--- Yard (open water, a platform on stilts, a pier and the boat) --------------------------------------------------------------
+-- Yard (open water, a platform on stilts, a staircase from the sea, a dock and the boat) -------------------------------------
 local yard = fresh("Map", "Yard")
-local SEA_Y = -3
+local SEA_Y = -2.5 -- water surface
 local sea = part(yard, "Sea", Vector3.new(1000, 1, 1000), Vector3.new(0, SEA_Y - 0.5, CENTER_Z), Color3.fromRGB(26, 70, 110))
 sea.Transparency = 0.2
 part(yard, "SeaFloor", Vector3.new(1000, 1, 1000), Vector3.new(0, -42, CENTER_Z), Color3.fromRGB(14, 20, 30))
 -- An invisible wall around the sea so the boat and dogs stay in the level.
-ring(yard, "EdgeWall", CENTER_X, CENTER_Z, 150, 32, 40, 2, Color3.new(1, 1, 1), {}, SEA_Y - 5)
+ring(yard, "EdgeWall", CENTER_X, CENTER_Z, 150, 32, 60, 2, Color3.new(1, 1, 1), {}, SEA_Y - 5)
 for _, w in yard:GetChildren() do
 	if string.sub(w.Name, 1, 8) == "EdgeWall" then
 		invisible(w)
@@ -124,47 +124,90 @@ for i = 0, 17 do
 	rock.Material = Enum.Material.Slate
 end
 
--- The platform the Lighthouse stands on, held up by red steel stilts.
+-- The platform the Lighthouse stands on, held up by red steel stilts with cross bracing (like a screwpile lighthouse).
 local PLATFORM_R = 46
 local TOWER_X, TOWER_Z = 0, 215
-cylinder(yard, "Platform", PLATFORM_R * 2, 0.4, TOWER_X, 0, TOWER_Z, Color3.fromRGB(110, 78, 52), Enum.Material.WoodPlanks) -- top at y = 0.2
-ring(yard, "PlatformRail", TOWER_X, TOWER_Z, PLATFORM_R - 0.6, 36, 3, 0.4, RED, { 17, 18 }, GROUND, false) -- low rail; the pier joins on the south side
+cylinder(yard, "Platform", PLATFORM_R * 2, 0.4, TOWER_X, DECK_Y, TOWER_Z, Color3.fromRGB(110, 78, 52), Enum.Material.WoodPlanks) -- top at y = GROUND
+ring(yard, "PlatformRail", TOWER_X, TOWER_Z, PLATFORM_R - 0.6, 36, 3, 0.4, WHITE, { 17, 18 }, GROUND, false) -- white rail; the staircase joins on the south side
 local STEEL = Color3.fromRGB(170, 48, 44)
+local BOTTOM = -40
+local stiltTops: { Vector3 } = {}
+local stiltBottoms: { Vector3 } = {}
 for i = 0, 11 do
 	local theta = (i + 0.5) * 2 * math.pi / 12
-	local r = if i % 2 == 0 then 42 else 30
-	local sx, sz = TOWER_X + r * math.sin(theta), TOWER_Z + r * math.cos(theta)
-	local post = cylinder(yard, `Stilt_{i}`, 2.6, 41, sx, -20.5, sz, STEEL, Enum.Material.Metal)
+	local sx, sz = TOWER_X + 42 * math.sin(theta), TOWER_Z + 42 * math.cos(theta)
+	local post = cylinder(yard, `Stilt_{i}`, 2.8, DECK_Y - BOTTOM, sx, (DECK_Y + BOTTOM) / 2, sz, STEEL, Enum.Material.Metal)
+	post.CanCollide = false
+	table.insert(stiltTops, Vector3.new(sx, DECK_Y - 3, sz))
+	table.insert(stiltBottoms, Vector3.new(sx, -9, sz))
+end
+for i = 0, 5 do
+	local theta = i * math.pi / 3
+	local sx, sz = TOWER_X + 22 * math.sin(theta), TOWER_Z + 22 * math.cos(theta)
+	local post = cylinder(yard, `InnerStilt_{i}`, 2.8, DECK_Y - BOTTOM, sx, (DECK_Y + BOTTOM) / 2, sz, STEEL, Enum.Material.Metal)
 	post.CanCollide = false
 end
-ring(yard, "StiltBeam", TOWER_X, TOWER_Z, 42, 12, 2, 2, Color3.fromRGB(120, 36, 34), {}, -9, true)
-for i = 0, 5 do
-	local theta = (i + 0.5) * 2 * math.pi / 6
-	local cx, cz = TOWER_X + 36 * math.sin(theta), TOWER_Z + 36 * math.cos(theta)
-	local brace = part(yard, `Brace_{i}`, Vector3.new(0.8, 0.8, 26), Vector3.new(cx, -9, cz), STEEL)
-	brace.CFrame = CFrame.new(cx, -9, cz) * CFrame.Angles(0.55, theta, 0)
-	brace.CanCollide = false
+-- Cross braces (an X between each pair of neighbouring outer stilts) and two ring beams.
+local function brace(name: string, a: Vector3, b: Vector3)
+	local length = (b - a).Magnitude
+	local mid = (a + b) / 2
+	local br = part(yard, name, Vector3.new(0.9, 0.9, length), mid, STEEL)
+	br.CFrame = CFrame.new(mid, b)
+	br.CanCollide = false
+end
+for i = 1, 12 do
+	local j = if i == 12 then 1 else i + 1
+	brace(`BraceA_{i}`, stiltBottoms[i], stiltTops[j])
+	brace(`BraceB_{i}`, stiltBottoms[j], stiltTops[i])
+	brace(`BeamLow_{i}`, stiltBottoms[i], stiltBottoms[j])
+	brace(`BeamHigh_{i}`, stiltTops[i], stiltTops[j])
 end
 
--- The pier: from the platform's south edge to the boat berth, with invisible side walls so nobody drops into the water.
-local PIER_Z0, PIER_Z1 = 78, TOWER_Z - PLATFORM_R + 1
-local pierLen = PIER_Z1 - PIER_Z0
-local pier = part(yard, "Pier", Vector3.new(10, 0.4, pierLen), Vector3.new(0, 0, PIER_Z0 + pierLen / 2), WOOD)
-pier.Material = Enum.Material.WoodPlanks
-for _, side in { -5.2, 5.2 } do
-	local wallPart = part(yard, `PierWall_{side}`, Vector3.new(0.6, 14, pierLen), Vector3.new(side, 7, PIER_Z0 + pierLen / 2), Color3.new(1, 1, 1))
+-- The staircase from the sea up to the deck (south side), a landing dock at the bottom, and invisible walls on its sides.
+local STAIR_Z0, STAIR_Z1 = 138, TOWER_Z - PLATFORM_R + 1 -- 138 .. 170
+local STEPS = 16
+local rise = (GROUND - 0.2) / STEPS
+local run = (STAIR_Z1 - STAIR_Z0) / STEPS
+for i = 1, STEPS do
+	local top = 0.2 + rise * i
+	local h = top + 1
+	local step = part(yard, `Step_{i}`, Vector3.new(12, h, run + 0.05), Vector3.new(0, top - h / 2, STAIR_Z0 + run * (i - 0.5)), Color3.fromRGB(235, 232, 225))
+	step.Material = Enum.Material.Concrete
+	step.CanCollide = true
+	if i % 2 == 0 then
+		step.Color = Color3.fromRGB(215, 212, 205)
+	end
+end
+local stairAngle = math.atan2(GROUND - 0.2, STAIR_Z1 - STAIR_Z0)
+local stairLength = math.sqrt((GROUND - 0.2) ^ 2 + (STAIR_Z1 - STAIR_Z0) ^ 2)
+for _, side in { -6.3, 6.3 } do
+	local midY = (GROUND + 0.2) / 2 + 2
+	local rail = part(yard, `StairRail_{side}`, Vector3.new(0.5, 0.6, stairLength), Vector3.new(side, midY, (STAIR_Z0 + STAIR_Z1) / 2), WHITE)
+	rail.CFrame = CFrame.new(side, midY, (STAIR_Z0 + STAIR_Z1) / 2) * CFrame.Angles(-stairAngle, 0, 0)
+	rail.CanCollide = false
+	local wallPart = part(yard, `StairWall_{side}`, Vector3.new(0.6, 30, STAIR_Z1 - STAIR_Z0), Vector3.new(side * 1.03, 12, (STAIR_Z0 + STAIR_Z1) / 2), Color3.new(1, 1, 1))
 	invisible(wallPart)
 end
-local endWall = part(yard, "PierEndWall", Vector3.new(11, 14, 0.6), Vector3.new(0, 7, PIER_Z0 - 0.3), Color3.new(1, 1, 1))
-invisible(endWall)
-for i = 0, 6 do
-	local z = PIER_Z0 + 4 + i * 14
-	for _, side in { -4.4, 4.4 } do
-		local pylon = cylinder(yard, `PierPile_{i}_{side}`, 1.6, 12, side, -5.5, z, Color3.fromRGB(70, 50, 34), Enum.Material.Wood)
-		pylon.CanCollide = false
-		local pole = part(yard, `LampPole_{i}_{side}`, Vector3.new(0.6, 6, 0.6), Vector3.new(side, GROUND + 3, z), Color3.fromRGB(40, 40, 46))
+local DOCK_Z = 130
+part(yard, "Dock", Vector3.new(14, 0.4, 16), Vector3.new(0, 0, DOCK_Z), Color3.fromRGB(150, 110, 70)).Material = Enum.Material.WoodPlanks -- top at y = 0.2
+part(yard, "DockBack", Vector3.new(14, 30, 0.6), Vector3.new(0, 14, DOCK_Z + 8.3), Color3.new(1, 1, 1)).Transparency = 1
+for _, w in yard:GetChildren() do
+	if w.Name == "DockBack" then
+		invisible(w :: any)
+	end
+end
+for _, dx in { -6, 6 } do
+	for _, dz in { -7, 7 } do
+		local pile = cylinder(yard, `DockPile_{dx}_{dz}`, 1.6, 40, dx, -18, DOCK_Z + dz, Color3.fromRGB(70, 50, 34), Enum.Material.Wood)
+		pile.CanCollide = false
+	end
+end
+for i = 0, 4 do
+	local z = 140 + i * 6.4
+	for _, side in { -7.2, 7.2 } do
+		local pole = part(yard, `LampPole_{i}_{side}`, Vector3.new(0.5, 5, 0.5), Vector3.new(side, 0.2 + rise * (z - 138) / run + 2.5, z), Color3.fromRGB(40, 40, 46))
 		pole.CanCollide = false
-		local bulb = part(yard, `LampBulb_{i}_{side}`, Vector3.new(1.6, 1.6, 1.6), Vector3.new(side, GROUND + 6.6, z), LAMP_GLOW)
+		local bulb = part(yard, `LampBulb_{i}_{side}`, Vector3.new(1.4, 1.4, 1.4), Vector3.new(side, 0.2 + rise * (z - 138) / run + 5.4, z), LAMP_GLOW)
 		bulb.Material = Enum.Material.Neon
 		bulb.CanCollide = false
 		if i % 2 == 0 then
@@ -173,11 +216,11 @@ for i = 0, 6 do
 	end
 end
 
--- Everyone arrives on the pier next to the boat.
+-- The spawn point is on the dock; BoatService puts every dog aboard the boat when it spawns.
 local spawn: any = Instance.new("SpawnLocation")
 spawn.Name = "YardSpawn"
-spawn.Size = Vector3.new(8, 0.4, 8)
-spawn.Position = Vector3.new(0, GROUND, 90)
+spawn.Size = Vector3.new(6, 0.4, 6)
+spawn.Position = Vector3.new(0, 0.2, DOCK_Z)
 spawn.Anchored = true
 spawn.Neutral = true
 spawn.Duration = 0
@@ -186,9 +229,9 @@ spawn.Color = Color3.fromRGB(255, 216, 74)
 spawn.Parent = yard
 created += 1
 
--- The boat ("Van" is the name the server looks for): a drivable bank. Sit at the helm (G), drive with W A S D; carry loot onto the deck
+-- The boat ("Van" is the name the server looks for): a drivable bank. You start aboard. Sit at the helm (G), drive with W A S D; carry loot onto the deck
 -- and it banks. Its BankZone moves with it. BoatService drives it; everything is welded to the Hull and nothing is anchored.
-local BOAT_X, BOAT_Z = 12, 100
+local BOAT_X, BOAT_Z = 14, 132
 local boat: any = Instance.new("Model")
 boat.Name = "Van"
 boat.Parent = yard
@@ -378,16 +421,23 @@ created += 1
 
 local floorColor = Color3.fromRGB(150, 128, 104)
 local stoneColor = Color3.fromRGB(110, 110, 118)
-cylinder(tower, "Foundation", 74, 0.5, TX, 0, TZ, stoneColor, Enum.Material.Slate)
+cylinder(tower, "Foundation", 74, 0.5, TX, DECK_Y, TZ, stoneColor, Enum.Material.Slate)
 
 for k = 0, FLOORS - 1 do
 	local y = floorY(k)
-	local wallColor = if k % 2 == 0 then WHITE else RED
+	local wallColor = WHITE
 	-- The outer wall of this floor (from the slab bottom up to the next slab). Ground floor: a front door facing the yard.
 	local skip: { number } = if k == 0 then { 13, 14 } else {}
 	ring(tower, `Wall{k}`, TX, TZ, RADIUS, 28, if k == 0 then FLOOR_H - 2 else FLOOR_H, 2, wallColor, skip, if k == 0 then GROUND else y - 2)
-	-- Red eaves around the top of the floor (the cottage roofline) and warm windows.
-	ring(tower, `Eave{k}`, TX, TZ, RADIUS + 2.4, 28, 1.2, 4.5, RED, skip, y + FLOOR_H - 3.4, true)
+	-- Roofs: floors 2 and 4 (index 1 and 3) end in a wide red tiered roof like the reference; the others get a thin white trim.
+	if k == 1 or k == 3 then
+		local roofBase = y + FLOOR_H - 3.4
+		ring(tower, `RoofA{k}`, TX, TZ, RADIUS + 5, 32, 1.6, 8, RED, skip, roofBase, true)
+		ring(tower, `RoofB{k}`, TX, TZ, RADIUS + 3.4, 32, 1.6, 6, Color3.fromRGB(176, 52, 48), skip, roofBase + 1.6, true)
+		ring(tower, `RoofC{k}`, TX, TZ, RADIUS + 2.2, 32, 1.6, 4, RED, skip, roofBase + 3.2, true)
+	else
+		ring(tower, `Trim{k}`, TX, TZ, RADIUS + 1.6, 28, 1.2, 3, WHITE, skip, y + FLOOR_H - 3.2, true)
+	end
 	for j = 0, 9 do
 		if not (k == 0 and j == 5) then
 			local theta = j * math.pi / 5
@@ -399,7 +449,7 @@ for k = 0, FLOORS - 1 do
 			win.CanCollide = false
 			win.CanQuery = false
 			win.CanTouch = false
-			local frame = part(tower, `WindowFrame{k}_{j}`, Vector3.new(5.4, 7, 0.4), Vector3.new(wx, y + 8, wz), Color3.fromRGB(40, 30, 28))
+			local frame = part(tower, `WindowFrame{k}_{j}`, Vector3.new(5.4, 7, 0.4), Vector3.new(wx, y + 8, wz), Color3.fromRGB(245, 245, 240))
 			frame.CFrame = CFrame.new(wx, y + 8, wz) * CFrame.Angles(0, theta, 0)
 			frame.CanCollide = false
 			frame.Transparency = 0.1
@@ -455,7 +505,7 @@ end
 -- The slim tower: red and white bands, 8 studs each.
 local spireBase = tierY
 for i = 0, 5 do
-	cylinder(tower, `Spire{i}`, 24 - i * 1.2, 8, TX, spireBase + 4 + i * 8, TZ, if i % 2 == 0 then WHITE else RED, Enum.Material.Concrete)
+	cylinder(tower, `Spire{i}`, 24 - i * 1.2, 8, TX, spireBase + 4 + i * 8, TZ, if i == 2 or i == 3 then RED else WHITE, Enum.Material.Concrete)
 end
 local spireTop = spireBase + 48
 cylinder(tower, "LanternGallery", 30, 1, TX, spireTop + 0.5, TZ, Color3.fromRGB(40, 40, 46), Enum.Material.Metal)
@@ -464,7 +514,7 @@ local lantern = cylinder(tower, "Lantern", 16, 12, TX, spireTop + 7, TZ, LAMP_GL
 lantern.Transparency = 0.15
 lantern.CanCollide = false
 light(lantern, 150, 3, LAMP_GLOW)
-cylinder(tower, "LanternRoof", 21, 2.5, TX, spireTop + 14.2, TZ, RED, Enum.Material.Metal)
+cylinder(tower, "LanternRoof", 21, 2.5, TX, spireTop + 14.2, TZ, Color3.fromRGB(30, 30, 34), Enum.Material.Metal)
 cylinder(tower, "LanternCap", 6, 4, TX, spireTop + 17.5, TZ, Color3.fromRGB(40, 40, 46), Enum.Material.Metal)
 cylinder(tower, "Antenna", 0.6, 10, TX, spireTop + 24, TZ, Color3.fromRGB(40, 40, 46), Enum.Material.Metal)
 for _, dir in { 1, -1 } do

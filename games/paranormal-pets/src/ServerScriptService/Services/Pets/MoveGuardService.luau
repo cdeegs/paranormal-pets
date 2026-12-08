@@ -106,6 +106,11 @@ local function checkPlayer(player: Player, entry: Entry)
 	end
 end
 
+-- Forget where this player was (after the server moved them on purpose, e.g. onto the boat), so it is not mistaken for a teleport hack.
+function MoveGuardService.reset(player: Player)
+	resetTrail(player)
+end
+
 function MoveGuardService:Init() end
 
 function MoveGuardService:Start()
