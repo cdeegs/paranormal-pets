@@ -43,6 +43,7 @@ type Flight = { item: Model, root: BasePart, thrower: Player, since: number }
 local CarryService = {}
 
 local held: { [Player]: Held } = {}
+local lastToss: { [Player]: number } = {} -- os.clock() of the last toss request
 local lastAction: { [Player]: number } = {} -- os.clock() of the last accepted grab or drop
 local flights: { [Model]: Flight } = {} -- items thrown and still in the air
 
@@ -212,9 +213,11 @@ end
 local function onToss(player: Player, charge: number)
 	local h = held[player]
 	local now = os.clock()
-	if h == nil or now - (lastAction[player] or -math.huge) < CarryConfig.GrabCooldown then
+	-- A toss right after a grab is fine (a short hold, or Q pressed as you grab): only a double toss is ignored.
+	if h == nil or now - (lastToss[player] or -math.huge) < 0.2 then
 		return
 	end
+	lastToss[player] = now
 	lastAction[player] = now
 	if not CarryRules.isThrow(charge) then
 		drop(player)
@@ -358,6 +361,7 @@ function CarryService:Start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		drop(player)
 		lastAction[player] = nil
+		lastToss[player] = nil
 	end)
 end
 
