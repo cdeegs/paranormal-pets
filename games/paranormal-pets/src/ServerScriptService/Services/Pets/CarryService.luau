@@ -229,10 +229,17 @@ local function onToss(player: Player, charge: number)
 	end
 	local item = h.item
 	local flatSpeed, upSpeed = CarryRules.tossComponents(charge, player:GetAttribute(CarryConfig.WeightAttribute) :: string?)
-	drop(player) -- lets go of the item (restores its physics); we then fling it
 	local look = dogRoot.CFrame.LookVector
 	local flat = Vector3.new(look.X, 0, look.Z)
 	local dir = if flat.Magnitude > 0.01 then flat.Unit else look
+	local mouth = mouthOf(player)
+	local launch = if mouth then mouth.WorldPosition else dogRoot.Position
+	drop(player) -- lets go of the item (restores its physics); we then fling it
+	-- Throw from the mouth: lift the item so its grab point sits just ahead of the mouth, still. A big item hangs low and swinging,
+	-- so without this a Heavy toss started from below the dog's chin, mid-swing, and the aim arc didn't match.
+	local pivot: any = item
+	pivot:PivotTo(pivot:GetPivot() + (launch + dir * 1.2 - grabPointOf(item)))
+	root.AssemblyAngularVelocity = Vector3.zero
 	-- In the air it passes through dogs (it can only be CAUGHT by a mouth) but still hits the world.
 	for _, d in item:GetDescendants() do
 		if d:IsA("BasePart") then
