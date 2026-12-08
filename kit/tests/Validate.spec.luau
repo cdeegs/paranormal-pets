@@ -1,0 +1,53 @@
+--!strict
+-- Validate.spec: remote argument validators (type, finite, length, range, enum, arrays, optional).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Validate = require(ReplicatedStorage.Shared.Util.Validate)
+local T = require(script.Parent.T)
+
+return function(t: T.Context)
+	local num = Validate.number({ min = 0, max = 10 })
+	t.ok((num(5)), "number in range")
+	t.ok(not (num(0 / 0)), "NaN rejected")
+	t.ok(not (num(math.huge)), "inf rejected")
+	t.ok(not (num(-math.huge)), "-inf rejected")
+	t.ok(not (num(11)), "above max")
+	t.ok(not (num(-1)), "below min")
+	t.ok(not (num("5")), "string rejected")
+	local _, reason = num(11)
+	t.ok(type(reason) == "string" and string.find(reason :: string, "max") ~= nil, "reason says why")
+	local int = Validate.number({ min = 1, max = 4, integer = true })
+	t.ok((int(3)) and not (int(2.5)) and not (int(0)), "integer")
+	local str = Validate.string({ maxLen = 5, minLen = 1 })
+	t.ok((str("abc")), "string ok")
+	t.ok(not (str("")), "below minLen")
+	t.ok(not (str("abcdef")), "above maxLen")
+	t.ok(not (str("\255\254")), "invalid utf-8 rejected")
+	t.ok(not (str(5)), "number is not a string")
+	local enum = Validate.enum({ "Rock", "Paper", "Scissors" })
+	t.ok((enum("Rock")) and not (enum("Lizard")) and not (enum(1)), "enum")
+	local bool = Validate.boolean()
+	t.ok((bool(false)) and not (bool(nil)) and not (bool(0)), "boolean")
+	local key = Validate.keyOf({ Coins500 = true })
+	t.ok((key("Coins500")) and not (key("Gems")) and not (key(1)), "keyOf")
+	local opt = Validate.optional(Validate.boolean())
+	t.ok((opt(nil)) and (opt(true)) and not (opt(1)), "optional")
+	local arr = Validate.array(Validate.number({ min = 1, max = 9, integer = true }), 3)
+	t.ok((arr({ 1, 2, 3 })), "array ok")
+	t.ok(not (arr({ 1, 2, 3, 4 })), "array too long")
+	t.ok(not (arr({ [1] = 1, [3] = 3 })), "array with a hole")
+	t.ok(not (arr({ a = 1 })), "array with a string key")
+	t.ok(not (arr({ 1, 2, 99 })), "array with a bad item")
+	local big = {}
+	for i = 1, 100000 do
+		big[i] = i
+	end
+	t.ok(not (arr(big)), "huge array rejected early")
+	t.ok(Validate.finite(1) and not Validate.finite(0 / 0) and not Validate.finite("1"), "finite")
+	t.ok(Validate.int(3, 1, 5) and not Validate.int(3.5, 1, 5) and not Validate.int(9, 1, 5), "int predicate")
+	t.ok(Validate.str("hi", 5) and not Validate.str("", 5) and not Validate.str("toolong", 5), "str predicate")
+	t.ok(not (Validate.vector3(10)(5)), "vector3 rejects a number")
+	t.throws(function()
+		Validate.string(nil :: any)
+	end, "string() needs maxLen")
+end

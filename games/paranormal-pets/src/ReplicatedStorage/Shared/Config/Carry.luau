@@ -1,0 +1,54 @@
+--!strict
+-- Config/Carry: grabbing, dangling and tossing things with your mouth (Batches 2 and 3).
+-- The server reads these to decide if a grab is allowed. The client only uses them for feel (aim arc, charge bar).
+
+export type WeightClass = "Light" | "Medium" | "Heavy"
+export type WeightInfo = { SpeedMultiplier: number, JumpMultiplier: number, TossMultiplier: number }
+
+export type CarryConfig = {
+	GrabRange: number,
+	GrabCooldown: number,
+	MaxCarrySpeedCheck: number,
+	Weights: { Light: WeightInfo, Medium: WeightInfo, Heavy: WeightInfo },
+	Dangle: { RopeLength: number, MaxFrictionTorque: number, TwistLimit: number },
+	Toss: { MinCharge: number, ChargeTime: number, MinSpeed: number, MaxSpeed: number, UpAngle: number, CatchWindow: number },
+	Panic: { RunBackSpeed: number, RunBackDelay: number },
+}
+
+local Carry: CarryConfig = {
+	GrabRange = 6, -- studs from the Jaw's MouthAttachment to the item; the server rejects anything further
+	GrabCooldown = 0.35, -- seconds between grab or drop requests
+	MaxCarrySpeedCheck = 40, -- studs/s: a player moving faster than this can't grab (speed-hack guard)
+
+	-- How much a carried thing slows you down. Light = a Sheet Pup or a small relic.
+	Weights = {
+		Light = { SpeedMultiplier = 0.95, JumpMultiplier = 1.0, TossMultiplier = 1.0 },
+		Medium = { SpeedMultiplier = 0.85, JumpMultiplier = 0.85, TossMultiplier = 0.8 },
+		Heavy = { SpeedMultiplier = 0.7, JumpMultiplier = 0.6, TossMultiplier = 0.6 },
+	},
+
+	-- The item hangs from the Jaw on a BallSocketConstraint (Batch 2).
+	Dangle = {
+		RopeLength = 0.6, -- gap between the mouth and the item's grab point
+		MaxFrictionTorque = 8, -- higher = less wobbly swing
+		TwistLimit = 45, -- degrees the item can spin around the hanging axis
+	},
+
+	-- Hold to charge, let go to throw (Batch 3).
+	Toss = {
+		MinCharge = 0.15, -- a tap below this just drops the item
+		ChargeTime = 1.0, -- seconds to reach full power
+		MinSpeed = 18, -- studs/s at the smallest charge
+		MaxSpeed = 55, -- studs/s at full charge (times the weight's TossMultiplier)
+		UpAngle = 25, -- degrees above the dog's look direction
+		CatchWindow = 0.5, -- seconds a thrown item stays catchable by a teammate's mouth after it leaves
+	},
+
+	-- Dropped creatures run back toward their room (Batch 3).
+	Panic = {
+		RunBackSpeed = 10,
+		RunBackDelay = 1.5, -- seconds on the floor before they start running
+	},
+}
+
+return Carry

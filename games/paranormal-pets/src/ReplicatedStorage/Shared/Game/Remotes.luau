@@ -1,0 +1,140 @@
+--!strict
+-- Shared/Game/Remotes: Paranormal Pets' remote list (Shared/Net/Remotes merges it into the one registry).
+-- After editing, run kit/tools/build_remotes.luau in Studio Edit mode and save; nothing makes remotes at runtime.
+-- The client asks and the server decides: every ToServer remote only says what the player WANTS to do. Net checks
+-- the rate limit and every argument (type, range) before a handler runs; handlers still check distance and state.
+local Validate = require(script.Parent.Parent.Util.Validate)
+local Creatures = require(script.Parent.Parent.Config.Creatures)
+
+export type Def = {
+	dir: "ToServer" | "ToClient",
+	kind: "Event" | "Unreliable" | "Function",
+	args: { Validate.Validator }?,
+	rate: number?,
+	burst: number?,
+	check: ((player: Player, ...any) -> (boolean, string?))?,
+	beforeLoad: boolean?,
+	note: string?,
+}
+
+local MAP_RADIUS = 2048 -- no real map position is further than this from the origin
+
+local Remotes: { [string]: Def } = {
+	-- Batch 1: dog controller
+	RequestSprint = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.boolean() },
+		rate = 6,
+		burst = 10,
+		note = "(wantsSprint: boolean) server checks stamina and sets WalkSpeed",
+	},
+	RequestBark = {
+		dir = "ToServer",
+		kind = "Event",
+		args = {},
+		rate = 2,
+		burst = 3,
+		note = "() server checks the cooldown and an empty mouth, plays the bark for everyone, makes noise",
+	},
+
+	-- Batches 2 and 3: grab, drop, toss
+	RequestGrab = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.instance("Model") },
+		rate = 4,
+		burst = 6,
+		note = "(target: Model) server checks range from the MouthAttachment, empty mouth, speed, and that it is grabbable",
+	},
+	RequestDrop = {
+		dir = "ToServer",
+		kind = "Event",
+		args = {},
+		rate = 4,
+		burst = 6,
+		note = "() drop whatever is in your mouth",
+	},
+	RequestToss = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.number({ min = 0, max = 1 }) },
+		rate = 2,
+		burst = 4,
+		note = "(charge: 0..1) server turns the charge into a throw speed from Config/Carry",
+	},
+
+	-- Batch 6: ghosts
+	RequestPing = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.vector3(MAP_RADIUS) },
+		rate = 1,
+		burst = 3,
+		note = "(position: Vector3) ghosts only; server checks you are a ghost and the cooldown",
+	},
+
+	-- Batch 7: Forms
+	RequestEquipForm = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.keyOf(Creatures.ById) },
+		rate = 2,
+		burst = 4,
+		note = "(formId: string) server checks you unlocked it",
+	},
+
+	-- Batch 8: settings
+	RequestSetReduceFlashing = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.boolean() },
+		rate = 1,
+		burst = 3,
+		note = "(on: boolean) saved in your profile",
+	},
+
+	-- Server -> client facts
+	NoiseMade = {
+		dir = "ToClient",
+		kind = "Unreliable",
+		note = "(position: Vector3, radius: number) for the noise ring effect",
+	},
+	CarryChanged = {
+		dir = "ToClient",
+		kind = "Event",
+		note = "(carrierUserId: number, itemId: string?) nil itemId = mouth is empty",
+	},
+	ExpeditionStateChanged = {
+		dir = "ToClient",
+		kind = "Event",
+		note = "(state: string, endsAt: number) Lobby | Countdown | Running | Glitch | Results; endsAt is server time",
+	},
+	SquadPoolChanged = {
+		dir = "ToClient",
+		kind = "Event",
+		note = "(total: number, delta: number, itemId: string)",
+	},
+	BecameGhost = {
+		dir = "ToClient",
+		kind = "Event",
+		note = "(userId: number) play the poof",
+	},
+	PingPlaced = {
+		dir = "ToClient",
+		kind = "Event",
+		note = "(position: Vector3, fromUserId: number)",
+	},
+	ResultsShown = {
+		dir = "ToClient",
+		kind = "Event",
+		note = "(results: { total: number, share: number, banked: { string } })",
+	},
+	FormUnlocked = {
+		dir = "ToClient",
+		kind = "Event",
+		note = "(formId: string) the big New Form! pop-up",
+	},
+}
+
+return Remotes
