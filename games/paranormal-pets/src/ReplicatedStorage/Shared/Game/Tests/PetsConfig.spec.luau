@@ -49,6 +49,13 @@ return function(): string
 	check(Carry.Weights.Medium.SpeedMultiplier > Carry.Weights.Heavy.SpeedMultiplier, "Medium faster than Heavy")
 	check(Carry.Toss.MaxSpeed > Carry.Toss.MinSpeed, "toss speeds ordered")
 
+	-- Dog: prediction settings make sense
+	check(Dog.Stamina.SendEvery > 0 and Dog.Stamina.SendEvery <= 0.25, "stamina sync 4 to 10 times per second")
+	check(Dog.Stamina.CorrectionBlend > 0 and Dog.Stamina.CorrectionBlend <= 1, "correction blend in 0..1")
+	check(Dog.Camera.MinZoom < Dog.Camera.Distance and Dog.Camera.Distance <= Dog.Camera.PhoneDistance, "camera distances ordered")
+	check(Carry.MouthAttribute ~= "", "mouth attribute named")
+	check(Remotes.StaminaSync ~= nil and Remotes.StaminaSync.dir == "ToClient" and Remotes.BarkPlayed ~= nil, "Batch 1 server messages exist")
+
 	-- Expedition and safety rules from the build prompt
 	check(Expedition.MaxSquadSize == 4, "squads of up to 4")
 	check(Expedition.Glitch.PortalSeconds == 45, "GL1TCH portal timer is 45 s")

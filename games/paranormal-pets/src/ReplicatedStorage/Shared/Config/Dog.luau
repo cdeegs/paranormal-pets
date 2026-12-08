@@ -7,9 +7,19 @@ export type DogConfig = {
 	SprintSpeed: number,
 	JumpPower: number,
 	HipHeight: number,
-	Stamina: { Max: number, DrainPerSecond: number, RegenPerSecond: number, RegenDelay: number, MinToStart: number },
-	Bark: { Cooldown: number, Loudness: number },
-	Camera: { Distance: number, Height: number, PhoneDistance: number },
+	TouchSprintToggle: boolean,
+	Stamina: {
+		Max: number,
+		DrainPerSecond: number,
+		RegenPerSecond: number,
+		RegenDelay: number,
+		MinToStart: number,
+		CorrectionThreshold: number,
+		CorrectionBlend: number,
+		SendEvery: number,
+	},
+	Bark: { Cooldown: number, Loudness: number, SoundId: string },
+	Camera: { Distance: number, PhoneDistance: number, MinZoom: number, MaxZoomExtra: number, OffsetY: number },
 }
 
 local Dog: DogConfig = {
@@ -17,6 +27,7 @@ local Dog: DogConfig = {
 	SprintSpeed = 24, -- 1.5x walk
 	JumpPower = 40, -- a little lower than default: dogs hop, they don't fly
 	HipHeight = 1.2, -- legs are 1.2 studs tall on the placeholder dog (builders/20_placeholder_dog)
+	TouchSprintToggle = true, -- phones: tap Sprint to turn it on and off (PC: hold Shift)
 
 	Stamina = {
 		Max = 100,
@@ -24,17 +35,24 @@ local Dog: DogConfig = {
 		RegenPerSecond = 25, -- 4 s back to full
 		RegenDelay = 0.75, -- wait this long after sprinting before stamina comes back
 		MinToStart = 15, -- can't start a sprint below this, so the bar can't flicker on and off
+		-- Prediction: your own screen runs the same stamina math at once; the server's number wins when they differ.
+		CorrectionThreshold = 15, -- if your screen is off by more than this, snap to the server's number
+		CorrectionBlend = 0.3, -- otherwise move this share of the way toward it (hides small lag differences)
+		SendEvery = 0.1, -- seconds between the server's stamina updates (10 per second)
 	},
 
 	Bark = {
 		Cooldown = 1.5, -- seconds between barks (the server enforces it)
 		Loudness = 60, -- noise radius in studs the Lamplighter can hear (Batch 5)
+		SoundId = "", -- put a bark sound's asset id here ("rbxassetid://..."); empty = silent bark
 	},
 
 	Camera = {
-		Distance = 12, -- third-person distance behind the dog on PC
-		Height = 4,
+		Distance = 12, -- starting third-person distance behind the dog on PC
 		PhoneDistance = 14, -- a bit further on phones so you can see around you
+		MinZoom = 6, -- closest zoom: never first person
+		MaxZoomExtra = 10, -- how much further than the starting distance you can zoom out
+		OffsetY = 1.5, -- raise the camera's aim point a little above the dog's body
 	},
 }
 

@@ -95,6 +95,16 @@ local Remotes: { [string]: Def } = {
 	},
 
 	-- Server -> client facts
+	StaminaSync = {
+		dir = "ToClient",
+		kind = "Unreliable",
+		note = "(value: number, sprinting: boolean) the server's stamina, 10 per second; your screen predicts and then eases toward it",
+	},
+	BarkPlayed = {
+		dir = "ToClient",
+		kind = "Event",
+		note = "(userId: number) play that dog's bark sound and bark effect",
+	},
 	NoiseMade = {
 		dir = "ToClient",
 		kind = "Unreliable",
@@ -104,6 +114,11 @@ local Remotes: { [string]: Def } = {
 		dir = "ToClient",
 		kind = "Event",
 		note = "(carrierUserId: number, itemId: string?) nil itemId = mouth is empty",
+	},
+	CarryRefused = {
+		dir = "ToClient",
+		kind = "Event",
+		note = "(reason: string) why the server turned down your grab, shown as a short toast",
 	},
 	ExpeditionStateChanged = {
 		dir = "ToClient",
