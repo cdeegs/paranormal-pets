@@ -19,6 +19,7 @@ local Template: Types.PlayerData = {
 	Settings = { Music = 0.5, Sfx = 0.8 }, -- race-ducks default mix (music under SFX)
 	LastSeen = 0,
 	LastSessionSeconds = 0,
+	Pets = { Forms = {}, Equipped = "", Banked = {}, Runs = 0 },
 	Sim = {
 		Units = {},
 		NextUid = 1,
@@ -38,7 +39,7 @@ local Data = {
 	KeyPrefix = "Player_", -- key = KeyPrefix .. UserId (static pattern lets Roblox's right-to-erasure find it)
 	Template = Template,
 	-- Top-level keys mirrored to the owning client (DataSnapshot / DataChanged). Receipts stay server-only.
-	ReplicatedKeys = { "Money", "LifetimeMoney", "OneTime", "Stats", "Settings", "Sim" }, -- Sim: SimKit (deltas only)
+	ReplicatedKeys = { "Money", "LifetimeMoney", "OneTime", "Stats", "Settings", "Sim", "Pets" }, -- Sim: SimKit (deltas only)
 	LoadFailMessage = "We couldn't load your data, so nothing was changed. Please rejoin in a moment!",
 	SessionLostMessage = "Your data was opened on another server. Please rejoin!",
 	-- DataService sends changed paths per frame (Bible 56a); more than this many in one key -> the whole key once.

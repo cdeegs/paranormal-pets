@@ -43,6 +43,14 @@ export type SimData = {
 	Stats: SimStats,
 }
 
+-- Paranormal Pets progress (Batch 7). Additive (Reconcile fills it for older saves).
+export type PetsData = {
+	Forms: { [string]: boolean }, -- creature ids whose Form you unlocked (a creature banked by your squad unlocks it for everyone)
+	Equipped: string, -- the Form you wear ("" = the plain dog)
+	Banked: { [string]: number }, -- creature id -> how many your squad banked while you were in the run (the Collection Book)
+	Runs: number, -- runs you finished
+}
+
 export type PlayerData = {
 	Version: number, -- schema version (Shared/Migrations.CURRENT_VERSION)
 	Money: number, -- only EconomyService writes this
@@ -56,6 +64,7 @@ export type PlayerData = {
 	LastSeen: number, -- os.time() of the last save (offline progress)
 	LastSessionSeconds: number, -- length of the last finished session (D37: offline counts at most half of it)
 	Sim: SimData, -- SimKit progress (empty in games without SimKit)
+	Pets: PetsData, -- Paranormal Pets: Forms, equipped Form, Collection Book counts, runs finished
 }
 
 return {}

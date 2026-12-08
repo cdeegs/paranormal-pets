@@ -32,6 +32,7 @@ local Economy = {
 		Tutorial = { Type = "Onboarding" },
 		Code = { Type = "Gameplay", Sku = "Code" },
 		Admin = { Type = "Admin" },
+		RunShare = { Type = "Gameplay", Sku = "RunShare" }, -- Paranormal Pets: your even share of the squad pool at the end of a run
 	} :: { [string]: ReasonDef },
 }
 

@@ -18,6 +18,7 @@ local CarryService = require(script.Parent.CarryService)
 local CreatureService = require(script.Parent.CreatureService)
 local LamplighterService = require(script.Parent.LamplighterService)
 local GhostService = require(script.Parent.GhostService)
+local FormService = require(script.Parent.FormService)
 local SquadPoolService = require(script.Parent.SquadPoolService)
 
 local ExpeditionService = {}
@@ -57,6 +58,7 @@ local function bankItem(itemId: string)
 	local value = BankRules.valueOf(itemId)
 	if value then
 		SquadPoolService.add(value, itemId)
+		FormService.onBanked(itemId)
 	end
 end
 
@@ -134,6 +136,9 @@ local function endRun(reason: string)
 	local total = SquadPoolService.total()
 	local share = BankRules.share(total, #Players:GetPlayers())
 	local banked = SquadPoolService.bankedList()
+	for _, player in Players:GetPlayers() do
+		FormService.onRunFinished(player, share)
+	end
 	CreatureService.clearRun()
 	setState("Results", Expedition.ResultsSeconds)
 	Net.Server.fireAll("ResultsShown", { total = total, share = share, banked = banked, reason = reason })
