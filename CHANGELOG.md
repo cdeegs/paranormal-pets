@@ -1,5 +1,8 @@
 # Changelog
 
+## Bow approach (2026-12-09)
+- `Config/Boat.BumperDistance` 22 -> 20.2: driving the bow straight at a dock now stops about 1 stud short (it was 3), so you can hop across from the front of the boat as well as from the sides. The bow has no rail.
+
 ## Round 3 fixes (2026-12-09)
 - Vents removed (both ducts and their floor holes).
 - Lighthouse interior is dimmer: windows are plain tinted glass (no longer neon), calmer wall and floor colors, weaker hanging lamps, sconces, desk lamp, stove glow and lamp-room light.
