@@ -107,6 +107,7 @@ def classify_tower(p):
     return g, "wood", (0.25, 0.25, 0.25)
 
 
+STORY2_DARK = {"H_S2_Shell", "H_S2_Floor", "H_Props2"}
 WOOD_OLD = (128, 102, 76)    # weathered stilts, braces, pilings
 WOOD_DECK = (150, 112, 74)   # docks, stairs, platform deck
 VAN_PARTS = {"Hull": "hullplank", "Bow": "hullplank", "Stripe": "flat", "Deck": "plank", "BowDeck": "plank", "Cabin": "clap",
@@ -417,6 +418,8 @@ def main():
         if not cl:
             continue
         g, style, vt, rgb = cl
+        if g in STORY2_DARK:
+            rgb = darker(tuple(rgb or p["rgb"]), 0.82)  # story 2 sits right under the lantern and read washed out
         q = trimmed(p)
         cells, n, c, world = voxel_part(q, style, vt, seed + 101, rgb)
         quads = []
