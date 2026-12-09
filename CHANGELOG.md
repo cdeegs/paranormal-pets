@@ -1,5 +1,10 @@
 # Changelog
 
+## Loading screen + UI cleanup (2026-12-09)
+- LoadingController: a purple/teal cover screen with a progress bar and tips at the start and on every portal trip; it preloads the lobby / lighthouse meshes, lights and sounds so nothing pops in, then fades out.
+- Coin counter chip on the HUD; boat hint above the G prompt; Doghouse perk text bigger and Buy buttons say how many coins you are short.
+- Needs Workspace.StreamingEnabled = false in Studio (if it is on, lights and meshes stream in late).
+
 ## Fair nights + first minutes (2026-12-09, from the v80 playtest)
 - Lamplighter: cannot see anyone for the first 20 s of a night (Config SafeSeconds); a catch needs 1.2 s of chase first (CatchWarning, so the red lantern is a real warning, a dog next to him starts a chase instead of an instant catch); his lunge ignores dogs on another floor; chase speed 19 -> 17.5. Spec updated.
 - A lone dog that is caught floats for 10 s then is back on its paws (the night no longer ends on the first catch); with friends the night still ends when everyone is caught.

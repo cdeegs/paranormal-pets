@@ -133,17 +133,17 @@ local function refresh()
 		local level = perks[perk.Id] or 0
 		local row: any = Instance.new("Frame")
 		row.BackgroundColor3 = ROW
-		row.Size = UDim2.new(1, -8, 0, 64)
+		row.Size = UDim2.new(1, -8, 0, 70)
 		row.LayoutOrder = nextOrder()
 		round(row, 8)
 		row.Parent = content
 		label(row, `{perk.Name}   Lv {level}/{perk.MaxLevel}`, 20, Color3.new(1, 1, 1), UDim2.fromOffset(12, 4), UDim2.new(1, -150, 0, 24))
-		label(row, perk.Blurb, 14, Color3.fromRGB(190, 196, 215), UDim2.fromOffset(12, 28), UDim2.new(1, -150, 0, 32))
+		label(row, perk.Blurb, 16, Color3.fromRGB(210, 214, 232), UDim2.fromOffset(12, 28), UDim2.new(1, -150, 0, 34))
 		local cost = ProgressionRules.perkCost(perk.Id, level)
 		local buy: any = Instance.new("TextButton")
 		buy.AnchorPoint = Vector2.new(1, 0.5)
 		buy.Position = UDim2.new(1, -10, 0.5, 0)
-		buy.Size = UDim2.fromOffset(120, 40)
+		buy.Size = UDim2.fromOffset(130, 40)
 		buy.FontFace = FONT
 		buy.TextSize = 18
 		round(buy, 8)
@@ -154,7 +154,7 @@ local function refresh()
 			buy.AutoButtonColor = false
 		else
 			local canAfford = money >= cost
-			buy.Text = `Buy {cost}`
+			buy.Text = if money >= cost then `Buy {cost}` else `Need {cost - money} more`
 			buy.BackgroundColor3 = if canAfford then Color3.fromRGB(70, 170, 90) else Color3.fromRGB(90, 70, 70)
 			buy.TextColor3 = Color3.new(1, 1, 1)
 			buy.Activated:Connect(function()
