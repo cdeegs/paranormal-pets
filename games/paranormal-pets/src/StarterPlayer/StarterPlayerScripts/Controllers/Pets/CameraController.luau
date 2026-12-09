@@ -42,7 +42,13 @@ local function wallRoots(): { any }
 	local house: any = if map then map:FindFirstChild("House") else nil
 	local tower: any = if house then house:FindFirstChild("Lighthouse") else nil
 	if tower then
-		table.insert(roots, tower) -- the art meshes ignore rays (CanQuery off); the invisible collision walls beside them do not
+		-- the art meshes ignore rays (CanQuery off); the invisible collision walls and floors beside them do not. Ramps, rails and
+		-- props are left out so the camera never snaps in on them.
+		for _, d: any in tower:GetDescendants() do
+			if d:IsA("BasePart") and (string.match(d.Name, "^Wall") or string.match(d.Name, "^Slab") or string.match(d.Name, "^Roof")) then
+				table.insert(roots, d)
+			end
+		end
 	end
 	local map2: any = workspace:FindFirstChild("Map2")
 	if map2 then
@@ -51,6 +57,11 @@ local function wallRoots(): { any }
 	return roots
 end
 
+local params = RaycastParams.new()
+params.FilterType = Enum.RaycastFilterType.Include
+local cache: { any } = {}
+local cacheAt = -10
+
 local function clipCamera()
 	local cam: any = workspace.CurrentCamera
 	local character = player.Character
@@ -58,10 +69,12 @@ local function clipCamera()
 	if cam == nil or head == nil then
 		return
 	end
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Include
-	params.FilterDescendantsInstances = wallRoots()
-	if #params.FilterDescendantsInstances == 0 then
+	if os.clock() - cacheAt > 5 then
+		cacheAt = os.clock()
+		cache = wallRoots()
+		params.FilterDescendantsInstances = cache
+	end
+	if #cache == 0 then
 		return
 	end
 	local from: Vector3 = head.Position
