@@ -1,0 +1,66 @@
+--!strict
+-- Config/Anim: how the animals and the Lamplighter move (code-driven: AnimController turns Motor6D joints on each player's screen).
+-- Angles are in radians, times in seconds. Nothing here changes gameplay.
+
+export type CreatureAnim = { BobHeight: number, BobSpeed: number, Roll: number, RollSpeed: number, Hop: number, StruggleScale: number }
+
+export type AnimConfig = {
+	Dog: {
+		StrideRate: number, -- walk phase per stud travelled
+		LegSwing: number, -- how far the legs swing at a full run
+		RunSpeedForFull: number, -- studs/s that count as a full stride
+		TailIdleWag: number,
+		TailIdleSpeed: number,
+		TailRunWag: number,
+		TailRunSpeed: number,
+		JawOpen: number, -- jaw dips this much when you grab something
+		JawSeconds: number,
+		HeadBob: number,
+		Blend: number, -- bigger = snappier
+	},
+	Creature: { [string]: CreatureAnim },
+	CreatureDefault: CreatureAnim,
+	CreatureRange: number, -- studs from your camera: further ones are not animated
+	Lamplighter: {
+		WalkSwing: number,
+		WalkRate: number,
+		LanternRaise: number, -- arm angle while he has spotted a dog
+		RaiseSeconds: number,
+		SearchSweep: number,
+		Blend: number,
+	},
+}
+
+local Anim: AnimConfig = {
+	Dog = {
+		StrideRate = 1.1,
+		LegSwing = 0.75,
+		RunSpeedForFull = 20,
+		TailIdleWag = 0.35,
+		TailIdleSpeed = 3,
+		TailRunWag = 0.6,
+		TailRunSpeed = 9,
+		JawOpen = 0.45,
+		JawSeconds = 0.18,
+		HeadBob = 0.06,
+		Blend = 16,
+	},
+	Creature = {
+		SheetPup = { BobHeight = 0.18, BobSpeed = 2.4, Roll = 0.08, RollSpeed = 1.6, Hop = 0, StruggleScale = 2.5 },
+		MothBunny = { BobHeight = 0.35, BobSpeed = 3.5, Roll = 0.12, RollSpeed = 5, Hop = 0.6, StruggleScale = 2 },
+		PumpkinHound = { BobHeight = 0.12, BobSpeed = 1.8, Roll = 0.1, RollSpeed = 1.2, Hop = 0, StruggleScale = 3 },
+		GlitchKitten = { BobHeight = 0.25, BobSpeed = 4.5, Roll = 0.2, RollSpeed = 7, Hop = 0.3, StruggleScale = 2.5 },
+	},
+	CreatureDefault = { BobHeight = 0.15, BobSpeed = 2.5, Roll = 0.08, RollSpeed = 2, Hop = 0, StruggleScale = 2 },
+	CreatureRange = 120,
+	Lamplighter = {
+		WalkSwing = 0.55,
+		WalkRate = 0.9,
+		LanternRaise = 2.3,
+		RaiseSeconds = 0.25,
+		SearchSweep = 0.5,
+		Blend = 12,
+	},
+}
+
+return Anim

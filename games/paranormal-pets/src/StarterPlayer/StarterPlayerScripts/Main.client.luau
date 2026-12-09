@@ -41,6 +41,7 @@ local ORDER = {
 	"Pets/BoatController", -- steering the bank boat
 	"Pets/LampController", -- spins the lighthouse lamp
 	"Pets/FxController", -- loot sparkle, Golden Bone glow, the "Hop!" arrow
+	"Pets/AnimController", -- dog, creature and Lamplighter animation
 	"Pets/AdminController", -- Studio-only skin bar for testing
 }
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## Animation controller (2026-12-09)
+- New client AnimController + Config/Anim: code-driven animation via Motor6D.Transform on each screen. Dog: diagonal leg swing, tail wag (faster running), head bob, jaw dip on grab (works on the current rig). Creatures: bob, wiggle, Moth Bunny hop, struggle when carried, spin when thrown (needs Motor6Ds named after each Art_ part with Part0 = Root). Lamplighter: walk swing, lantern arm raise + head tilt when he spots a dog, lantern sweep when searching (needs Motor6Ds Art_ArmR, Art_ArmL, Art_LegR, Art_LegL, Art_Head, Art_Torso). Models without the joints just stay still.
+
 ## Satisfying throws and polish (2026-12-09)
 - Throws collect on hit: in Auto bank mode a flying or loose item that touches the boat's bank area (Config/Expedition.Bank.ThrownBankRadius 9, VerticalReach 12) banks at once, so it can't bounce away. Gold sparkle burst over the boat when anything banks.
 - New R key (gamepad Y): from up to 10 studs past the boat's bank disc (Bank.RemoteBankRange) it sends your mouthful straight to the boat. A "R: send it to the boat" hint shows when you are in range. Remote `RequestBank`, server re-checks run state, range and your mouth.

@@ -1,0 +1,220 @@
+--!strict
+-- AnimController: code-driven animation, your screen only (every client animates every dog, creature and the Lamplighter itself).
+-- It sets Motor6D.Transform, so nothing is sent and the physics and the server are never touched. A model that lacks the joints simply
+-- stays still (no errors), so the art can be rigged one model at a time.
+--   * Dogs: legs swing with speed (diagonal pairs), the tail wags (faster when running), the head bobs, the jaw dips when you grab.
+--   * Creatures (joints named after each Art_ part, Part0 = Root): they bob and wiggle, hop for the Moth Bunny, and struggle when carried.
+--   * Lamplighter (joints named after Art_ArmR, Art_ArmL, Art_LegR, Art_LegL, Art_Head, Art_Torso): a walk swing; when he spots a dog the lantern arm
+--     goes up and the head tips back; while searching he sweeps the lantern side to side.
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local AnimConfig = require(ReplicatedStorage.Shared.Config.Anim)
+local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
+
+local AnimController = {}
+
+type Motors = { [string]: any }
+local cache: { [Instance]: Motors } = {}
+local phases: { [Instance]: number } = {}
+local jawKick: { [Instance]: number } = {} -- os.clock() when a dog last grabbed
+local raisedAt = -math.huge
+
+local function blendAlpha(dt: number, rate: number): number
+	return 1 - math.exp(-dt * rate)
+end
+
+-- Sets a joint's pose, easing toward it.
+local function pose(motor: any?, target: CFrame, alpha: number)
+	if motor then
+		motor.Transform = motor.Transform:Lerp(target, alpha)
+	end
+end
+
+-- Finds a model's Motor6Ds, keyed by joint name AND by the child part's name. Cached; re-found if it has none.
+local function motorsOf(model: Instance): Motors
+	local found = cache[model]
+	if found and next(found) ~= nil then
+		return found
+	end
+	local m: Motors = {}
+	for _, d in model:GetDescendants() do
+		if d:IsA("Motor6D") then
+			local motor: any = d
+			m[motor.Name] = motor
+			if motor.Part1 then
+				m[motor.Part1.Name] = motor
+			end
+		end
+	end
+	cache[model] = m
+	return m
+end
+
+local function flatSpeed(root: BasePart): number
+	local v = root.AssemblyLinearVelocity
+	return Vector3.new(v.X, 0, v.Z).Magnitude
+end
+
+-- A dog on its feet.
+local function animateDog(character: Model, dt: number)
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if root == nil then
+		return
+	end
+	local m = motorsOf(character)
+	if m.Leg_FL == nil then
+		return
+	end
+	local cfg = AnimConfig.Dog
+	local alpha = blendAlpha(dt, cfg.Blend)
+	local speed = flatSpeed(root)
+	local phase = (phases[character] or 0) + speed * dt * cfg.StrideRate
+	phases[character] = phase
+	local strength = math.clamp(speed / cfg.RunSpeedForFull, 0, 1)
+	local swing = math.sin(phase * 2) * cfg.LegSwing * strength
+	pose(m.Leg_FL, CFrame.Angles(swing, 0, 0), alpha)
+	pose(m.Leg_BR, CFrame.Angles(swing, 0, 0), alpha)
+	pose(m.Leg_FR, CFrame.Angles(-swing, 0, 0), alpha)
+	pose(m.Leg_BL, CFrame.Angles(-swing, 0, 0), alpha)
+	local t = os.clock()
+	local wagAmp = cfg.TailIdleWag + (cfg.TailRunWag - cfg.TailIdleWag) * strength
+	local wagSpeed = cfg.TailIdleSpeed + (cfg.TailRunSpeed - cfg.TailIdleSpeed) * strength
+	pose(m.Tail, CFrame.Angles(0, math.sin(t * wagSpeed) * wagAmp, 0), alpha)
+	pose(m.Neck, CFrame.Angles(math.abs(math.sin(phase * 2)) * cfg.HeadBob * strength, 0, 0), alpha)
+	local kick = jawKick[character]
+	local open = 0
+	if kick and t - kick < cfg.JawSeconds then
+		open = cfg.JawOpen * math.sin(math.pi * (t - kick) / cfg.JawSeconds)
+	end
+	pose(m.Jaw, CFrame.Angles(open, 0, 0), 1)
+end
+
+-- A loose or carried creature.
+local function animateCreature(model: Model, dt: number)
+	local m = motorsOf(model)
+	if next(m) == nil then
+		return
+	end
+	local id = model:GetAttribute(CarryConfig.ItemIdAttribute)
+	local cfg = if type(id) == "string" and AnimConfig.Creature[id] then AnimConfig.Creature[id] else AnimConfig.CreatureDefault
+	local carried = model:GetAttribute(CarryConfig.CarriedByAttribute) ~= nil
+	local thrown = model:GetAttribute("Thrown") == true
+	local scale = if carried then cfg.StruggleScale else 1
+	local t = os.clock() + (model:GetAttribute("AnimSeed") or (#model.Name * 0.37))
+	local bob = math.sin(t * cfg.BobSpeed * scale) * cfg.BobHeight
+	local hop = 0
+	if cfg.Hop > 0 and not carried then
+		hop = math.max(0, math.sin(t * cfg.BobSpeed * 0.8)) ^ 3 * cfg.Hop
+	end
+	local roll = math.sin(t * cfg.RollSpeed * scale) * cfg.Roll * scale
+	local spin = if thrown then (t * 8) % (math.pi * 2) else 0
+	local target = CFrame.new(0, bob + hop, 0) * CFrame.Angles(0, spin, roll)
+	local alpha = blendAlpha(dt, 12)
+	for _, motor in m do
+		if motor.Part0 and motor.Part0.Name == "Root" then
+			motor.Transform = motor.Transform:Lerp(target, alpha)
+		end
+	end
+end
+
+-- The Lamplighter: walk swing, lantern raise when he spots you.
+local function animateLamplighter(model: Model, dt: number)
+	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local m = motorsOf(model)
+	if root == nil or m.Art_ArmR == nil then
+		return
+	end
+	local cfg = AnimConfig.Lamplighter
+	local alpha = blendAlpha(dt, cfg.Blend)
+	local state = Workspace:GetAttribute("LamplighterState")
+	local speed = flatSpeed(root)
+	local phase = (phases[model] or 0) + speed * dt * cfg.WalkRate
+	phases[model] = phase
+	local strength = math.clamp(speed / 12, 0, 1)
+	local swing = math.sin(phase * 2) * cfg.WalkSwing * strength
+	pose(m.Art_LegR, CFrame.Angles(swing, 0, 0), alpha)
+	pose(m.Art_LegL, CFrame.Angles(-swing, 0, 0), alpha)
+	pose(m.Art_ArmL, CFrame.Angles(swing * 0.8, 0, 0), alpha)
+	local armRaise = 0.25 + math.sin(phase * 2) * 0.08 * strength -- the lantern hangs forward a little and sways
+	local sweep = 0
+	local headBack = 0
+	local lean = 0
+	if state == "Chase" or state == "Catch" then
+		local since = os.clock() - raisedAt
+		local up = math.clamp(since / cfg.RaiseSeconds, 0, 1)
+		armRaise = armRaise + (cfg.LanternRaise - armRaise) * up
+		headBack = -0.25 * up
+		lean = -0.12 * up
+	elseif state == "Search" then
+		armRaise = cfg.LanternRaise * 0.65
+		sweep = math.sin(os.clock() * 2.2) * cfg.SearchSweep
+	elseif state == "Investigate" then
+		armRaise = 1.0
+	end
+	pose(m.Art_ArmR, CFrame.Angles(armRaise, 0, sweep), alpha)
+	pose(m.Art_Head, CFrame.Angles(headBack, sweep * 0.8, 0), alpha)
+	pose(m.Art_Torso, CFrame.Angles(lean, 0, 0), alpha)
+end
+
+local function lamplighterModel(): Model?
+	local live = Workspace:FindFirstChild("Live")
+	local l: any = if live then live:FindFirstChild("Lamplighter") else nil
+	return if l and l:IsA("Model") then (l :: Model) else nil
+end
+
+-- Only creatures (not relics) animate: keeps the loop cheap.
+local function isCreature(model: Model): boolean
+	local id = model:GetAttribute(CarryConfig.ItemIdAttribute)
+	return type(id) == "string" and AnimConfig.Creature[id] ~= nil
+end
+
+local lastLampState = ""
+
+local function onFrame(dt: number)
+	for _, p in Players:GetPlayers() do
+		local character = p.Character
+		if character then
+			animateDog(character, dt)
+		end
+	end
+	local camera = Workspace.CurrentCamera
+	local origin = if camera then camera.CFrame.Position else Vector3.zero
+	for _, item in CollectionService:GetTagged(CarryConfig.Tag) do
+		local model = item :: Model
+		local root = model.PrimaryPart
+		if root and isCreature(model) and (root.Position - origin).Magnitude < AnimConfig.CreatureRange then
+			animateCreature(model, dt)
+		end
+	end
+	local lamp = lamplighterModel()
+	if lamp then
+		local state = Workspace:GetAttribute("LamplighterState")
+		if state == "Chase" and lastLampState ~= "Chase" then
+			raisedAt = os.clock()
+		end
+		lastLampState = if type(state) == "string" then state else ""
+		animateLamplighter(lamp, dt)
+	end
+end
+
+-- Start: watches grabs (the jaw dips) and runs the animation loop.
+function AnimController:Start()
+	local function watch(p: Player)
+		p:GetAttributeChangedSignal(CarryConfig.MouthAttribute):Connect(function()
+			if p:GetAttribute(CarryConfig.MouthAttribute) ~= nil and p.Character then
+				jawKick[p.Character] = os.clock()
+			end
+		end)
+	end
+	for _, p in Players:GetPlayers() do
+		watch(p)
+	end
+	Players.PlayerAdded:Connect(watch)
+	RunService.RenderStepped:Connect(onFrame)
+end
+
+return AnimController
