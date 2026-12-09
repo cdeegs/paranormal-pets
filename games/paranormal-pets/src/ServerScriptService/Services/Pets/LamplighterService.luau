@@ -400,6 +400,14 @@ function LamplighterService.spawn(): boolean
 			(d :: any).CollisionGroup = "Monster"
 		end
 	end
+	-- His lantern light shines down the ramps into the floor below: keep it modest and let walls and floors block it.
+	local lanternPart: any = copy:FindFirstChild("Lantern", true)
+	local lanternLight: any = if lanternPart then lanternPart:FindFirstChildOfClass("PointLight") else nil
+	if lanternLight then
+		lanternLight.Range = 18
+		lanternLight.Brightness = 1.4
+		lanternLight.Shadows = true
+	end
 	copy.Parent = live or Workspace
 	local root = copy:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if root then

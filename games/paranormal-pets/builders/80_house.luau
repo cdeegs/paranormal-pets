@@ -74,13 +74,14 @@ local function ring(parent: any, name: string, cx: number, cz: number, radius: n
 	end
 end
 
-local function light(p: any, range: number, brightness: number, color: Color3)
+local function light(p: any, range: number, brightness: number, color: Color3): any
 	local l: any = Instance.new("PointLight")
 	l.Range = range
 	l.Brightness = brightness
 	l.Color = color
 	l.Parent = p
 	created += 1
+	return l
 end
 
 local function invisible(p: any)
@@ -726,7 +727,10 @@ invisible(pivot)
 pivot.CanCollide = false
 local bulb = cylinder(rotor, "Bulb", 3.6, 4.2, TX, Y3 + 5.5, TZ + LAMP_Z, LAMP_GLOW, Enum.Material.Neon)
 bulb.CanCollide = false
-light(bulb, 50, 1.1, LAMP_GLOW)
+local bulbLight: any = light(bulb, 18, 1.1, LAMP_GLOW)
+if bulbLight then
+	bulbLight.Shadows = true -- without shadows it shone down through the floors and washed out story 2
+end
 for _, dy in { -2.4, 2.4 } do
 	local cage = cylinder(rotor, `Cage_{dy}`, 4.6, 0.5, TX, Y3 + 5.5 + dy, TZ + LAMP_Z, BLACK, Enum.Material.Metal)
 	cage.CanCollide = false

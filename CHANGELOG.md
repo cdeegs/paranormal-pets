@@ -1,5 +1,8 @@
 # Changelog
 
+## Story 2 light leak (2026-12-09)
+- The lantern Bulb light had no shadows and range 50, so it shone through the floors and washed out story 2. Now range 18 with shadows; the Lamplighter's lantern light is range 18, brightness 1.4, with shadows.
+
 ## Lamp on solid floor, take 2 (2026-12-09)
 - Floor under the lamp only starts 10 studs south of the tower center, so LAMP_Z is 12, the pedestal is 3.6 wide and the cage 4.6 wide (fits inside the glass).
 
