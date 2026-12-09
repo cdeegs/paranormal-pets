@@ -1,5 +1,14 @@
 # Changelog
 
+## Core loop round: guide, combo, pets, roles, next night (2026-12-09)
+- First grab faster: GuideController shows a glowing marker with the distance for your first 3 nights (portal, boat, nearest creature, bring it back).
+- Combo: banking again within 45 s with no chase in between pays +10% more each time, up to x1.5 (Config/Extras.Combo); a chase resets it; "Combo xN" chip on the HUD.
+- Pets: bank a creature to unlock it as a pet (the Doghouse Pets tab). It trots behind you (PetFollowService) and adds perk levels equal to its pet level (1-5, from the Book count: 1, 3, 8, 15, 30 banked). Sheet Pup = Fast Paws, Moth Bunny = Sneaky Paws, Pumpkin Hound = Strong Jaw, GL1TCH Kitten = Golden Collar.
+- Squad roles (Carrier, Scout, Decoy) chosen in the lobby (button or Doghouse): +2 levels of Strong Jaw / Sneaky Paws / Fast Paws; Scout sees the Lamplighter through walls; Decoy's bark is twice as loud.
+- Two new multi-tier perks: Long Reach (R range +2.5 studs per level) and Quick Revive (lone-dog revive 1.5 s sooner per level); shop levels cap at the perk's max, pets and roles add up to 4 more.
+- Results screen: "Next night!" button (goes straight back in when the results end) and a teaser of what you are closest to (a book reward or the next perk).
+- New remotes RequestPet, RequestRole, RequestNextNight (run build_remotes). New save keys Pet, Role.
+
 ## Loading screen + UI cleanup (2026-12-09)
 - LoadingController: a purple/teal cover screen with a progress bar and tips at the start and on every portal trip; it preloads the lobby / lighthouse meshes, lights and sounds so nothing pops in, then fades out.
 - Coin counter chip on the HUD; boat hint above the G prompt; Doghouse perk text bigger and Buy buttons say how many coins you are short.

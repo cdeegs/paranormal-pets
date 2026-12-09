@@ -36,6 +36,7 @@ local ORDER = {
 	"Pets/SettingsService", -- Reduce Flashing
 	"Pets/MoveGuardService", -- speed hacks and teleports (Batch 10)
 	"Pets/BoatService", -- the drivable bank boat
+	"Pets/PetFollowService", -- your equipped pet trots behind you
 	"Pets/ShowcaseService", -- lobby plots that show off your collection
 	"Pets/LobbyService", -- the lobby portal that starts the game
 	"AdminService", -- server-gated commands

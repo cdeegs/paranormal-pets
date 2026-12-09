@@ -1,0 +1,227 @@
+--!strict
+-- GuideController: three small helpers that make the first minutes and the night easier to read.
+--   * Guide arrow: for your first few nights a glowing marker with a distance shows the next thing to do (portal -> boat -> nearest creature -> bring it back).
+--   * Combo chip: "Combo x1.3" while banking quickly without being chased (the server owns the number).
+--   * Scout role: the Lamplighter glows through walls for a Scout.
+-- Client only reads.
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
+local DataController = require(script.Parent.Parent.DataController)
+
+local GuideController = {}
+
+local player = Players.LocalPlayer
+local FONT = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+local GUIDE_NIGHTS = 3 -- the arrow shows until you have finished this many nights
+
+local marker: any = nil
+local markerLabel: any = nil
+local comboChip: any = nil
+local highlight: any = nil
+
+local function rootPos(): Vector3?
+	local character = player.Character
+	local root: any = if character then character:FindFirstChild("HumanoidRootPart") else nil
+	return if root then root.Position else nil
+end
+
+local function pivotOf(inst: Instance): Vector3?
+	local any: any = inst
+	if inst:IsA("Model") then
+		local cf: CFrame = any:GetPivot()
+		return cf.Position
+	elseif inst:IsA("BasePart") then
+		local pos: Vector3 = any.Position
+		return pos
+	end
+	return nil
+end
+
+-- Finds the nearest loose creature or relic to `from`.
+local function nearestLoot(from: Vector3): (Vector3?, number)
+	local best: Vector3? = nil
+	local bestD = math.huge
+	for _, item in CollectionService:GetTagged(CarryConfig.Tag) do
+		if item:IsDescendantOf(Workspace) then
+			local p = pivotOf(item)
+			if p then
+				local d = (p - from).Magnitude
+				if d < bestD then
+					best, bestD = p, d
+				end
+			end
+		end
+	end
+	return best, bestD
+end
+
+-- Works out what the arrow should point at and say right now (nil = hide it).
+local function objective(): (Vector3?, string?)
+	local from = rootPos()
+	if from == nil then
+		return nil, nil
+	end
+	local state = Workspace:GetAttribute("RunState")
+	local map = Workspace:FindFirstChild("Map")
+	if player:GetAttribute("InMap") ~= true then
+		local lobby = if map then map:FindFirstChild("Lobby") else nil
+		local portal = if lobby then lobby:FindFirstChild("PortalTrigger") else nil
+		if portal and (state == "Lobby" or state == "Countdown") then
+			return pivotOf(portal), "Walk into the portal to start!"
+		end
+		return nil, nil
+	end
+	if state ~= "Countdown" and state ~= "Running" then
+		return nil, nil
+	end
+	local yard = if map then map:FindFirstChild("Yard") else nil
+	local van = if yard then yard:FindFirstChild("Van") else nil
+	local hull: any = if van then van:FindFirstChild("Hull") else nil
+	local hullPos: Vector3? = if hull then hull.Position else nil
+	if player:GetAttribute(CarryConfig.WeightAttribute) ~= nil then
+		return hullPos, "Bring it to the boat!  (press R when close)"
+	end
+	local loot, d = nearestLoot(from)
+	if loot and d < 70 then
+		return loot, "Grab it!  (E)"
+	end
+	local character = player.Character
+	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
+	if humanoid and humanoid.SeatPart == nil and hullPos and (hullPos - from).Magnitude < 40 then
+		return hullPos, "Hop on the boat, then hold G at the wheel"
+	end
+	if loot then
+		return loot, "Row to the lighthouse and find loot!"
+	end
+	return nil, nil
+end
+
+local function build()
+	local gui: any = Instance.new("ScreenGui")
+	gui.Name = "Guide"
+	gui.ResetOnSpawn = false
+	gui.Parent = player:WaitForChild("PlayerGui")
+	local chip: any = Instance.new("TextLabel")
+	chip.AnchorPoint = Vector2.new(1, 0)
+	chip.Position = UDim2.new(1, -12, 0, 100)
+	chip.Size = UDim2.fromOffset(150, 34)
+	chip.BackgroundColor3 = Color3.fromRGB(42, 27, 71)
+	chip.FontFace = FONT
+	chip.TextSize = 20
+	chip.TextColor3 = Color3.fromRGB(255, 138, 43)
+	chip.Visible = false
+	local c: any = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 4)
+	c.Parent = chip
+	local s: any = Instance.new("UIStroke")
+	s.Color = Color3.fromRGB(60, 255, 208)
+	s.Thickness = 2
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Parent = chip
+	chip.Parent = gui
+	comboChip = chip
+
+	local part: any = Instance.new("Part")
+	part.Name = "GuideMarker"
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.Size = Vector3.new(1.4, 1.4, 1.4)
+	part.Shape = Enum.PartType.Ball
+	part.Material = Enum.Material.Neon
+	part.Color = Color3.fromRGB(255, 214, 90)
+	part.Transparency = 0.2
+	part.Parent = nil
+	marker = part
+	local bb: any = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(260, 50)
+	bb.StudsOffset = Vector3.new(0, 3.2, 0)
+	bb.AlwaysOnTop = true
+	bb.Parent = part
+	local l: any = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Size = UDim2.fromScale(1, 1)
+	l.FontFace = FONT
+	l.TextSize = 22
+	l.TextColor3 = Color3.fromRGB(255, 240, 150)
+	l.TextStrokeTransparency = 0.2
+	l.Parent = bb
+	markerLabel = l
+end
+
+local function ensureHighlight(): any
+	if highlight == nil then
+		local h: any = Instance.new("Highlight")
+		h.FillColor = Color3.fromRGB(255, 80, 80)
+		h.FillTransparency = 0.7
+		h.OutlineColor = Color3.fromRGB(255, 120, 120)
+		h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+		highlight = h
+	end
+	return highlight
+end
+
+local function step()
+	local pets: any = DataController.Get("Pets") or {}
+	-- Guide arrow (first nights only).
+	local pos, text = nil, nil
+	if (pets.Runs or 0) < GUIDE_NIGHTS then
+		pos, text = objective()
+	end
+	if marker then
+		if pos then
+			marker.Position = pos + Vector3.new(0, 4 + math.sin(os.clock() * 4) * 0.6, 0)
+			marker.Parent = Workspace
+			local from = rootPos()
+			local dist = if from then math.floor((pos - from).Magnitude) else 0
+			markerLabel.Text = `{text}  {dist} studs`
+		else
+			marker.Parent = nil
+		end
+	end
+	-- Combo chip.
+	if comboChip then
+		local mult = Workspace:GetAttribute("Combo") or 1
+		local ends = Workspace:GetAttribute("ComboEnds") or 0
+		local show = mult > 1.001 and ends > Workspace:GetServerTimeNow() and Workspace:GetAttribute("RunState") == "Running"
+		comboChip.Visible = show
+		if show then
+			comboChip.Text = `Combo x{string.format("%.1f", mult)}`
+		end
+	end
+	-- Scout: see the Lamplighter through walls.
+	local live = Workspace:FindFirstChild("Live")
+	local lamp = if live then live:FindFirstChild("Lamplighter") else nil
+	local h = ensureHighlight()
+	if pets.Role == "Scout" and lamp and Workspace:GetAttribute("RunState") == "Running" then
+		h.Adornee = lamp
+		h.Parent = Workspace
+	else
+		h.Adornee = nil
+		h.Parent = nil
+	end
+end
+
+-- Init: nothing to set up. Must not yield.
+function GuideController:Init() end
+
+-- Start: builds the little UI and updates it a few times a second.
+function GuideController:Start()
+	build()
+	local acc = 0
+	RunService.RenderStepped:Connect(function(dt: number)
+		acc += dt
+		if acc >= 0.1 then
+			acc = 0
+			step()
+		end
+	end)
+end
+
+return GuideController

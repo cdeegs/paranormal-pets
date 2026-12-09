@@ -100,7 +100,11 @@ local function onFrame(dt: number)
 	end
 	local carrySpeed = CarryRules.multipliers(player:GetAttribute(CarryConfig.WeightAttribute) :: string?) -- same slowdown the server uses
 	local petsData: any = DataController.Get("Pets")
-	local perks: { [string]: number } = if petsData and petsData.Perks then petsData.Perks else {} -- Doghouse perks, same math as the server
+	local perks: { [string]: number } = {}
+	if petsData and petsData.Perks then
+		-- Doghouse perks + equipped pet + squad role: the same merge the server does
+		perks = ProgressionRules.merge(petsData.Perks, ProgressionRules.bonusLevels(petsData.Book or {}, petsData.Pet or "", petsData.Role or ""))
+	end
 	carrySpeed = ProgressionRules.jaw(perks, carrySpeed)
 	h.WalkSpeed = Stamina.speed(state, DogConfig.WalkSpeed, DogConfig.SprintSpeed) * carrySpeed * ProgressionRules.speed(perks)
 	if wants ~= lastSentWants then

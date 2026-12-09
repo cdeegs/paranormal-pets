@@ -11,6 +11,9 @@ local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local Relics = require(ReplicatedStorage.Shared.Config.Relics)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Extras = require(ReplicatedStorage.Shared.Config.Extras)
+local Progression = require(ReplicatedStorage.Shared.Config.Progression)
+local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
+local DataController = require(script.Parent.Parent.DataController)
 
 local ResultsController = {}
 
@@ -75,6 +78,37 @@ local function show(results: Results)
 	f.Visible = true
 end
 
+-- What you are closest to unlocking: a book reward within 2 pages, else the cheapest next perk.
+local function teaserText(): string
+	local pets: any = DataController.Get("Pets") or {}
+	local money: number = DataController.Get("Money") or 0
+	local book: { [string]: number } = pets.Book or {}
+	local found, totalPages = 0, #Creatures.List + #Relics.List
+	for _ in book do
+		found += 1
+	end
+	for _, m in Extras.Milestones do
+		if not (pets.BookClaimed and pets.BookClaimed[tostring(m.Percent)]) then
+			local need = math.ceil(totalPages * m.Percent / 100) - found
+			if need > 0 and need <= 2 then
+				return `{need} more book page{if need == 1 then "" else "s"} for {m.Coins} coins!`
+			end
+			break
+		end
+	end
+	local best: string? = nil
+	local bestGap = math.huge
+	for _, perk in Progression.Perks do
+		local level = (pets.Perks and pets.Perks[perk.Id]) or 0
+		local cost = ProgressionRules.perkCost(perk.Id, level)
+		if cost and cost - money < bestGap then
+			bestGap = cost - money
+			best = if cost <= money then `You can buy {perk.Name} Lv {level + 1} ({cost} coins) in the Doghouse!` else `{cost - money} coins to {perk.Name} Lv {level + 1}`
+		end
+	end
+	return best or "Keep collecting to fill the book!"
+end
+
 -- Init: runs once when the client starts, before any Start. Must not yield.
 function ResultsController:Init() end
 
@@ -86,6 +120,51 @@ function ResultsController:Start()
 		warn("[ResultsController] RunHUD.Results is missing: run builder 45_run_hud")
 		return
 	end
+	-- "Next night": ask to go straight back in when the results end, plus a teaser of what you are close to.
+	local nextBtn: any = Instance.new("TextButton")
+	nextBtn.AnchorPoint = Vector2.new(0.5, 0)
+	nextBtn.Position = UDim2.new(0.5, 0, 1, 12)
+	nextBtn.Size = UDim2.fromOffset(240, 46)
+	nextBtn.BackgroundColor3 = Color3.fromRGB(255, 138, 43)
+	nextBtn.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+	nextBtn.TextSize = 24
+	nextBtn.TextColor3 = Color3.new(1, 1, 1)
+	nextBtn.Text = "Next night!"
+	local nc: any = Instance.new("UICorner")
+	nc.CornerRadius = UDim.new(0, 4)
+	nc.Parent = nextBtn
+	local ns: any = Instance.new("UIStroke")
+	ns.Color = Color3.fromRGB(60, 255, 208)
+	ns.Thickness = 3
+	ns.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	ns.Parent = nextBtn
+	nextBtn.Parent = frame
+	local teaser: any = Instance.new("TextLabel")
+	teaser.BackgroundTransparency = 1
+	teaser.AnchorPoint = Vector2.new(0.5, 0)
+	teaser.Position = UDim2.new(0.5, 0, 1, 64)
+	teaser.Size = UDim2.fromOffset(440, 44)
+	teaser.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+	teaser.TextSize = 18
+	teaser.TextWrapped = true
+	teaser.TextColor3 = Color3.fromRGB(255, 240, 200)
+	teaser.TextStrokeTransparency = 0.4
+	teaser.Parent = frame
+	local wanting = false
+	nextBtn.Activated:Connect(function()
+		wanting = not wanting
+		Net.Client.fire("RequestNextNight", wanting)
+		nextBtn.Text = if wanting then "Going again!" else "Next night!"
+		nextBtn.BackgroundColor3 = if wanting then Color3.fromRGB(70, 170, 90) else Color3.fromRGB(255, 138, 43)
+	end)
+	Workspace:GetAttributeChangedSignal("RunState"):Connect(function()
+		if Workspace:GetAttribute("RunState") == "Results" then
+			wanting = false
+			nextBtn.Text = "Next night!"
+			nextBtn.BackgroundColor3 = Color3.fromRGB(255, 138, 43)
+			teaser.Text = teaserText()
+		end
+	end)
 	Net.Client.on("ResultsShown", function(results: Results)
 		show(results)
 	end)

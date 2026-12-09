@@ -122,7 +122,7 @@ function DogService:Init()
 		Net.Server.fireAll("BarkPlayed", player.UserId)
 		local root: any = if player.Character then player.Character:FindFirstChild("HumanoidRootPart") else nil
 		if root then
-			NoiseService.Emit(root.Position, DogConfig.Bark.Loudness, "Bark") -- the Lamplighter hears this (Batch 5)
+			NoiseService.Emit(root.Position, DogConfig.Bark.Loudness * (if ProgressionService.roleOf(player) == "Decoy" then 2 else 1), "Bark") -- the Lamplighter hears this (Batch 5)
 		end
 	end)
 end

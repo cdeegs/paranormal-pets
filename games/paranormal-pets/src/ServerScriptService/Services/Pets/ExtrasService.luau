@@ -240,6 +240,8 @@ local function track(player: Player)
 			local pets = petsOf(player)
 			if pets then
 				ensureWeek(pets)
+				player:SetAttribute("PetId", if pets.Pet ~= "" then pets.Pet else nil)
+				player:SetAttribute("Role", if pets.Role ~= "" then pets.Role else "Carrier")
 				DataService.Replicate(player, "Pets")
 				break
 			end
@@ -267,6 +269,28 @@ function ExtrasService:Init()
 		pets.Wear[def.Slot] = if pets.Wear[def.Slot] == id then "" else id
 		DataService.Replicate(player, "Pets")
 		applyWear(player)
+	end)
+	Net.Server.on("RequestPet", Remotes.RequestPet, function(player: Player, id: string)
+		local pets = petsOf(player)
+		if pets == nil or (pets.Book[id] or 0) < 1 then
+			return
+		end
+		pets.Pet = if pets.Pet == id then "" else id
+		player:SetAttribute("PetId", if pets.Pet == "" then nil else pets.Pet)
+		DataService.Replicate(player, "Pets")
+	end)
+	Net.Server.on("RequestRole", Remotes.RequestRole, function(player: Player, id: string)
+		local pets = petsOf(player)
+		local state = Workspace:GetAttribute("RunState")
+		if pets == nil or player:GetAttribute("InMap") == true or (state ~= "Lobby" and state ~= "Countdown") then
+			return
+		end
+		pets.Role = id
+		player:SetAttribute("Role", id)
+		DataService.Replicate(player, "Pets")
+	end)
+	Net.Server.on("RequestNextNight", Remotes.RequestNextNight, function(player: Player, want: boolean)
+		player:SetAttribute("NextNight", if want then true else nil)
 	end)
 	PurchaseService.RegisterGrant("Cosmetic", function(player: Player, _data: any, def: any, _purchaseId: string): boolean
 		for _, c in Extras.Cosmetics do

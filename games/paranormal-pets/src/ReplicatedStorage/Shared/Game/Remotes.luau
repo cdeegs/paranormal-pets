@@ -91,6 +91,31 @@ local Remotes: { [string]: Def } = {
 		note = "(cosmeticId: string) wear or take off a cosmetic you own",
 	},
 
+	RequestPet = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.keyOf(Creatures.ById) },
+		rate = 2,
+		burst = 4,
+		note = "(creatureId: string) equip that creature as your pet (or put it away if it is already equipped); needs at least one banked",
+	},
+	RequestRole = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.keyOf(Extras.RoleById) },
+		rate = 2,
+		burst = 4,
+		note = "(roleId: string) lobby only: Carrier, Scout or Decoy",
+	},
+	RequestNextNight = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.boolean() },
+		rate = 2,
+		burst = 4,
+		note = "(want: boolean) on the results screen: go straight into the next night when the results end",
+	},
+
 	RequestBuyPerk = {
 		dir = "ToServer",
 		kind = "Event",

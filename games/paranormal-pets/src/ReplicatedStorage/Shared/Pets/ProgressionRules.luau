@@ -1,5 +1,6 @@
 --!strict
 -- Pets/ProgressionRules: stars, perks and map unlocks as plain math (no Instances), so the spec can test every rule.
+local Extras = require(script.Parent.Parent.Config.Extras)
 local Progression = require(script.Parent.Parent.Config.Progression)
 
 local ProgressionRules = {}
@@ -96,7 +97,45 @@ local function lvl(perks: { [string]: number }, perkId: string): number
 	if perk == nil or type(n) ~= "number" then
 		return 0
 	end
-	return math.clamp(math.floor(n), 0, perk.MaxLevel)
+	return math.clamp(math.floor(n), 0, perk.MaxLevel + 4) -- +4: pets and roles can add levels past the shop cap
+end
+
+-- The level of a creature pet from how often you banked it (Book count): 0 if never.
+function ProgressionRules.petLevel(book: { [string]: number }, petId: string): number
+	local n = book[petId] or 0
+	local level = 0
+	for i, need in Extras.PetLevels do
+		if n >= need then
+			level = i
+		end
+	end
+	return level
+end
+
+-- The extra perk levels your equipped pet and your squad role give (perk id -> levels).
+function ProgressionRules.bonusLevels(book: { [string]: number }, petId: string, role: string): { [string]: number }
+	local out: { [string]: number } = {}
+	local bonus = Extras.PetBonus[petId]
+	if bonus then
+		out[bonus.Perk] = (out[bonus.Perk] or 0) + ProgressionRules.petLevel(book, petId)
+	end
+	local r = Extras.RoleById[role]
+	if r then
+		out[r.Perk] = (out[r.Perk] or 0) + r.Levels
+	end
+	return out
+end
+
+-- Shop levels plus pet and role levels, as one perks table the other rules read.
+function ProgressionRules.merge(perks: { [string]: number }, extra: { [string]: number }): { [string]: number }
+	local out: { [string]: number } = {}
+	for id, n in perks do
+		out[id] = n
+	end
+	for id, n in extra do
+		out[id] = (out[id] or 0) + n
+	end
+	return out
 end
 
 -- Strong Jaw: moves a weight slowdown multiplier (e.g. 0.7) toward 1 by 20% of the gap per level.
@@ -113,6 +152,16 @@ end
 -- Fast Paws: multiplier on walk and sprint speed.
 function ProgressionRules.speed(perks: { [string]: number }): number
 	return 1 + perLevel("FastPaws") * lvl(perks, "FastPaws")
+end
+
+-- Long Reach: extra studs for the R button (send your mouthful to the boat).
+function ProgressionRules.reach(perks: { [string]: number }): number
+	return perLevel("LongReach") * lvl(perks, "LongReach")
+end
+
+-- Quick Revive: seconds off the lone-dog revive time.
+function ProgressionRules.quickRevive(perks: { [string]: number }): number
+	return perLevel("QuickRevive") * lvl(perks, "QuickRevive")
 end
 
 -- Golden Collar: multiplier on the coins you earn from a run.

@@ -11,7 +11,15 @@ export type Milestone = { Percent: number, Coins: number, Cosmetic: string? }
 export type WeeklyGoal = { Id: string, Name: string, Event: string, Target: number, Coins: number }
 export type Cosmetic = { Id: string, Name: string, Slot: string, Color: Color3, Earn: string? } -- Earn set = not sold (milestone or weekly reward)
 
+export type PetBonus = { Perk: string, Blurb: string }
+export type RoleDef = { Id: string, Name: string, Perk: string, Levels: number, Blurb: string }
+
 export type ExtrasConfig = {
+	PetLevels: { number }, -- creature banked this many times (the Book count) = pet level 1, 2, 3...
+	PetBonus: { [string]: PetBonus }, -- creature id -> the perk each pet level adds one level of
+	Roles: { RoleDef },
+	RoleById: { [string]: RoleDef },
+	Combo: { Window: number, Step: number, Max: number },
 	Events: { EventDef },
 	PushLuck: { ExtraLevels: number, Payout: number },
 	Friends: { PerExtraDog: number, MaxExtraDogs: number },
@@ -50,7 +58,27 @@ for _, c in Cosmetics do
 	CosmeticById[c.Id] = c
 end
 
+local Roles: { RoleDef } = {
+	{ Id = "Carrier", Name = "Carrier", Perk = "StrongJaw", Levels = 2, Blurb = "Heavy loot slows you less. Haul the big stuff." },
+	{ Id = "Scout", Name = "Scout", Perk = "SneakyPaws", Levels = 2, Blurb = "Quieter paws, and you can see the Lamplighter through walls." },
+	{ Id = "Decoy", Name = "Decoy", Perk = "FastPaws", Levels = 2, Blurb = "Faster, and your bark is twice as loud: pull him away from your friends." },
+}
+local RoleById: { [string]: RoleDef } = {}
+for _, r in Roles do
+	RoleById[r.Id] = r
+end
+
 local Extras: ExtrasConfig = {
+	PetLevels = { 1, 3, 8, 15, 30 },
+	PetBonus = {
+		SheetPup = { Perk = "FastPaws", Blurb = "+1 Fast Paws level per pet level" },
+		MothBunny = { Perk = "SneakyPaws", Blurb = "+1 Sneaky Paws level per pet level" },
+		PumpkinHound = { Perk = "StrongJaw", Blurb = "+1 Strong Jaw level per pet level" },
+		GlitchKitten = { Perk = "GoldenCollar", Blurb = "+1 Golden Collar level per pet level" },
+	},
+	Roles = Roles,
+	RoleById = RoleById,
+	Combo = { Window = 45, Step = 0.1, Max = 1.5 }, -- banking again within 45 s of the last bank, with no chase in between: +10% each time, up to x1.5
 	Events = Events,
 	EventById = EventById,
 	PushLuck = { ExtraLevels = 2, Payout = 1.25 }, -- +2 streak levels of quota, and +25% payout on top of the streak bonus

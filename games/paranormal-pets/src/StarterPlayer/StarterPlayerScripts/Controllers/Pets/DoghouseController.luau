@@ -26,7 +26,7 @@ local GOLD = Color3.fromRGB(255, 214, 90)
 local PANEL = Color3.fromRGB(42, 27, 71) -- spooky purple
 local ROW = Color3.fromRGB(59, 39, 99)
 local GLOW = Color3.fromRGB(60, 255, 208) -- teal glow border
-local TABS = { "Upgrades", "Today", "Book", "Wardrobe", "Shop" }
+local TABS = { "Upgrades", "Today", "Pets", "Wardrobe", "Shop" }
 local tab = "Upgrades"
 local tabButtons: { [string]: any } = {}
 
@@ -225,7 +225,50 @@ local function refresh()
 	end
 
 	end
-	if tab == "Book" then
+	if tab == "Pets" then
+	-- Squad role: pick one before a night (lobby only).
+	local roleTitle: any = label(content, "Squad role (pick before the night)", 20, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, 28))
+	roleTitle.LayoutOrder = nextOrder()
+	local myRole: string = pets.Role or "Carrier"
+	for _, r in Extras.Roles do
+		local row: any = Instance.new("Frame")
+		row.BackgroundColor3 = ROW
+		row.Size = UDim2.new(1, -8, 0, 56)
+		row.LayoutOrder = nextOrder()
+		round(row, 8)
+		row.Parent = content
+		label(row, r.Name, 19, Color3.new(1, 1, 1), UDim2.fromOffset(12, 4), UDim2.new(1, -150, 0, 24))
+		label(row, r.Blurb, 14, Color3.fromRGB(210, 214, 232), UDim2.fromOffset(12, 26), UDim2.new(1, -150, 0, 28))
+		smallButton(row, if myRole == r.Id then "Chosen" else "Pick", if myRole == r.Id then Color3.fromRGB(70, 150, 90) else Color3.fromRGB(70, 110, 170), function()
+			if inLobby() then
+				Net.Client.fire("RequestRole", r.Id)
+			end
+		end)
+	end
+	-- Pets: a creature you have banked can trot beside you and add perk levels (more banked = higher pet level).
+	local petTitle: any = label(content, "Your pet (banked creatures level up)", 20, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, 28))
+	petTitle.LayoutOrder = nextOrder()
+	local bookForPets: { [string]: number } = pets.Book or {}
+	for _, c in Creatures.List do
+		local n = bookForPets[c.Id] or 0
+		local bonus = Extras.PetBonus[c.Id]
+		local lv = ProgressionRules.petLevel(bookForPets, c.Id)
+		local row: any = Instance.new("Frame")
+		row.BackgroundColor3 = ROW
+		row.Size = UDim2.new(1, -8, 0, 56)
+		row.LayoutOrder = nextOrder()
+		round(row, 8)
+		row.Parent = content
+		label(row, if n > 0 then `{c.DisplayName}  Lv {lv}/{#Extras.PetLevels}` else "???", 19, if n > 0 then Color3.new(1, 1, 1) else Color3.fromRGB(110, 100, 140), UDim2.fromOffset(12, 4), UDim2.new(1, -150, 0, 24))
+		local nextNeed = Extras.PetLevels[lv + 1]
+		label(row, if n == 0 then "Bank one to unlock it as a pet." elseif bonus then `{bonus.Blurb}{if nextNeed then `   (next level at {nextNeed} banked, you have {n})` else "   MAX"}` else "", 13, Color3.fromRGB(210, 214, 232), UDim2.fromOffset(12, 26), UDim2.new(1, -150, 0, 28))
+		if n > 0 then
+			local on = pets.Pet == c.Id
+			smallButton(row, if on then "Equipped" else "Equip", if on then Color3.fromRGB(70, 150, 90) else Color3.fromRGB(70, 110, 170), function()
+				Net.Client.fire("RequestPet", c.Id)
+			end)
+		end
+	end
 	-- Collection book: every creature and relic you bank is a page.
 	local book: { [string]: number } = pets.Book or {}
 	local found, totalPages = 0, #Creatures.List + #Relics.List
@@ -551,6 +594,37 @@ function DoghouseController:Start()
 	player:GetAttributeChangedSignal("InMap"):Connect(syncPush)
 	workspace:GetAttributeChangedSignal("RunState"):Connect(syncPush)
 	syncPush()
+	local roleBtn: any = Instance.new("TextButton")
+	roleBtn.AnchorPoint = Vector2.new(0, 1)
+	roleBtn.Position = UDim2.new(0, 12, 1, -218)
+	roleBtn.Size = UDim2.fromOffset(170, 36)
+	roleBtn.FontFace = FONT
+	roleBtn.TextSize = 16
+	roleBtn.TextColor3 = Color3.new(1, 1, 1)
+	roleBtn.BackgroundColor3 = Color3.fromRGB(60, 64, 90)
+	round(roleBtn, 6)
+	roleBtn.Parent = gui
+	local function syncRole()
+		local pd: any = DataController.Get("Pets") or {}
+		roleBtn.Text = `Role: {pd.Role or "Carrier"}`
+		local st = workspace:GetAttribute("RunState")
+		roleBtn.Visible = inLobby() and (st == "Lobby" or st == "Countdown")
+	end
+	roleBtn.Activated:Connect(function()
+		local pd: any = DataController.Get("Pets") or {}
+		local order = Extras.Roles
+		local idx = 1
+		for i, r in order do
+			if r.Id == (pd.Role or "Carrier") then
+				idx = i
+			end
+		end
+		Net.Client.fire("RequestRole", order[idx % #order + 1].Id)
+	end)
+	DataController.OnChanged("Pets", syncRole)
+	player:GetAttributeChangedSignal("InMap"):Connect(syncRole)
+	workspace:GetAttributeChangedSignal("RunState"):Connect(syncRole)
+	syncRole()
 	local revive: any = Instance.new("TextButton")
 	revive.AnchorPoint = Vector2.new(0.5, 1)
 	revive.Position = UDim2.new(0.5, 0, 1, -90)

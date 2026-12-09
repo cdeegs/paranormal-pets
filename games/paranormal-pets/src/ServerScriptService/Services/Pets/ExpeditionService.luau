@@ -24,6 +24,7 @@ local PurchaseService = require(script.Parent.Parent.PurchaseService)
 local FormService = require(script.Parent.FormService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local ExtrasService = require(script.Parent.ExtrasService)
+local Extras = require(ReplicatedStorage.Shared.Config.Extras)
 local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
 local GlitchService = require(script.Parent.GlitchService)
 local SquadPoolService = require(script.Parent.SquadPoolService)
@@ -35,6 +36,8 @@ local ExpeditionService = {}
 
 local state = "Lobby"
 local soloGhostSince: number? = nil -- os.clock() when the lone dog was caught
+local comboCount = 0
+local lastBankAt = -math.huge
 local nightNumber = 1 -- the squad streak + 1 (shown in the results)
 local runLevel = 0 -- the squad's streak level for the current night (0 = a fresh night)
 local endsAt = 0
@@ -106,6 +109,17 @@ end
 local function bankItem(itemId: string)
 	local value = BankRules.valueOf(itemId)
 	if value then
+		-- Combo: banking again soon, with no chase in between, pays a little more each time.
+		local nowc = os.clock()
+		if nowc - lastBankAt > Extras.Combo.Window then
+			comboCount = 0
+		end
+		comboCount += 1
+		lastBankAt = nowc
+		local comboMult = math.min(Extras.Combo.Max, 1 + Extras.Combo.Step * (comboCount - 1))
+		value = math.floor(value * comboMult)
+		Workspace:SetAttribute("Combo", comboMult)
+		Workspace:SetAttribute("ComboEnds", Workspace:GetServerTimeNow() + Extras.Combo.Window)
 		bankSparkle()
 		local inRun: { Player } = {}
 		for _, player in Players:GetPlayers() do
@@ -190,6 +204,9 @@ end
 -- Starts a run: empty pool, fresh creatures and relics.
 local function startRun()
 	SquadPoolService.reset()
+	comboCount = 0
+	lastBankAt = -math.huge
+	Workspace:SetAttribute("Combo", 1)
 	-- (The boat is NOT reset here: players are already on the dock or driving by the time the countdown ends. It goes back to its berth when everyone returns to the lobby.)
 	restingSince = {}
 	local mapId = MapPlaces.runMap()
@@ -271,14 +288,25 @@ local function onFrame()
 			startRun()
 		end
 	elseif state == "Running" then
+		if Workspace:GetAttribute("LamplighterState") == "Chase" then
+			comboCount = 0 -- a chase breaks the combo
+			Workspace:SetAttribute("Combo", 1)
+		end
 		if count == 0 or now >= endsAt then
 			endRun("Dawn")
 		elseif GhostService.everyoneIsGhost() then
 			if count == 1 then
 				-- A lone dog that is caught does not end the night: it floats as a ghost for a few seconds, then is back on its paws.
+				local soloPlayer: Player? = nil
+				for _, p in Players:GetPlayers() do
+					if LobbyService.isInMap(p) then
+						soloPlayer = p
+					end
+				end
+				local soloPerks = if soloPlayer then ProgressionService.perksOf(soloPlayer) else {}
 				if soloGhostSince == nil then
 					soloGhostSince = os.clock()
-				elseif os.clock() - soloGhostSince >= Lamp.SoloReviveSeconds then
+				elseif os.clock() - soloGhostSince >= math.max(3, Lamp.SoloReviveSeconds - ProgressionRules.quickRevive(soloPerks)) then
 					soloGhostSince = nil
 					for _, player in Players:GetPlayers() do
 						if LobbyService.isInMap(player) and GhostService.reviveOne(player) then
@@ -298,6 +326,12 @@ local function onFrame()
 			LobbyService.returnAll() -- everyone back to the lobby
 			BoatService.reset() -- the boat goes back to its berth at the start dock (nobody is in the map now)
 			setState("Lobby", 0)
+			for _, player in Players:GetPlayers() do
+				if player:GetAttribute("NextNight") == true then
+					player:SetAttribute("NextNight", nil)
+					LobbyService.enter(player) -- the "Next night" button: straight back in
+				end
+			end
 		end
 	end
 	local center = zoneCenter()
@@ -315,7 +349,8 @@ local function onRequestBank(player: Player)
 		return
 	end
 	local distance = flatDistance(root.Position, center)
-	if not BankRules.canSendFromRange(state == "Running", true, distance) then
+	local reach = ProgressionRules.reach(ProgressionService.perksOf(player))
+	if not BankRules.canSendFromRange(state == "Running", true, distance - reach) then
 		return
 	end
 	if math.abs(root.Position.Y - center.Y) > Expedition.Bank.VerticalReach + 10 then

@@ -28,7 +28,17 @@ end
 -- Returns this player's perk levels (perk id -> level). Empty before their data loads.
 function ProgressionService.perksOf(player: Player): { [string]: number }
 	local pets = petsOf(player)
-	return if pets and pets.Perks then pets.Perks else {}
+	if pets == nil or pets.Perks == nil then
+		return {}
+	end
+	-- shop levels + the equipped pet's levels + your squad role
+	return Rules.merge(pets.Perks, Rules.bonusLevels(pets.Book or {}, pets.Pet or "", pets.Role or ""))
+end
+
+-- The squad role this player chose in the lobby ("Carrier", "Scout" or "Decoy").
+function ProgressionService.roleOf(player: Player): string
+	local pets = petsOf(player)
+	return if pets and pets.Role and pets.Role ~= "" then pets.Role else "Carrier"
 end
 
 local function today(): number

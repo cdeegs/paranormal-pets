@@ -53,7 +53,12 @@ return function(): string
 	check(Rules.noise({}) == 1 and Rules.noise({ SneakyPaws = 5 }) < 1, "sneaky paws reduce noise")
 	check(Rules.speed({}) == 1 and Rules.speed({ FastPaws = 5 }) > 1 and Rules.speed({ FastPaws = 5 }) <= 1.15, "fast paws a little faster")
 	check(Rules.coins({}) == 1 and Rules.coins({ GoldenCollar = 5 }) > 1, "golden collar earns more")
-	check(Rules.coins({ GoldenCollar = 99 }) == Rules.coins({ GoldenCollar = 5 }), "levels are capped")
+	check(Rules.coins({ GoldenCollar = 99 }) == Rules.coins({ GoldenCollar = 9 }), "levels are capped (shop cap + 4 bonus levels)")
+	check(Rules.petLevel({}, "SheetPup") == 0 and Rules.petLevel({ SheetPup = 1 }, "SheetPup") == 1 and Rules.petLevel({ SheetPup = 99 }, "SheetPup") == 5, "pet level from banked count")
+	local bonus = Rules.bonusLevels({ SheetPup = 8 }, "SheetPup", "Decoy")
+	check(bonus.FastPaws == 3 + 2, "pet level 3 + decoy role add Fast Paws levels")
+	check(Rules.merge({ FastPaws = 2 }, bonus).FastPaws == 7, "merge adds bonus levels to shop levels")
+	check(Rules.reach({ LongReach = 2 }) == 5 and Rules.quickRevive({}) == 0, "long reach adds studs")
 
 	-- streak and payouts
 	check(Rules.starTarget("Lighthouse", 1, 0) == quota, "level 0 is the base quota")

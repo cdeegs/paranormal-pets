@@ -61,6 +61,8 @@ export type PetsData = {
 	Owned: { [string]: boolean }, -- cosmetic ids you own
 	Wear: { [string]: string }, -- slot -> cosmetic id worn ("" = none)
 	Weekly: { Week: number, Progress: number, Done: boolean },
+	Pet: string, -- the creature id of your equipped pet ("" = none)
+	Role: string, -- squad role: Carrier, Scout or Decoy
 }
 
 export type PlayerData = {
