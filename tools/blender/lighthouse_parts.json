@@ -30,7 +30,7 @@
 "material": "Slate",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Wall1_0",
@@ -63,7 +63,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Wall1_1",
@@ -96,7 +96,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Wall1_2",
@@ -129,7 +129,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Wall1_3_-1",
@@ -162,7 +162,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Wall1_3_1",
@@ -195,7 +195,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Wall1_4",
@@ -228,7 +228,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Wall1_5",
@@ -261,7 +261,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Balcony_0",
@@ -294,7 +294,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Balcony_1",
@@ -327,7 +327,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Balcony_2",
@@ -360,7 +360,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Balcony_3_-1",
@@ -393,7 +393,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Balcony_3_1",
@@ -426,7 +426,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Balcony_4",
@@ -459,7 +459,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Balcony_5",
@@ -492,7 +492,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S1Window_0_1",
@@ -525,7 +525,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.3,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S1Frame_0_1",
@@ -558,7 +558,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S1Window_0_2",
@@ -591,7 +591,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.3,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S1Frame_0_2",
@@ -624,7 +624,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S1Window_1_1",
@@ -657,7 +657,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.3,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S1Frame_1_1",
@@ -690,7 +690,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S1Window_1_2",
@@ -723,7 +723,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.3,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S1Frame_1_2",
@@ -756,7 +756,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S1Window_2_1",
@@ -789,7 +789,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.3,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S1Frame_2_1",
@@ -822,7 +822,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S1Window_2_2",
@@ -855,7 +855,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.3,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S1Frame_2_2",
@@ -888,7 +888,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S1Window_4_1",
@@ -921,7 +921,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.3,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S1Frame_4_1",
@@ -954,7 +954,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S1Window_4_2",
@@ -987,7 +987,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.3,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S1Frame_4_2",
@@ -1020,7 +1020,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S1Window_5_1",
@@ -1053,7 +1053,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.3,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S1Frame_5_1",
@@ -1086,7 +1086,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S1Window_5_2",
@@ -1119,7 +1119,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.3,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S1Frame_5_2",
@@ -1152,7 +1152,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Roof1A_0",
@@ -1185,7 +1185,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Roof1A_1",
@@ -1218,7 +1218,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Roof1A_2",
@@ -1251,7 +1251,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Roof1A_3",
@@ -1284,7 +1284,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Roof1A_4",
@@ -1317,7 +1317,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Roof1A_5",
@@ -1350,7 +1350,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Roof1B_0",
@@ -1383,7 +1383,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Roof1B_1",
@@ -1416,7 +1416,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Roof1B_2",
@@ -1449,7 +1449,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Roof1B_3",
@@ -1482,7 +1482,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Roof1B_4",
@@ -1515,7 +1515,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Roof1B_5",
@@ -1548,7 +1548,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Roof1C_0",
@@ -1581,7 +1581,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Roof1C_1",
@@ -1614,7 +1614,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Roof1C_2",
@@ -1647,7 +1647,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Roof1C_3",
@@ -1680,7 +1680,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Roof1C_4",
@@ -1713,7 +1713,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Roof1C_5",
@@ -1746,7 +1746,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "DoorLintel",
@@ -1779,7 +1779,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Crate1_1",
@@ -1812,7 +1812,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Crate1_3",
@@ -1845,7 +1845,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Crate1_4",
@@ -1878,7 +1878,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Rug1",
@@ -1911,7 +1911,7 @@
 "material": "Fabric",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Rug1_Inner",
@@ -1944,7 +1944,7 @@
 "material": "Fabric",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Table1_Top",
@@ -1977,7 +1977,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Table1_Leg-1-1",
@@ -2010,7 +2010,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Table1_Leg-11",
@@ -2043,7 +2043,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Table1_Leg1-1",
@@ -2076,7 +2076,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Table1_Leg11",
@@ -2109,7 +2109,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Chair1_A_Seat",
@@ -2142,7 +2142,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Chair1_A_Legs",
@@ -2175,7 +2175,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Chair1_A_Back",
@@ -2208,7 +2208,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Chair1_B_Seat",
@@ -2241,7 +2241,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Chair1_B_Legs",
@@ -2274,7 +2274,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Chair1_B_Back",
@@ -2307,7 +2307,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_A_Back",
@@ -2340,7 +2340,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_A_L",
@@ -2373,7 +2373,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_A_R",
@@ -2406,7 +2406,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_A_Shelf0",
@@ -2439,7 +2439,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_A_Book0_0",
@@ -2472,7 +2472,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_A_Book0_1",
@@ -2505,7 +2505,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_A_Book0_2",
@@ -2538,7 +2538,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_A_Book0_3",
@@ -2571,7 +2571,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_A_Shelf1",
@@ -2604,7 +2604,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_A_Book1_0",
@@ -2637,7 +2637,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_A_Book1_1",
@@ -2670,7 +2670,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_A_Book1_2",
@@ -2703,7 +2703,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_A_Book1_3",
@@ -2736,7 +2736,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_A_Shelf2",
@@ -2769,7 +2769,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_A_Book2_0",
@@ -2802,7 +2802,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_A_Book2_1",
@@ -2835,7 +2835,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_A_Book2_2",
@@ -2868,7 +2868,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_A_Book2_3",
@@ -2901,7 +2901,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_A_Shelf3",
@@ -2934,7 +2934,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_B_Back",
@@ -2967,7 +2967,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_B_L",
@@ -3000,7 +3000,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_B_R",
@@ -3033,7 +3033,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_B_Shelf0",
@@ -3066,7 +3066,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_B_Book0_0",
@@ -3099,7 +3099,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_B_Book0_1",
@@ -3132,7 +3132,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_B_Book0_2",
@@ -3165,7 +3165,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_B_Book0_3",
@@ -3198,7 +3198,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_B_Shelf1",
@@ -3231,7 +3231,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_B_Book1_0",
@@ -3264,7 +3264,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_B_Book1_1",
@@ -3297,7 +3297,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_B_Book1_2",
@@ -3330,7 +3330,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_B_Book1_3",
@@ -3363,7 +3363,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_B_Shelf2",
@@ -3396,7 +3396,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_B_Book2_0",
@@ -3429,7 +3429,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_B_Book2_1",
@@ -3462,7 +3462,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_B_Book2_2",
@@ -3495,7 +3495,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_B_Book2_3",
@@ -3528,7 +3528,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Shelf1_B_Shelf3",
@@ -3561,7 +3561,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Stove1_Body",
@@ -3594,7 +3594,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Stove1_Fire",
@@ -3627,7 +3627,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "PointLight"
+"light": "none"
 },
 {
 "name": "Stove1_Chimney",
@@ -3660,7 +3660,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Closet1_E_Back",
@@ -3693,7 +3693,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Closet1_E_W",
@@ -3726,7 +3726,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Closet1_E_E",
@@ -3759,7 +3759,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Closet1_E_Roof",
@@ -3792,7 +3792,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "HideZone",
@@ -3825,7 +3825,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Barrel1_A",
@@ -3858,7 +3858,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Barrel1_A_BandA",
@@ -3891,7 +3891,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Barrel1_A_BandB",
@@ -3924,7 +3924,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Barrel1_B",
@@ -3957,7 +3957,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Barrel1_B_BandA",
@@ -3990,7 +3990,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Barrel1_B_BandB",
@@ -4023,7 +4023,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Barrel1_C",
@@ -4056,7 +4056,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Barrel1_C_BandA",
@@ -4089,7 +4089,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Barrel1_C_BandB",
@@ -4122,7 +4122,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Coil1",
@@ -4155,7 +4155,7 @@
 "material": "Fabric",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Coil1_Core",
@@ -4188,7 +4188,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Chest1_Body",
@@ -4221,7 +4221,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Chest1_Lid",
@@ -4254,7 +4254,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Chest1_Clasp",
@@ -4287,7 +4287,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Painting1_A_Frame",
@@ -4320,7 +4320,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Painting1_A_Canvas",
@@ -4353,7 +4353,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Painting1_B_Frame",
@@ -4386,7 +4386,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Painting1_B_Canvas",
@@ -4419,7 +4419,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Sconce1_A",
@@ -4452,7 +4452,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "PointLight"
+"light": "none"
 },
 {
 "name": "Sconce1_B",
@@ -4485,7 +4485,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "PointLight"
+"light": "none"
 },
 {
 "name": "Lamp1_A",
@@ -4518,7 +4518,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "PointLight"
+"light": "none"
 },
 {
 "name": "Lamp1_B",
@@ -4551,7 +4551,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "PointLight"
+"light": "none"
 },
 {
 "name": "DoorHeader1",
@@ -4584,7 +4584,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_0_1",
@@ -4617,7 +4617,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_1_1",
@@ -4650,7 +4650,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_2_1",
@@ -4683,7 +4683,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_3_1",
@@ -4716,7 +4716,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_4_1",
@@ -4749,7 +4749,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_4_2",
@@ -4782,7 +4782,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_5_1",
@@ -4815,7 +4815,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_5_2",
@@ -4848,7 +4848,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_6_1",
@@ -4881,7 +4881,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_6_2",
@@ -4914,7 +4914,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_7_1",
@@ -4947,7 +4947,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_7_2",
@@ -4980,7 +4980,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_8_1",
@@ -5013,7 +5013,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_8_2",
@@ -5046,7 +5046,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_9_1",
@@ -5079,7 +5079,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_9_2",
@@ -5112,7 +5112,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_10_1",
@@ -5145,7 +5145,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_10_2",
@@ -5178,7 +5178,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_11_1",
@@ -5211,7 +5211,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_11_2",
@@ -5244,7 +5244,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_12_1",
@@ -5277,7 +5277,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_13_1",
@@ -5310,7 +5310,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_14_1",
@@ -5343,7 +5343,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_15_1",
@@ -5376,7 +5376,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_16_1",
@@ -5409,7 +5409,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab2_17_1",
@@ -5442,7 +5442,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "TerraceRail_0",
@@ -5475,7 +5475,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "TerraceRail_1",
@@ -5508,7 +5508,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "TerraceRail_2",
@@ -5541,7 +5541,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "TerraceRail_3",
@@ -5574,7 +5574,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "TerraceRail_4",
@@ -5607,7 +5607,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "TerraceRail_5",
@@ -5640,7 +5640,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Wall2_0",
@@ -5673,7 +5673,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Wall2_1",
@@ -5706,7 +5706,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Wall2_2",
@@ -5739,7 +5739,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Wall2_3_-1",
@@ -5772,7 +5772,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Wall2_3_1",
@@ -5805,7 +5805,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Wall2_4",
@@ -5838,7 +5838,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Wall2_5",
@@ -5871,7 +5871,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S2Window_0_1",
@@ -5904,7 +5904,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.3,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S2Frame_0_1",
@@ -5937,7 +5937,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S2Window_1_1",
@@ -5970,7 +5970,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.3,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S2Frame_1_1",
@@ -6003,7 +6003,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S2Window_2_1",
@@ -6036,7 +6036,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.3,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S2Frame_2_1",
@@ -6069,7 +6069,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S2Window_4_1",
@@ -6102,7 +6102,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.3,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S2Frame_4_1",
@@ -6135,7 +6135,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S2Window_5_1",
@@ -6168,7 +6168,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.3,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "S2Frame_5_1",
@@ -6201,7 +6201,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Closet2_E_Back",
@@ -6234,7 +6234,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Closet2_E_W",
@@ -6267,7 +6267,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Closet2_E_E",
@@ -6300,7 +6300,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Closet2_E_Roof",
@@ -6333,7 +6333,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "HideZone",
@@ -6366,7 +6366,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Crate2_1",
@@ -6399,7 +6399,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Crate2_2",
@@ -6432,7 +6432,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Crate2_3",
@@ -6465,7 +6465,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Lamp2_A",
@@ -6498,7 +6498,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "PointLight"
+"light": "none"
 },
 {
 "name": "Lamp2_B",
@@ -6531,7 +6531,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "PointLight"
+"light": "none"
 },
 {
 "name": "Rug2",
@@ -6564,7 +6564,7 @@
 "material": "Fabric",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Rug2_Inner",
@@ -6597,7 +6597,7 @@
 "material": "Fabric",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Bunk_Bed0",
@@ -6630,7 +6630,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Bunk_Pillow0",
@@ -6663,7 +6663,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Bunk_Bed1",
@@ -6696,7 +6696,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Bunk_Pillow1",
@@ -6729,7 +6729,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Bunk_Post-1-1",
@@ -6762,7 +6762,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Bunk_Post-11",
@@ -6795,7 +6795,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Bunk_Post1-1",
@@ -6828,7 +6828,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Bunk_Post11",
@@ -6861,7 +6861,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Desk2_Top",
@@ -6894,7 +6894,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Desk2_Leg-1-1",
@@ -6927,7 +6927,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Desk2_Leg-11",
@@ -6960,7 +6960,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Desk2_Leg1-1",
@@ -6993,7 +6993,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Desk2_Leg11",
@@ -7026,7 +7026,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "DeskChair2_Seat",
@@ -7059,7 +7059,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "DeskChair2_Legs",
@@ -7092,7 +7092,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "DeskChair2_Back",
@@ -7125,7 +7125,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Desk2_Book",
@@ -7158,7 +7158,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Desk2_Lamp",
@@ -7191,7 +7191,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "PointLight"
+"light": "none"
 },
 {
 "name": "Barrel2_A",
@@ -7224,7 +7224,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Barrel2_A_BandA",
@@ -7257,7 +7257,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Barrel2_A_BandB",
@@ -7290,7 +7290,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Barrel2_B",
@@ -7323,7 +7323,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Barrel2_B_BandA",
@@ -7356,7 +7356,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Barrel2_B_BandB",
@@ -7389,7 +7389,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Telescope_Stand",
@@ -7422,7 +7422,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Telescope_Tube",
@@ -7455,7 +7455,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Telescope_Lens",
@@ -7488,7 +7488,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Painting2_A_Frame",
@@ -7521,7 +7521,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Painting2_A_Canvas",
@@ -7554,7 +7554,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Painting2_B_Frame",
@@ -7587,7 +7587,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Painting2_B_Canvas",
@@ -7620,7 +7620,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Sconce2_A",
@@ -7653,7 +7653,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "PointLight"
+"light": "none"
 },
 {
 "name": "Sconce2_B",
@@ -7686,7 +7686,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "PointLight"
+"light": "none"
 },
 {
 "name": "DoorHeader2",
@@ -7719,7 +7719,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Ramp1",
@@ -7752,7 +7752,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Ramp1Rail_-4.4",
@@ -7785,7 +7785,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Ramp1Rail_4.4",
@@ -7818,7 +7818,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_0_1",
@@ -7851,7 +7851,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_1_1",
@@ -7884,7 +7884,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_2_1",
@@ -7917,7 +7917,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_3_1",
@@ -7950,7 +7950,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_4_1",
@@ -7983,7 +7983,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_4_2",
@@ -8016,7 +8016,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_5_1",
@@ -8049,7 +8049,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_5_2",
@@ -8082,7 +8082,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_6_1",
@@ -8115,7 +8115,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_6_2",
@@ -8148,7 +8148,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_7_1",
@@ -8181,7 +8181,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_7_2",
@@ -8214,7 +8214,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_8_1",
@@ -8247,7 +8247,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_8_2",
@@ -8280,7 +8280,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_9_1",
@@ -8313,7 +8313,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_9_2",
@@ -8346,7 +8346,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_10_1",
@@ -8379,7 +8379,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_10_2",
@@ -8412,7 +8412,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_11_1",
@@ -8445,7 +8445,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_12_1",
@@ -8478,7 +8478,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_13_1",
@@ -8511,7 +8511,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_14_1",
@@ -8544,7 +8544,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Slab3_15_1",
@@ -8577,7 +8577,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Fascia3A_0",
@@ -8610,7 +8610,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Fascia3A_1",
@@ -8643,7 +8643,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Fascia3A_2",
@@ -8676,7 +8676,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Fascia3A_3",
@@ -8709,7 +8709,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Fascia3A_4",
@@ -8742,7 +8742,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Fascia3A_5",
@@ -8775,7 +8775,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Fascia3B_0",
@@ -8808,7 +8808,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Fascia3B_1",
@@ -8841,7 +8841,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Fascia3B_2",
@@ -8874,7 +8874,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Fascia3B_3",
@@ -8907,7 +8907,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Fascia3B_4",
@@ -8940,7 +8940,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Fascia3B_5",
@@ -8973,7 +8973,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "GalleryRail_0",
@@ -9006,7 +9006,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "GalleryRail_1",
@@ -9039,7 +9039,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "GalleryRail_2",
@@ -9072,7 +9072,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "GalleryRail_3",
@@ -9105,7 +9105,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "GalleryRail_4",
@@ -9138,7 +9138,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "GalleryRail_5",
@@ -9171,7 +9171,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Ramp2",
@@ -9204,7 +9204,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Ramp2Rail_-4.4",
@@ -9237,7 +9237,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Ramp2Rail_4.4",
@@ -9270,7 +9270,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternBase_0",
@@ -9303,7 +9303,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternBase_1",
@@ -9336,7 +9336,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternBase_2",
@@ -9369,7 +9369,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternBase_3_-1",
@@ -9402,7 +9402,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternBase_3_1",
@@ -9435,7 +9435,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternBase_4",
@@ -9468,7 +9468,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternBase_5",
@@ -9501,7 +9501,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternGlass_0",
@@ -9534,7 +9534,7 @@
 "material": "Neon",
 "transparency": 0.9,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternGlass_1",
@@ -9567,7 +9567,7 @@
 "material": "Neon",
 "transparency": 0.9,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternGlass_2",
@@ -9600,7 +9600,7 @@
 "material": "Neon",
 "transparency": 0.9,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternGlass_3_-1",
@@ -9633,7 +9633,7 @@
 "material": "Neon",
 "transparency": 0.9,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternGlass_3_1",
@@ -9666,7 +9666,7 @@
 "material": "Neon",
 "transparency": 0.9,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternGlass_4",
@@ -9699,7 +9699,7 @@
 "material": "Neon",
 "transparency": 0.9,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternGlass_5",
@@ -9732,7 +9732,7 @@
 "material": "Neon",
 "transparency": 0.9,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternBand_0",
@@ -9765,7 +9765,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternBand_1",
@@ -9798,7 +9798,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternBand_2",
@@ -9831,7 +9831,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternBand_3_-1",
@@ -9864,7 +9864,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternBand_3_1",
@@ -9897,7 +9897,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternBand_4",
@@ -9930,7 +9930,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternBand_5",
@@ -9963,7 +9963,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternPost_0",
@@ -9996,7 +9996,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternPost_1",
@@ -10029,7 +10029,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternPost_2",
@@ -10062,7 +10062,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternPost_3",
@@ -10095,7 +10095,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternPost_4",
@@ -10128,7 +10128,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternPost_5",
@@ -10161,7 +10161,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternRoofA",
@@ -10194,7 +10194,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternRoofB",
@@ -10227,7 +10227,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LanternCap",
@@ -10260,7 +10260,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Antenna",
@@ -10293,7 +10293,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LampPedestal",
@@ -10326,7 +10326,205 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
+},
+{
+"name": "Pivot",
+"path": "House.Lighthouse.LampRotor.Pivot",
+"shape": "Block",
+"size": [
+0.4,
+0.4,
+0.4
+],
+"cf": [
+0.0,
+49.7,
+227.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 1.0,
+"collide": false,
+"light": "none"
+},
+{
+"name": "Bulb",
+"path": "House.Lighthouse.LampRotor.Bulb",
+"shape": "Cylinder",
+"size": [
+4.2,
+3.6,
+3.6
+],
+"cf": [
+0.0,
+49.7,
+227.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+214,
+160,
+84
+],
+"material": "Neon",
+"transparency": 0.0,
+"collide": false,
+"light": "none"
+},
+{
+"name": "Cage_-2.4",
+"path": "House.Lighthouse.LampRotor.Cage_-2.4",
+"shape": "Cylinder",
+"size": [
+0.5,
+4.6,
+4.6
+],
+"cf": [
+0.0,
+47.3,
+227.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "none"
+},
+{
+"name": "Cage_2.4",
+"path": "House.Lighthouse.LampRotor.Cage_2.4",
+"shape": "Cylinder",
+"size": [
+0.5,
+4.6,
+4.6
+],
+"cf": [
+0.0,
+52.1,
+227.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "none"
+},
+{
+"name": "Beam_1",
+"path": "House.Lighthouse.LampRotor.Beam_1",
+"shape": "Block",
+"size": [
+3.0,
+3.0,
+120.0
+],
+"cf": [
+0.0,
+49.7,
+289.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+214,
+160,
+84
+],
+"material": "Neon",
+"transparency": 0.86,
+"collide": false,
+"light": "none"
+},
+{
+"name": "Beam_-1",
+"path": "House.Lighthouse.LampRotor.Beam_-1",
+"shape": "Block",
+"size": [
+3.0,
+3.0,
+120.0
+],
+"cf": [
+0.0,
+49.7,
+165.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+214,
+160,
+84
+],
+"material": "Neon",
+"transparency": 0.86,
+"collide": false,
+"light": "none"
 },
 {
 "name": "Desk3_Top",
@@ -10359,7 +10557,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Desk3_Leg-1-1",
@@ -10392,7 +10590,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Desk3_Leg-11",
@@ -10425,7 +10623,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Desk3_Leg1-1",
@@ -10458,7 +10656,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Desk3_Leg11",
@@ -10491,7 +10689,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "DeskChair3_Seat",
@@ -10524,7 +10722,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "DeskChair3_Legs",
@@ -10557,7 +10755,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "DeskChair3_Back",
@@ -10590,7 +10788,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Desk3_Logbook",
@@ -10623,7 +10821,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Oil3_A",
@@ -10656,7 +10854,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Oil3_A_BandA",
@@ -10689,7 +10887,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Oil3_A_BandB",
@@ -10722,7 +10920,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Oil3_B",
@@ -10755,7 +10953,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Oil3_B_BandA",
@@ -10788,7 +10986,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Oil3_B_BandB",
@@ -10821,7 +11019,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Oil3_C",
@@ -10854,7 +11052,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Oil3_C_BandA",
@@ -10887,7 +11085,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Oil3_C_BandB",
@@ -10920,7 +11118,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Coil3",
@@ -10953,7 +11151,7 @@
 "material": "Fabric",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Coil3_Core",
@@ -10986,7 +11184,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Telescope3_Stand",
@@ -11019,7 +11217,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Telescope3_Tube",
@@ -11052,7 +11250,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Oil3_G",
@@ -11085,7 +11283,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Oil3_G_BandA",
@@ -11118,7 +11316,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Oil3_G_BandB",
@@ -11151,7 +11349,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Oil3_H",
@@ -11184,7 +11382,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Oil3_H_BandA",
@@ -11217,7 +11415,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Oil3_H_BandB",
@@ -11250,7 +11448,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "GalleryPost_0",
@@ -11283,7 +11481,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "GalleryBulb_0",
@@ -11316,7 +11514,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "GalleryPost_1",
@@ -11349,7 +11547,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "GalleryBulb_1",
@@ -11382,7 +11580,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "GalleryPost_2",
@@ -11415,7 +11613,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "GalleryBulb_2",
@@ -11448,7 +11646,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "GalleryPost_3",
@@ -11481,7 +11679,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "GalleryBulb_3",
@@ -11514,7 +11712,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "GalleryPost_4",
@@ -11547,7 +11745,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "GalleryBulb_4",
@@ -11580,7 +11778,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "GalleryPost_5",
@@ -11613,7 +11811,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "GalleryBulb_5",
@@ -11646,7 +11844,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Portal",
@@ -11679,7 +11877,7 @@
 "material": "Neon",
 "transparency": 1.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "ExitBlocker",
@@ -11712,7 +11910,7 @@
 "material": "Neon",
 "transparency": 1.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Sea",
@@ -11745,7 +11943,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.3,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "SeaFloor",
@@ -11778,7 +11976,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_0",
@@ -11811,7 +12009,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_1",
@@ -11844,7 +12042,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_2",
@@ -11877,7 +12075,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_3",
@@ -11910,7 +12108,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_4",
@@ -11943,7 +12141,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_5",
@@ -11976,7 +12174,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_6",
@@ -12009,7 +12207,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_7",
@@ -12042,7 +12240,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_8",
@@ -12075,7 +12273,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_9",
@@ -12108,7 +12306,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_10",
@@ -12141,7 +12339,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_11",
@@ -12174,7 +12372,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_12",
@@ -12207,7 +12405,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_13",
@@ -12240,7 +12438,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_14",
@@ -12273,7 +12471,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_15",
@@ -12306,7 +12504,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_16",
@@ -12339,7 +12537,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_17",
@@ -12372,7 +12570,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_18",
@@ -12405,7 +12603,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_19",
@@ -12438,7 +12636,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_20",
@@ -12471,7 +12669,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_21",
@@ -12504,7 +12702,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_22",
@@ -12537,7 +12735,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_23",
@@ -12570,7 +12768,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_24",
@@ -12603,7 +12801,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_25",
@@ -12636,7 +12834,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_26",
@@ -12669,7 +12867,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_27",
@@ -12702,7 +12900,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_28",
@@ -12735,7 +12933,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_29",
@@ -12768,7 +12966,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_30",
@@ -12801,7 +12999,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_31",
@@ -12834,7 +13032,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_32",
@@ -12867,7 +13065,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_33",
@@ -12900,7 +13098,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_34",
@@ -12933,7 +13131,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_35",
@@ -12966,7 +13164,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_36",
@@ -12999,7 +13197,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_37",
@@ -13032,7 +13230,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_38",
@@ -13065,7 +13263,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_39",
@@ -13098,7 +13296,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_40",
@@ -13131,7 +13329,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_41",
@@ -13164,7 +13362,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_42",
@@ -13197,7 +13395,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "EdgeWall_43",
@@ -13230,7 +13428,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "SeaStack_0",
@@ -13263,7 +13461,7 @@
 "material": "Slate",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "SeaStack_1",
@@ -13296,7 +13494,7 @@
 "material": "Slate",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "SeaStack_2",
@@ -13329,7 +13527,7 @@
 "material": "Slate",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "SeaStack_3",
@@ -13362,7 +13560,7 @@
 "material": "Slate",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "SeaStack_4",
@@ -13395,7 +13593,7 @@
 "material": "Slate",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "SeaStack_5",
@@ -13428,7 +13626,7 @@
 "material": "Slate",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "SeaStack_6",
@@ -13461,7 +13659,7 @@
 "material": "Slate",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "SeaStack_7",
@@ -13494,7 +13692,7 @@
 "material": "Slate",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "SeaStack_8",
@@ -13527,7 +13725,7 @@
 "material": "Slate",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "SeaStack_9",
@@ -13560,7 +13758,7 @@
 "material": "Slate",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "SeaStack_10",
@@ -13593,7 +13791,7 @@
 "material": "Slate",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "SeaStack_11",
@@ -13626,7 +13824,7 @@
 "material": "Slate",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "SeaStack_12",
@@ -13659,7 +13857,7 @@
 "material": "Slate",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "SeaStack_13",
@@ -13692,7 +13890,7 @@
 "material": "Slate",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "SeaStack_14",
@@ -13725,7 +13923,7 @@
 "material": "Slate",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "SeaStack_15",
@@ -13758,7 +13956,7 @@
 "material": "Slate",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "SeaStack_16",
@@ -13791,7 +13989,7 @@
 "material": "Slate",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "SeaStack_17",
@@ -13824,7 +14022,7 @@
 "material": "Slate",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Platform",
@@ -13857,7 +14055,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_0",
@@ -13890,7 +14088,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_1",
@@ -13923,7 +14121,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_2",
@@ -13956,7 +14154,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_3",
@@ -13989,7 +14187,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_4",
@@ -14022,7 +14220,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_5",
@@ -14055,7 +14253,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_6",
@@ -14088,7 +14286,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_7",
@@ -14121,7 +14319,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_8",
@@ -14154,7 +14352,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_9",
@@ -14187,7 +14385,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_10",
@@ -14220,7 +14418,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_11",
@@ -14253,7 +14451,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_12",
@@ -14286,7 +14484,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_13",
@@ -14319,7 +14517,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_14",
@@ -14352,7 +14550,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_15",
@@ -14385,7 +14583,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_16",
@@ -14418,7 +14616,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_19",
@@ -14451,7 +14649,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_20",
@@ -14484,7 +14682,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_21",
@@ -14517,7 +14715,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_22",
@@ -14550,7 +14748,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_23",
@@ -14583,7 +14781,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_24",
@@ -14616,7 +14814,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_25",
@@ -14649,7 +14847,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_26",
@@ -14682,7 +14880,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_27",
@@ -14715,7 +14913,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_28",
@@ -14748,7 +14946,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_29",
@@ -14781,7 +14979,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_30",
@@ -14814,7 +15012,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_31",
@@ -14847,7 +15045,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_32",
@@ -14880,7 +15078,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_33",
@@ -14913,7 +15111,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_34",
@@ -14946,7 +15144,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "PlatformRail_35",
@@ -14979,7 +15177,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Stilt_0",
@@ -15012,7 +15210,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Stilt_1",
@@ -15045,7 +15243,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Stilt_2",
@@ -15078,7 +15276,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Stilt_3",
@@ -15111,7 +15309,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Stilt_4",
@@ -15144,7 +15342,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Stilt_5",
@@ -15177,7 +15375,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Stilt_6",
@@ -15210,7 +15408,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Stilt_7",
@@ -15243,7 +15441,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Stilt_8",
@@ -15276,7 +15474,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Stilt_9",
@@ -15309,7 +15507,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Stilt_10",
@@ -15342,7 +15540,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Stilt_11",
@@ -15375,7 +15573,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "InnerStilt_0",
@@ -15408,7 +15606,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "InnerStilt_1",
@@ -15441,7 +15639,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "InnerStilt_2",
@@ -15474,7 +15672,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "InnerStilt_3",
@@ -15507,7 +15705,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "InnerStilt_4",
@@ -15540,7 +15738,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "InnerStilt_5",
@@ -15573,7 +15771,7 @@
 "material": "Metal",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceA_1",
@@ -15606,7 +15804,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceB_1",
@@ -15639,7 +15837,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamLow_1",
@@ -15672,7 +15870,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamHigh_1",
@@ -15705,7 +15903,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceA_2",
@@ -15738,7 +15936,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceB_2",
@@ -15771,7 +15969,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamLow_2",
@@ -15804,7 +16002,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamHigh_2",
@@ -15837,7 +16035,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceA_3",
@@ -15870,7 +16068,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceB_3",
@@ -15903,7 +16101,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamLow_3",
@@ -15936,7 +16134,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamHigh_3",
@@ -15969,7 +16167,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceA_4",
@@ -16002,7 +16200,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceB_4",
@@ -16035,7 +16233,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamLow_4",
@@ -16068,7 +16266,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamHigh_4",
@@ -16101,7 +16299,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceA_5",
@@ -16134,7 +16332,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceB_5",
@@ -16167,7 +16365,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamLow_5",
@@ -16200,7 +16398,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamHigh_5",
@@ -16233,7 +16431,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceA_6",
@@ -16266,7 +16464,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceB_6",
@@ -16299,7 +16497,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamLow_6",
@@ -16332,7 +16530,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamHigh_6",
@@ -16365,7 +16563,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceA_7",
@@ -16398,7 +16596,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceB_7",
@@ -16431,7 +16629,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamLow_7",
@@ -16464,7 +16662,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamHigh_7",
@@ -16497,7 +16695,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceA_8",
@@ -16530,7 +16728,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceB_8",
@@ -16563,7 +16761,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamLow_8",
@@ -16596,7 +16794,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamHigh_8",
@@ -16629,7 +16827,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceA_9",
@@ -16662,7 +16860,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceB_9",
@@ -16695,7 +16893,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamLow_9",
@@ -16728,7 +16926,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamHigh_9",
@@ -16761,7 +16959,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceA_10",
@@ -16794,7 +16992,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceB_10",
@@ -16827,7 +17025,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamLow_10",
@@ -16860,7 +17058,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamHigh_10",
@@ -16893,7 +17091,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceA_11",
@@ -16926,7 +17124,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceB_11",
@@ -16959,7 +17157,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamLow_11",
@@ -16992,7 +17190,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamHigh_11",
@@ -17025,7 +17223,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceA_12",
@@ -17058,7 +17256,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BraceB_12",
@@ -17091,7 +17289,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamLow_12",
@@ -17124,7 +17322,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BeamHigh_12",
@@ -17157,7 +17355,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Step_1",
@@ -17190,7 +17388,7 @@
 "material": "Concrete",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Step_2",
@@ -17223,7 +17421,7 @@
 "material": "Concrete",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Step_3",
@@ -17256,7 +17454,7 @@
 "material": "Concrete",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Step_4",
@@ -17289,7 +17487,7 @@
 "material": "Concrete",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Step_5",
@@ -17322,7 +17520,7 @@
 "material": "Concrete",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Step_6",
@@ -17355,7 +17553,7 @@
 "material": "Concrete",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Step_7",
@@ -17388,7 +17586,7 @@
 "material": "Concrete",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Step_8",
@@ -17421,7 +17619,7 @@
 "material": "Concrete",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Step_9",
@@ -17454,7 +17652,7 @@
 "material": "Concrete",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Step_10",
@@ -17487,7 +17685,7 @@
 "material": "Concrete",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Step_11",
@@ -17520,7 +17718,7 @@
 "material": "Concrete",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Step_12",
@@ -17553,7 +17751,7 @@
 "material": "Concrete",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Step_13",
@@ -17586,7 +17784,7 @@
 "material": "Concrete",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Step_14",
@@ -17619,7 +17817,7 @@
 "material": "Concrete",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Step_15",
@@ -17652,7 +17850,7 @@
 "material": "Concrete",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Step_16",
@@ -17685,7 +17883,7 @@
 "material": "Concrete",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "StairRamp",
@@ -17718,7 +17916,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "StairRail_-6.3",
@@ -17751,7 +17949,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "StairWall_-6.3",
@@ -17784,7 +17982,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "StairRail_6.3",
@@ -17817,7 +18015,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "StairWall_6.3",
@@ -17850,7 +18048,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Dock",
@@ -17883,7 +18081,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "DockWallWest",
@@ -17916,7 +18114,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "DockPile_-6_-7",
@@ -17949,7 +18147,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "DockPile_-6_7",
@@ -17982,7 +18180,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "DockPile_6_-7",
@@ -18015,7 +18213,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "DockPile_6_7",
@@ -18048,7 +18246,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LampPole_0_-7.2",
@@ -18081,7 +18279,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LampBulb_0_-7.2",
@@ -18114,7 +18312,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "PointLight"
+"light": "none"
 },
 {
 "name": "LampPole_0_7.2",
@@ -18147,7 +18345,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LampBulb_0_7.2",
@@ -18180,7 +18378,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "PointLight"
+"light": "none"
 },
 {
 "name": "LampPole_1_-7.2",
@@ -18213,7 +18411,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LampBulb_1_-7.2",
@@ -18246,7 +18444,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LampPole_1_7.2",
@@ -18279,7 +18477,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LampBulb_1_7.2",
@@ -18312,7 +18510,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LampPole_2_-7.2",
@@ -18345,7 +18543,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LampBulb_2_-7.2",
@@ -18378,7 +18576,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "PointLight"
+"light": "none"
 },
 {
 "name": "LampPole_2_7.2",
@@ -18411,7 +18609,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LampBulb_2_7.2",
@@ -18444,7 +18642,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "PointLight"
+"light": "none"
 },
 {
 "name": "LampPole_3_-7.2",
@@ -18477,7 +18675,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LampBulb_3_-7.2",
@@ -18510,7 +18708,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LampPole_3_7.2",
@@ -18543,7 +18741,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LampBulb_3_7.2",
@@ -18576,7 +18774,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LampPole_4_-7.2",
@@ -18609,7 +18807,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LampBulb_4_-7.2",
@@ -18642,7 +18840,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "PointLight"
+"light": "none"
 },
 {
 "name": "LampPole_4_7.2",
@@ -18675,7 +18873,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "LampBulb_4_7.2",
@@ -18708,7 +18906,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "PointLight"
+"light": "none"
 },
 {
 "name": "StartDock",
@@ -18741,7 +18939,7 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "StartWallWest",
@@ -18774,7 +18972,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "StartWallSouth",
@@ -18807,7 +19005,7 @@
 "material": "SmoothPlastic",
 "transparency": 1.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "StartPile_-6_-7",
@@ -18840,7 +19038,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "StartPile_-6_7",
@@ -18873,7 +19071,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "StartPile_6_-7",
@@ -18906,7 +19104,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "StartPile_6_7",
@@ -18939,7 +19137,7 @@
 "material": "Wood",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "StartPole_-7",
@@ -18972,7 +19170,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "StartBulb_-7",
@@ -19005,7 +19203,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "PointLight"
+"light": "none"
 },
 {
 "name": "StartPole_7",
@@ -19038,7 +19236,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "StartBulb_7",
@@ -19071,7 +19269,7 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "PointLight"
+"light": "none"
 },
 {
 "name": "StartSpot",
@@ -19104,19 +19302,19 @@
 "material": "SmoothPlastic",
 "transparency": 0.7,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Hull",
 "path": "Yard.Van.Hull",
 "shape": "Block",
 "size": [
-12.0,
+8.0,
 2.7,
-26.0
+18.0
 ],
 "cf": [
-14.0,
+12.0,
 -1.15,
 2.0,
 -1.0,
@@ -19137,21 +19335,21 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Bow",
 "path": "Yard.Van.Bow",
 "shape": "Block",
 "size": [
-8.5,
+5.7,
 2.6,
-8.5
+5.7
 ],
 "cf": [
-14.0,
+12.0,
 -1.2,
-15.0,
+11.0,
 0.7071,
 0.0,
 0.7071,
@@ -19170,21 +19368,21 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BowDeck",
 "path": "Yard.Van.BowDeck",
 "shape": "Block",
 "size": [
-8.5,
+5.7,
 0.1,
-8.5
+5.7
 ],
 "cf": [
-14.0,
+12.0,
 0.21,
-15.0,
+11.0,
 0.7071,
 0.0,
 0.7071,
@@ -19203,19 +19401,19 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Stripe",
 "path": "Yard.Van.Stripe",
 "shape": "Block",
 "size": [
-12.2,
-0.8,
-26.2
+8.2,
+0.7,
+18.2
 ],
 "cf": [
-14.0,
+12.0,
 -0.4,
 2.0,
 -1.0,
@@ -19236,19 +19434,19 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Deck",
 "path": "Yard.Van.Deck",
 "shape": "Block",
 "size": [
-11.0,
+7.0,
 0.2,
-25.0
+17.0
 ],
 "cf": [
-14.0,
+12.0,
 0.12,
 2.0,
 -1.0,
@@ -19269,21 +19467,21 @@
 "material": "WoodPlanks",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
-"name": "RailA_-5.7",
-"path": "Yard.Van.RailA_-5.7",
+"name": "RailA_-3.8",
+"path": "Yard.Van.RailA_-3.8",
 "shape": "Block",
 "size": [
 0.5,
-1.0,
-9.0
+0.9,
+5.5
 ],
 "cf": [
-19.7,
-0.72,
--6.0,
+15.8,
+0.67,
+-4.25,
 -1.0,
 0.0,
 -0.0,
@@ -19302,21 +19500,21 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
-"name": "RailB_-5.7",
-"path": "Yard.Van.RailB_-5.7",
+"name": "RailB_-3.8",
+"path": "Yard.Van.RailB_-3.8",
 "shape": "Block",
 "size": [
 0.5,
-1.0,
-9.0
+0.9,
+5.5
 ],
 "cf": [
-19.7,
-0.72,
-10.0,
+15.8,
+0.67,
+8.25,
 -1.0,
 0.0,
 -0.0,
@@ -19335,21 +19533,21 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
-"name": "RailA_5.7",
-"path": "Yard.Van.RailA_5.7",
+"name": "RailA_3.8",
+"path": "Yard.Van.RailA_3.8",
 "shape": "Block",
 "size": [
 0.5,
-1.0,
-9.0
+0.9,
+5.5
 ],
 "cf": [
-8.3,
-0.72,
--6.0,
+8.2,
+0.67,
+-4.25,
 -1.0,
 0.0,
 -0.0,
@@ -19368,21 +19566,21 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
-"name": "RailB_5.7",
-"path": "Yard.Van.RailB_5.7",
+"name": "RailB_3.8",
+"path": "Yard.Van.RailB_3.8",
 "shape": "Block",
 "size": [
 0.5,
-1.0,
-9.0
+0.9,
+5.5
 ],
 "cf": [
-8.3,
-0.72,
-10.0,
+8.2,
+0.67,
+8.25,
 -1.0,
 0.0,
 -0.0,
@@ -19401,21 +19599,21 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "RailStern",
 "path": "Yard.Van.RailStern",
 "shape": "Block",
 "size": [
-12.0,
-1.0,
+8.0,
+0.9,
 0.5
 ],
 "cf": [
-14.0,
-0.72,
--10.7,
+12.0,
+0.67,
+-6.75,
 -1.0,
 0.0,
 -0.0,
@@ -19434,21 +19632,21 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
-"name": "Cabin",
-"path": "Yard.Van.Cabin",
+"name": "Bench_1",
+"path": "Yard.Van.Bench_1",
 "shape": "Block",
 "size": [
-8.0,
-6.0,
-5.0
+6.6,
+0.4,
+1.4
 ],
 "cf": [
-14.0,
-3.2,
--7.5,
+12.0,
+0.9,
+-3.2,
 -1.0,
 0.0,
 -0.0,
@@ -19460,28 +19658,28 @@
 -1.0
 ],
 "rgb": [
-240,
-238,
-230
+110,
+78,
+48
 ],
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
-"name": "CabinRoof",
-"path": "Yard.Van.CabinRoof",
+"name": "Bench_2",
+"path": "Yard.Van.Bench_2",
 "shape": "Block",
 "size": [
-9.6,
-0.8,
-6.6
+6.6,
+0.4,
+1.4
 ],
 "cf": [
-14.0,
-6.5,
--7.5,
+12.0,
+0.9,
+5.2,
 -1.0,
 0.0,
 -0.0,
@@ -19493,28 +19691,94 @@
 -1.0
 ],
 "rgb": [
-200,
+110,
+78,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "none"
+},
+{
+"name": "Oarlock_-1",
+"path": "Yard.Van.Oarlock_-1",
+"shape": "Block",
+"size": [
+0.5,
+0.7,
+0.5
+],
+"cf": [
+16.0,
+1.1,
+1.2,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
 60,
-56
+60,
+66
 ],
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
-"name": "CabinWindow",
-"path": "Yard.Van.CabinWindow",
+"name": "Oar_-1",
+"path": "Yard.Van.Oar_-1",
 "shape": "Block",
 "size": [
-5.0,
-2.0,
-0.3
+0.3,
+0.3,
+7.5
 ],
 "cf": [
-14.0,
-4.0,
--4.9,
+17.4,
+1.3,
+1.2,
+-0.4924,
+-0.0868,
+0.866,
+-0.1736,
+0.9848,
+0.0,
+-0.8529,
+-0.1504,
+-0.5
+],
+"rgb": [
+190,
+150,
+95
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "none"
+},
+{
+"name": "OarBlade_-1",
+"path": "Yard.Van.OarBlade_-1",
+"shape": "Block",
+"size": [
+1.0,
+0.15,
+1.6
+],
+"cf": [
+20.4,
+0.9,
+-0.8,
 -1.0,
 0.0,
 -0.0,
@@ -19526,28 +19790,127 @@
 -1.0
 ],
 "rgb": [
-255,
-205,
-110
+190,
+150,
+95
 ],
-"material": "Neon",
+"material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
+},
+{
+"name": "Oarlock_1",
+"path": "Yard.Van.Oarlock_1",
+"shape": "Block",
+"size": [
+0.5,
+0.7,
+0.5
+],
+"cf": [
+8.0,
+1.1,
+1.2,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "none"
+},
+{
+"name": "Oar_1",
+"path": "Yard.Van.Oar_1",
+"shape": "Block",
+"size": [
+0.3,
+0.3,
+7.5
+],
+"cf": [
+6.6,
+1.3,
+1.2,
+-0.4924,
+0.0868,
+-0.866,
+0.1736,
+0.9848,
+0.0,
+0.8529,
+-0.1504,
+-0.5
+],
+"rgb": [
+190,
+150,
+95
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "none"
+},
+{
+"name": "OarBlade_1",
+"path": "Yard.Van.OarBlade_1",
+"shape": "Block",
+"size": [
+1.0,
+0.15,
+1.6
+],
+"cf": [
+3.6,
+0.9,
+-0.8,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+190,
+150,
+95
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "none"
 },
 {
 "name": "Mast",
 "path": "Yard.Van.Mast",
 "shape": "Block",
 "size": [
-0.5,
-9.0,
-0.5
+0.4,
+4.0,
+0.4
 ],
 "cf": [
-14.0,
-9.5,
-4.0,
+12.0,
+2.7,
+9.0,
 -1.0,
 0.0,
 -0.0,
@@ -19566,21 +19929,21 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BoatLamp",
 "path": "Yard.Van.BoatLamp",
 "shape": "Block",
 "size": [
-1.4,
-1.4,
-1.4
+1.1,
+1.1,
+1.1
 ],
 "cf": [
-14.0,
-14.0,
-4.0,
+12.0,
+5.0,
+9.0,
 -1.0,
 0.0,
 -0.0,
@@ -19599,7 +19962,40 @@
 "material": "Neon",
 "transparency": 0.0,
 "collide": false,
-"light": "PointLight"
+"light": "none"
+},
+{
+"name": "CabinWindow",
+"path": "Yard.Van.CabinWindow",
+"shape": "Block",
+"size": [
+0.6,
+0.6,
+0.3
+],
+"cf": [
+12.0,
+0.9,
+-6.4,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+255,
+205,
+110
+],
+"material": "Neon",
+"transparency": 0.0,
+"collide": false,
+"light": "none"
 },
 {
 "name": "HelmSeat",
@@ -19611,9 +20007,9 @@
 3.0
 ],
 "cf": [
-14.0,
+12.0,
 0.6,
--2.0,
+-3.2,
 -1.0,
 0.0,
 -0.0,
@@ -19632,7 +20028,7 @@
 "material": "Plastic",
 "transparency": 0.4,
 "collide": true,
-"light": "-"
+"light": "none"
 },
 {
 "name": "Wheel",
@@ -19640,13 +20036,13 @@
 "shape": "Cylinder",
 "size": [
 0.4,
-2.2,
-2.2
+1.6,
+1.6
 ],
 "cf": [
-14.0,
-2.4,
--4.2,
+12.0,
+1.9,
+-5.4,
 -0.0,
 0.0,
 1.0,
@@ -19665,7 +20061,7 @@
 "material": "SmoothPlastic",
 "transparency": 0.0,
 "collide": false,
-"light": "-"
+"light": "none"
 },
 {
 "name": "BankZone",
@@ -19673,11 +20069,11 @@
 "shape": "Cylinder",
 "size": [
 0.3,
-12.0,
-12.0
+10.0,
+10.0
 ],
 "cf": [
-14.0,
+12.0,
 0.35,
 4.0,
 -0.0,
@@ -19698,6 +20094,6 @@
 "material": "Neon",
 "transparency": 0.6,
 "collide": false,
-"light": "-"
+"light": "none"
 }
 ]

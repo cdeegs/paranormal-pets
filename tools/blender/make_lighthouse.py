@@ -110,24 +110,28 @@ def classify_tower(p):
 STORY2_DARK = {"H_S2_Shell", "H_S2_Floor", "H_Props2"}
 WOOD_OLD = (128, 102, 76)    # weathered stilts, braces, pilings
 WOOD_DECK = (150, 112, 74)   # docks, stairs, platform deck
-VAN_PARTS = {"Hull": "hullplank", "Bow": "hullplank", "Stripe": "flat", "Deck": "plank", "BowDeck": "plank", "Cabin": "clap",
-             "CabinRoof": "shingle", "Mast": "wood"}
+# The rowboat: clinker-built blue hull with a white stripe, plank floor, wooden benches, oars in their oarlocks, a lantern post at the bow.
+VAN_PARTS = {"Hull": "clinker", "Bow": "clinker", "Stripe": "flat", "Deck": "plank", "BowDeck": "plank", "Mast": "wood",
+             "Bench_1": "wood", "Bench_2": "wood", "Oarlock_-1": "metal", "Oarlock_1": "metal", "Oar_-1": "wood", "Oar_1": "wood",
+             "OarBlade_-1": "wood", "OarBlade_1": "wood"}
 
 
 def classify(p):
     """(mesh group, style, voxel size per local axis, rgb override or None). Group prefix: H_ tower (Map.House.Lighthouse.Art),
     Y_ yard (Map.Yard.Art), V_ boat (Map.Yard.Van.Art, welded to the Hull). None keeps the original part visible."""
     path, n = p["path"], p["name"]
+    if path.startswith("House.Lighthouse.LampRotor."):
+        return None  # the spinning lamp stays the builder's own parts
     if path.startswith("House.Lighthouse."):
         c = classify_tower(p)
         return None if c is None else ("H_" + c[0], c[1], c[2], None)
     if path.startswith("Yard.Van."):
         if n.startswith(("RailA", "RailB", "RailStern")):
-            return "V_Boat", "baluster", (0.4, 0.33, 0.4), None
+            return "V_Boat", "wood", (0.25, 0.3, 0.5), None  # low painted gunwale rails
         st = VAN_PARTS.get(n)
         if not st:
             return None
-        vt = {"hullplank": (0.5, 0.25, 1.0), "plank": (1.0, 1.0, 0.25), "clap": (1.0, 0.25, 9), "shingle": (0.5, 0.5, 0.5)}.get(st, (0.25, 0.25, 0.25))
+        vt = {"hullplank": (0.5, 0.25, 1.0), "plank": (1.0, 1.0, 0.25), "clinker": (0.5, 0.15, 0.5), "metal": (0.25, 0.25, 0.25)}.get(st, (0.25, 0.25, 0.25))
         return "V_Boat", st, vt, None
     if not path.startswith("Yard."):
         return None
@@ -188,14 +192,14 @@ def extras(parts):
 
 
 def trimmed(p):
-    """The hull's and bow's tops sit just above the deck boards: lower the art top 0.3 so the deck shows."""
+    """The hull's and bow's tops sit just below the deck boards' tops: lower the art top 0.1 so the deck shows and never z-fights."""
     if p["path"] in ("Yard.Van.Hull", "Yard.Van.Bow"):
         q = dict(p)
-        q["size"] = [p["size"][0], p["size"][1] - 0.3, p["size"][2]]
+        q["size"] = [p["size"][0], p["size"][1] - 0.1, p["size"][2]]
         cf = list(p["cf"])
-        cf[0] -= cf[4] * 0.15
-        cf[1] -= cf[7] * 0.15
-        cf[2] -= cf[10] * 0.15
+        cf[0] -= cf[4] * 0.05
+        cf[1] -= cf[7] * 0.05
+        cf[2] -= cf[10] * 0.05
         q["cf"] = cf
         return q
     return p
@@ -303,6 +307,17 @@ def voxel_part(p, style, vt, seed, rgb=None):
                         col = (58, 74, 62) if stave % 2 == 0 else (46, 60, 52)  # wet, weedy below the waterline
                     elif r < 0.06:
                         col = T[2]
+                elif style == "clinker":
+                    # overlapping strakes: each 0.45-stud board has a dark shadow line along its lower edge; red antifouling below the waterline
+                    board = math.floor((w[1] + 10) / 0.45)
+                    lap = ((w[1] + 10) / 0.45) % 1.0 < 0.34
+                    piece = math.floor((l[2] + s[2] / 2 + hsh(seed, board) * 6) / 6.0)
+                    if w[1] < -2.05:
+                        col = (128, 46, 40) if not lap else (92, 32, 28)
+                    elif lap:
+                        col = T[2]
+                    else:
+                        col = T[0] if hsh(seed, board, piece) < 0.5 else T[1]
                 elif style == "hullplank":
                     board = math.floor((w[1] + 10) / 0.5)
                     piece = math.floor((l[2] + s[2] / 2 + hsh(seed, board) * 5) / 5.0)
