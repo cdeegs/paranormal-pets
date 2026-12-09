@@ -55,6 +55,14 @@ local Remotes: { [string]: Def } = {
 		burst = 6,
 		note = "() drop whatever is in your mouth",
 	},
+	RequestBank = {
+		dir = "ToServer",
+		kind = "Event",
+		args = {},
+		rate = 2,
+		burst = 3,
+		note = "() send what is in your mouth to the boat; server checks you are within Bank.RemoteBankRange of the bank disc",
+	},
 	RequestToss = {
 		dir = "ToServer",
 		kind = "Event",

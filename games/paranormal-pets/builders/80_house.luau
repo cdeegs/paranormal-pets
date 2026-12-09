@@ -531,6 +531,12 @@ local function closet(parent: any, name: string, y: number, cx: number, zFront: 
 	box(parent, `{name}_W`, cx - 3, y + 4, zFront + 0.9, 1, 8, 5.8, PROP_BROWN)
 	box(parent, `{name}_E`, cx + 3, y + 4, zFront + 0.9, 1, 8, 5.8, PROP_BROWN)
 	box(parent, `{name}_Roof`, cx, y + 8.2, zFront + 1, 7, 0.4, 6.4, Color3.fromRGB(110, 70, 45))
+	-- An invisible hiding zone inside: a dog standing in it is not seen by the Lamplighter unless he is right next to the closet.
+	local zone = box(parent, "HideZone", cx, y + 3.5, zFront + 0.9, 4.4, 6.5, 4.6, PROP_BROWN)
+	zone.Transparency = 1
+	zone.CanCollide = false
+	zone.CanQuery = false
+	zone.CanTouch = false
 end
 local function crate(parent: any, name: string, lx: number, lz: number, y: number)
 	local c = box(parent, name, lx, y + 1.6, lz, 3.2, 3.2, 3.2, Color3.fromRGB(160, 120, 70))
@@ -623,6 +629,7 @@ chair(tower, "Chair1_B", 10, 7.4, Y1, 1)
 bookshelf(tower, "Shelf1_A", -24, 4, Y1, 6)
 bookshelf(tower, "Shelf1_B", -19, 12, Y1, 6)
 stove(tower, "Stove1", -22, -8, Y1, Y2 - 2.2)
+closet(tower, "Closet1_E", Y1, 16, 12)
 barrel(tower, "Barrel1_A", 25, 0, Y1)
 barrel(tower, "Barrel1_B", 22.6, 2.6, Y1)
 barrel(tower, "Barrel1_C", 25, 3.4, Y1)

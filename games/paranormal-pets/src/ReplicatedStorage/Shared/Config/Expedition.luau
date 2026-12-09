@@ -8,7 +8,7 @@ export type ExpeditionConfig = {
 	CountdownSeconds: number,
 	ResultsSeconds: number,
 	BankZoneRadius: number,
-	Bank: { Mode: "Auto" | "Drop", DropSettleSeconds: number },
+	Bank: { Mode: "Auto" | "Drop", DropSettleSeconds: number, ThrownBankRadius: number, RemoteBankRange: number, VerticalReach: number },
 	MinPlayersToStart: number,
 	CreatureSpawnsPerRun: number,
 	RelicSpawnsPerRun: number,
@@ -27,6 +27,9 @@ local Expedition: ExpeditionConfig = {
 		-- (so you can toss it in). One word to switch.
 		Mode = "Auto",
 		DropSettleSeconds = 0.5, -- "Drop" mode: how long a loose item must sit in the zone
+		ThrownBankRadius = 9, -- "Auto" mode: a loose or flying item that touches this flat radius around the bank disc banks at once (no bounce away)
+		RemoteBankRange = 10, -- studs past the edge of the bank disc you can be and still press R to send your mouthful to the boat
+		VerticalReach = 12, -- studs above or below the disc that still count (a throw from the dock deck, a hop on the bow)
 	},
 	MinPlayersToStart = 1, -- players needed before the countdown starts
 

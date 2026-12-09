@@ -14,6 +14,7 @@ local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local BankRules = require(ReplicatedStorage.Shared.Pets.BankRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
+local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local CarryService = require(script.Parent.CarryService)
 local CreatureService = require(script.Parent.CreatureService)
 local LamplighterService = require(script.Parent.LamplighterService)
@@ -56,10 +57,44 @@ local function setState(new: string, seconds: number)
 	Net.Server.fireAll("ExpeditionStateChanged", state, endsAt)
 end
 
+-- A little burst of sparkles over the bank disc when something banks (made on the server so everyone sees it).
+local function bankSparkle()
+	local center = zoneCenter()
+	if center == nil then
+		return
+	end
+	local part = Instance.new("Part")
+	part.Name = "BankSparkle"
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.Transparency = 1
+	part.Size = Vector3.new(1, 1, 1)
+	part.Position = center + Vector3.new(0, 3, 0)
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Enabled = false
+	emitter.Rate = 0
+	emitter.Lifetime = NumberRange.new(0.6, 1.1)
+	emitter.Speed = NumberRange.new(10, 18)
+	emitter.SpreadAngle = Vector2.new(60, 60)
+	emitter.Acceleration = Vector3.new(0, -14, 0)
+	emitter.Size = NumberSequence.new(0.7, 0)
+	emitter.LightEmission = 1
+	emitter.Color = ColorSequence.new(Color3.fromRGB(255, 226, 120), Color3.fromRGB(255, 255, 255))
+	emitter.Parent = part
+	part.Parent = Workspace
+	emitter:Emit(26)
+	task.delay(2, function()
+		part:Destroy()
+	end)
+end
+
 -- Banks one item: the coins go into the pool.
 local function bankItem(itemId: string)
 	local value = BankRules.valueOf(itemId)
 	if value then
+		bankSparkle()
 		SquadPoolService.add(value, itemId)
 		FormService.onBanked(itemId)
 	end
@@ -85,6 +120,19 @@ local function checkBanking(center: Vector3)
 					if id then
 						bankItem(id)
 					end
+				end
+			end
+		end
+		-- A throw that hits the boat (or lands on it) is collected on the spot instead of bouncing away.
+		for _, item in CollectionService:GetTagged(CarryConfig.Tag) do
+			local root = (item :: Model).PrimaryPart
+			local id = item:GetAttribute(CarryConfig.ItemIdAttribute)
+			if root and type(id) == "string" then
+				local carried = item:GetAttribute(CarryConfig.CarriedByAttribute) ~= nil
+				local flat = flatDistance(root.Position, center)
+				if BankRules.looseItemBanks(running, carried, flat, root.Position.Y - center.Y) then
+					item:Destroy()
+					bankItem(id)
 				end
 			end
 		end
@@ -186,8 +234,30 @@ local function onFrame()
 	end
 end
 
+-- The R button: sends what is in your mouth to the boat from up to Bank.RemoteBankRange studs past the bank disc.
+local function onRequestBank(player: Player)
+	local center = zoneCenter()
+	local character = player.Character
+	local root = if character then character.PrimaryPart else nil
+	if center == nil or root == nil or not CarryService.isCarrying(player) then
+		return
+	end
+	local distance = flatDistance(root.Position, center)
+	if not BankRules.canSendFromRange(state == "Running", true, distance) then
+		return
+	end
+	if math.abs(root.Position.Y - center.Y) > Expedition.Bank.VerticalReach + 10 then
+		return
+	end
+	local id = CarryService.consume(player)
+	if id then
+		bankItem(id)
+	end
+end
+
 -- Init: publish the starting state. Must not yield.
 function ExpeditionService:Init()
+	Net.Server.on("RequestBank", Remotes.RequestBank, onRequestBank)
 	Workspace:SetAttribute("RunState", "Lobby")
 	Workspace:SetAttribute("RunEndsAt", 0)
 end

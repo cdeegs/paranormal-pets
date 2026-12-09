@@ -10,6 +10,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
+local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 local PathfindingService = (game :: any):GetService("PathfindingService")
 
@@ -71,6 +72,20 @@ local function clearLine(from: Vector3, root: BasePart): boolean
 	return result == nil or (root.Parent ~= nil and result.Instance:IsDescendantOf(root.Parent))
 end
 
+local hideZones: { BasePart } = {} -- invisible HideZone parts inside the closets (found once at Start)
+
+-- True if this point is inside a closet's hiding zone.
+local function isHidden(position: Vector3): boolean
+	for _, zone in hideZones do
+		local local_ = zone.CFrame:PointToObjectSpace(position)
+		local half = zone.Size / 2
+		if math.abs(local_.X) <= half.X and math.abs(local_.Y) <= half.Y and math.abs(local_.Z) <= half.Z then
+			return true
+		end
+	end
+	return false
+end
+
 -- Returns the dog he sees right now (the nearest in the cone with a clear line) and how far it is, or nil.
 local function look(rootPart: BasePart): (Player?, number)
 	local best: Player? = nil
@@ -87,7 +102,8 @@ local function look(rootPart: BasePart): (Player?, number)
 		if root then
 			local offset = Vector3.new(root.Position.X - rootPart.Position.X, 0, root.Position.Z - rootPart.Position.Z)
 			local distance = offset.Magnitude
-			if distance < bestDistance then
+			local hiding = isHidden(root.Position) and distance > Config.HideNoticeDistance
+			if distance < bestDistance and not hiding then
 				local angle = if distance < 0.1 then 0 else math.deg(math.acos(math.clamp(flatFacing:Dot(offset.Unit), -1, 1)))
 				if Rules.inVision(distance, angle) and clearLine(eye, root) then
 					best = player
@@ -202,6 +218,26 @@ local function follow(humanoid: any, rootPart: BasePart): boolean
 	return false
 end
 
+-- His lantern flares red-white and settles back: the tell that he has spotted a dog.
+local function flare()
+	local m = model
+	local lantern = if m then m:FindFirstChild("Lantern", true) else nil
+	if lantern == nil or not lantern:IsA("BasePart") then
+		return
+	end
+	local found: any = lantern:FindFirstChildOfClass("PointLight")
+	if found == nil then
+		found = Instance.new("PointLight")
+		found.Parent = lantern
+	end
+	local l: any = found
+	local oldColor, oldBrightness, oldRange = l.Color, l.Brightness, l.Range
+	l.Color = Color3.fromRGB(255, 70, 50)
+	l.Brightness = Config.Flare.Brightness
+	l.Range = Config.Flare.Range
+	TweenService:Create(l, TweenInfo.new(Config.Flare.Seconds), { Color = oldColor, Brightness = oldBrightness, Range = oldRange }):Play()
+end
+
 -- Changes state and publishes it (the client shows "He heard something...").
 local function setState(new: Rules.State)
 	if new == state then
@@ -209,6 +245,9 @@ local function setState(new: Rules.State)
 	end
 	state = new
 	stateSince = os.clock()
+	if new == "Chase" then
+		flare()
+	end
 	Workspace:SetAttribute("LamplighterState", state)
 	if new == "Patrol" then
 		destination = nil
@@ -422,6 +461,9 @@ function LamplighterService:Start()
 	if house then
 		for _, d in house:GetDescendants() do
 			if d:IsA("BasePart") then
+				if d.Name == "HideZone" then
+					table.insert(hideZones, d :: BasePart)
+				end
 				for _, prefix in propPrefixes do
 					if string.sub(d.Name, 1, #prefix) == prefix then
 						(d :: any).CollisionGroup = "Prop"

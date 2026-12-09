@@ -113,3 +113,7 @@ For every batch I will post a short "what to test" message like the ones above, 
 
 ## Round 3 fixes
 **Try:** the vents are gone; the inside of the lighthouse is dimmer; park the boat beside the lighthouse dock and just jump onto the dock (and back); drive straight at the dock or the stairs: the boat should stop short. Watch the Lamplighter: he should not stay stuck on furniture. Builders: `80_house` (the Lamplighter and loot art stay).
+
+## Throws, R, sparkle and hiding
+**Try:** carry loot toward the boat and hold Q to throw it at the boat: it should bank the moment it touches the boat area (sparkle burst, coins go up) and never bounce away. Carry something and stand about 10 studs from the boat: "R: send it to the boat" shows; press R and it banks. Loose loot should twinkle, the Golden Bone glows gold. A "Hop!" arrow bobs over the bow when you are near the boat on foot. Stand inside a closet (story 1 near the east side, story 2 east side) while the Lamplighter walks by: he should not see you unless he is right next to it. When he does spot you his lantern flares red.
+**Builders:** copy scripts, then run `80_house` only. Save and publish.

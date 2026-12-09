@@ -1,5 +1,12 @@
 # Changelog
 
+## Satisfying throws and polish (2026-12-09)
+- Throws collect on hit: in Auto bank mode a flying or loose item that touches the boat's bank area (Config/Expedition.Bank.ThrownBankRadius 9, VerticalReach 12) banks at once, so it can't bounce away. Gold sparkle burst over the boat when anything banks.
+- New R key (gamepad Y): from up to 10 studs past the boat's bank disc (Bank.RemoteBankRange) it sends your mouthful straight to the boat. A "R: send it to the boat" hint shows when you are in range. Remote `RequestBank`, server re-checks run state, range and your mouth.
+- Loot sparkle on every loose creature and relic; Golden Bone also glows gold (client only, FxController). A bouncing "Hop!" arrow floats over the boat's bow when you are near on foot.
+- Lamplighter: his lantern flares red the moment he spots a dog (Config/Lamplighter.Flare). Two closets (story 1 and story 2) now have an invisible HideZone: a dog standing inside is not seen unless he is within HideNoticeDistance (6).
+- Not done: footstep and lantern-creak sounds (needs sound assets; deferred, no ForgeGUI spend yet).
+
 ## Lamplighter route and lantern room (2026-12-09, from a real playtest)
 - Playtest findings: Ramp1 is too narrow for pathfinding at radius 3.5, and story 2 to story 3 and the lantern room had no navmesh path at any radius, so the Lamplighter looped on story 2 and pressed into walls. Also the four Blender loot models had Root.CanCollide off and fell through the floors (fixed in Studio by the PC session: Models.Relics.*.Root.CanCollide = true).
 - Patrols no longer use pathfinding. Builder `80_house` now lays a 23-point ROUTE (Patrol_01..23): story 1, up Ramp1, around story 2, up Ramp2, around the lamp, and back down; he walks it in straight lines, every segment checked clear of ramp undersides. Chase and investigate still use pathfinding (agent radius 2) and, if there is no path between floors, walk the route toward the target. After a chase he resumes at the nearest route point. He starts at the first route point on story 1.

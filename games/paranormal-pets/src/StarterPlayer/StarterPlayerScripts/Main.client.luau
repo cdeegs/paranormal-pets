@@ -40,6 +40,7 @@ local ORDER = {
 	"Pets/SettingsController", -- the Settings panel (Reduce Flashing)
 	"Pets/BoatController", -- steering the bank boat
 	"Pets/LampController", -- spins the lighthouse lamp
+	"Pets/FxController", -- loot sparkle, Golden Bone glow, the "Hop!" arrow
 	"Pets/AdminController", -- Studio-only skin bar for testing
 }
 
