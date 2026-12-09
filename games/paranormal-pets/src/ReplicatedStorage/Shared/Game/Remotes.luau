@@ -6,6 +6,7 @@
 local Validate = require(script.Parent.Parent.Util.Validate)
 local Creatures = require(script.Parent.Parent.Config.Creatures)
 local Progression = require(script.Parent.Parent.Config.Progression)
+local Extras = require(script.Parent.Parent.Config.Extras)
 
 export type Def = {
 	dir: "ToServer" | "ToClient",
@@ -71,6 +72,23 @@ local Remotes: { [string]: Def } = {
 		rate = 2,
 		burst = 4,
 		note = "(charge: 0..1) server turns the charge into a throw speed from Config/Carry",
+	},
+
+	RequestPushLuck = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.boolean() },
+		rate = 2,
+		burst = 4,
+		note = "(want: boolean) lobby vote for a harder, better paying night; the server tallies it when the night starts",
+	},
+	RequestEquip = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.keyOf(Extras.CosmeticById) },
+		rate = 2,
+		burst = 4,
+		note = "(cosmeticId: string) wear or take off a cosmetic you own",
 	},
 
 	RequestBuyPerk = {

@@ -32,6 +32,12 @@ local Products = {
 		Boost2x = { Id = 0, Kind = "Boost", Price = 49, Amount = 1800, Name = "2x Coins (30 min)" },
 		FormMothBunny = { Id = 0, Kind = "Form", Price = 99, Name = "Moth Bunny Form" },
 		FormPumpkinHound = { Id = 0, Kind = "Form", Price = 149, Name = "Pumpkin Hound Form" },
+		CosRubyCollar = { Id = 0, Kind = "Cosmetic", Price = 49, Name = "Ruby Collar" },
+		CosSkyCollar = { Id = 0, Kind = "Cosmetic", Price = 49, Name = "Sky Collar" },
+		CosTopHat = { Id = 0, Kind = "Cosmetic", Price = 79, Name = "Top Hat" },
+		CosCrown = { Id = 0, Kind = "Cosmetic", Price = 149, Name = "Crown" },
+		CosStarTrail = { Id = 0, Kind = "Cosmetic", Price = 99, Name = "Star Trail" },
+		CosGhostTrail = { Id = 0, Kind = "Cosmetic", Price = 99, Name = "Ghost Trail" },
 		FormGlitchKitten = { Id = 0, Kind = "Form", Price = 249, Name = "GL1TCH Kitten Form" },
 	} :: { [string]: Product },
 

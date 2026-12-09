@@ -1,5 +1,15 @@
 # Changelog
 
+## Replay round: rare nights, book, push luck, friends, cosmetics, weekly (2026-12-09)
+- Config/Extras + ExtrasService. Rare nights (Blood Moon 12%, Fog Night 10%, Golden Night 6%): payout bonus, Blood Moon makes the Lamplighter 15% faster; banner + tint/fog on the client.
+- Push your luck: a lobby toggle; if most dogs going in vote yes, quota +2 streak levels and payout x1.25 on top of the streak bonus.
+- Friend bonus: +10% payout per extra dog in the squad (max +30%).
+- Collection book: every creature/relic banked is a page (Pets.Book); rewards at 25%, 50%, 100% (100% also gives the Collector Collar). Shown in the Doghouse.
+- Weekly goal (rotates: 3 Golden Bones, 25 relics, 5 nights): 500 coins + the free Weekly Medal collar.
+- Cosmetics: collars, hats, trails worn on the dog (Pets.Owned/Wear); 6 sold for Robux (Products Kind "Cosmetic", Id = 0 placeholders), 2 earned. Wardrobe in the Doghouse.
+- Results screen line shortened ("Night 2: pool 0 (need 224)") plus tags for event, push and squad bonus.
+- New remotes: RequestPushLuck, RequestEquip (run build_remotes). New save keys: Book, BookClaimed, Owned, Wear, Weekly.
+
 ## Party, nights streak, daily contracts, shop (2026-12-09)
 - Party lobby: the portal only admits players while the night is in Lobby/Countdown; the gather window is 20 s (Expedition.CountdownSeconds). Lobby has an "Invite friends" button (SocialService).
 - Nights streak: each cleared night (1+ stars) raises the next quota (+12%/night, max 8) and payout (+10%/night, max 5). A failed night resets only the streak (Pets.Streak, BestStreak); stars, perks and coins stay.

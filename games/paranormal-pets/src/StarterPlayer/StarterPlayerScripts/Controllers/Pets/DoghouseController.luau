@@ -13,6 +13,8 @@ local Progression = require(ReplicatedStorage.Shared.Config.Progression)
 local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
 local Products = require(ReplicatedStorage.Shared.Config.Products)
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
+local Relics = require(ReplicatedStorage.Shared.Config.Relics)
+local Extras = require(ReplicatedStorage.Shared.Config.Extras)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local DataController = require(script.Parent.Parent.DataController)
 
@@ -188,6 +190,80 @@ local function refresh()
 	local sline: any = label(content, `Nights cleared in a row: {streak}   (best {pets.BestStreak or 0}). Each clear raises the quota and the payout. A failed night resets it.`, 14, Color3.fromRGB(190, 196, 215), UDim2.new(), UDim2.new(1, -8, 0, 40))
 	sline.LayoutOrder = nextOrder()
 
+	-- Weekly goal.
+	local wk: any = pets.Weekly
+	if wk ~= nil then
+		local goal = Extras.Weekly[(math.floor(os.time() / 604800) % #Extras.Weekly) + 1]
+		local same = wk.Week == math.floor(os.time() / 604800)
+		local have = if same then wk.Progress or 0 else 0
+		local done = same and wk.Done == true
+		local wrow: any = Instance.new("Frame")
+		wrow.BackgroundColor3 = ROW
+		wrow.Size = UDim2.new(1, -8, 0, 40)
+		wrow.LayoutOrder = nextOrder()
+		round(wrow, 8)
+		wrow.Parent = content
+		label(wrow, `Weekly: {goal.Name}`, 17, if done then Color3.fromRGB(120, 220, 130) else Color3.fromRGB(190, 150, 255), UDim2.fromOffset(12, 0), UDim2.new(1, -170, 1, 0))
+		label(wrow, if done then `Done  +{goal.Coins} + medal` else `{have}/{goal.Target}   +{goal.Coins} + medal`, 17, GOLD, UDim2.new(1, -170, 0, 0), UDim2.fromOffset(160, 40), Enum.TextXAlignment.Right)
+	end
+
+	-- Collection book: every creature and relic you bank is a page.
+	local book: { [string]: number } = pets.Book or {}
+	local found, totalPages = 0, #Creatures.List + #Relics.List
+	local names: { string } = {}
+	for _, c in Creatures.List do
+		local n = book[c.Id] or 0
+		found += if n > 0 then 1 else 0
+		table.insert(names, if n > 0 then `{c.DisplayName} x{n}` else "???")
+	end
+	for _, r in Relics.List do
+		local n = book[r.Id] or 0
+		found += if n > 0 then 1 else 0
+		table.insert(names, if n > 0 then `{r.DisplayName} x{n}` else "???")
+	end
+	local nextMs = ""
+	for _, m in Extras.Milestones do
+		if not (pets.BookClaimed and pets.BookClaimed[tostring(m.Percent)]) then
+			nextMs = `   Next reward at {m.Percent}%: {m.Coins} coins{if m.Cosmetic then " + a collar" else ""}`
+			break
+		end
+	end
+	local bookTitle: any = label(content, `Collection book  {found}/{totalPages}{nextMs}`, 18, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, -8, 0, 44))
+	bookTitle.LayoutOrder = nextOrder()
+	local bookList: any = label(content, table.concat(names, "  |  "), 14, Color3.fromRGB(190, 196, 215), UDim2.new(), UDim2.new(1, -8, 0, 70))
+	bookList.LayoutOrder = nextOrder()
+
+	-- Wardrobe: collars, hats and trails. Owned ones can be worn; sold ones show a price; earned ones show how.
+	local wardTitle: any = label(content, "Wardrobe", 20, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, 30))
+	wardTitle.LayoutOrder = nextOrder()
+	local owned: { [string]: boolean } = pets.Owned or {}
+	local wear: { [string]: string } = pets.Wear or {}
+	for _, cos in Extras.Cosmetics do
+		local row: any = Instance.new("Frame")
+		row.BackgroundColor3 = ROW
+		row.Size = UDim2.new(1, -8, 0, 44)
+		row.LayoutOrder = nextOrder()
+		round(row, 8)
+		row.Parent = content
+		label(row, `{cos.Name}  ({cos.Slot})`, 18, cos.Color, UDim2.fromOffset(12, 0), UDim2.new(1, -150, 1, 0))
+		if owned[cos.Id] then
+			local on = wear[cos.Slot] == cos.Id
+			smallButton(row, if on then "Wearing" else "Wear", if on then Color3.fromRGB(70, 150, 90) else Color3.fromRGB(70, 110, 170), function()
+				Net.Client.fire("RequestEquip", cos.Id)
+			end)
+		elseif cos.Earn then
+			label(row, cos.Earn, 13, Color3.fromRGB(190, 196, 215), UDim2.new(1, -230, 0, 0), UDim2.fromOffset(220, 44), Enum.TextXAlignment.Right)
+		else
+			for key, def in Products.Items do
+				if def.Kind == "Cosmetic" and def.Name == cos.Name then
+					smallButton(row, priceText(def.Id, def.Price), Color3.fromRGB(150, 90, 190), function()
+						Net.Client.fire("RequestPurchase", key)
+					end)
+				end
+			end
+		end
+	end
+
 	-- Shop: boost, VIP and Forms. Revive is offered in the run itself.
 	local shopTitle: any = label(content, "Shop", 20, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, 30))
 	shopTitle.LayoutOrder = nextOrder()
@@ -352,6 +428,29 @@ function DoghouseController:Start()
 			end
 		end)
 	end)
+	local push: any = Instance.new("TextButton")
+	push.AnchorPoint = Vector2.new(0, 1)
+	push.Position = UDim2.new(0, 12, 1, -174)
+	push.Size = UDim2.fromOffset(170, 36)
+	push.FontFace = FONT
+	push.TextSize = 16
+	push.TextColor3 = Color3.new(1, 1, 1)
+	round(push, 10)
+	push.Parent = gui
+	local function syncPush()
+		local on = player:GetAttribute("PushLuck") == true
+		push.Text = if on then "Push your luck: ON" else "Push your luck: off"
+		push.BackgroundColor3 = if on then Color3.fromRGB(190, 90, 40) else Color3.fromRGB(60, 64, 90)
+		local st = workspace:GetAttribute("RunState")
+		push.Visible = inLobby() and (st == "Lobby" or st == "Countdown")
+	end
+	push.Activated:Connect(function()
+		Net.Client.fire("RequestPushLuck", player:GetAttribute("PushLuck") ~= true)
+	end)
+	player:GetAttributeChangedSignal("PushLuck"):Connect(syncPush)
+	player:GetAttributeChangedSignal("InMap"):Connect(syncPush)
+	workspace:GetAttributeChangedSignal("RunState"):Connect(syncPush)
+	syncPush()
 	local revive: any = Instance.new("TextButton")
 	revive.AnchorPoint = Vector2.new(0.5, 1)
 	revive.Position = UDim2.new(0.5, 0, 1, -90)

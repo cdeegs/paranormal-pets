@@ -22,6 +22,7 @@ local GhostService = require(script.Parent.GhostService)
 local PurchaseService = require(script.Parent.Parent.PurchaseService)
 local FormService = require(script.Parent.FormService)
 local ProgressionService = require(script.Parent.ProgressionService)
+local ExtrasService = require(script.Parent.ExtrasService)
 local Progression = require(ReplicatedStorage.Shared.Config.Progression)
 local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
 local GlitchService = require(script.Parent.GlitchService)
@@ -32,6 +33,7 @@ local LobbyService = require(script.Parent.LobbyService)
 local ExpeditionService = {}
 
 local state = "Lobby"
+local nightNumber = 1 -- the squad streak + 1 (shown in the results)
 local runLevel = 0 -- the squad's streak level for the current night (0 = a fresh night)
 local endsAt = 0
 local restingSince: { [Instance]: number } = {} -- "Drop" mode: when a loose item first sat in the zone
@@ -197,7 +199,8 @@ local function startRun()
 			table.insert(going, player)
 		end
 	end
-	runLevel = ProgressionService.levelFor(going)
+	nightNumber = ProgressionService.levelFor(going) + 1
+	runLevel = nightNumber - 1 + ExtrasService.startNight(going) -- push your luck adds quota levels
 	Workspace:SetAttribute("RunMap", Progression.CurrentMap)
 	Workspace:SetAttribute("RunLevel", runLevel)
 	Workspace:SetAttribute("RunQuota", ProgressionRules.starTarget(Progression.CurrentMap, 1, runLevel) or 0)
@@ -221,9 +224,10 @@ local function endRun(reason: string)
 	local mapId = Progression.CurrentMap
 	local stars = ProgressionService.recordRun(inRun, mapId, total, runLevel) -- 0..3 stars from the squad pool; moves each streak
 	for _, player in inRun do
-		FormService.onRunFinished(player, ProgressionService.boostedShare(player, share, runLevel))
+		FormService.onRunFinished(player, math.floor(ProgressionService.boostedShare(player, share, runLevel) * ExtrasService.nightMultiplier(#inRun)))
 	end
 	CreatureService.clearRun()
+	ExtrasService.endNight()
 	setState("Results", Expedition.ResultsSeconds)
 	Net.Server.fireAll("ResultsShown", {
 		total = total,
@@ -232,7 +236,10 @@ local function endRun(reason: string)
 		reason = reason,
 		stars = stars,
 		quota = ProgressionRules.starTarget(mapId, 1, runLevel) or 0,
-		night = runLevel + 1,
+		night = nightNumber,
+		event = Workspace:GetAttribute("RunEvent"),
+		pushed = Workspace:GetAttribute("RunPush") == true,
+		friends = math.max(0, #inRun - 1),
 	})
 end
 

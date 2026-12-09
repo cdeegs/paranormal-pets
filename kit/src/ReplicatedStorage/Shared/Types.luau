@@ -56,6 +56,11 @@ export type PetsData = {
 	BestStreak: number,
 	BoostUntil: number, -- os.time() until which the 2x coins boost runs (0 = none)
 	Daily: { Day: number, LoginStreak: number, Progress: { [string]: number }, Done: { [string]: boolean } }, -- today's contracts (Day = days since 1970, UTC)
+	Book: { [string]: number }, -- item id -> times you banked it (collection book pages)
+	BookClaimed: { [string]: boolean }, -- milestone percent (as text) -> reward claimed
+	Owned: { [string]: boolean }, -- cosmetic ids you own
+	Wear: { [string]: string }, -- slot -> cosmetic id worn ("" = none)
+	Weekly: { Week: number, Progress: number, Done: boolean },
 }
 
 export type PlayerData = {

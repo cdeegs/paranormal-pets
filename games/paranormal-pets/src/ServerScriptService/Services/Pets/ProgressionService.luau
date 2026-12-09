@@ -16,6 +16,7 @@ local DataService = require(script.Parent.Parent.DataService)
 local EconomyService = require(script.Parent.Parent.EconomyService)
 local PurchaseService = require(script.Parent.Parent.PurchaseService)
 local PassService = require(script.Parent.Parent.PassService)
+local ExtrasService = require(script.Parent.ExtrasService)
 
 local ProgressionService = {}
 
@@ -44,6 +45,7 @@ local function progress(player: Player, event: string, amount: number)
 	if pets == nil or amount <= 0 then
 		return
 	end
+	ExtrasService.weeklyProgress(player, event, amount)
 	for _, c in Rules.addProgress(pets.Daily, event, amount) do
 		EconomyService.AddMoney(player, c.Reward, "Contract")
 		notify(player, `Contract done: {c.Name} (+{c.Reward} coins)`, "Reward")
@@ -63,6 +65,7 @@ end
 
 -- Something banked: counts toward everyone's daily contracts in the run.
 function ProgressionService.onBanked(players: { Player }, itemId: string, value: number)
+	ExtrasService.onBanked(players, itemId)
 	for _, player in players do
 		if Creatures.ById[itemId] then
 			progress(player, "creature", 1)

@@ -5,6 +5,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Lighting: any = game:GetService("Lighting")
 local Workspace = game:GetService("Workspace")
 
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
@@ -12,6 +13,7 @@ local Relics = require(ReplicatedStorage.Shared.Config.Relics)
 local Progression = require(ReplicatedStorage.Shared.Config.Progression)
 local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
+local Extras = require(ReplicatedStorage.Shared.Config.Extras)
 local DataController = require(script.Parent.Parent.DataController)
 
 local BANNER_SECONDS = 3
@@ -24,6 +26,48 @@ local poolLabel: any? = nil
 local banner: any? = nil
 local alert: any? = nil
 local bannerUntil = 0
+local eventLabel: any? = nil
+local eventTint: any? = nil
+local lastEvent = ""
+local baseFogEnd: number? = nil
+local baseFogColor: Color3? = nil
+
+-- Rare night: a banner, a colour tint and (Fog Night) fog while the night runs. Everything is put back when it ends.
+local function applyEvent()
+	local state = Workspace:GetAttribute("RunState")
+	local id = if state == "Running" and Players.LocalPlayer:GetAttribute("InMap") == true then (Workspace:GetAttribute("RunEvent") or "") else ""
+	local pushed = state == "Running" and Workspace:GetAttribute("RunPush") == true
+	local key = `{id}|{pushed}`
+	if key == lastEvent then
+		return
+	end
+	lastEvent = key
+	local ev = Extras.EventById[id]
+	if eventLabel then
+		local text = if ev then `{ev.Name}! {ev.Blurb}` else ""
+		if pushed then
+			text ..= (if text ~= "" then "  " else "") .. "Push your luck: harder night, better pay."
+		end
+		eventLabel.Text = text
+		eventLabel.Visible = text ~= ""
+		eventLabel.TextColor3 = if ev then ev.Tint else Color3.fromRGB(255, 190, 120)
+	end
+	if eventTint then
+		eventTint.TintColor = if ev then ev.Tint else Color3.new(1, 1, 1)
+		eventTint.Enabled = ev ~= nil
+	end
+	if baseFogEnd == nil then
+		baseFogEnd = Lighting.FogEnd
+		baseFogColor = Lighting.FogColor
+	end
+	if ev and ev.Fog then
+		Lighting.FogEnd = ev.Fog
+		Lighting.FogColor = Color3.fromRGB(150, 165, 180)
+	elseif baseFogEnd then
+		Lighting.FogEnd = baseFogEnd
+		Lighting.FogColor = baseFogColor :: Color3
+	end
+end
 
 -- Returns "m:ss" for a number of seconds.
 local function clock(seconds: number): string
@@ -79,6 +123,7 @@ local function refresh()
 		alert.Text = text
 		alert.Visible = text ~= "" and state == "Running"
 	end
+	applyEvent()
 	if banner and os.clock() > bannerUntil then
 		banner.Visible = false
 	end
@@ -100,6 +145,26 @@ function ExpeditionController:Start()
 	poolLabel = bar:FindFirstChild("Pool")
 	banner = if gui then gui:FindFirstChild("Banner") else nil
 	alert = if gui then gui:FindFirstChild("Alert") else nil
+	local evGui: any = Instance.new("ScreenGui")
+	evGui.Name = "NightEvent"
+	evGui.ResetOnSpawn = false
+	evGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local evText: any = Instance.new("TextLabel")
+	evText.BackgroundTransparency = 1
+	evText.AnchorPoint = Vector2.new(0.5, 0)
+	evText.Position = UDim2.new(0.5, 0, 0, 96)
+	evText.Size = UDim2.new(0.8, 0, 0, 30)
+	evText.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+	evText.TextSize = 22
+	evText.TextStrokeTransparency = 0.4
+	evText.Visible = false
+	evText.Parent = evGui
+	eventLabel = evText
+	local cc: any = Instance.new("ColorCorrectionEffect")
+	cc.Name = "NightEventTint"
+	cc.Enabled = false
+	cc.Parent = Lighting
+	eventTint = cc
 	Net.Client.on("SquadPoolChanged", function(_total: number, delta: number, itemId: string)
 		if banner and delta > 0 then
 			banner.Text = `+{delta} {nameOf(itemId)} banked`
