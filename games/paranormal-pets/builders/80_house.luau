@@ -619,27 +619,29 @@ local function coil(parent: any, name: string, lx: number, lz: number, y: number
 end
 
 -- Story 1 interior: a living room (rug, table and chairs, bookshelves, stove), a barrel corner, a chest, paintings and sconces.
-crate(tower, "Crate1_1", -16, -16, Y1)
-crate(tower, "Crate1_3", -8, -21, Y1)
-crate(tower, "Crate1_4", 20, 10, Y1)
-rug(tower, "Rug1", 10, 4, Y1, 14, Color3.fromRGB(150, 50, 50), Color3.fromRGB(220, 190, 110))
-table_(tower, "Table1", 10, 4, Y1, 6, 4)
-chair(tower, "Chair1_A", 10, 0.6, Y1, -1)
-chair(tower, "Chair1_B", 10, 7.4, Y1, 1)
-bookshelf(tower, "Shelf1_A", -24, 4, Y1, 6)
-bookshelf(tower, "Shelf1_B", -19, 12, Y1, 6)
-stove(tower, "Stove1", -22, -8, Y1, Y2 - 2.2)
+-- Layout (north = the door wall, z negative): the entrance hall by the door (chest, crate), a living area on the east side (rug, table, two chairs), the kitchen
+-- on the south wall (stove between the windows, a bookshelf on each side), supplies in the north-east corner, Ramp1 on the west side.
+crate(tower, "Crate1_1", -21, -12, Y1)
+crate(tower, "Crate1_3", -8, -23.4, Y1)
+crate(tower, "Crate1_4", 21, 14, Y1)
+rug(tower, "Rug1", 13, -3, Y1, 14, Color3.fromRGB(150, 50, 50), Color3.fromRGB(220, 190, 110))
+table_(tower, "Table1", 13, -3, Y1, 6, 4)
+chair(tower, "Chair1_A", 13, -6.4, Y1, -1)
+chair(tower, "Chair1_B", 13, 0.4, Y1, 1)
+bookshelf(tower, "Shelf1_A", -13, 24.3, Y1, 4)
+bookshelf(tower, "Shelf1_B", 13, 24.3, Y1, 4)
+stove(tower, "Stove1", 0, 23.6, Y1, Y2 - 2.2)
 closet(tower, "Closet1_E", Y1, 16, 12)
-barrel(tower, "Barrel1_A", 25, 0, Y1)
-barrel(tower, "Barrel1_B", 22.6, 2.6, Y1)
-barrel(tower, "Barrel1_C", 25, 3.4, Y1)
-coil(tower, "Coil1", 22, -2, Y1)
-chest(tower, "Chest1", 7, -21, Y1)
+barrel(tower, "Barrel1_A", 21, -18, Y1)
+barrel(tower, "Barrel1_B", 18.4, -19.4, Y1)
+barrel(tower, "Barrel1_C", 21.4, -15.4, Y1)
+coil(tower, "Coil1", 22, -8, Y1)
+chest(tower, "Chest1", 7, -23, Y1)
 painting(tower, "Painting1_A", -12, -25.1, Y1 + 8, 6, 4, Color3.fromRGB(70, 110, 150))
 painting(tower, "Painting1_B", 12, -25.1, Y1 + 8, 6, 4, Color3.fromRGB(150, 110, 70))
 sconce(tower, "Sconce1_A", -7, -24.9, Y1 + 8)
 sconce(tower, "Sconce1_B", 7, -24.9, Y1 + 8)
-hangingLamp(tower, "Lamp1_A", 14, 4, Y2 - 3.5)
+hangingLamp(tower, "Lamp1_A", 13, -3, Y2 - 3.5)
 hangingLamp(tower, "Lamp1_B", -16, -10, Y2 - 3.5)
 part(tower, "DoorHeader1", Vector3.new(DOOR_W, H1 - 12.7, 1.5), Vector3.new(TX, Y1 + 12.6 + (H1 - 12.7) / 2, TZ - A1), WHITE)
 
@@ -651,35 +653,37 @@ hexWall(tower, "TerraceRail", A1 - 0.8, 3, 0.4, WHITE, Y2, false)
 hexWall(tower, "Wall2", A2, H2 - 0.1, 1.5, Color3.fromRGB(205, 200, 190), Y2, true)
 windows(tower, "S2", A2, Y2 + 8, { 0 }, true)
 closet(tower, "Closet2_E", Y2, 10, 8)
-crate(tower, "Crate2_1", 11, -8, Y2)
-crate(tower, "Crate2_2", -15, 4, Y2)
-crate(tower, "Crate2_3", -9, -14, Y2)
-hangingLamp(tower, "Lamp2_A", 10, -2, Y3 - 3.5)
+crate(tower, "Crate2_1", 10.5, -12.8, Y2)
+crate(tower, "Crate2_2", -15.5, 5.5, Y2)
+crate(tower, "Crate2_3", 12.4, -9, Y2)
+hangingLamp(tower, "Lamp2_A", 10, -4, Y3 - 3.5)
 hangingLamp(tower, "Lamp2_B", -10, 6, Y3 - 3.5)
 -- Story 2 interior: a bedroom and study (bunk bed, desk, rug, barrels, telescope, paintings).
-rug(tower, "Rug2", 0, -6, Y2, 11, Color3.fromRGB(60, 100, 150), Color3.fromRGB(230, 220, 190))
+-- Layout: the bunk bed against the east wall with a rug in front of it, the desk and chair by the door wall under a painting, barrels beside the door,
+-- the telescope at the west window, the closet in the south-east. Nothing stands in the Ramp1 gap or under Ramp2.
+rug(tower, "Rug2", 10, -4, Y2, 8, Color3.fromRGB(60, 100, 150), Color3.fromRGB(230, 220, 190))
 for _, level in { 0, 1 } do
 	local by = Y2 + 1.2 + level * 2.6
-	box(tower, `Bunk_Bed{level}`, 15, by, 1, 3, 0.6, 6.4, Color3.fromRGB(70, 110, 170))
-	deco(box(tower, `Bunk_Pillow{level}`, 15, by + 0.55, 3.6, 2, 0.5, 1.2, Color3.fromRGB(240, 238, 230)))
+	box(tower, `Bunk_Bed{level}`, 16, by, -4, 3, 0.6, 6.4, Color3.fromRGB(70, 110, 170))
+	deco(box(tower, `Bunk_Pillow{level}`, 16, by + 0.55, -1.4, 2, 0.5, 1.2, Color3.fromRGB(240, 238, 230)))
 end
 for _, sx in { -1, 1 } do
 	for _, sz in { -1, 1 } do
-		box(tower, `Bunk_Post{sx}{sz}`, 15 + sx * 1.6, Y2 + 3, 1 + sz * 3.3, 0.4, 6, 0.4, WOOD_DARK)
+		box(tower, `Bunk_Post{sx}{sz}`, 16 + sx * 1.6, Y2 + 3, -4 + sz * 3.3, 0.4, 6, 0.4, WOOD_DARK)
 	end
 end
-table_(tower, "Desk2", -13, -8, Y2, 5, 2.4)
-chair(tower, "DeskChair2", -13, -5.4, Y2, 1)
-deco(box(tower, "Desk2_Book", -14, Y2 + 3.2, -8, 1.2, 0.4, 1.6, Color3.fromRGB(176, 52, 48)))
-local deskLamp = deco(box(tower, "Desk2_Lamp", -11.8, Y2 + 3.4, -8, 0.8, 0.8, 0.8, LAMP_GLOW))
+table_(tower, "Desk2", 7, -15.9, Y2, 5, 2.4)
+chair(tower, "DeskChair2", 7, -13.6, Y2, 1)
+deco(box(tower, "Desk2_Book", 6, Y2 + 3.2, -15.9, 1.2, 0.4, 1.6, Color3.fromRGB(176, 52, 48)))
+local deskLamp = deco(box(tower, "Desk2_Lamp", 8.4, Y2 + 3.4, -15.9, 0.8, 0.8, 0.8, LAMP_GLOW))
 deskLamp.Material = Enum.Material.Neon
 light(deskLamp, 10, 0.4, Color3.fromRGB(255, 190, 110))
-barrel(tower, "Barrel2_A", -16, -3, Y2)
-barrel(tower, "Barrel2_B", -13.4, -1.6, Y2)
--- a brass telescope on a stand by the door
-box(tower, "Telescope_Stand", 7, Y2 + 1.8, -14.5, 0.4, 3.6, 0.4, WOOD_DARK)
-deco(box(tower, "Telescope_Tube", 7, Y2 + 3.9, -14.9, 0.9, 0.9, 3.6, Color3.fromRGB(200, 160, 70)))
-local lens = deco(box(tower, "Telescope_Lens", 7, Y2 + 3.9, -16.75, 0.7, 0.7, 0.15, Color3.fromRGB(150, 220, 255)))
+barrel(tower, "Barrel2_A", -7, -15.8, Y2)
+barrel(tower, "Barrel2_B", -4.4, -16, Y2)
+-- a brass telescope on a stand at the west window
+box(tower, "Telescope_Stand", -15, Y2 + 1.8, -3, 0.4, 3.6, 0.4, WOOD_DARK)
+deco(box(tower, "Telescope_Tube", -15, Y2 + 3.9, -3.4, 0.9, 0.9, 3.6, Color3.fromRGB(200, 160, 70)))
+local lens = deco(box(tower, "Telescope_Lens", -15, Y2 + 3.9, -5.25, 0.7, 0.7, 0.15, Color3.fromRGB(150, 220, 255)))
 lens.Material = Enum.Material.Neon
 painting(tower, "Painting2_A", -8, -17.1, Y2 + 7, 4, 3, Color3.fromRGB(110, 150, 90))
 painting(tower, "Painting2_B", 8, -17.1, Y2 + 7, 4, 3, Color3.fromRGB(150, 90, 110))
@@ -689,13 +693,13 @@ part(tower, "DoorHeader2", Vector3.new(DOOR_W, H2 - 10.1, 1.5), Vector3.new(TX, 
 ramp(tower, "Ramp1", RAMP1_X, RAMP1_Z0, RAMP1_Z1, Y1, H1, true)
 
 -- Story 3: a black lantern room on a gallery, with the spinning lamp -------------------------------------------------------------------
-hexSlab(tower, "Slab3", Y3, 23, { { RAMP2_X - 4.7, RAMP2_X + 4.7, RAMP2_Z1, RAMP2_Z0 - 6 } }, Color3.fromRGB(70, 70, 78))
+hexSlab(tower, "Slab3", Y3, 23, { { RAMP2_X - 4.7, RAMP2_X + 4.7, RAMP2_Z1, RAMP2_Z0 - 6.2 } }, Color3.fromRGB(70, 70, 78))
 hexWall(tower, "Fascia3A", 21.5, 2.4, 5, RED, Y3 - 4.4, false, true) -- the red edge under the gallery (the roof of story 2)
 hexWall(tower, "Fascia3B", 23.4, 1.6, 3, ROOF_RED, Y3 - 3.2, false, true)
 hexWall(tower, "GalleryRail", 22.4, 3.2, 0.4, BLACK, Y3, false)
 ramp(tower, "Ramp2", RAMP2_X, RAMP2_Z0, RAMP2_Z1, Y2 - 0.3, H2 + 0.3) -- sunk 0.3 so its foot is flush with the floor (a 0.28 lip stopped the Lamplighter)
 hexWall(tower, "LanternBase", A3, 1.4, 1.4, BLACK, Y3, true)
-hexWall(tower, "LanternGlass", A3, 7.4, 0.5, Color3.fromRGB(255, 190, 100), Y3 + 1.4, true, false, Enum.Material.Neon, 0.75)
+hexWall(tower, "LanternGlass", A3, 7.4, 0.5, Color3.fromRGB(255, 190, 100), Y3 + 1.4, true, false, Enum.Material.Neon, 0.9)
 hexWall(tower, "LanternBand", A3, 1.2, 1.4, BLACK, Y3 + 8.8, true)
 for i = 0, 5 do
 	local theta = i * math.pi / 3 + math.pi / 6
@@ -711,7 +715,7 @@ local antenna = cylinder(tower, "Antenna", 0.6, 10, TX, Y3 + 20, TZ, BLACK, Enum
 antenna.CanCollide = false
 
 -- The lamp: a pedestal, then a rotor (bulb, cage and two long light beams) that the client spins (Controllers/Pets/LampController).
-local LAMP_Z = 6
+local LAMP_Z = 10 -- south of the ramp opening so the lamp stands on solid floor
 local pedestal = cylinder(tower, "LampPedestal", 4, 3, TX, Y3 + 1.5, TZ + LAMP_Z, BLACK, Enum.Material.Metal)
 local rotor: any = Instance.new("Model")
 rotor.Name = "LampRotor"
@@ -722,7 +726,7 @@ invisible(pivot)
 pivot.CanCollide = false
 local bulb = cylinder(rotor, "Bulb", 3.6, 4.2, TX, Y3 + 5.5, TZ + LAMP_Z, LAMP_GLOW, Enum.Material.Neon)
 bulb.CanCollide = false
-light(bulb, 60, 1.6, LAMP_GLOW)
+light(bulb, 50, 1.1, LAMP_GLOW)
 for _, dy in { -2.4, 2.4 } do
 	local cage = cylinder(rotor, `Cage_{dy}`, 5.2, 0.5, TX, Y3 + 5.5 + dy, TZ + LAMP_Z, BLACK, Enum.Material.Metal)
 	cage.CanCollide = false
@@ -730,7 +734,7 @@ end
 for _, dir in { 1, -1 } do
 	local beam = part(rotor, `Beam_{dir}`, Vector3.new(3, 3, 120), Vector3.new(TX, Y3 + 5.5, TZ + LAMP_Z + dir * 62), LAMP_GLOW)
 	beam.Material = Enum.Material.Neon
-	beam.Transparency = 0.7
+	beam.Transparency = 0.86
 	beam.CanCollide = false
 	beam.CanQuery = false
 	beam.CanTouch = false
@@ -738,13 +742,13 @@ end
 rotor.PrimaryPart = pivot
 pedestal.CanCollide = true
 -- Story 3 props: the keeper's logbook desk, oil barrels, a telescope and lamp posts on the gallery.
-table_(tower, "Desk3", 7, -6, Y3, 4.5, 2.4)
-chair(tower, "DeskChair3", 7, -3.6, Y3, 1)
-deco(box(tower, "Desk3_Logbook", 7, Y3 + 3.2, -6, 1.6, 0.3, 1.2, Color3.fromRGB(70, 60, 120)))
+table_(tower, "Desk3", 10, -6, Y3, 4.5, 2.4)
+chair(tower, "DeskChair3", 10, -3.6, Y3, 1)
+deco(box(tower, "Desk3_Logbook", 10, Y3 + 3.2, -6, 1.6, 0.3, 1.2, Color3.fromRGB(70, 60, 120)))
 barrel(tower, "Oil3_A", -10, 3, Y3)
 barrel(tower, "Oil3_B", -10, 5.6, Y3)
 barrel(tower, "Oil3_C", 10, 3, Y3)
-coil(tower, "Coil3", 6, 9, Y3)
+coil(tower, "Coil3", 9.5, 9.5, Y3)
 box(tower, "Telescope3_Stand", 17, Y3 + 1.8, -10, 0.4, 3.6, 0.4, BLACK)
 deco(box(tower, "Telescope3_Tube", 17, Y3 + 3.9, -10.4, 0.9, 0.9, 3.6, Color3.fromRGB(200, 160, 70)))
 barrel(tower, "Oil3_G", -18, -4, Y3)
@@ -780,8 +784,8 @@ marker(relicSpawns, "S1_R2", 22, 6, Y1, RELIC_COLOR, 1)
 marker(relicSpawns, "S1_R3", 4, 14, Y1, RELIC_COLOR, 1)
 -- Story 2 (tier 2)
 marker(creatureSpawns, "S2_C1", 10, 9.5, Y2, CREATURE_COLOR, 2)
-marker(creatureSpawns, "S2_C2", -15, -4, Y2, CREATURE_COLOR, 2)
-marker(relicSpawns, "S2_R1", 14, -6, Y2, RELIC_COLOR, 2)
+marker(creatureSpawns, "S2_C2", -15, 1, Y2, CREATURE_COLOR, 2)
+marker(relicSpawns, "S2_R1", 10, -3, Y2, RELIC_COLOR, 2)
 marker(relicSpawns, "S2_R2", -14, 9, Y2, RELIC_COLOR, 2)
 marker(relicSpawns, "S2_R3", 0, -13, Y2, RELIC_COLOR, 2)
 -- Story 3 (tier 3): creatures on the gallery, the best relics inside the lantern room around the lamp
@@ -795,10 +799,10 @@ marker(relicSpawns, "S3_R3", -9, -5, Y3, RELIC_COLOR, 3)
 -- straight segment must be clear: up Ramp1 to story 2, along the north side to Ramp2, up to the lantern room, round it, and back down.
 -- {x, z, floor y, story}. Never put a point where a ramp is overhead (a ramp's underside is lower than he is tall).
 local patrols: { { number } } = {
-	{ 10, -4, Y1, 1 }, { 0, 16, Y1, 1 }, { 0, -15, Y1, 1 }, { -8, -15, Y1, 1 }, -- story 1, then to the foot of Ramp1
-	{ -8, 11.5, Y2, 2 }, { -2, 12, Y2, 2 }, { 8, 4, Y2, 2 }, { 6, -10, Y2, 2 }, { 8, 16, Y2, 2 }, { 0, 16, Y2, 2 }, -- up Ramp1, around story 2, to the foot of Ramp2
-	{ 0, -11, Y3, 3 }, { 7, -11, Y3, 3 }, { 7, 11, Y3, 3 }, { -7, 11, Y3, 3 }, { -7, -11, Y3, 3 }, { 0, -11, Y3, 3 }, -- up Ramp2, around the lamp
-	{ 0, 16, Y2, 2 }, { 8, 16, Y2, 2 }, { 8, 4, Y2, 2 }, { -2, 12, Y2, 2 }, { -8, 11.5, Y2, 2 }, { -8, -15, Y1, 1 }, { 0, -15, Y1, 1 }, -- and back down
+	{ 4, -4, Y1, 1 }, { 0, 16, Y1, 1 }, { 0, -15, Y1, 1 }, { -8, -15, Y1, 1 }, -- story 1, then to the foot of Ramp1
+	{ -8, 11.5, Y2, 2 }, { -2, 12, Y2, 2 }, { 5.5, 3, Y2, 2 }, { 5.5, -10, Y2, 2 }, { 5.5, 16, Y2, 2 }, { 0, 16, Y2, 2 }, -- up Ramp1, around story 2, to the foot of Ramp2
+	{ 0, -11, Y3, 3 }, { 6.5, -11, Y3, 3 }, { 6.5, 13, Y3, 3 }, { -6.5, 13, Y3, 3 }, { -6.5, -11, Y3, 3 }, { 0, -11, Y3, 3 }, -- up Ramp2, around the lamp
+	{ 0, 16, Y2, 2 }, { 5.5, 16, Y2, 2 }, { 5.5, 3, Y2, 2 }, { -2, 12, Y2, 2 }, { -8, 11.5, Y2, 2 }, { -8, -15, Y1, 1 }, { 0, -15, Y1, 1 }, -- and back down
 }
 for i, p in patrols do
 	marker(patrolSpawns, `Patrol_{string.format("%02d", i)}`, p[1], p[2], p[3], Color3.fromRGB(255, 80, 80), p[4])

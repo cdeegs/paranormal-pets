@@ -1,5 +1,11 @@
 # Changelog
 
+## Furniture layout and lamp position (2026-12-09)
+- Props moved so they make sense: story 1 = entrance hall (chest, crate by the door), living area east (rug, table, two chairs), kitchen on the south wall (stove between the windows, a bookshelf each side), supplies NE; story 2 = bunk bed on the east wall with a rug, desk and chair under a painting by the door wall, barrels by the door, telescope at the west window, nothing over the Ramp1 gap or under Ramp2; story 3 = desk and coil moved clear of the ramp opening.
+- The lamp (LAMP_Z 6 -> 10) and its pedestal now stand on solid floor south of the longer Ramp2 opening (it was floating over the opening). Opening ends 7.8 from the foot.
+- Lantern room less yellow: glass transparency 0.9, beams 0.86, bulb light 1.1/range 50.
+- Route points adjusted around the new furniture.
+
 ## Ramp rails only on Ramp1 (2026-12-09, from the v54 lap)
 - Solid ramp rails made him jump and stall where Ramp2's ends meet his route (lantern room entrance and the story 2 foot). Only Ramp1 keeps solid rails now.
 
