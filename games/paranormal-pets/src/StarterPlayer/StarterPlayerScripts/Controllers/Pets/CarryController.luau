@@ -231,7 +231,7 @@ local function updateSendHint()
 		return
 	end
 	local distance = if carrying() then distanceToBank() else nil
-	local want = if MapPlaces.runMap() == "Carnival" then "R: send it to the train" else "R: send it to the boat"
+	local want = if MapPlaces.runMap() == "Carnival" then "R: send it to the train" else "Press R to send"
 	if label.Text ~= want then
 		label.Text = want
 	end

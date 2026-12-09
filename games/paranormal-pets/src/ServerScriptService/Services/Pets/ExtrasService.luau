@@ -131,7 +131,7 @@ function ExtrasService.grantCosmetic(player: Player, id: string): boolean
 	pets.Owned[id] = true
 	pets.Wear[def.Slot] = id
 	DataService.Replicate(player, "Pets")
-	notify(player, `New: {def.Name}! It is on your dog.`, "Reward")
+	notify(player, `New: {def.Name}!`, "Reward")
 	applyWear(player)
 	return true
 end
@@ -207,7 +207,7 @@ function ExtrasService.weeklyProgress(player: Player, event: string, amount: num
 	if pets.Weekly.Progress >= goal.Target then
 		pets.Weekly.Done = true
 		EconomyService.AddMoney(player, goal.Coins, "WeeklyGoal")
-		notify(player, `Weekly goal done: {goal.Name}! +{goal.Coins} coins`, "Reward")
+		notify(player, `Weekly goal done! +{goal.Coins} coins`, "Reward")
 		ExtrasService.grantCosmetic(player, Extras.WeeklyCosmetic)
 	end
 	DataService.Replicate(player, "Pets")
@@ -229,7 +229,7 @@ function ExtrasService.onBanked(players: { Player }, itemId: string)
 				if not pets.BookClaimed[key] and found * 100 >= m.Percent * total then
 					pets.BookClaimed[key] = true
 					EconomyService.AddMoney(player, m.Coins, "BookMilestone")
-					notify(player, `Collection book {m.Percent}%! +{m.Coins} coins`, "Reward")
+					notify(player, `Book {m.Percent}% done! +{m.Coins} coins`, "Reward")
 					if m.Cosmetic then
 						ExtrasService.grantCosmetic(player, m.Cosmetic)
 					end

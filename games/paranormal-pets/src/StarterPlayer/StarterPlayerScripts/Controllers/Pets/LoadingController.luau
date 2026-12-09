@@ -23,12 +23,12 @@ local MIN_SHOW = 1.2 -- seconds the cover stays up at least (so a fast load does
 local MAX_WAIT = 20 -- never hold the screen longer than this at the start
 
 local TIPS = {
-	"Hold G at the wheel to row the boat.",
-	"Bring creatures back to the boat to bank their coins.",
-	"The Lamplighter hears barks. Sneak!",
-	"Press H in the lobby for upgrades, contracts and the wardrobe.",
-	"Press R near the boat to send your mouthful over.",
-	"Heavy creatures slow you down. Strong Jaw helps.",
+	"Hold G to row.",
+	"Bring loot to the boat.",
+	"Barking wakes the Lamplighter!",
+	"Press H for upgrades.",
+	"Press R near the boat.",
+	"Heavy loot slows you down.",
 }
 
 local cover: any = nil

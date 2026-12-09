@@ -48,6 +48,10 @@ local function findBoat(): boolean
 	hull = h
 	seat = model:FindFirstChild("HelmSeat")
 	prompt = model:FindFirstChildWhichIsA("ProximityPrompt", true)
+	if prompt then
+		prompt.ActionText = "Row boat"
+		prompt.ObjectText = "Hold G"
+	end
 	berth = h.CFrame
 	-- The docks and the stairs are solid for the boat (it cannot be driven into them: see blockedAhead). Only their invisible dog rails
 	-- are ghosts to the boat, so the hull never snags on a wall you cannot see.

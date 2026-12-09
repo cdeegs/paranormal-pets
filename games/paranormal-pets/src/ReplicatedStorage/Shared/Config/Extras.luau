@@ -33,9 +33,9 @@ export type ExtrasConfig = {
 }
 
 local Events: { EventDef } = {
-	{ Id = "BloodMoon", Name = "Blood Moon", Blurb = "Everything pays 50% more, but the Lamplighter is faster.", Chance = 0.12, Payout = 1.5, LampSpeed = 1.15, Tint = Color3.fromRGB(255, 110, 110) },
-	{ Id = "FogNight", Name = "Fog Night", Blurb = "Thick fog. Payout +25%.", Chance = 0.1, Payout = 1.25, LampSpeed = 1, Tint = Color3.fromRGB(200, 215, 235), Fog = 60 },
-	{ Id = "GoldenNight", Name = "Golden Night", Blurb = "A lucky night. Payout +40%.", Chance = 0.06, Payout = 1.4, LampSpeed = 1, Tint = Color3.fromRGB(255, 225, 130) },
+	{ Id = "BloodMoon", Name = "Blood Moon", Blurb = "+50% coins. He's faster!", Chance = 0.12, Payout = 1.5, LampSpeed = 1.15, Tint = Color3.fromRGB(255, 110, 110) },
+	{ Id = "FogNight", Name = "Fog Night", Blurb = "Thick fog. +25% coins.", Chance = 0.1, Payout = 1.25, LampSpeed = 1, Tint = Color3.fromRGB(200, 215, 235), Fog = 60 },
+	{ Id = "GoldenNight", Name = "Golden Night", Blurb = "Lucky night! +40% coins.", Chance = 0.06, Payout = 1.4, LampSpeed = 1, Tint = Color3.fromRGB(255, 225, 130) },
 }
 
 local Cosmetics: { Cosmetic } = {
@@ -59,9 +59,9 @@ for _, c in Cosmetics do
 end
 
 local Roles: { RoleDef } = {
-	{ Id = "Carrier", Name = "Carrier", Perk = "StrongJaw", Levels = 2, Blurb = "Heavy loot slows you less. Haul the big stuff." },
-	{ Id = "Scout", Name = "Scout", Perk = "SneakyPaws", Levels = 2, Blurb = "Quieter paws, and you can see the Lamplighter through walls." },
-	{ Id = "Decoy", Name = "Decoy", Perk = "FastPaws", Levels = 2, Blurb = "Faster, and your bark is twice as loud: pull him away from your friends." },
+	{ Id = "Carrier", Name = "Carrier", Perk = "StrongJaw", Levels = 2, Blurb = "Haul heavy loot easily." },
+	{ Id = "Scout", Name = "Scout", Perk = "SneakyPaws", Levels = 2, Blurb = "Quiet. See him through walls." },
+	{ Id = "Decoy", Name = "Decoy", Perk = "FastPaws", Levels = 2, Blurb = "Fast. Loud bark lures him." },
 }
 local RoleById: { [string]: RoleDef } = {}
 for _, r in Roles do
@@ -71,10 +71,10 @@ end
 local Extras: ExtrasConfig = {
 	PetLevels = { 1, 3, 8, 15, 30 },
 	PetBonus = {
-		SheetPup = { Perk = "FastPaws", Blurb = "+1 Fast Paws level per pet level" },
-		MothBunny = { Perk = "SneakyPaws", Blurb = "+1 Sneaky Paws level per pet level" },
-		PumpkinHound = { Perk = "StrongJaw", Blurb = "+1 Strong Jaw level per pet level" },
-		GlitchKitten = { Perk = "GoldenCollar", Blurb = "+1 Golden Collar level per pet level" },
+		SheetPup = { Perk = "FastPaws", Blurb = "Faster each level" },
+		MothBunny = { Perk = "SneakyPaws", Blurb = "Quieter each level" },
+		PumpkinHound = { Perk = "StrongJaw", Blurb = "Carry easier each level" },
+		GlitchKitten = { Perk = "GoldenCollar", Blurb = "More coins each level" },
 	},
 	Roles = Roles,
 	RoleById = RoleById,

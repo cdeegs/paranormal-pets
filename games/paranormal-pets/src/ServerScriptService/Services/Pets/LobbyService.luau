@@ -115,7 +115,7 @@ function LobbyService.enter(player: Player, mapId: string?)
 	end
 	local portal = MapPlaces.portal(id)
 	if LobbyService.inMapCount() >= Expedition.MaxSquadSize then
-		Net.Server.fire(player, "Notify", `The squad is full ({Expedition.MaxSquadSize} dogs). Wait for the next night!`, "Info")
+		Net.Server.fire(player, "Notify", "Squad is full!", "Info")
 		if portal then
 			pushBack(player, portal)
 		end

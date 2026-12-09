@@ -35,7 +35,7 @@ end
 -- Turns a list of ids into "Sheet Pup x2, Bone Treat x1".
 local function summary(banked: { string }): string
 	if #banked == 0 then
-		return "Nothing banked this time."
+		return "Nothing banked."
 	end
 	local counts: { [string]: number } = {}
 	local order: { string } = {}
@@ -59,7 +59,7 @@ local function show(results: Results)
 	if f == nil then
 		return
 	end
-	f.Title.Text = if results.reason == "AllCaught" then "Everyone was caught!" elseif results.total > 0 then "Dawn! You made it!" else "Dawn came..."
+	f.Title.Text = if results.reason == "AllCaught" then "Everyone got caught!" elseif results.total > 0 then "Dawn! You made it!" else "Dawn came!"
 	local stars = results.stars or 0
 	local starRow: any = f:FindFirstChild("StarRow")
 	if starRow then
@@ -81,12 +81,12 @@ local function show(results: Results)
 		tags ..= `  {ev.Name}!`
 	end
 	if results.pushed then
-		tags ..= "  Pushed your luck!"
+		tags ..= "  Pushed luck!"
 	end
 	if (results.friends or 0) > 0 then
-		tags ..= `  Squad bonus +{math.min(results.friends or 0, Extras.Friends.MaxExtraDogs) * Extras.Friends.PerExtraDog * 100}%`
+		tags ..= `  Squad +{math.min(results.friends or 0, Extras.Friends.MaxExtraDogs) * Extras.Friends.PerExtraDog * 100}%`
 	end
-	f.Share.Text = `Your share: {(results.paid and results.paid[tostring(Players.LocalPlayer.UserId)]) or results.share} coins (saved){tags}`
+	f.Share.Text = `You earned {(results.paid and results.paid[tostring(Players.LocalPlayer.UserId)]) or results.share} coins{tags}`
 	f.Banked.Text = summary(results.banked)
 	f.Visible = true
 end
@@ -104,7 +104,7 @@ local function teaserText(): string
 		if not (pets.BookClaimed and pets.BookClaimed[tostring(m.Percent)]) then
 			local need = math.ceil(totalPages * m.Percent / 100) - found
 			if need > 0 and need <= 2 then
-				return `{need} more book page{if need == 1 then "" else "s"} for {m.Coins} coins!`
+				return `{need} more pages: +{m.Coins} coins`
 			end
 			break
 		end
@@ -116,10 +116,10 @@ local function teaserText(): string
 		local cost = ProgressionRules.perkCost(perk.Id, level)
 		if cost and cost - money < bestGap then
 			bestGap = cost - money
-			best = if cost <= money then `You can buy {perk.Name} Lv {level + 1} ({cost} coins) in the Doghouse!` else `{cost - money} coins to {perk.Name} Lv {level + 1}`
+			best = if cost <= money then `Buy {perk.Name} Lv {level + 1} now!` else `{cost - money} more for {perk.Name}`
 		end
 	end
-	return best or "Keep collecting to fill the book!"
+	return best or "Collect more creatures!"
 end
 
 -- Init: runs once when the client starts, before any Start. Must not yield.
@@ -216,7 +216,7 @@ function ResultsController:Start()
 			local f = frame
 			if f and f.Visible then
 				local left = math.max(0, math.ceil((Workspace:GetAttribute("RunEndsAt") or 0) - Workspace:GetServerTimeNow()))
-				f.Next.Text = `Next run in {left}`
+				f.Next.Text = `Next night in {left}`
 			end
 		end
 	end)

@@ -159,7 +159,7 @@ local function refresh()
 		b.BackgroundColor3 = if name == tab then Color3.fromRGB(255, 138, 43) else Color3.fromRGB(59, 39, 99)
 	end
 	if tab == "Upgrades" then
-	local perkTitle: any = label(content, "Dog perks (permanent)", 20, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, 26))
+	local perkTitle: any = label(content, "Dog perks", 20, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, 26))
 	perkTitle.LayoutOrder = nextOrder()
 	for _, perk in Progression.Perks do
 		local level = perks[perk.Id] or 0
@@ -264,7 +264,7 @@ local function refresh()
 	end
 	if tab == "Pets" then
 	-- Squad role: pick one before a night (lobby only).
-	local roleTitle: any = label(content, "Squad role (pick before the night)", 20, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, 28))
+	local roleTitle: any = label(content, "Pick a role", 20, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, 28))
 	roleTitle.LayoutOrder = nextOrder()
 	local myRole: string = pets.Role or "Carrier"
 	for _, r in Extras.Roles do
@@ -284,7 +284,7 @@ local function refresh()
 		end)
 	end
 	-- Pets: a creature you have banked can trot beside you and add perk levels (more banked = higher pet level).
-	local petTitle: any = label(content, "Your pet (banked creatures level up)", 20, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, 28))
+	local petTitle: any = label(content, "Pick a pet", 20, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, 28))
 	petTitle.LayoutOrder = nextOrder()
 	local bookForPets: { [string]: number } = pets.Book or {}
 	for _, c in Creatures.List do
@@ -305,7 +305,7 @@ local function refresh()
 		end
 		label(row, if n > 0 then `{c.DisplayName}  Lv {lv}/{#Extras.PetLevels}` else "???", 19, if n > 0 then Color3.new(1, 1, 1) else Color3.fromRGB(110, 100, 140), UDim2.fromOffset(pad, 8), UDim2.new(1, -150 - pad, 0, 24))
 		local nextNeed = Extras.PetLevels[lv + 1]
-		label(row, if n == 0 then "Bank one to unlock it as a pet." elseif bonus then `{bonus.Blurb}{if nextNeed then `   (next level at {nextNeed} banked, you have {n})` else "   MAX"}` else "", 13, Color3.fromRGB(210, 214, 232), UDim2.fromOffset(pad, 34), UDim2.new(1, -150 - pad, 0, 40))
+		label(row, if n == 0 then "Bank one to unlock!" elseif bonus then `{bonus.Blurb}{if nextNeed then `   Next: {nextNeed} banked ({n})` else "   MAX"}` else "", 13, Color3.fromRGB(210, 214, 232), UDim2.fromOffset(pad, 34), UDim2.new(1, -150 - pad, 0, 40))
 		if n > 0 then
 			local on = pets.Pet == c.Id
 			smallButton(row, if on then "Equipped" else "Equip", if on then Color3.fromRGB(70, 150, 90) else Color3.fromRGB(70, 110, 170), function()
@@ -423,12 +423,12 @@ local function refresh()
 	end
 	local boostLeft = (pets.BoostUntil or 0) - os.time()
 	local boost = Products.Items.Boost2x
-	shopRow("2x Coins (30 min)", if boostLeft > 0 then `Active: {boostLeft // 60} min left (buying adds time)` else "Double run payout for 30 minutes.", priceText(boost.Id, boost.Price), Color3.fromRGB(70, 130, 200), function()
+	shopRow("2x Coins (30 min)", if boostLeft > 0 then `{boostLeft // 60} min left` else "Double coins for 30 min!", priceText(boost.Id, boost.Price), Color3.fromRGB(70, 130, 200), function()
 		Net.Client.fire("RequestPurchase", "Boost2x")
 	end, "bolt")
 	local vip = Products.Passes.VIP
 	if not (player:GetAttribute("Pass_VIP") == true) then
-		shopRow("VIP", "+25% coins from every run, forever.", priceText(vip.Id, vip.Price), Color3.fromRGB(190, 140, 40), function()
+		shopRow("VIP", "+25% coins. Forever!", priceText(vip.Id, vip.Price), Color3.fromRGB(190, 140, 40), function()
 			if vip.Id ~= 0 then
 				MarketplaceService:PromptGamePassPurchase(player, vip.Id)
 			end
@@ -439,7 +439,7 @@ local function refresh()
 		if def.Kind == "Form" then
 			local fid = formIdOf(def)
 			if fid ~= nil and not forms[fid] then
-				shopRow(def.Name, "Wear the creature's costume in a run.", priceText(def.Id, def.Price), Color3.fromRGB(150, 90, 190), function()
+				shopRow(def.Name, "Wear it on runs!", priceText(def.Id, def.Price), Color3.fromRGB(150, 90, 190), function()
 					Net.Client.fire("RequestPurchase", key)
 				end, "ghost", fid)
 			end
@@ -447,7 +447,7 @@ local function refresh()
 	end
 	end
 	if tab == "Upgrades" then
-	local hint: any = label(content, "Bank coins in a run to earn stars: your squad pool reaching the quota is 1 star, 1.5x is 2 stars, 2x is 3 stars.", 14, Color3.fromRGB(150, 156, 175), UDim2.new(), UDim2.new(1, -8, 0, 40))
+	local hint: any = label(content, "Bank coins to earn stars!", 14, Color3.fromRGB(150, 156, 175), UDim2.new(), UDim2.new(1, -8, 0, 40))
 	hint.LayoutOrder = nextOrder()
 	end
 end

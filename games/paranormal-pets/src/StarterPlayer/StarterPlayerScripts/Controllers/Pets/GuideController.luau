@@ -73,7 +73,7 @@ local function objective(): (Vector3?, string?)
 		local lobby = if map then map:FindFirstChild("Lobby") else nil
 		local portal = if lobby then lobby:FindFirstChild("PortalTrigger") else nil
 		if portal and (state == "Lobby" or state == "Countdown") then
-			return pivotOf(portal), "Walk into the portal to start!"
+			return pivotOf(portal), "Enter the glowing portal!"
 		end
 		return nil, nil
 	end
@@ -85,23 +85,23 @@ local function objective(): (Vector3?, string?)
 	local hull: any = if van then van:FindFirstChild("Hull") else nil
 	local hullPos: Vector3? = if hull then hull.Position else nil
 	if player:GetAttribute(CarryConfig.WeightAttribute) ~= nil then
-		return hullPos, "Bring it to the boat!  (press R when close)"
+		return hullPos, "Bring it to the boat!"
 	end
 	local loot, d = nearestLoot(from)
 	if loot and d < 70 then
-		return loot, "Grab it!  (E)"
+		return loot, "Press E to grab!"
 	end
 	local character = player.Character
 	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
 	local boatFarFromLoot = loot ~= nil and hullPos ~= nil and (hullPos - loot).Magnitude > 150
 	if humanoid and humanoid.SeatPart == nil and hullPos and (hullPos - from).Magnitude < 40 and boatFarFromLoot then
-		return hullPos, "Hop on the boat, then hold G at the wheel"
+		return hullPos, "Hop on the boat!"
 	end
 	if loot and boatFarFromLoot then
-		return loot, "Row to the lighthouse and find loot!"
+		return loot, "Row to the lighthouse!"
 	end
 	if loot then
-		return loot, "More loot is waiting inside!"
+		return loot, "Find more loot inside!"
 	end
 	return nil, nil
 end

@@ -49,7 +49,7 @@ local function applyEvent()
 	if eventLabel then
 		local text = if ev then `{ev.Name}! {ev.Blurb}` else ""
 		if pushed then
-			text ..= (if text ~= "" then "  " else "") .. "Push your luck: harder night, better pay."
+			text ..= (if text ~= "" then "  " else "") .. "Hard night, big pay!"
 		end
 		eventLabel.Text = text
 		eventLabel.Visible = text ~= ""
@@ -120,9 +120,9 @@ local function refresh()
 			then "Dawn in"
 			elseif state == "Countdown" then (if Players.LocalPlayer:GetAttribute("InMap") == true
 				then (if MapPlaces.runMap() == "Carnival" then "Gates open in" else "Boat leaves in")
-				else `Night starting! Enter the {if MapPlaces.runMap() == "Carnival" then "carnival" else "lighthouse"} portal`)
-			elseif state == "Results" then "Run over"
-			else "Waiting for players"
+				else "Enter the portal!")
+			elseif state == "Results" then "Night over"
+			else "Waiting for dogs..."
 	end
 	if timerLabel then
 		timerLabel.Text = if (state == "Running" or state == "Countdown" or state == "Results") then clock(left) else ""
@@ -136,7 +136,7 @@ local function refresh()
 		local nextTarget = ProgressionRules.nextTarget(mapId, pool, level)
 		local starText = string.rep("*", stars) .. string.rep("-", 3 - stars)
 		if state == "Lobby" then
-			poolLabel.Text = `Quota {ProgressionRules.starTarget(mapId, 1, level) or 0} coins for a star`
+			poolLabel.Text = `Star at {ProgressionRules.starTarget(mapId, 1, level) or 0} coins`
 		else
 			poolLabel.Text = if nextTarget then `Pool {pool} / {nextTarget}  [{starText}]` else `Pool {pool}  [***] Max stars!`
 		end
@@ -152,8 +152,8 @@ local function refresh()
 		local text = ""
 		if inMap and (state == "Countdown" or (state == "Running" and (Workspace:GetServerTimeNow() - (Workspace:GetAttribute("RunEndsAt") or 0) + Expedition.DawnSeconds) < 90)) then
 			text = if MapPlaces.runMap() == "Carnival" then "Grab creatures and relics around the carnival and bring them back to the train!"
-				elseif sitting then "W/S: row   A/D: turn   Space: hop off at the lighthouse dock"
-				else "Walk onto the boat and hold G at the wheel to row. Grab a creature, bring it back to the boat!"
+				elseif sitting then "WASD to row boat"
+				else "Hop on the boat!"
 		end
 		hintLabel.Text = text
 		hintLabel.Visible = text ~= ""
@@ -161,8 +161,8 @@ local function refresh()
 	if alert then
 		local lamp = Workspace:GetAttribute("LamplighterState")
 		local text = if lamp == "Investigate" then "He heard something..."
-			elseif lamp == "Chase" then "RUN! The Lamplighter sees you!"
-			elseif lamp == "Search" then "He's looking for you..."
+			elseif lamp == "Chase" then "RUN! He sees you!"
+			elseif lamp == "Search" then "He's searching..."
 			else ""
 		alert.Text = text
 		alert.Visible = text ~= "" and state == "Running"
@@ -223,7 +223,7 @@ function ExpeditionController:Start()
 	eventTint = cc
 	Net.Client.on("SquadPoolChanged", function(_total: number, delta: number, itemId: string)
 		if banner and delta > 0 then
-			banner.Text = `+{delta} {nameOf(itemId)} banked`
+			banner.Text = `+{delta} {nameOf(itemId)}`
 			banner.Visible = true
 			bannerUntil = os.clock() + BANNER_SECONDS
 		end

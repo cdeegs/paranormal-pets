@@ -85,24 +85,24 @@ local function refresh()
 			s.status.Text = ""
 			s.names.Text = ""
 		elseif map and stars < map.StarsToUnlock and not (game:GetService("RunService"):IsStudio() and Progression.Gate.SkipLockInStudio) then
-			s.count.Text = `Locked: needs {map.StarsToUnlock} stars`
-			s.status.Text = `You have {stars}`
+			s.count.Text = `Needs {map.StarsToUnlock} stars`
+			s.status.Text = `You have {stars} stars`
 			s.names.Text = ""
 		elseif state == "Running" or state == "Results" then
-			s.count.Text = if mine then `Squad {count}/{Expedition.MaxSquadSize} is out there` else "A night is on"
-			s.status.Text = "Next night soon..."
+			s.count.Text = if mine then `Squad {count}/{Expedition.MaxSquadSize} playing` else "Night in progress"
+			s.status.Text = "Next night soon"
 			s.names.Text = if mine then table.concat(names, ", ") else ""
 		elseif count > 0 and not mine then
-			s.count.Text = "The squad chose the other map"
+			s.count.Text = "Squad chose other map"
 			s.status.Text = ""
 			s.names.Text = ""
 		elseif mine then
 			s.count.Text = `Squad {count}/{Expedition.MaxSquadSize}`
-			s.status.Text = if state == "Countdown" then `Night starts in {clock(left)}  (walk in to join!)` else "Waiting..."
+			s.status.Text = if state == "Countdown" then `Starts in {clock(left)}. Join now!` else "Waiting..."
 			s.names.Text = table.concat(names, ", ")
 		else
 			s.count.Text = `Squad 0/{Expedition.MaxSquadSize}`
-			s.status.Text = "Step in to start a night; friends can join"
+			s.status.Text = "Step in to start!"
 			s.names.Text = ""
 		end
 	end

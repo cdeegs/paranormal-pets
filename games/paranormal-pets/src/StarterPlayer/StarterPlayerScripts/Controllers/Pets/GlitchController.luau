@@ -53,7 +53,7 @@ local function onFrame()
 	if banner then
 		if active then
 			local left = GlitchRules.secondsLeft(Workspace:GetAttribute("GlitchEndsAt") or 0, Workspace:GetServerTimeNow())
-			banner.Text = `GL1TCH! Carry the Kitten into the portal: {math.ceil(left)}`
+			banner.Text = `Portal! Run! {math.ceil(left)}`
 			banner.Visible = true
 		else
 			local result = Workspace:GetAttribute("GlitchResult")

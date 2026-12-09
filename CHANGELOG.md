@@ -566,3 +566,6 @@ Known issues: not tested in Studio; the boat physics (sliding on the sea, dogs r
 BATCH REPORT - Fix: the sea was hidden by the template Baseplate; start aboard; staircase from the sea; Form costumes
 
 Found by a real Studio playtest: v30 looked unchanged because the template Baseplate (grey slab at y=0) covered the Sea and stilts. Builder 80_house now deletes the Baseplate. Also: the deck is raised 14 studs on cross-braced stilts; a 16-step staircase and a landing dock join the sea to the deck; you start aboard the boat (BoatService places each dog on the deck; the boat returns to the berth each run); the tower is white with wide red tiered roofs; 85_lighting removes leftover Atmosphere/Bloom effects and is a little brighter; Forms are now a real creature costume welded to the dog (the Studio admin bar previews any Form without saving).
+
+## Plain words pass (2026-12-09)
+- Every on-screen instruction, blurb, toast and tip rewritten to 3-5 plain Roblox-style words ("Press E to grab!", "Hold G to row.", "Hop on the boat!"). Boat prompt now reads "Row boat / Hold G".
