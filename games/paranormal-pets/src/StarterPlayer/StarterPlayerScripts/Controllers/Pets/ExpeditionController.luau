@@ -14,6 +14,7 @@ local Progression = require(ReplicatedStorage.Shared.Config.Progression)
 local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Extras = require(ReplicatedStorage.Shared.Config.Extras)
+local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local DataController = require(script.Parent.Parent.DataController)
 
 local BANNER_SECONDS = 3
@@ -27,6 +28,7 @@ local banner: any? = nil
 local alert: any? = nil
 local bannerUntil = 0
 local eventLabel: any? = nil
+local hintLabel: any? = nil
 local eventTint: any? = nil
 local lastEvent = ""
 local baseFogEnd: number? = nil
@@ -114,6 +116,21 @@ local function refresh()
 			poolLabel.Text = if nextTarget then `Pool {pool} / {nextTarget}  [{starText}]` else `Pool {pool}  [***] Max stars!`
 		end
 	end
+	if hintLabel then
+		local inMap = Players.LocalPlayer:GetAttribute("InMap") == true
+		local sitting = false
+		local char = Players.LocalPlayer.Character
+		local hum: any = if char then char:FindFirstChildOfClass("Humanoid") else nil
+		if hum then
+			sitting = hum.SeatPart ~= nil
+		end
+		local text = ""
+		if inMap and (state == "Countdown" or (state == "Running" and (Workspace:GetServerTimeNow() - (Workspace:GetAttribute("RunEndsAt") or 0) + Expedition.DawnSeconds) < 90)) then
+			text = if sitting then "W/S: row   A/D: turn   Space: hop off at the lighthouse dock" else "Walk onto the boat and hold G at the wheel to row. Grab a creature, bring it back to the boat!"
+		end
+		hintLabel.Text = text
+		hintLabel.Visible = text ~= ""
+	end
 	if alert then
 		local lamp = Workspace:GetAttribute("LamplighterState")
 		local text = if lamp == "Investigate" then "He heard something..."
@@ -160,6 +177,18 @@ function ExpeditionController:Start()
 	evText.Visible = false
 	evText.Parent = evGui
 	eventLabel = evText
+	local hint: any = Instance.new("TextLabel")
+	hint.BackgroundTransparency = 1
+	hint.AnchorPoint = Vector2.new(0.5, 1)
+	hint.Position = UDim2.new(0.5, 0, 1, -150)
+	hint.Size = UDim2.new(0.8, 0, 0, 32)
+	hint.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+	hint.TextSize = 22
+	hint.TextColor3 = Color3.fromRGB(255, 240, 200)
+	hint.TextStrokeTransparency = 0.3
+	hint.Visible = false
+	hint.Parent = evGui
+	hintLabel = hint
 	local cc: any = Instance.new("ColorCorrectionEffect")
 	cc.Name = "NightEventTint"
 	cc.Enabled = false

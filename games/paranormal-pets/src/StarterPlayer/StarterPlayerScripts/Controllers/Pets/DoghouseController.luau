@@ -249,8 +249,22 @@ local function refresh()
 	end
 	local bookTitle: any = label(content, `Collection book  {found}/{totalPages}{nextMs}`, 18, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, -8, 0, 44))
 	bookTitle.LayoutOrder = nextOrder()
-	local bookList: any = label(content, table.concat(names, "  |  "), 14, Color3.fromRGB(190, 196, 215), UDim2.new(), UDim2.new(1, -8, 0, 70))
-	bookList.LayoutOrder = nextOrder()
+	local grid: any = Instance.new("Frame")
+	grid.BackgroundTransparency = 1
+	grid.Size = UDim2.new(1, -8, 0, 20 + math.ceil(#names / 4) * 66)
+	grid.LayoutOrder = nextOrder()
+	grid.Parent = content
+	local gl: any = Instance.new("UIGridLayout")
+	gl.CellSize = UDim2.fromOffset(128, 58)
+	gl.CellPadding = UDim2.fromOffset(6, 6)
+	gl.Parent = grid
+	for _, nm in names do
+		local card: any = Instance.new("Frame")
+		card.BackgroundColor3 = if nm == "???" then Color3.fromRGB(32, 20, 54) else ROW
+		round(card, 6)
+		card.Parent = grid
+		label(card, nm, 15, if nm == "???" then Color3.fromRGB(110, 100, 140) else Color3.new(1, 1, 1), UDim2.fromOffset(6, 0), UDim2.new(1, -12, 1, 0), Enum.TextXAlignment.Center)
+	end
 
 	end
 	if tab == "Wardrobe" then
@@ -458,6 +472,24 @@ function DoghouseController:Start()
 	DataController.OnChanged("Settings", later)
 	player:GetAttributeChangedSignal("InMap"):Connect(updateButton)
 	updateButton()
+
+	-- This game has its own screens: switch off the kit's leftovers (chairs, income, Items, shop, daily gift, codes, tutorial) and keep them off.
+	local playerGui = player:WaitForChild("PlayerGui")
+	local function hideKit(inst: Instance)
+		if inst:IsA("ScreenGui") and (inst.Name == "HUD" or inst.Name == "Shop" or inst.Name == "Inventory" or inst.Name == "DailyRewards" or inst.Name == "Codes" or inst.Name == "Tutorial") then
+			local g: any = inst
+			g.Enabled = false
+			g:GetPropertyChangedSignal("Enabled"):Connect(function()
+				if g.Enabled then
+					g.Enabled = false
+				end
+			end)
+		end
+	end
+	for _, child in playerGui:GetChildren() do
+		hideKit(child)
+	end
+	playerGui.ChildAdded:Connect(hideKit)
 
 	-- Invite friends (lobby only) and a paid Revive for a caught dog (in a run only). Both are small, and only show when they matter.
 	local invite: any = Instance.new("TextButton")

@@ -36,6 +36,19 @@ end
 -- Start: applies it once for the character that already exists.
 function CameraController:Start()
 	apply()
+	-- Going through the portal (or coming home) teleports the dog: swing the camera behind it so you see where you are going.
+	player:GetAttributeChangedSignal("InMap"):Connect(function()
+		task.delay(0.3, function()
+			local cam = workspace.CurrentCamera
+			local character = player.Character
+			local root: any = if character then character:FindFirstChild("HumanoidRootPart") else nil
+			if cam and root then
+				local look: Vector3 = root.CFrame.LookVector
+				local from: Vector3 = root.Position - look * 16 + Vector3.new(0, 7, 0)
+				cam.CFrame = CFrame.lookAt(from, root.Position)
+			end
+		end)
+	end)
 end
 
 return CameraController

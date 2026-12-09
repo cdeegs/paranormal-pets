@@ -45,7 +45,7 @@ function LamplighterRules.nextState(s: Senses): State
 		return "Search" -- he looks around where he caught someone
 	end
 	if s.seesTarget then
-		if s.targetDistance <= Config.CatchDistance and s.canCatch then
+		if s.state == "Chase" and s.targetDistance <= Config.CatchDistance and s.canCatch and s.stateTime >= Config.CatchWarning then
 			return "Catch"
 		end
 		return "Chase"
@@ -55,7 +55,7 @@ function LamplighterRules.nextState(s: Senses): State
 	elseif s.state == "Investigate" then
 		return if s.atDestination then "Search" else "Investigate"
 	elseif s.state == "Chase" then
-		if s.targetDistance <= Config.CatchDistance and s.canCatch then
+		if s.targetDistance <= Config.CatchDistance and s.canCatch and s.stateTime >= Config.CatchWarning then
 			return "Catch"
 		end
 		return if s.sinceSeen >= Config.Vision.LoseSightAfter then "Search" else "Chase"
