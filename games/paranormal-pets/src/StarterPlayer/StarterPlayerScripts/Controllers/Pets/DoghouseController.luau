@@ -473,6 +473,23 @@ function DoghouseController:Start()
 	player:GetAttributeChangedSignal("InMap"):Connect(updateButton)
 	updateButton()
 
+	-- A small coin counter (the kit HUD that showed money is off).
+	local coinChip: any = Instance.new("TextLabel")
+	coinChip.AnchorPoint = Vector2.new(1, 0)
+	coinChip.Position = UDim2.new(1, -12, 0, 60)
+	coinChip.Size = UDim2.fromOffset(150, 34)
+	coinChip.BackgroundColor3 = PANEL
+	coinChip.FontFace = FONT
+	coinChip.TextSize = 20
+	coinChip.TextColor3 = GOLD
+	round(coinChip, 6)
+	coinChip.Parent = gui
+	local function syncCoins()
+		coinChip.Text = `Coins {DataController.Get("Money") or 0}`
+	end
+	DataController.OnChanged("Money", syncCoins)
+	syncCoins()
+
 	-- This game has its own screens: switch off the kit's leftovers (chairs, income, Items, shop, daily gift, codes, tutorial) and keep them off.
 	local playerGui = player:WaitForChild("PlayerGui")
 	local function hideKit(inst: Instance)
