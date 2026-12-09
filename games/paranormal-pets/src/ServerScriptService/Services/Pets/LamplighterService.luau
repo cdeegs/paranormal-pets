@@ -235,7 +235,9 @@ local function flare()
 	l.Color = Color3.fromRGB(255, 70, 50)
 	l.Brightness = Config.Flare.Brightness
 	l.Range = Config.Flare.Range
-	TweenService:Create(l, TweenInfo.new(Config.Flare.Seconds), { Color = oldColor, Brightness = oldBrightness, Range = oldRange }):Play()
+	task.delay(Config.Flare.Hold, function() -- stays red a moment so you actually see it, then fades back
+		TweenService:Create(l, TweenInfo.new(Config.Flare.Seconds), { Color = oldColor, Brightness = oldBrightness, Range = oldRange }):Play()
+	end)
 end
 
 -- Changes state and publishes it (the client shows "He heard something...").

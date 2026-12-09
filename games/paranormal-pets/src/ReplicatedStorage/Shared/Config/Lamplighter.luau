@@ -13,7 +13,7 @@ export type LamplighterConfig = {
 	CatchCooldown: number,
 	RepathEvery: number,
 	HideNoticeDistance: number,
-	Flare: { Seconds: number, Brightness: number, Range: number },
+	Flare: { Hold: number, Seconds: number, Brightness: number, Range: number },
 }
 
 local Lamplighter: LamplighterConfig = {
@@ -37,7 +37,7 @@ local Lamplighter: LamplighterConfig = {
 	CatchCooldown = 3, -- seconds before he can catch another dog
 	RepathEvery = 0.5, -- seconds between path recomputes while chasing
 	HideNoticeDistance = 6, -- studs: a dog hiding in a closet is invisible to him unless he is this close
-	Flare = { Seconds = 0.9, Brightness = 6, Range = 36 }, -- his lantern flares red the moment he spots you (a fair warning to run)
+	Flare = { Hold = 0.7, Seconds = 1.2, Brightness = 8, Range = 40 }, -- his lantern flares red the moment he spots you (a fair warning to run)
 }
 
 return Lamplighter

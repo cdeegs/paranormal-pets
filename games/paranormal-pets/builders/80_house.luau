@@ -689,7 +689,7 @@ part(tower, "DoorHeader2", Vector3.new(DOOR_W, H2 - 10.1, 1.5), Vector3.new(TX, 
 ramp(tower, "Ramp1", RAMP1_X, RAMP1_Z0, RAMP1_Z1, Y1, H1)
 
 -- Story 3: a black lantern room on a gallery, with the spinning lamp -------------------------------------------------------------------
-hexSlab(tower, "Slab3", Y3, 23, { { RAMP2_X - 4.7, RAMP2_X + 4.7, RAMP2_Z1, RAMP2_Z0 - 11.5 } }, Color3.fromRGB(70, 70, 78))
+hexSlab(tower, "Slab3", Y3, 23, { { RAMP2_X - 4.7, RAMP2_X + 4.7, RAMP2_Z1, RAMP2_Z0 - 6 } }, Color3.fromRGB(70, 70, 78))
 hexWall(tower, "Fascia3A", 21.5, 2.4, 5, RED, Y3 - 4.4, false, true) -- the red edge under the gallery (the roof of story 2)
 hexWall(tower, "Fascia3B", 23.4, 1.6, 3, ROOF_RED, Y3 - 3.2, false, true)
 hexWall(tower, "GalleryRail", 22.4, 3.2, 0.4, BLACK, Y3, false)

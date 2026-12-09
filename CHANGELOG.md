@@ -1,5 +1,9 @@
 # Changelog
 
+## Ramp headroom and longer flare (2026-12-09, from the v51 playtest)
+- The story 3 floor hole over Ramp2 is longer (starts 6 studs from the ramp's foot instead of 11.5) so the Lamplighter's tall hat clears the slab on the way up and down (clearance was 7.3 studs at the old hole edge).
+- The lantern flare stays red for 0.7 s, then fades over 1.2 s (it was only visible for about 0.25 s).
+
 ## Animation controller (2026-12-09)
 - New client AnimController + Config/Anim: code-driven animation via Motor6D.Transform on each screen. Dog: diagonal leg swing, tail wag (faster running), head bob, jaw dip on grab (works on the current rig). Creatures: bob, wiggle, Moth Bunny hop, struggle when carried, spin when thrown (needs Motor6Ds named after each Art_ part with Part0 = Root). Lamplighter: walk swing, lantern arm raise + head tilt when he spots a dog, lantern sweep when searching (needs Motor6Ds Art_ArmR, Art_ArmL, Art_LegR, Art_LegL, Art_Head, Art_Torso). Models without the joints just stay still.
 
