@@ -19,7 +19,7 @@ export type ExpeditionConfig = {
 local Expedition: ExpeditionConfig = {
 	MaxSquadSize = 4, -- 1 server = 1 squad in the MVP
 	DawnSeconds = 600, -- 10 minutes until dawn ends the run
-	CountdownSeconds = 5, -- in the yard before the house opens
+	CountdownSeconds = 20, -- party lobby: after the first dog steps into the portal, friends have this long to join before the night starts (also the walk to the boat)
 	ResultsSeconds = 15, -- results screen, then back to the yard
 	BankZoneRadius = 5, -- studs around the boat's bank disc (the disc is 10 studs across and moves with the boat)
 	Bank = {

@@ -8,7 +8,13 @@
 export type MapDef = { Id: string, Name: string, Blurb: string, Quota: number, StarsToUnlock: number, Available: boolean }
 export type PerkDef = { Id: string, Name: string, Blurb: string, MaxLevel: number, Costs: { number }, PerLevel: number }
 
+export type Contract = { Id: string, Name: string, Event: string, Target: number, Reward: number }
+
 export type ProgressionConfig = {
+	Streak: { QuotaPerNight: number, MaxQuotaNights: number, PayoutPerNight: number, MaxPayoutNights: number }, -- the light days streak
+	Daily: { PerDay: number, LoginBonus: number, LoginBonusMaxDays: number, Contracts: { Contract } },
+	Bonus: { VipCoins: number, BoostMultiplier: number }, -- paid perks: VIP +25% coins, the 2x boost
+	Gather: { GatherSeconds: number }, -- party lobby: how long the portal waits for friends after the first dog steps in
 	StarMultipliers: { number }, -- quota x this = coins needed for star 1, 2, 3
 	Maps: { MapDef },
 	MapById: { [string]: MapDef },
@@ -38,7 +44,21 @@ local function index<T>(list: { T }, key: string): { [string]: T }
 	return out
 end
 
+local Contracts: { Contract } = {
+	{ Id = "BankCreatures", Name = "Bank 3 creatures", Event = "creature", Target = 3, Reward = 80 },
+	{ Id = "BankRelics", Name = "Bank 5 relics", Event = "relic", Target = 5, Reward = 80 },
+	{ Id = "BankCoins", Name = "Bank 400 coins", Event = "coins", Target = 400, Reward = 100 },
+	{ Id = "ClearNight", Name = "Clear a night (earn a star)", Event = "clear", Target = 1, Reward = 100 },
+	{ Id = "ClearTwo", Name = "Clear 2 nights", Event = "clear", Target = 2, Reward = 160 },
+	{ Id = "Golden", Name = "Bank a Golden Bone", Event = "golden", Target = 1, Reward = 120 },
+	{ Id = "Survivor", Name = "Finish a night without being caught", Event = "survive", Target = 1, Reward = 100 },
+}
+
 local Progression: ProgressionConfig = {
+	Streak = { QuotaPerNight = 0.12, MaxQuotaNights = 8, PayoutPerNight = 0.1, MaxPayoutNights = 5 },
+	Daily = { PerDay = 3, LoginBonus = 40, LoginBonusMaxDays = 7, Contracts = Contracts },
+	Bonus = { VipCoins = 0.25, BoostMultiplier = 2 },
+	Gather = { GatherSeconds = 20 },
 	StarMultipliers = { 1, 1.5, 2 },
 	Maps = Maps,
 	MapById = index(Maps, "Id"),

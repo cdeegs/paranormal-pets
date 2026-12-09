@@ -6,9 +6,13 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local MarketplaceService = game:GetService("MarketplaceService")
 
 local Progression = require(ReplicatedStorage.Shared.Config.Progression)
 local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
+local Products = require(ReplicatedStorage.Shared.Config.Products)
+local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local DataController = require(script.Parent.Parent.DataController)
 
@@ -47,6 +51,40 @@ end
 
 local function inLobby(): boolean
 	return player:GetAttribute("InMap") ~= true
+end
+
+-- A shop button label: "Soon" for a product with no dashboard id on a live server, else the price.
+local function priceText(id: number, robux: number): string
+	if id == 0 then
+		return if RunService:IsStudio() then "Test (free)" else "Soon"
+	end
+	return `R$ {robux}`
+end
+
+local function smallButton(parent: any, text: string, color: Color3, onClick: () -> ()): any
+	local b: any = Instance.new("TextButton")
+	b.AnchorPoint = Vector2.new(1, 0.5)
+	b.Position = UDim2.new(1, -10, 0.5, 0)
+	b.Size = UDim2.fromOffset(120, 40)
+	b.FontFace = FONT
+	b.TextSize = 18
+	b.Text = text
+	b.BackgroundColor3 = color
+	b.TextColor3 = Color3.new(1, 1, 1)
+	round(b, 8)
+	b.Activated:Connect(onClick)
+	b.Parent = parent
+	return b
+end
+
+-- Which creature id a Form product unlocks (matched by name, like the server's grant).
+local function formIdOf(def: any): string?
+	for id, c in Creatures.ById do
+		if def.Name == `{c.DisplayName} Form` then
+			return id
+		end
+	end
+	return nil
 end
 
 -- Rebuilds the panel's rows from the saved data.
@@ -126,6 +164,67 @@ local function refresh()
 			else `Locked: needs {map.StarsToUnlock} stars`
 		label(row, map.Name, 20, if open then Color3.new(1, 1, 1) else Color3.fromRGB(150, 150, 165), UDim2.fromOffset(12, 4), UDim2.new(1, -24, 0, 24))
 		label(row, status, 14, Color3.fromRGB(190, 196, 215), UDim2.fromOffset(12, 28), UDim2.new(1, -24, 0, 22))
+	end
+
+	-- Today: login streak and three daily contracts.
+	local daily: any = pets.Daily
+	if daily ~= nil then
+		local t: any = label(content, `Today   (login streak: {daily.LoginStreak or 0} days)`, 20, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, 28))
+		t.LayoutOrder = nextOrder()
+		for _, c in ProgressionRules.todaysContracts(daily.Day or 0) do
+			local row: any = Instance.new("Frame")
+			row.BackgroundColor3 = ROW
+			row.Size = UDim2.new(1, -8, 0, 40)
+			row.LayoutOrder = nextOrder()
+			round(row, 8)
+			row.Parent = content
+			local done = daily.Done ~= nil and daily.Done[c.Id] == true
+			local have = math.min((daily.Progress and daily.Progress[c.Id]) or 0, c.Target)
+			label(row, c.Name, 17, if done then Color3.fromRGB(120, 220, 130) else Color3.new(1, 1, 1), UDim2.fromOffset(12, 0), UDim2.new(1, -160, 1, 0))
+			label(row, if done then `Done  +{c.Reward}` else `{have}/{c.Target}   +{c.Reward}`, 17, GOLD, UDim2.new(1, -150, 0, 0), UDim2.fromOffset(140, 40), Enum.TextXAlignment.Right)
+		end
+	end
+	local streak = pets.Streak or 0
+	local sline: any = label(content, `Nights cleared in a row: {streak}   (best {pets.BestStreak or 0}). Each clear raises the quota and the payout. A failed night resets it.`, 14, Color3.fromRGB(190, 196, 215), UDim2.new(), UDim2.new(1, -8, 0, 40))
+	sline.LayoutOrder = nextOrder()
+
+	-- Shop: boost, VIP and Forms. Revive is offered in the run itself.
+	local shopTitle: any = label(content, "Shop", 20, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, 30))
+	shopTitle.LayoutOrder = nextOrder()
+	local function shopRow(title: string, blurb: string, buttonText: string, color: Color3, onClick: () -> ())
+		local row: any = Instance.new("Frame")
+		row.BackgroundColor3 = ROW
+		row.Size = UDim2.new(1, -8, 0, 56)
+		row.LayoutOrder = nextOrder()
+		round(row, 8)
+		row.Parent = content
+		label(row, title, 19, Color3.new(1, 1, 1), UDim2.fromOffset(12, 4), UDim2.new(1, -150, 0, 24))
+		label(row, blurb, 14, Color3.fromRGB(190, 196, 215), UDim2.fromOffset(12, 28), UDim2.new(1, -150, 0, 24))
+		smallButton(row, buttonText, color, onClick)
+	end
+	local boostLeft = (pets.BoostUntil or 0) - os.time()
+	local boost = Products.Items.Boost2x
+	shopRow("2x Coins (30 min)", if boostLeft > 0 then `Active: {boostLeft // 60} min left (buying adds time)` else "Double run payout for 30 minutes.", priceText(boost.Id, boost.Price), Color3.fromRGB(70, 130, 200), function()
+		Net.Client.fire("RequestPurchase", "Boost2x")
+	end)
+	local vip = Products.Passes.VIP
+	if not (player:GetAttribute("Pass_VIP") == true) then
+		shopRow("VIP", "+25% coins from every run, forever.", priceText(vip.Id, vip.Price), Color3.fromRGB(190, 140, 40), function()
+			if vip.Id ~= 0 then
+				MarketplaceService:PromptGamePassPurchase(player, vip.Id)
+			end
+		end)
+	end
+	local forms: { [string]: boolean } = pets.Forms or {}
+	for key, def in Products.Items do
+		if def.Kind == "Form" then
+			local fid = formIdOf(def)
+			if fid ~= nil and not forms[fid] then
+				shopRow(def.Name, "Wear the creature's costume in a run.", priceText(def.Id, def.Price), Color3.fromRGB(150, 90, 190), function()
+					Net.Client.fire("RequestPurchase", key)
+				end)
+			end
+		end
 	end
 	local hint: any = label(content, "Bank coins in a run to earn stars: your squad pool reaching the quota is 1 star, 1.5x is 2 stars, 2x is 3 stars.", 14, Color3.fromRGB(150, 156, 175), UDim2.new(), UDim2.new(1, -8, 0, 40))
 	hint.LayoutOrder = nextOrder()
@@ -232,6 +331,51 @@ function DoghouseController:Start()
 	DataController.OnChanged("Settings", later)
 	player:GetAttributeChangedSignal("InMap"):Connect(updateButton)
 	updateButton()
+
+	-- Invite friends (lobby only) and a paid Revive for a caught dog (in a run only). Both are small, and only show when they matter.
+	local invite: any = Instance.new("TextButton")
+	invite.AnchorPoint = Vector2.new(0, 1)
+	invite.Position = UDim2.new(0, 12, 1, -130)
+	invite.Size = UDim2.fromOffset(130, 36)
+	invite.BackgroundColor3 = Color3.fromRGB(60, 110, 190)
+	invite.FontFace = FONT
+	invite.Text = "Invite friends"
+	invite.TextSize = 17
+	invite.TextColor3 = Color3.new(1, 1, 1)
+	round(invite, 10)
+	invite.Parent = gui
+	invite.Activated:Connect(function()
+		pcall(function()
+			local SocialService: any = (game :: any):GetService("SocialService")
+			if SocialService:CanSendGameInviteAsync(player) then
+				SocialService:PromptGameInvite(player)
+			end
+		end)
+	end)
+	local revive: any = Instance.new("TextButton")
+	revive.AnchorPoint = Vector2.new(0.5, 1)
+	revive.Position = UDim2.new(0.5, 0, 1, -90)
+	revive.Size = UDim2.fromOffset(240, 44)
+	revive.BackgroundColor3 = Color3.fromRGB(190, 70, 90)
+	revive.FontFace = FONT
+	revive.TextSize = 19
+	revive.TextColor3 = Color3.new(1, 1, 1)
+	round(revive, 10)
+	revive.Visible = false
+	revive.Parent = gui
+	local rv = Products.Items.Revive
+	revive.Text = `Revive me ({priceText(rv.Id, rv.Price)})`
+	revive.Activated:Connect(function()
+		Net.Client.fire("RequestPurchase", "Revive")
+	end)
+	local function syncExtras()
+		invite.Visible = inLobby()
+		revive.Visible = player:GetAttribute("Ghost") == true and workspace:GetAttribute("RunState") == "Running"
+	end
+	player:GetAttributeChangedSignal("InMap"):Connect(syncExtras)
+	player:GetAttributeChangedSignal("Ghost"):Connect(syncExtras)
+	workspace:GetAttributeChangedSignal("RunState"):Connect(syncExtras)
+	syncExtras()
 end
 
 return DoghouseController

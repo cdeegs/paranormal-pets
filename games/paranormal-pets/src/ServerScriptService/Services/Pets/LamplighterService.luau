@@ -450,6 +450,11 @@ function LamplighterService.setGlitch(on: boolean)
 end
 
 -- Removes him (the end of a run).
+-- A revived dog gets a few seconds of peace: he cannot catch anyone until the catch cooldown has run again.
+function LamplighterService.grantGrace()
+	lastCatch = os.clock()
+end
+
 function LamplighterService.despawn()
 	if model then
 		model:Destroy()

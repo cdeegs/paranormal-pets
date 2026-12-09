@@ -31,6 +31,10 @@ function LobbyService.enter(player: Player)
 	if LobbyService.isInMap(player) then
 		return
 	end
+	local runState = Workspace:GetAttribute("RunState")
+	if runState ~= "Lobby" and runState ~= "Countdown" then
+		return -- a night is already on: wait in the lobby for the next one
+	end
 	local character = player.Character
 	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
 	if humanoid == nil or humanoid.Health <= 0 then

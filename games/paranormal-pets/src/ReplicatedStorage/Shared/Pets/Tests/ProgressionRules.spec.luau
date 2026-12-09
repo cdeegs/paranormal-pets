@@ -52,6 +52,40 @@ return function(): string
 	check(Rules.coins({}) == 1 and Rules.coins({ GoldenCollar = 5 }) > 1, "golden collar earns more")
 	check(Rules.coins({ GoldenCollar = 99 }) == Rules.coins({ GoldenCollar = 5 }), "levels are capped")
 
+	-- streak and payouts
+	check(Rules.starTarget("Lighthouse", 1, 0) == quota, "level 0 is the base quota")
+	check((Rules.starTarget("Lighthouse", 1, 3) :: number) > quota, "a streak raises the quota")
+	check(Rules.starTarget("Lighthouse", 1, 99) == Rules.starTarget("Lighthouse", 1, Progression.Streak.MaxQuotaNights), "the quota growth is capped")
+	check(Rules.starsFor("Lighthouse", quota, 4) == 0, "the base quota is not enough on night 5")
+	check(Rules.squadLevel({ 4, 1, 7 }) == 1 and Rules.squadLevel({}) == 0, "the squad plays at its lowest streak")
+	check(Rules.nextStreak(2, 1) == 3 and Rules.nextStreak(2, 0) == 0, "a star extends the streak, none resets it")
+	check(Rules.streakBonus(0) == 0 and Rules.streakBonus(99) == Progression.Streak.PayoutPerNight * Progression.Streak.MaxPayoutNights, "payout bonus capped")
+	check(Rules.payoutMultiplier({}, 0, false, false) == 1, "no bonuses, no change")
+	check(Rules.payoutMultiplier({}, 0, true, false) == 1 + Progression.Bonus.VipCoins, "VIP adds coins")
+	check(Rules.payoutMultiplier({}, 0, false, true) == 2, "the boost doubles")
+	-- daily contracts
+	local c1, c2 = Rules.todaysContracts(20000), Rules.todaysContracts(20001)
+	check(#c1 == Progression.Daily.PerDay, "three contracts a day")
+	local seen: { [string]: boolean } = {}
+	local distinct = true
+	for _, c in c1 do
+		if seen[c.Id] then
+			distinct = false
+		end
+		seen[c.Id] = true
+	end
+	check(distinct, "a day's contracts are all different")
+	check(c1[1].Id ~= c2[1].Id or c1[2].Id ~= c2[2].Id, "contracts change each day")
+	local daily: Rules.Daily = { Day = 0, LoginStreak = 0, Progress = {}, Done = {} }
+	check(Rules.loginUpdate(daily, 20000) == Progression.Daily.LoginBonus, "first login pays the base bonus")
+	check(Rules.loginUpdate(daily, 20000) == 0, "the same day pays nothing more")
+	check(Rules.loginUpdate(daily, 20001) == Progression.Daily.LoginBonus * 2 and daily.LoginStreak == 2, "the next day grows the streak")
+	check(Rules.loginUpdate(daily, 20005) == Progression.Daily.LoginBonus and daily.LoginStreak == 1, "missing a day restarts the streak")
+	local first = Rules.todaysContracts(20005)[1]
+	local done = Rules.addProgress(daily, first.Event, first.Target)
+	check(#done >= 1 and daily.Done[first.Id] == true, "enough progress completes a contract")
+	check(#Rules.addProgress(daily, first.Event, first.Target) == 0 or daily.Done[first.Id] == true, "a finished contract is not paid twice")
+
 	if #failures > 0 then
 		error(`ProgressionRules.spec failed {#failures}/{checks}: {table.concat(failures, "; ")}`)
 	end

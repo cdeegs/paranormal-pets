@@ -537,19 +537,7 @@ hexWall(tower, "Roof1A", 34, 1.6, 4, ROOF_RED, Y2 - 4.8, false, true) -- the hip
 hexWall(tower, "Roof1B", 31.5, 1.6, 5, RED, Y2 - 3.2, false, true)
 hexWall(tower, "Roof1C", 28.5, 1.6, 5, ROOF_RED, Y2 - 1.8, false, true)
 part(tower, "DoorLintel", Vector3.new(DOOR_W + 3, 1.2, 2.4), Vector3.new(TX, Y1 + 12, TZ - A1), RED)
--- Inside: closets to hide in, crates for cover, two hanging lamps.
-local function closet(parent: any, name: string, y: number, cx: number, zFront: number)
-	box(parent, `{name}_Back`, cx, y + 4, zFront + 3.5, 6.4, 8, 1, PROP_BROWN)
-	box(parent, `{name}_W`, cx - 3, y + 4, zFront + 0.9, 1, 8, 5.8, PROP_BROWN)
-	box(parent, `{name}_E`, cx + 3, y + 4, zFront + 0.9, 1, 8, 5.8, PROP_BROWN)
-	box(parent, `{name}_Roof`, cx, y + 8.2, zFront + 1, 7, 0.4, 6.4, Color3.fromRGB(110, 70, 45))
-	-- An invisible hiding zone inside: a dog standing in it is not seen by the Lamplighter unless he is right next to the closet.
-	local zone = box(parent, "HideZone", cx, y + 3.5, zFront + 0.9, 4.4, 6.5, 4.6, PROP_BROWN)
-	zone.Transparency = 1
-	zone.CanCollide = false
-	zone.CanQuery = false
-	zone.CanTouch = false
-end
+-- Inside: crates for cover, two hanging lamps.
 local function crate(parent: any, name: string, lx: number, lz: number, y: number)
 	local c = box(parent, name, lx, y + 1.6, lz, 3.2, 3.2, 3.2, Color3.fromRGB(160, 120, 70))
 	c.Material = Enum.Material.Wood
@@ -643,7 +631,6 @@ chair(tower, "Chair1_B", 13, 0.4, Y1, 1)
 bookshelf(tower, "Shelf1_A", -13, 24.3, Y1, 4)
 bookshelf(tower, "Shelf1_B", 13, 24.3, Y1, 4)
 stove(tower, "Stove1", 0, 23.6, Y1, Y2 - 2.2)
-closet(tower, "Closet1_E", Y1, 16, 12)
 barrel(tower, "Barrel1_A", 21, -18, Y1)
 barrel(tower, "Barrel1_B", 18.4, -19.4, Y1)
 barrel(tower, "Barrel1_C", 21.4, -15.4, Y1)
@@ -664,7 +651,6 @@ hexSlab(tower, "Slab2", Y2, A1, { { RAMP1_X - 4.7, RAMP1_X + 4.7, RAMP1_Z0, RAMP
 hexWall(tower, "TerraceRail", A1 - 0.8, 3, 0.4, WHITE, Y2, false)
 hexWall(tower, "Wall2", A2, H2 - 0.1, 1.5, Color3.fromRGB(205, 200, 190), Y2, true)
 windows(tower, "S2", A2, Y2 + 8, { 0 }, true)
-closet(tower, "Closet2_E", Y2, 10, 8)
 crate(tower, "Crate2_1", 10.5, -12.8, Y2)
 crate(tower, "Crate2_2", -15.5, 5.5, Y2)
 crate(tower, "Crate2_3", 12.4, -9, Y2)
@@ -672,7 +658,7 @@ hangingLamp(tower, "Lamp2_A", 10, -4, Y3 - 3.5)
 hangingLamp(tower, "Lamp2_B", -10, 6, Y3 - 3.5)
 -- Story 2 interior: a bedroom and study (bunk bed, desk, rug, barrels, telescope, paintings).
 -- Layout: the bunk bed against the east wall with a rug in front of it, the desk and chair by the door wall under a painting, barrels beside the door,
--- the telescope at the west window, the closet in the south-east. Nothing stands in the Ramp1 gap or under Ramp2.
+-- the telescope at the west window. Nothing stands in the Ramp1 gap or under Ramp2.
 rug(tower, "Rug2", 10, -4, Y2, 8, Color3.fromRGB(60, 100, 150), Color3.fromRGB(230, 220, 190))
 for _, level in { 0, 1 } do
 	local by = Y2 + 1.2 + level * 2.6
@@ -791,7 +777,7 @@ local function marker(folder: any, name: string, lx: number, lz: number, y: numb
 end
 local CREATURE_COLOR = Color3.fromRGB(179, 71, 240)
 local RELIC_COLOR = Color3.fromRGB(150, 110, 70)
--- Story 1 (tier 1): the closets and the sides of the cottage
+-- Story 1 (tier 1): the sides of the cottage
 marker(creatureSpawns, "S1_C1", -19, 6, Y1, CREATURE_COLOR, 1)
 marker(creatureSpawns, "S1_C2", 18, 14, Y1, CREATURE_COLOR, 1)
 marker(relicSpawns, "S1_R1", -22, 14, Y1, RELIC_COLOR, 1)

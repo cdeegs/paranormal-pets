@@ -4,21 +4,27 @@ local Progression = require(script.Parent.Parent.Config.Progression)
 
 local ProgressionRules = {}
 
--- Coins needed for star `n` (1..3) on a map, or nil for an unknown map or star.
-function ProgressionRules.starTarget(mapId: string, n: number): number?
+-- The quota grows with the streak: `level` = nights the squad has cleared in a row (0 = a fresh night).
+function ProgressionRules.quotaScale(level: number?): number
+	local nights = math.clamp(math.floor(level or 0), 0, Progression.Streak.MaxQuotaNights)
+	return 1 + Progression.Streak.QuotaPerNight * nights
+end
+
+-- Coins needed for star `n` (1..3) on a map at streak `level`, or nil for an unknown map or star.
+function ProgressionRules.starTarget(mapId: string, n: number, level: number?): number?
 	local map = Progression.MapById[mapId]
 	local mult = Progression.StarMultipliers[n]
 	if map == nil or mult == nil then
 		return nil
 	end
-	return math.ceil(map.Quota * mult)
+	return math.ceil(map.Quota * mult * ProgressionRules.quotaScale(level))
 end
 
 -- How many stars (0..3) a squad pool earns on a map.
-function ProgressionRules.starsFor(mapId: string, pool: number): number
+function ProgressionRules.starsFor(mapId: string, pool: number, level: number?): number
 	local stars = 0
 	for n = 1, #Progression.StarMultipliers do
-		local target = ProgressionRules.starTarget(mapId, n)
+		local target = ProgressionRules.starTarget(mapId, n, level)
 		if target and pool >= target then
 			stars = n
 		end
@@ -27,9 +33,9 @@ function ProgressionRules.starsFor(mapId: string, pool: number): number
 end
 
 -- The next target to aim for given the pool so far (nil once all 3 stars are earned).
-function ProgressionRules.nextTarget(mapId: string, pool: number): number?
+function ProgressionRules.nextTarget(mapId: string, pool: number, level: number?): number?
 	for n = 1, #Progression.StarMultipliers do
-		local target = ProgressionRules.starTarget(mapId, n)
+		local target = ProgressionRules.starTarget(mapId, n, level)
 		if target and pool < target then
 			return target
 		end
@@ -112,6 +118,72 @@ end
 -- Golden Collar: multiplier on the coins you earn from a run.
 function ProgressionRules.coins(perks: { [string]: number }): number
 	return 1 + perLevel("GoldenCollar") * lvl(perks, "GoldenCollar")
+end
+
+-- The squad's streak level: the lowest streak among the dogs in the run, so a newcomer never faces a veteran's quota.
+function ProgressionRules.squadLevel(streaks: { number }): number
+	local lowest = math.huge
+	for _, n in streaks do
+		lowest = math.min(lowest, math.max(0, math.floor(n)))
+	end
+	return if lowest == math.huge then 0 else lowest
+end
+
+-- Extra payout from the streak (0.1 per cleared night, capped).
+function ProgressionRules.streakBonus(level: number): number
+	return Progression.Streak.PayoutPerNight * math.clamp(math.floor(level), 0, Progression.Streak.MaxPayoutNights)
+end
+
+-- After a night: a star keeps the streak going (+1), none resets it. Returns the new streak.
+function ProgressionRules.nextStreak(streak: number, starsEarned: number): number
+	return if starsEarned >= 1 then streak + 1 else 0
+end
+
+-- Every coin multiplier together: perks (Golden Collar) + streak bonus + VIP are added up, then the 2x boost multiplies.
+function ProgressionRules.payoutMultiplier(perks: { [string]: number }, level: number, vip: boolean, boosted: boolean): number
+	local sum = ProgressionRules.coins(perks) + ProgressionRules.streakBonus(level) + (if vip then Progression.Bonus.VipCoins else 0)
+	return sum * (if boosted then Progression.Bonus.BoostMultiplier else 1)
+end
+
+-- Today's contracts for a day number (days since 1970, UTC): the same three for everyone, different each day.
+function ProgressionRules.todaysContracts(day: number): { Progression.Contract }
+	local list = Progression.Daily.Contracts
+	local out: { Progression.Contract } = {}
+	local n = #list
+	for k = 0, math.min(Progression.Daily.PerDay, n) - 1 do
+		table.insert(out, list[(day * 3 + k * 2) % n + 1])
+	end
+	return out
+end
+
+export type Daily = { Day: number, LoginStreak: number, Progress: { [string]: number }, Done: { [string]: boolean } }
+
+-- First login of a day: starts fresh contracts and a login streak, returns the login bonus coins (0 if you already logged in today).
+function ProgressionRules.loginUpdate(daily: Daily, today: number): number
+	if daily.Day == today then
+		return 0
+	end
+	daily.LoginStreak = if daily.Day == today - 1 then daily.LoginStreak + 1 else 1
+	daily.Day = today
+	daily.Progress = {}
+	daily.Done = {}
+	return Progression.Daily.LoginBonus * math.min(daily.LoginStreak, Progression.Daily.LoginBonusMaxDays)
+end
+
+-- Adds progress for an event ("creature", "relic", "coins", "clear", "golden", "survive"). Returns the contracts this completed.
+function ProgressionRules.addProgress(daily: Daily, event: string, amount: number): { Progression.Contract }
+	local completed: { Progression.Contract } = {}
+	for _, c in ProgressionRules.todaysContracts(daily.Day) do
+		if c.Event == event and not daily.Done[c.Id] then
+			local now = (daily.Progress[c.Id] or 0) + amount
+			daily.Progress[c.Id] = math.min(now, c.Target)
+			if now >= c.Target then
+				daily.Done[c.Id] = true
+				table.insert(completed, c)
+			end
+		end
+	end
+	return completed
 end
 
 return ProgressionRules

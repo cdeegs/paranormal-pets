@@ -27,6 +27,12 @@ local Products = {
 		Coins2600 = { Id = 0, Kind = "Currency", Price = 199, Amount = 2600, Name = "2,600 Coins" },
 		Coins5600 = { Id = 0, Kind = "Currency", Price = 399, Amount = 5600, Name = "5,600 Coins" },
 		StarterPack = { Id = 0, Kind = "Currency", Price = 99, Amount = 2500, Name = "Starter Pack", OneTime = true },
+		-- Paranormal Pets: create these as Developer Products on the dashboard and paste their ids here (0 = free in Studio, "Soon" live).
+		Revive = { Id = 0, Kind = "Revive", Price = 25, Name = "Revive" },
+		Boost2x = { Id = 0, Kind = "Boost", Price = 49, Amount = 1800, Name = "2x Coins (30 min)" },
+		FormMothBunny = { Id = 0, Kind = "Form", Price = 99, Name = "Moth Bunny Form" },
+		FormPumpkinHound = { Id = 0, Kind = "Form", Price = 149, Name = "Pumpkin Hound Form" },
+		FormGlitchKitten = { Id = 0, Kind = "Form", Price = 249, Name = "GL1TCH Kitten Form" },
 	} :: { [string]: Product },
 
 	Passes = {

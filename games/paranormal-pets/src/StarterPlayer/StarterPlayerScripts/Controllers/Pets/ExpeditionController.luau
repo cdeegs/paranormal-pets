@@ -48,7 +48,7 @@ local function refresh()
 	if stateLabel then
 		stateLabel.Text = if state == "Running"
 			then "Dawn in"
-			elseif state == "Countdown" then "Get ready"
+			elseif state == "Countdown" then (if Players.LocalPlayer:GetAttribute("InMap") == true then "Boat leaves in" else "Night starting! Enter the portal")
 			elseif state == "Results" then "Run over"
 			else "Waiting for players"
 	end

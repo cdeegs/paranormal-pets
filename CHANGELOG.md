@@ -1,5 +1,13 @@
 # Changelog
 
+## Party, nights streak, daily contracts, shop (2026-12-09)
+- Party lobby: the portal only admits players while the night is in Lobby/Countdown; the gather window is 20 s (Expedition.CountdownSeconds). Lobby has an "Invite friends" button (SocialService).
+- Nights streak: each cleared night (1+ stars) raises the next quota (+12%/night, max 8) and payout (+10%/night, max 5). A failed night resets only the streak (Pets.Streak, BestStreak); stars, perks and coins stay.
+- Daily contracts: 3 of 7 per day (Config/Progression Daily) plus a login streak bonus (40 coins x up to 7 days). Shown in the Doghouse "Today" section.
+- Monetization (placeholder ids, Id = 0 is free in Studio and "Soon" live): Revive (R$25, button shows while you are a ghost in a running night, brings you back and gives the Lamplighter a short grace), 2x Coins 30 min (R$49), 3 Forms for sale (99/149/249), VIP pass (+25% payout, R$299). Server grants live in ProgressionService / ExpeditionService.
+- Closets removed from the lighthouse (builder 80_house).
+- Save template: Pets gains Streak, BestStreak, BoostUntil, Daily. No new remotes.
+
 ## Doghouse fixes (2026-12-09, from the v69 playtest)
 - Doghouse button moved to the bottom-left (it was hidden under the Studio admin list); the panel header (coins, stars) now refreshes while it is open.
 - In the lobby the top bar shows the quota instead of the last run's pool.

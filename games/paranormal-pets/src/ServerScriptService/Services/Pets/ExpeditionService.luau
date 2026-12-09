@@ -19,6 +19,7 @@ local CarryService = require(script.Parent.CarryService)
 local CreatureService = require(script.Parent.CreatureService)
 local LamplighterService = require(script.Parent.LamplighterService)
 local GhostService = require(script.Parent.GhostService)
+local PurchaseService = require(script.Parent.Parent.PurchaseService)
 local FormService = require(script.Parent.FormService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local Progression = require(ReplicatedStorage.Shared.Config.Progression)
@@ -31,6 +32,7 @@ local LobbyService = require(script.Parent.LobbyService)
 local ExpeditionService = {}
 
 local state = "Lobby"
+local runLevel = 0 -- the squad's streak level for the current night (0 = a fresh night)
 local endsAt = 0
 local restingSince: { [Instance]: number } = {} -- "Drop" mode: when a loose item first sat in the zone
 
@@ -98,6 +100,13 @@ local function bankItem(itemId: string)
 	local value = BankRules.valueOf(itemId)
 	if value then
 		bankSparkle()
+		local inRun: { Player } = {}
+		for _, player in Players:GetPlayers() do
+			if LobbyService.isInMap(player) then
+				table.insert(inRun, player)
+			end
+		end
+		ProgressionService.onBanked(inRun, itemId, value)
 		SquadPoolService.add(value, itemId)
 		FormService.onBanked(itemId)
 	end
@@ -182,8 +191,16 @@ local function startRun()
 	end
 	LamplighterService.spawn()
 	GlitchService.onRunStart()
+	local going: { Player } = {}
+	for _, player in Players:GetPlayers() do
+		if LobbyService.isInMap(player) then
+			table.insert(going, player)
+		end
+	end
+	runLevel = ProgressionService.levelFor(going)
 	Workspace:SetAttribute("RunMap", Progression.CurrentMap)
-	Workspace:SetAttribute("RunQuota", ProgressionRules.starTarget(Progression.CurrentMap, 1) or 0)
+	Workspace:SetAttribute("RunLevel", runLevel)
+	Workspace:SetAttribute("RunQuota", ProgressionRules.starTarget(Progression.CurrentMap, 1, runLevel) or 0)
 	setState("Running", Expedition.DawnSeconds)
 end
 
@@ -202,9 +219,9 @@ local function endRun(reason: string)
 		end
 	end
 	local mapId = Progression.CurrentMap
-	local stars = ProgressionService.recordRun(inRun, mapId, total) -- 0..3 stars from the squad pool
+	local stars = ProgressionService.recordRun(inRun, mapId, total, runLevel) -- 0..3 stars from the squad pool; moves each streak
 	for _, player in inRun do
-		FormService.onRunFinished(player, ProgressionService.boostedShare(player, share))
+		FormService.onRunFinished(player, ProgressionService.boostedShare(player, share, runLevel))
 	end
 	CreatureService.clearRun()
 	setState("Results", Expedition.ResultsSeconds)
@@ -214,7 +231,8 @@ local function endRun(reason: string)
 		banked = banked,
 		reason = reason,
 		stars = stars,
-		quota = ProgressionRules.starTarget(mapId, 1) or 0,
+		quota = ProgressionRules.starTarget(mapId, 1, runLevel) or 0,
+		night = runLevel + 1,
 	})
 end
 
@@ -275,6 +293,13 @@ end
 
 -- Init: publish the starting state. Must not yield.
 function ExpeditionService:Init()
+	PurchaseService.RegisterGrant("Revive", function(player: Player, _data: any, _def: any, _purchaseId: string): boolean
+		local revived = GhostService.reviveOne(player) -- false (nothing to apply) if you are not a ghost in a running night
+		if revived then
+			LamplighterService.grantGrace() -- a few seconds before he can catch anyone again
+		end
+		return revived
+	end)
 	Net.Server.on("RequestBank", Remotes.RequestBank, onRequestBank)
 	Workspace:SetAttribute("RunState", "Lobby")
 	Workspace:SetAttribute("RunEndsAt", 0)
