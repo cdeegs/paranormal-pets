@@ -7,6 +7,10 @@ local ContentProvider: any = (game :: any):GetService("ContentProvider")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
+local UISkin = require(ReplicatedStorage.Shared.Config.UISkin)
 
 local LoadingController = {}
 
@@ -32,8 +36,117 @@ local bar: any = nil
 local tipLabel: any = nil
 local busy = false
 local tipIndex = 1
+local group = false -- the voxel cover is a CanvasGroup that fades as one
+
+-- The voxel loading screen: the lobby at night (Blender render), the voxel logo, a stone panel with the bar and a tip.
+local function buildVoxel(): boolean
+	local ids: any = UISkin.Ids
+	if not VoxelUI.ready() or ids.loading_bg == 0 or ids.logo == 0 then
+		return false
+	end
+	local gui: any = Instance.new("ScreenGui")
+	gui.Name = "Loading"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 1000
+	gui:SetAttribute("Vox", "none")
+	local bg: any = Instance.new("CanvasGroup")
+	bg.Size = UDim2.fromScale(1, 1)
+	bg.BackgroundColor3 = Color3.fromRGB(12, 8, 26)
+	bg.BorderSizePixel = 0
+	bg.Active = true -- swallow clicks while it is up
+	bg:SetAttribute("Vox", "none")
+	bg.Parent = gui
+	cover = bg
+	group = true
+	local back: any = Instance.new("ImageLabel")
+	back.Name = "Backdrop"
+	back.BackgroundTransparency = 1
+	back.Size = UDim2.fromScale(1, 1)
+	back.Image = `rbxassetid://{ids.loading_bg}`
+	back.ScaleType = Enum.ScaleType.Crop
+	back.Parent = bg
+	local shade: any = Instance.new("Frame")
+	shade.Size = UDim2.fromScale(1, 1)
+	shade.BackgroundColor3 = Color3.fromRGB(8, 4, 20)
+	shade.BackgroundTransparency = 0.25
+	shade.BorderSizePixel = 0
+	local grad: any = Instance.new("UIGradient")
+	grad.Rotation = 90
+	grad.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(0.55, 1), NumberSequenceKeypoint.new(1, 0.1) })
+	grad.Parent = shade
+	shade.Parent = bg
+	local logo: any = Instance.new("ImageLabel")
+	logo.Name = "Logo"
+	logo.BackgroundTransparency = 1
+	logo.AnchorPoint = Vector2.new(0.5, 0)
+	logo.Position = UDim2.new(0.5, 0, 0.05, 0)
+	logo.Size = UDim2.fromScale(0.5, 0.5)
+	logo.Image = `rbxassetid://{ids.logo}`
+	logo.ScaleType = Enum.ScaleType.Fit
+	local ratio: any = Instance.new("UIAspectRatioConstraint")
+	ratio.AspectRatio = UISkin.LogoSize.X / UISkin.LogoSize.Y
+	ratio.Parent = logo
+	logo.Parent = bg
+	local panel: any = Instance.new("Frame")
+	panel.AnchorPoint = Vector2.new(0.5, 1)
+	panel.Position = UDim2.new(0.5, 0, 1, -24)
+	panel.Size = UDim2.fromOffset(640, 150)
+	panel.BackgroundColor3 = PANEL
+	panel.Parent = bg
+	VoxelUI.panel(panel)
+	local scale: any = Instance.new("UIScale")
+	scale.Name = "AutoScale"
+	scale.Parent = panel
+	local status: any = Instance.new("TextLabel")
+	status.BackgroundTransparency = 1
+	status.Position = UDim2.fromOffset(30, 26)
+	status.Size = UDim2.new(1, -60, 0, 24)
+	status.FontFace = VoxelUI.PixelFont
+	status.TextSize = 16
+	status.TextColor3 = UISkin.TitleText
+	status.Text = "Waking the ghosts..."
+	local ss: any = Instance.new("UIStroke")
+	ss.Color = UISkin.Ink
+	ss.Thickness = 2
+	ss.Parent = status
+	status.Parent = panel
+	VoxelUI.icon("ghost", panel, 52, UDim2.fromOffset(24, 76), Vector2.new(0, 0.5))
+	local track: any = Instance.new("Frame")
+	track.Position = UDim2.fromOffset(80, 58)
+	track.Size = UDim2.new(1, -112, 0, 36)
+	track.BackgroundColor3 = PANEL
+	track.Parent = panel
+	local fill: any = Instance.new("Frame")
+	fill.Name = "Fill"
+	fill.Size = UDim2.fromScale(0.05, 1)
+	fill.BackgroundColor3 = GLOW
+	fill.BorderSizePixel = 0
+	fill.Parent = track
+	VoxelUI.bar(track)
+	bar = fill
+	local tip: any = Instance.new("TextLabel")
+	tip.BackgroundTransparency = 1
+	tip.Position = UDim2.new(0, 30, 1, -50)
+	tip.Size = UDim2.new(1, -60, 0, 26)
+	tip.FontFace = FONT
+	tip.TextSize = 19
+	tip.TextColor3 = UISkin.Muted
+	tip.Text = TIPS[1]
+	local ts: any = Instance.new("UIStroke")
+	ts.Color = UISkin.Ink
+	ts.Thickness = 2
+	ts.Parent = tip
+	tip.Parent = panel
+	tipLabel = tip
+	gui.Parent = player:WaitForChild("PlayerGui")
+	return true
+end
 
 local function build()
+	if buildVoxel() then
+		return
+	end
 	local gui: any = Instance.new("ScreenGui")
 	gui.Name = "Loading"
 	gui.ResetOnSpawn = false
@@ -104,8 +217,12 @@ local function show()
 	tipIndex = tipIndex % #TIPS + 1
 	tipLabel.Text = TIPS[tipIndex]
 	setProgress(0.05)
-	cover.BackgroundTransparency = 0
 	cover.Visible = true
+	if group then
+		cover.GroupTransparency = 0
+		return
+	end
+	cover.BackgroundTransparency = 0
 	for _, d in cover:GetDescendants() do
 		if d:IsA("TextLabel") then
 			d.TextTransparency = 0
@@ -118,6 +235,15 @@ local function hide()
 		return
 	end
 	local info = TweenInfo.new(0.5)
+	if group then
+		TweenService:Create(cover, info, { GroupTransparency = 1 }):Play()
+		task.delay(0.55, function()
+			if not busy then
+				cover.Visible = false
+			end
+		end)
+		return
+	end
 	TweenService:Create(cover, info, { BackgroundTransparency = 1 }):Play()
 	for _, d in cover:GetDescendants() do
 		if d:IsA("TextLabel") then

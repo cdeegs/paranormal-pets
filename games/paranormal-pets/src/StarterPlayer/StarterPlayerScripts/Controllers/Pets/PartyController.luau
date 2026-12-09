@@ -39,6 +39,16 @@ local function build(mapId: string, portal: any)
 	bb.MaxDistance = 170
 	bb.Adornee = portal
 	bb.Parent = portal
+	-- a dark plate behind the text (the voxel skin turns it into a stone chip)
+	local plate: any = Instance.new("Frame")
+	plate.Name = "Plate"
+	plate.Size = UDim2.new(1, 0, 1, 8)
+	plate.Position = UDim2.fromOffset(0, -4)
+	plate.BackgroundColor3 = Color3.fromRGB(34, 22, 57)
+	plate.BackgroundTransparency = 0.25
+	plate.BorderSizePixel = 0
+	plate.ZIndex = 0
+	plate.Parent = bb
 	local map = Progression.MapById[mapId]
 	signs[mapId] = {
 		gui = bb,

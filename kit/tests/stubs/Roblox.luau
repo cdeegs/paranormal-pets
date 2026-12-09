@@ -567,6 +567,7 @@ local Vector3_ = Engine.Vector3 :: {
 		yAxis: Vector3,
 		zAxis: Vector3,
 	}
+local Rect_ = Engine.Rect :: { new: (x0: number?, y0: number?, x1: number?, y1: number?) -> Rect }
 local UDim_ = Engine.UDim :: { new: (scale: number?, offset: number?) -> UDim }
 local UDim2_ = Engine.UDim2 :: {
 		new: (xScale: number?, xOffset: number?, yScale: number?, yOffset: number?) -> UDim2,
@@ -654,6 +655,7 @@ return {
 	Vector3 = Vector3_,
 	UDim = UDim_,
 	UDim2 = UDim2_,
+	Rect = Rect_,
 	CFrame = CFrame_,
 	TweenInfo = TweenInfo_,
 	Font = Font_,

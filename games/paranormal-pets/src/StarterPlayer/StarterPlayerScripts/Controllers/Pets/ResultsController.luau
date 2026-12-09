@@ -14,6 +14,7 @@ local Extras = require(ReplicatedStorage.Shared.Config.Extras)
 local Progression = require(ReplicatedStorage.Shared.Config.Progression)
 local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
 local DataController = require(script.Parent.Parent.DataController)
+local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
 
 local ResultsController = {}
 
@@ -60,7 +61,19 @@ local function show(results: Results)
 	end
 	f.Title.Text = if results.reason == "AllCaught" then "Everyone was caught!" elseif results.total > 0 then "Dawn! You made it!" else "Dawn came..."
 	local stars = results.stars or 0
-	local starText = if stars > 0 then `  {string.rep("*", stars)} {stars} star{if stars == 1 then "" else "s"}!` else ` (need {results.quota or 0})`
+	local starRow: any = f:FindFirstChild("StarRow")
+	if starRow then
+		-- voxel stars over the panel: earned ones lit, the rest dark
+		for i = 1, 3 do
+			local st: any = starRow:FindFirstChild(`Star{i}`)
+			if st then
+				st.ImageColor3 = if i <= stars then Color3.new(1, 1, 1) else Color3.fromRGB(45, 32, 70)
+			end
+		end
+	end
+	local starText = if starRow then (if stars > 0 then `  {stars} star{if stars == 1 then "" else "s"}!` else ` (need {results.quota or 0})`)
+		elseif stars > 0 then `  {string.rep("*", stars)} {stars} star{if stars == 1 then "" else "s"}!`
+		else ` (need {results.quota or 0})`
 	f.Pool.Text = `Night {results.night or 1}: pool {results.total}{starText}`
 	local tags = ""
 	local ev = Extras.EventById[results.event or ""]
@@ -120,6 +133,27 @@ function ResultsController:Start()
 		warn("[ResultsController] RunHUD.Results is missing: run builder 45_run_hud")
 		return
 	end
+	if VoxelUI.ready() then
+		frame.Size = UDim2.fromOffset(500, 360)
+		local row: any = Instance.new("Frame")
+		row.Name = "StarRow"
+		row.BackgroundTransparency = 1
+		row.AnchorPoint = Vector2.new(0.5, 0.5)
+		row.Position = UDim2.new(0.5, 0, 0, -6)
+		row.Size = UDim2.fromOffset(240, 80)
+		row.ZIndex = 5
+		row:SetAttribute("Vox", "none")
+		row.Parent = frame
+		for i = 1, 3 do
+			local big = if i == 2 then 80 else 64
+			local st = VoxelUI.icon("star", row, big, UDim2.new(0, (i - 1) * 80 + 40, 0.5, if i == 2 then -8 else 4), Vector2.new(0.5, 0.5))
+			if st then
+				st.Name = `Star{i}`
+				st.ZIndex = 6
+				st.ImageColor3 = Color3.fromRGB(45, 32, 70)
+			end
+		end
+	end
 	-- "Next night": ask to go straight back in when the results end, plus a teaser of what you are close to.
 	local nextBtn: any = Instance.new("TextButton")
 	nextBtn.AnchorPoint = Vector2.new(0.5, 0)
@@ -130,6 +164,8 @@ function ResultsController:Start()
 	nextBtn.TextSize = 24
 	nextBtn.TextColor3 = Color3.new(1, 1, 1)
 	nextBtn.Text = "Next night!"
+	nextBtn.Name = "NextNight"
+	nextBtn:SetAttribute("VoxIcon", "moon")
 	local nc: any = Instance.new("UICorner")
 	nc.CornerRadius = UDim.new(0, 4)
 	nc.Parent = nextBtn

@@ -1,5 +1,13 @@
 # Changelog
 
+## Voxel UI overhaul: every screen in the game's own voxel style (2026-12-09)
+- New voxel UI kit rendered in Blender (tools/blender/make_ui_slices.py, make_ui_icons.py, make_ui_portraits.py, make_ui_logo.py, pack_ui.py; images in games/paranormal-pets/art/ui): stone panel frame with teal/purple gems, cards, chips, 8 button colours with a chunky lip, bar groove + fill, gold title plate, a tiled night texture, 22 pixel-voxel icons, 10 portraits (dog, 4 creatures, 4 relics, the Lamplighter) from the game's own .blend files, a voxel "Paranormal Pets" logo and a lobby-at-night loading backdrop.
+- Config/UISkin holds the image ids (0 = not uploaded yet, old look stays) and the slice/icon data. Shared/UI/VoxelUI draws it; new Pets/SkinController skins every ScreenGui, BillboardGui and SurfaceGui (also ones built later) and draws ProximityPrompts as voxel plates with a key cap and hold bar.
+- Titles and buttons use the pixel font (PressStart2P / Arcade); small text stays Fredoka.
+- Doghouse: title plate, red close button, voxel tabs, stats chip with coin/star/moon icons, icons on perks, maps, contracts, weekly goal, roles, wardrobe and shop rows, creature portraits on the Pets tab and on Book cards (dark silhouette + lock when not found yet), coin icon on Buy buttons, coin counter chip. Results: three big stars over the panel. Loading screen: backdrop, logo, stone panel with a ghost and the bar. Party signs get a stone plate.
+- Check stubs gained Rect (kit/tests/stubs, kit/tools/check.py).
+- Install: upload the 19 images in games/paranormal-pets/art/ui, paste the ids into Config/UISkin. No builder re-run needed.
+
 ## Rookie nights + guide line (2026-12-09)
 - Anyone with fewer than 3 finished nights gets calm nights: no rare event (no Blood Moon) and the Lamplighter stays blind for 50 s (Config/Lamplighter.RookieSafeSeconds) instead of 20 s.
 - The first-night guide puts its words on a HUD line (not behind the top bar) and the marker shows the distance; after banking it points at more loot instead of the boat.

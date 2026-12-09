@@ -17,6 +17,8 @@ local Relics = require(ReplicatedStorage.Shared.Config.Relics)
 local Extras = require(ReplicatedStorage.Shared.Config.Extras)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local DataController = require(script.Parent.Parent.DataController)
+local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
+local UISkin = require(ReplicatedStorage.Shared.Config.UISkin)
 
 local DoghouseController = {}
 
@@ -64,6 +66,22 @@ end
 
 local function inLobby(): boolean
 	return player:GetAttribute("InMap") ~= true
+end
+
+-- Voxel look: an icon (or a creature portrait) at the left of a row. Returns the x where the row's text starts.
+local function rowIcon(row: any, name: string?, portrait: string?, size: number?): number
+	if not VoxelUI.ready() then
+		return 12
+	end
+	local px = size or 48
+	local made: any = nil
+	if portrait then
+		made = VoxelUI.portrait(portrait, row, px, UDim2.new(0, 8, 0.5, 0), Vector2.new(0, 0.5))
+	end
+	if made == nil and name then
+		made = VoxelUI.icon(name, row, px, UDim2.new(0, 8, 0.5, 0), Vector2.new(0, 0.5))
+	end
+	return if made then px + 16 else 12
 end
 
 -- A shop button label: "Soon" for a product with no dashboard id on a live server, else the price.
@@ -121,10 +139,24 @@ local function refresh()
 		return order
 	end
 
-	local head: any = label(content, `Coins: {money}     Stars: {total}     Nights in a row: {pets.Streak or 0}`, 22, GOLD, UDim2.new(), UDim2.new(1, 0, 0, 30))
-	head.LayoutOrder = nextOrder()
+	if VoxelUI.ready() then
+		local head: any = Instance.new("Frame")
+		head.Size = UDim2.new(1, -8, 0, 46)
+		head.LayoutOrder = nextOrder()
+		head:SetAttribute("Vox", "chip")
+		head.Parent = content
+		local stats = { { "coin", tostring(money) }, { "star", `{total} stars` }, { "moon", `{pets.Streak or 0} nights in a row` } }
+		for i, st in stats do
+			local x = 10 + (i - 1) * 180
+			VoxelUI.icon(st[1], head, 34, UDim2.new(0, x, 0.5, 0), Vector2.new(0, 0.5))
+			label(head, st[2], 20, if i == 3 then Color3.new(1, 1, 1) else GOLD, UDim2.new(0, x + 40, 0, 0), UDim2.new(0, 140, 1, 0))
+		end
+	else
+		local head: any = label(content, `Coins: {money}     Stars: {total}     Nights in a row: {pets.Streak or 0}`, 22, GOLD, UDim2.new(), UDim2.new(1, 0, 0, 30))
+		head.LayoutOrder = nextOrder()
+	end
 	for name, b in tabButtons do
-		b.BackgroundColor3 = if name == tab then Color3.fromRGB(255, 138, 43) else ROW
+		b.BackgroundColor3 = if name == tab then Color3.fromRGB(255, 138, 43) else Color3.fromRGB(59, 39, 99)
 	end
 	if tab == "Upgrades" then
 	local perkTitle: any = label(content, "Dog perks (permanent)", 20, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, 26))
@@ -133,12 +165,13 @@ local function refresh()
 		local level = perks[perk.Id] or 0
 		local row: any = Instance.new("Frame")
 		row.BackgroundColor3 = ROW
-		row.Size = UDim2.new(1, -8, 0, 70)
+		row.Size = UDim2.new(1, -8, 0, 76)
 		row.LayoutOrder = nextOrder()
 		round(row, 8)
 		row.Parent = content
-		label(row, `{perk.Name}   Lv {level}/{perk.MaxLevel}`, 20, Color3.new(1, 1, 1), UDim2.fromOffset(12, 4), UDim2.new(1, -150, 0, 24))
-		label(row, perk.Blurb, 16, Color3.fromRGB(210, 214, 232), UDim2.fromOffset(12, 28), UDim2.new(1, -150, 0, 34))
+		local pad = rowIcon(row, UISkin.PerkIcons[perk.Id], nil, 56)
+		label(row, `{perk.Name}   Lv {level}/{perk.MaxLevel}`, 20, Color3.new(1, 1, 1), UDim2.fromOffset(pad, 6), UDim2.new(1, -150 - pad, 0, 24))
+		label(row, perk.Blurb, 16, Color3.fromRGB(210, 214, 232), UDim2.fromOffset(pad, 30), UDim2.new(1, -150 - pad, 0, 38))
 		local cost = ProgressionRules.perkCost(perk.Id, level)
 		local buy: any = Instance.new("TextButton")
 		buy.AnchorPoint = Vector2.new(1, 0.5)
@@ -155,6 +188,7 @@ local function refresh()
 		else
 			local canAfford = money >= cost
 			buy.Text = if money >= cost then `Buy {cost}` else `Need {cost - money} more`
+			buy:SetAttribute("VoxIcon", "coin")
 			buy.BackgroundColor3 = if canAfford then Color3.fromRGB(70, 170, 90) else Color3.fromRGB(90, 70, 70)
 			buy.TextColor3 = Color3.new(1, 1, 1)
 			buy.Activated:Connect(function()
@@ -170,17 +204,18 @@ local function refresh()
 	for _, map in Progression.Maps do
 		local row: any = Instance.new("Frame")
 		row.BackgroundColor3 = ROW
-		row.Size = UDim2.new(1, -8, 0, 54)
+		row.Size = UDim2.new(1, -8, 0, 58)
 		row.LayoutOrder = nextOrder()
 		round(row, 8)
 		row.Parent = content
 		local best = stars[map.Id] or 0
 		local open = ProgressionRules.mapOpen(map.Id, stars)
+		local pad = rowIcon(row, if not open then "lock" elseif map.Id == "Lighthouse" then "lantern" else "star", nil, 44)
 		local status = if open then `Best: {string.rep("*", best)}{string.rep("-", 3 - best)}   Quota {map.Quota}`
 			elseif not map.Available then `Coming soon. Needs {map.StarsToUnlock} stars ({math.min(total, map.StarsToUnlock)}/{map.StarsToUnlock})`
 			else `Locked: needs {map.StarsToUnlock} stars`
-		label(row, map.Name, 20, if open then Color3.new(1, 1, 1) else Color3.fromRGB(150, 150, 165), UDim2.fromOffset(12, 4), UDim2.new(1, -24, 0, 24))
-		label(row, status, 14, Color3.fromRGB(190, 196, 215), UDim2.fromOffset(12, 28), UDim2.new(1, -24, 0, 22))
+		label(row, map.Name, 20, if open then Color3.new(1, 1, 1) else Color3.fromRGB(150, 150, 165), UDim2.fromOffset(pad, 6), UDim2.new(1, -12 - pad, 0, 24))
+		label(row, status, 14, Color3.fromRGB(190, 196, 215), UDim2.fromOffset(pad, 30), UDim2.new(1, -12 - pad, 0, 22))
 	end
 	end
 
@@ -193,14 +228,15 @@ local function refresh()
 		for _, c in ProgressionRules.todaysContracts(daily.Day or 0) do
 			local row: any = Instance.new("Frame")
 			row.BackgroundColor3 = ROW
-			row.Size = UDim2.new(1, -8, 0, 40)
+			row.Size = UDim2.new(1, -8, 0, 46)
 			row.LayoutOrder = nextOrder()
 			round(row, 8)
 			row.Parent = content
 			local done = daily.Done ~= nil and daily.Done[c.Id] == true
 			local have = math.min((daily.Progress and daily.Progress[c.Id]) or 0, c.Target)
-			label(row, c.Name, 17, if done then Color3.fromRGB(120, 220, 130) else Color3.new(1, 1, 1), UDim2.fromOffset(12, 0), UDim2.new(1, -160, 1, 0))
-			label(row, if done then `Done  +{c.Reward}` else `{have}/{c.Target}   +{c.Reward}`, 17, GOLD, UDim2.new(1, -150, 0, 0), UDim2.fromOffset(140, 40), Enum.TextXAlignment.Right)
+			local pad = rowIcon(row, if done then "check" else "hourglass", nil, 34)
+			label(row, c.Name, 17, if done then Color3.fromRGB(120, 220, 130) else Color3.new(1, 1, 1), UDim2.fromOffset(pad, 0), UDim2.new(1, -150 - pad, 1, 0))
+			label(row, if done then `Done  +{c.Reward}` else `{have}/{c.Target}   +{c.Reward}`, 17, GOLD, UDim2.new(1, -150, 0, 0), UDim2.fromOffset(140, 46), Enum.TextXAlignment.Right)
 		end
 	end
 	local streak = pets.Streak or 0
@@ -216,12 +252,13 @@ local function refresh()
 		local done = same and wk.Done == true
 		local wrow: any = Instance.new("Frame")
 		wrow.BackgroundColor3 = ROW
-		wrow.Size = UDim2.new(1, -8, 0, 40)
+		wrow.Size = UDim2.new(1, -8, 0, 46)
 		wrow.LayoutOrder = nextOrder()
 		round(wrow, 8)
 		wrow.Parent = content
-		label(wrow, `Weekly: {goal.Name}`, 17, if done then Color3.fromRGB(120, 220, 130) else Color3.fromRGB(190, 150, 255), UDim2.fromOffset(12, 0), UDim2.new(1, -170, 1, 0))
-		label(wrow, if done then `Done  +{goal.Coins} + medal` else `{have}/{goal.Target}   +{goal.Coins} + medal`, 17, GOLD, UDim2.new(1, -170, 0, 0), UDim2.fromOffset(160, 40), Enum.TextXAlignment.Right)
+		local wpad = rowIcon(wrow, "trophy", nil, 34)
+		label(wrow, `Weekly: {goal.Name}`, 17, if done then Color3.fromRGB(120, 220, 130) else Color3.fromRGB(190, 150, 255), UDim2.fromOffset(wpad, 0), UDim2.new(1, -170 - wpad, 1, 0))
+		label(wrow, if done then `Done  +{goal.Coins} + medal` else `{have}/{goal.Target}   +{goal.Coins} + medal`, 17, GOLD, UDim2.new(1, -170, 0, 0), UDim2.fromOffset(160, 46), Enum.TextXAlignment.Right)
 	end
 
 	end
@@ -233,12 +270,13 @@ local function refresh()
 	for _, r in Extras.Roles do
 		local row: any = Instance.new("Frame")
 		row.BackgroundColor3 = ROW
-		row.Size = UDim2.new(1, -8, 0, 56)
+		row.Size = UDim2.new(1, -8, 0, 60)
 		row.LayoutOrder = nextOrder()
 		round(row, 8)
 		row.Parent = content
-		label(row, r.Name, 19, Color3.new(1, 1, 1), UDim2.fromOffset(12, 4), UDim2.new(1, -150, 0, 24))
-		label(row, r.Blurb, 14, Color3.fromRGB(210, 214, 232), UDim2.fromOffset(12, 26), UDim2.new(1, -150, 0, 28))
+		local pad = rowIcon(row, UISkin.PerkIcons[r.Id], nil, 44)
+		label(row, r.Name, 19, Color3.new(1, 1, 1), UDim2.fromOffset(pad, 4), UDim2.new(1, -150 - pad, 0, 24))
+		label(row, r.Blurb, 14, Color3.fromRGB(210, 214, 232), UDim2.fromOffset(pad, 28), UDim2.new(1, -150 - pad, 0, 28))
 		smallButton(row, if myRole == r.Id then "Chosen" else "Pick", if myRole == r.Id then Color3.fromRGB(70, 150, 90) else Color3.fromRGB(70, 110, 170), function()
 			if inLobby() then
 				Net.Client.fire("RequestRole", r.Id)
@@ -255,13 +293,19 @@ local function refresh()
 		local lv = ProgressionRules.petLevel(bookForPets, c.Id)
 		local row: any = Instance.new("Frame")
 		row.BackgroundColor3 = ROW
-		row.Size = UDim2.new(1, -8, 0, 56)
+		row.Size = UDim2.new(1, -8, 0, if VoxelUI.ready() then 84 else 56)
 		row.LayoutOrder = nextOrder()
 		round(row, 8)
 		row.Parent = content
-		label(row, if n > 0 then `{c.DisplayName}  Lv {lv}/{#Extras.PetLevels}` else "???", 19, if n > 0 then Color3.new(1, 1, 1) else Color3.fromRGB(110, 100, 140), UDim2.fromOffset(12, 4), UDim2.new(1, -150, 0, 24))
+		local pad = rowIcon(row, nil, c.Id, 76)
+		local pic: any = row:FindFirstChild("VoxPortrait")
+		if pic and n == 0 then
+			pic.ImageColor3 = Color3.fromRGB(20, 12, 34) -- not found yet: a dark silhouette with a lock
+			VoxelUI.icon("lock", pic, 34, UDim2.fromScale(0.5, 0.55), Vector2.new(0.5, 0.5))
+		end
+		label(row, if n > 0 then `{c.DisplayName}  Lv {lv}/{#Extras.PetLevels}` else "???", 19, if n > 0 then Color3.new(1, 1, 1) else Color3.fromRGB(110, 100, 140), UDim2.fromOffset(pad, 8), UDim2.new(1, -150 - pad, 0, 24))
 		local nextNeed = Extras.PetLevels[lv + 1]
-		label(row, if n == 0 then "Bank one to unlock it as a pet." elseif bonus then `{bonus.Blurb}{if nextNeed then `   (next level at {nextNeed} banked, you have {n})` else "   MAX"}` else "", 13, Color3.fromRGB(210, 214, 232), UDim2.fromOffset(12, 26), UDim2.new(1, -150, 0, 28))
+		label(row, if n == 0 then "Bank one to unlock it as a pet." elseif bonus then `{bonus.Blurb}{if nextNeed then `   (next level at {nextNeed} banked, you have {n})` else "   MAX"}` else "", 13, Color3.fromRGB(210, 214, 232), UDim2.fromOffset(pad, 34), UDim2.new(1, -150 - pad, 0, 40))
 		if n > 0 then
 			local on = pets.Pet == c.Id
 			smallButton(row, if on then "Equipped" else "Equip", if on then Color3.fromRGB(70, 150, 90) else Color3.fromRGB(70, 110, 170), function()
@@ -273,15 +317,18 @@ local function refresh()
 	local book: { [string]: number } = pets.Book or {}
 	local found, totalPages = 0, #Creatures.List + #Relics.List
 	local names: { string } = {}
+	local pageIds: { string } = {}
 	for _, c in Creatures.List do
 		local n = book[c.Id] or 0
 		found += if n > 0 then 1 else 0
 		table.insert(names, if n > 0 then `{c.DisplayName} x{n}` else "???")
+		table.insert(pageIds, c.Id)
 	end
 	for _, r in Relics.List do
 		local n = book[r.Id] or 0
 		found += if n > 0 then 1 else 0
 		table.insert(names, if n > 0 then `{r.DisplayName} x{n}` else "???")
+		table.insert(pageIds, r.Id)
 	end
 	local nextMs = ""
 	for _, m in Extras.Milestones do
@@ -294,19 +341,29 @@ local function refresh()
 	bookTitle.LayoutOrder = nextOrder()
 	local grid: any = Instance.new("Frame")
 	grid.BackgroundTransparency = 1
-	grid.Size = UDim2.new(1, -8, 0, 20 + math.ceil(#names / 4) * 66)
+	local cellH = if VoxelUI.ready() then 128 else 58
+	grid.Size = UDim2.new(1, -8, 0, 20 + math.ceil(#names / 4) * (cellH + 8))
 	grid.LayoutOrder = nextOrder()
 	grid.Parent = content
 	local gl: any = Instance.new("UIGridLayout")
-	gl.CellSize = UDim2.fromOffset(128, 58)
+	gl.CellSize = UDim2.fromOffset(128, cellH)
 	gl.CellPadding = UDim2.fromOffset(6, 6)
 	gl.Parent = grid
-	for _, nm in names do
+	for idx, nm in names do
 		local card: any = Instance.new("Frame")
 		card.BackgroundColor3 = if nm == "???" then Color3.fromRGB(32, 20, 54) else ROW
 		round(card, 6)
 		card.Parent = grid
-		label(card, nm, 15, if nm == "???" then Color3.fromRGB(110, 100, 140) else Color3.new(1, 1, 1), UDim2.fromOffset(6, 0), UDim2.new(1, -12, 1, 0), Enum.TextXAlignment.Center)
+		local pic: any = if VoxelUI.ready() then VoxelUI.portrait(pageIds[idx], card, 84, UDim2.new(0.5, 0, 0, 4), Vector2.new(0.5, 0)) else nil
+		if pic then
+			if nm == "???" then
+				pic.ImageColor3 = Color3.fromRGB(20, 12, 34)
+				VoxelUI.icon("lock", pic, 30, UDim2.fromScale(0.5, 0.55), Vector2.new(0.5, 0.5))
+			end
+			label(card, nm, 14, if nm == "???" then Color3.fromRGB(110, 100, 140) else Color3.new(1, 1, 1), UDim2.new(0, 6, 1, -40), UDim2.new(1, -12, 0, 36), Enum.TextXAlignment.Center)
+		else
+			label(card, nm, 15, if nm == "???" then Color3.fromRGB(110, 100, 140) else Color3.new(1, 1, 1), UDim2.fromOffset(6, 0), UDim2.new(1, -12, 1, 0), Enum.TextXAlignment.Center)
+		end
 	end
 
 	end
@@ -319,11 +376,16 @@ local function refresh()
 	for _, cos in Extras.Cosmetics do
 		local row: any = Instance.new("Frame")
 		row.BackgroundColor3 = ROW
-		row.Size = UDim2.new(1, -8, 0, 44)
+		row.Size = UDim2.new(1, -8, 0, 52)
 		row.LayoutOrder = nextOrder()
 		round(row, 8)
 		row.Parent = content
-		label(row, `{cos.Name}  ({cos.Slot})`, 18, cos.Color:Lerp(Color3.new(1, 1, 1), 0.55), UDim2.fromOffset(12, 0), UDim2.new(1, -150, 1, 0))
+		local pad = rowIcon(row, if cos.Slot == "Hat" then "hat" elseif cos.Slot == "Trail" then "star" else "paw", nil, 40)
+		local slotIcon: any = row:FindFirstChild("VoxIcon")
+		if slotIcon then
+			slotIcon.ImageColor3 = cos.Color:Lerp(Color3.new(1, 1, 1), 0.35)
+		end
+		label(row, `{cos.Name}  ({cos.Slot})`, 18, cos.Color:Lerp(Color3.new(1, 1, 1), 0.55), UDim2.fromOffset(pad, 0), UDim2.new(1, -150 - pad, 1, 0))
 		if owned[cos.Id] then
 			local on = wear[cos.Slot] == cos.Id
 			smallButton(row, if on then "Wearing" else "Wear", if on then Color3.fromRGB(70, 150, 90) else Color3.fromRGB(70, 110, 170), function()
@@ -347,29 +409,30 @@ local function refresh()
 	-- Shop: boost, VIP and Forms. Revive is offered in the run itself.
 	local shopTitle: any = label(content, "Shop", 20, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, 30))
 	shopTitle.LayoutOrder = nextOrder()
-	local function shopRow(title: string, blurb: string, buttonText: string, color: Color3, onClick: () -> ())
+	local function shopRow(title: string, blurb: string, buttonText: string, color: Color3, onClick: () -> (), iconName: string?, portrait: string?)
 		local row: any = Instance.new("Frame")
 		row.BackgroundColor3 = ROW
-		row.Size = UDim2.new(1, -8, 0, 56)
+		row.Size = UDim2.new(1, -8, 0, 64)
 		row.LayoutOrder = nextOrder()
 		round(row, 8)
 		row.Parent = content
-		label(row, title, 19, Color3.new(1, 1, 1), UDim2.fromOffset(12, 4), UDim2.new(1, -150, 0, 24))
-		label(row, blurb, 14, Color3.fromRGB(190, 196, 215), UDim2.fromOffset(12, 28), UDim2.new(1, -150, 0, 24))
+		local pad = rowIcon(row, iconName, portrait, 52)
+		label(row, title, 19, Color3.new(1, 1, 1), UDim2.fromOffset(pad, 6), UDim2.new(1, -150 - pad, 0, 24))
+		label(row, blurb, 14, Color3.fromRGB(190, 196, 215), UDim2.fromOffset(pad, 32), UDim2.new(1, -150 - pad, 0, 24))
 		smallButton(row, buttonText, color, onClick)
 	end
 	local boostLeft = (pets.BoostUntil or 0) - os.time()
 	local boost = Products.Items.Boost2x
 	shopRow("2x Coins (30 min)", if boostLeft > 0 then `Active: {boostLeft // 60} min left (buying adds time)` else "Double run payout for 30 minutes.", priceText(boost.Id, boost.Price), Color3.fromRGB(70, 130, 200), function()
 		Net.Client.fire("RequestPurchase", "Boost2x")
-	end)
+	end, "bolt")
 	local vip = Products.Passes.VIP
 	if not (player:GetAttribute("Pass_VIP") == true) then
 		shopRow("VIP", "+25% coins from every run, forever.", priceText(vip.Id, vip.Price), Color3.fromRGB(190, 140, 40), function()
 			if vip.Id ~= 0 then
 				MarketplaceService:PromptGamePassPurchase(player, vip.Id)
 			end
-		end)
+		end, "trophy")
 	end
 	local forms: { [string]: boolean } = pets.Forms or {}
 	for key, def in Products.Items do
@@ -378,7 +441,7 @@ local function refresh()
 			if fid ~= nil and not forms[fid] then
 				shopRow(def.Name, "Wear the creature's costume in a run.", priceText(def.Id, def.Price), Color3.fromRGB(150, 90, 190), function()
 					Net.Client.fire("RequestPurchase", key)
-				end)
+				end, "ghost", fid)
 			end
 		end
 	end
@@ -424,6 +487,7 @@ function DoghouseController:Start()
 	button.BackgroundColor3 = PANEL
 	button.FontFace = FONT
 	button.Text = "Doghouse (H)"
+	button:SetAttribute("VoxColor", "purple")
 	button.TextSize = 18
 	button.TextColor3 = GOLD
 	round(button, 10)
@@ -440,11 +504,18 @@ function DoghouseController:Start()
 	p.Parent = gui
 	panel = p
 	round(p, 14)
-	label(p, "THE DOGHOUSE", 30, GOLD, UDim2.fromOffset(18, 8), UDim2.new(1, -80, 0, 36))
+	local vox = VoxelUI.ready()
+	if vox then
+		p:SetAttribute("Vox", "panel")
+		p.Size = UDim2.fromOffset(640, 560)
+		VoxelUI.titlePlate(p, "THE DOGHOUSE", "house", 360)
+	else
+		label(p, "THE DOGHOUSE", 30, GOLD, UDim2.fromOffset(18, 8), UDim2.new(1, -80, 0, 36))
+	end
 	local tabBar: any = Instance.new("Frame")
 	tabBar.BackgroundTransparency = 1
-	tabBar.Position = UDim2.fromOffset(14, 50)
-	tabBar.Size = UDim2.new(1, -28, 0, 36)
+	tabBar.Position = UDim2.fromOffset(if vox then 26 else 14, if vox then 44 else 50)
+	tabBar.Size = UDim2.new(1, if vox then -52 else -28, 0, if vox then 44 else 36)
 	tabBar.Parent = p
 	local tl: any = Instance.new("UIListLayout")
 	tl.FillDirection = Enum.FillDirection.Horizontal
@@ -452,7 +523,7 @@ function DoghouseController:Start()
 	tl.Parent = tabBar
 	for _, name in TABS do
 		local tb: any = Instance.new("TextButton")
-		tb.Size = UDim2.fromOffset(100, 36)
+		tb.Size = if vox then UDim2.fromOffset(112, 44) else UDim2.fromOffset(100, 36)
 		tb.FontFace = FONT
 		tb.TextSize = 17
 		tb.Text = name
@@ -476,12 +547,21 @@ function DoghouseController:Start()
 	close.Position = UDim2.new(1, -12, 0, 12)
 	close.Size = UDim2.fromOffset(40, 32)
 	round(close, 8)
+	if vox then
+		close.Name = "Close"
+		close.Text = ""
+		close:SetAttribute("VoxColor", "red")
+		close.AnchorPoint = Vector2.new(1, 0.5)
+		close.Position = UDim2.new(1, 8, 0, 4)
+		close.Size = UDim2.fromOffset(58, 52)
+		close.ZIndex = 6
+	end
 	close.Parent = p
 	local scroll: any = Instance.new("ScrollingFrame")
 	scroll.BackgroundTransparency = 1
 	scroll.BorderSizePixel = 0
-	scroll.Position = UDim2.fromOffset(14, 94)
-	scroll.Size = UDim2.new(1, -28, 1, -108)
+	scroll.Position = if vox then UDim2.fromOffset(28, 96) else UDim2.fromOffset(14, 94)
+	scroll.Size = if vox then UDim2.new(1, -52, 1, -122) else UDim2.new(1, -28, 1, -108)
 	scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	scroll.CanvasSize = UDim2.new()
 	scroll.ScrollBarThickness = 6
@@ -518,6 +598,7 @@ function DoghouseController:Start()
 
 	-- A small coin counter (the kit HUD that showed money is off).
 	local coinChip: any = Instance.new("TextLabel")
+	coinChip.Name = "CoinChip"
 	coinChip.AnchorPoint = Vector2.new(1, 0)
 	coinChip.Position = UDim2.new(1, -12, 0, 60)
 	coinChip.Size = UDim2.fromOffset(150, 34)
@@ -526,9 +607,31 @@ function DoghouseController:Start()
 	coinChip.TextSize = 20
 	coinChip.TextColor3 = GOLD
 	round(coinChip, 6)
+	if vox then
+		-- voxel chip: a coin icon and the number
+		coinChip:SetAttribute("Vox", "none")
+		coinChip.BackgroundTransparency = 1
+		coinChip.Size = UDim2.fromOffset(170, 52)
+		coinChip.TextXAlignment = Enum.TextXAlignment.Right
+		coinChip.FontFace = VoxelUI.PixelFont
+		coinChip.TextSize = 18
+		for _, c in coinChip:GetChildren() do
+			c:Destroy()
+		end
+		local pad: any = Instance.new("UIPadding")
+		pad.PaddingRight = UDim.new(0, 16)
+		pad.Parent = coinChip
+		local st: any = Instance.new("UIStroke")
+		st.Color = UISkin.Ink
+		st.Thickness = 2
+		st.Parent = coinChip
+		VoxelUI.chip(coinChip)
+		coinChip.BackgroundTransparency = 1
+		VoxelUI.icon("coin", coinChip, 40, UDim2.new(0, 8, 0.5, 0), Vector2.new(0, 0.5))
+	end
 	coinChip.Parent = gui
 	local function syncCoins()
-		coinChip.Text = `Coins {DataController.Get("Money") or 0}`
+		coinChip.Text = if vox then tostring(DataController.Get("Money") or 0) else `Coins {DataController.Get("Money") or 0}`
 	end
 	DataController.OnChanged("Money", syncCoins)
 	syncCoins()
@@ -553,6 +656,7 @@ function DoghouseController:Start()
 
 	-- Invite friends (lobby only) and a paid Revive for a caught dog (in a run only). Both are small, and only show when they matter.
 	local invite: any = Instance.new("TextButton")
+	invite.Name = "Invite"
 	invite.AnchorPoint = Vector2.new(0, 1)
 	invite.Position = UDim2.new(0, 12, 1, -130)
 	invite.Size = UDim2.fromOffset(130, 36)
@@ -572,6 +676,8 @@ function DoghouseController:Start()
 		end)
 	end)
 	local push: any = Instance.new("TextButton")
+	push.Name = "PushLuck"
+	push:SetAttribute("VoxIcon", "pumpkin")
 	push.AnchorPoint = Vector2.new(0, 1)
 	push.Position = UDim2.new(0, 12, 1, -174)
 	push.Size = UDim2.fromOffset(170, 36)
@@ -595,6 +701,8 @@ function DoghouseController:Start()
 	workspace:GetAttributeChangedSignal("RunState"):Connect(syncPush)
 	syncPush()
 	local roleBtn: any = Instance.new("TextButton")
+	roleBtn.Name = "Role"
+	roleBtn:SetAttribute("VoxIcon", "paw")
 	roleBtn.AnchorPoint = Vector2.new(0, 1)
 	roleBtn.Position = UDim2.new(0, 12, 1, -218)
 	roleBtn.Size = UDim2.fromOffset(170, 36)
@@ -626,6 +734,7 @@ function DoghouseController:Start()
 	workspace:GetAttributeChangedSignal("RunState"):Connect(syncRole)
 	syncRole()
 	local revive: any = Instance.new("TextButton")
+	revive.Name = "Revive"
 	revive.AnchorPoint = Vector2.new(0.5, 1)
 	revive.Position = UDim2.new(0.5, 0, 1, -90)
 	revive.Size = UDim2.fromOffset(240, 44)

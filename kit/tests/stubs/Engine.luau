@@ -183,6 +183,9 @@ end, zero = vec3(0, 0, 0) }
 local function udim(s: number, o: number): Any
 	return { Scale = s, Offset = o, __type = "UDim" }
 end
+Engine.Rect = { new = function(x0: number?, y0: number?, x1: number?, y1: number?): Any
+	return { Min = Engine.Vector2.new(x0, y0), Max = Engine.Vector2.new(x1, y1), Width = (x1 or 0) - (x0 or 0), Height = (y1 or 0) - (y0 or 0), __type = "Rect" }
+end }
 Engine.UDim = { new = function(s: number?, o: number?): Any
 	return udim(s or 0, o or 0)
 end }

@@ -1,0 +1,180 @@
+--!strict
+-- Config/UISkin: the voxel UI kit (Blender renders, tools/blender/make_ui_*.py, packed by pack_ui.py).
+-- Every screen in the game is drawn from these images: 9-slice panels, cards, buttons and bars, a tiled night texture,
+-- an icon sheet and a portrait sheet (creatures, relics, the dog, the Lamplighter), the logo and the loading backdrop.
+-- Ids: upload art/ui/pp_*.png (Studio Asset Manager > Bulk Import) and paste each image id below. While an id is 0 the
+-- game keeps the old flat look for that piece, so nothing breaks before the upload.
+-- Data only.
+
+local Ids = {
+	panel = 0,
+	card = 0,
+	chip = 0,
+	title = 0,
+	bar_track = 0,
+	bar_fill = 0,
+	tile_night = 0,
+	btn_teal = 0,
+	btn_gold = 0,
+	btn_purple = 0,
+	btn_red = 0,
+	btn_green = 0,
+	btn_orange = 0,
+	btn_slate = 0,
+	btn_white = 0,
+	icons = 0,
+	pets = 0,
+	logo = 0,
+	loading_bg = 0,
+}
+
+-- Pixel sizes of each image and its 9-slice centre (left, top, right, bottom), from slices.json.
+local Slices: { [string]: { Size: Vector2, Center: Rect? } } = {
+	bar_fill = { Size = Vector2.new(96, 32), Center = Rect.new(8, 8, 88, 24) },
+	bar_track = { Size = Vector2.new(128, 48), Center = Rect.new(24, 16, 104, 32) },
+	btn_gold = { Size = Vector2.new(128, 96), Center = Rect.new(36, 36, 92, 68) },
+	btn_green = { Size = Vector2.new(128, 96), Center = Rect.new(36, 36, 92, 68) },
+	btn_orange = { Size = Vector2.new(128, 96), Center = Rect.new(36, 36, 92, 68) },
+	btn_purple = { Size = Vector2.new(128, 96), Center = Rect.new(36, 36, 92, 68) },
+	btn_red = { Size = Vector2.new(128, 96), Center = Rect.new(36, 36, 92, 68) },
+	btn_slate = { Size = Vector2.new(128, 96), Center = Rect.new(36, 36, 92, 68) },
+	btn_teal = { Size = Vector2.new(128, 96), Center = Rect.new(36, 36, 92, 68) },
+	btn_white = { Size = Vector2.new(128, 96), Center = Rect.new(36, 36, 92, 68) },
+	card = { Size = Vector2.new(96, 96), Center = Rect.new(24, 24, 72, 72) },
+	chip = { Size = Vector2.new(96, 96), Center = Rect.new(24, 24, 72, 72) },
+	panel = { Size = Vector2.new(192, 192), Center = Rect.new(40, 40, 152, 152) },
+	tile_night = { Size = Vector2.new(64, 64) },
+	title = { Size = Vector2.new(128, 64), Center = Rect.new(24, 24, 104, 40) },
+}
+
+-- On-screen scale of the slice borders (1 voxel = 8 px in the image, 4 px on screen at 0.5).
+local SliceScale = {
+	panel = 0.75,
+	card = 0.5,
+	chip = 0.5,
+	title = 0.6,
+	button = 0.5,
+	bar = 0.5,
+}
+
+-- Top-left pixel of each 128 x 128 icon in the icon sheet.
+local IconCell = 128
+local Icons: { [string]: Vector2 } = {
+	bark = Vector2.new(0, 0),
+	bolt = Vector2.new(128, 0),
+	bone = Vector2.new(256, 0),
+	book = Vector2.new(384, 0),
+	check = Vector2.new(512, 0),
+	close = Vector2.new(640, 0),
+	coin = Vector2.new(768, 0),
+	eye = Vector2.new(896, 0),
+	friends = Vector2.new(0, 128),
+	gear = Vector2.new(128, 128),
+	ghost = Vector2.new(256, 128),
+	gift = Vector2.new(384, 128),
+	hat = Vector2.new(512, 128),
+	hourglass = Vector2.new(640, 128),
+	house = Vector2.new(768, 128),
+	lantern = Vector2.new(896, 128),
+	lock = Vector2.new(0, 256),
+	moon = Vector2.new(128, 256),
+	paw = Vector2.new(256, 256),
+	pumpkin = Vector2.new(384, 256),
+	star = Vector2.new(512, 256),
+	trophy = Vector2.new(640, 256),
+}
+
+-- Top-left pixel of each 256 x 256 portrait in the portrait sheet.
+local PortraitCell = 256
+local Portraits: { [string]: Vector2 } = {
+	chew_toy = Vector2.new(0, 0),
+	dog = Vector2.new(256, 0),
+	dog_treat = Vector2.new(512, 0),
+	glitch_kitten = Vector2.new(768, 0),
+	golden_bone = Vector2.new(0, 256),
+	lamplighter = Vector2.new(256, 256),
+	moth_bunny = Vector2.new(512, 256),
+	pumpkin_hound = Vector2.new(768, 256),
+	sheet_pup = Vector2.new(0, 512),
+	sneaker = Vector2.new(256, 512),
+}
+
+-- Game ids (creatures, relics) -> portrait.
+local PortraitOf: { [string]: string } = {
+	SheetPup = "sheet_pup",
+	MothBunny = "moth_bunny",
+	PumpkinHound = "pumpkin_hound",
+	GlitchKitten = "glitch_kitten",
+	DogTreat = "dog_treat",
+	ChewToy = "chew_toy",
+	Sneaker = "sneaker",
+	GoldenBone = "golden_bone",
+}
+
+-- Icons the skin puts on buttons found by name (builders and kit screens keep their names).
+local ButtonIcons: { [string]: string } = {
+	BookButton = "book",
+	SettingsButton = "gear",
+	OpenDoghouse = "house",
+	Invite = "friends",
+	InviteFriends = "friends",
+	Sprint = "bolt",
+	Bark = "bark",
+	Grab = "bone",
+	Toss = "paw",
+	Close = "close",
+	Revive = "ghost",
+}
+
+-- Perks, roles, shop rows and stats -> icon.
+local PerkIcons: { [string]: string } = {
+	StrongJaw = "bone",
+	SneakyPaws = "paw",
+	FastPaws = "bolt",
+	LongReach = "lantern",
+	QuickRevive = "ghost",
+	GoldenCollar = "coin",
+	Carrier = "bone",
+	Scout = "eye",
+	Decoy = "bark",
+}
+
+-- Button colours: a flat BackgroundColor3 from older code is matched to the nearest of these.
+local ButtonColors: { [string]: Color3 } = {
+	teal = Color3.fromRGB(46, 211, 176),
+	gold = Color3.fromRGB(255, 201, 60),
+	purple = Color3.fromRGB(138, 79, 214),
+	red = Color3.fromRGB(232, 72, 79),
+	green = Color3.fromRGB(91, 203, 91),
+	orange = Color3.fromRGB(255, 138, 43),
+	slate = Color3.fromRGB(74, 63, 107),
+}
+
+local UISkin = {
+	Ids = Ids,
+	Slices = Slices,
+	SliceScale = SliceScale,
+	IconCell = IconCell,
+	Icons = Icons,
+	PortraitCell = PortraitCell,
+	Portraits = Portraits,
+	PortraitOf = PortraitOf,
+	ButtonIcons = ButtonIcons,
+	PerkIcons = PerkIcons,
+	ButtonColors = ButtonColors,
+	LogoSize = Vector2.new(1024, 446),
+	BackdropSize = Vector2.new(1024, 576),
+	TileSize = 32, -- on-screen px of one night-texture tile (64 px image at half size)
+	-- Fonts: titles and buttons use the built-in pixel font, small text stays Fredoka (easy to read).
+	PixelFont = "rbxasset://fonts/families/PressStart2P.json",
+	BodyFont = "rbxasset://fonts/families/FredokaOne.json",
+	Ink = Color3.fromRGB(13, 8, 24),
+	TitleText = Color3.fromRGB(255, 232, 154),
+	Gold = Color3.fromRGB(255, 216, 74),
+	Muted = Color3.fromRGB(217, 204, 245),
+	Panel = Color3.fromRGB(34, 22, 57),
+	-- Frames at least this big (offset px at 1280x720) that sit directly in a ScreenGui count as windows (panel look).
+	WindowMinSize = Vector2.new(300, 180),
+}
+
+return UISkin
