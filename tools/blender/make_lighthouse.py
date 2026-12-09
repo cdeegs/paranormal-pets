@@ -50,7 +50,7 @@ BLACK = (40, 38, 48)
 
 # ---------------------------------------------------------------- what each part becomes
 # Returns (group, style, voxel target size per local axis) or None to keep the original part visible (lights, glass, hidden zones).
-def classify(p):
+def classify_tower(p):
     n, y = p["name"], p["cf"][1]
     if p["material"] == "Neon" or p["transparency"] >= 0.99:
         return None
@@ -96,6 +96,8 @@ def classify(p):
         return g, "rug", (1, 0.5, 0.5)
     if n.startswith("Crate"):
         return g, "crate", (0.4, 0.4, 0.4)
+    if n.endswith("_Back"):
+        return g, "panel", (0.25, 0.25, 0.3)  # bookshelf and closet backs: framed board panels, finished on both sides
     if n.startswith("Closet"):
         return g, "wood", (0.5, 0.5, 0.5)
     if "Canvas" in n:
@@ -103,6 +105,99 @@ def classify(p):
     if n.startswith("Bunk_Bed"):
         return g, "quilt", (0.5, 0.3, 0.5)
     return g, "wood", (0.25, 0.25, 0.25)
+
+
+WOOD_OLD = (128, 102, 76)    # weathered stilts, braces, pilings
+WOOD_DECK = (150, 112, 74)   # docks, stairs, platform deck
+VAN_PARTS = {"Hull": "hullplank", "Bow": "hullplank", "Stripe": "flat", "Deck": "plank", "BowDeck": "plank", "Cabin": "clap",
+             "CabinRoof": "shingle", "Mast": "wood"}
+
+
+def classify(p):
+    """(mesh group, style, voxel size per local axis, rgb override or None). Group prefix: H_ tower (Map.House.Lighthouse.Art),
+    Y_ yard (Map.Yard.Art), V_ boat (Map.Yard.Van.Art, welded to the Hull). None keeps the original part visible."""
+    path, n = p["path"], p["name"]
+    if path.startswith("House.Lighthouse."):
+        c = classify_tower(p)
+        return None if c is None else ("H_" + c[0], c[1], c[2], None)
+    if path.startswith("Yard.Van."):
+        if n.startswith(("RailA", "RailB", "RailStern")):
+            return "V_Boat", "baluster", (0.4, 0.33, 0.4), None
+        st = VAN_PARTS.get(n)
+        if not st:
+            return None
+        vt = {"hullplank": (0.5, 0.25, 1.0), "plank": (1.0, 1.0, 0.25), "clap": (1.0, 0.25, 9), "shingle": (0.5, 0.5, 0.5)}.get(st, (0.25, 0.25, 0.25))
+        return "V_Boat", st, vt, None
+    if not path.startswith("Yard."):
+        return None
+    if p["transparency"] >= 0.99 or p["material"] == "Neon":
+        return None
+    if n == "Platform":
+        return "Y_Platform", "plank", (0.4, 1.0, 0.25), WOOD_DECK
+    if n.startswith("PlatformRail"):
+        return "Y_PlatformRail", "baluster", (0.4, 0.33, 9), None
+    if n.startswith(("Stilt", "InnerStilt")):
+        return "Y_Stilts", "pile", (1.0, 0.5, 0.5), WOOD_OLD
+    if n.startswith(("BeamHigh", "BeamLow", "BraceA", "BraceB")):
+        return "Y_Braces", "wood", (0.3, 0.3, 1.0), darker(WOOD_OLD, 0.85)
+    if n.startswith("Step"):
+        return "Y_Stairs", "plank", (1.0, 0.5, 0.25), WOOD_DECK
+    if n.startswith("StairRail"):
+        return "Y_Stairs", "wood", (0.25, 0.3, 1.0), darker(WOOD_DECK, 0.8)
+    if n.startswith("LampPole"):
+        return "Y_Stairs", "metal", (0.25, 0.5, 0.25), None
+    if n in ("Dock", "Bollard_D", "Coil_D") or n.startswith("DockPile"):
+        g = "Y_Dock"
+    elif n in ("StartDock", "StartPole", "Bollard_S", "Coil_S") or n.startswith("StartPile"):
+        g = "Y_StartDock"
+    else:
+        return None
+    if n in ("Dock", "StartDock"):
+        return g, "plank", (1.0, 0.4, 0.25), WOOD_DECK
+    if "Pile" in n:
+        return g, "pile", (1.0, 0.4, 0.4), WOOD_OLD
+    if n.startswith("Bollard"):
+        return g, "metal", (0.25, 0.25, 0.25), None
+    if n.startswith("Coil"):
+        return g, "rug", (1, 0.25, 0.25), None
+    return g, "metal", (0.25, 0.5, 0.25), None
+
+
+def vertical(cx, cy, cz, height, dia):
+    """A standing cylinder as a fake part (Roblox cylinders run along local X)."""
+    return {"cf": [cx, cy, cz, 0, -1, 0, 1, 0, 0, 0, 0, 1], "size": [height, dia, dia], "shape": "Cylinder"}
+
+
+def extras(parts):
+    """Art-only dock dressing (no builder part behind it): mooring bollards and rope coils on the west side of each dock."""
+    out = []
+    for p in parts:
+        if p["path"] in ("Yard.Dock", "Yard.StartDock"):
+            x, y, z = p["cf"][0], p["cf"][1], p["cf"][2]
+            top = y + p["size"][1] / 2
+            tag = "D" if p["name"] == "Dock" else "S"
+            for dz in (-6.2, 6.2):
+                b = vertical(x - 5.6, top + 0.7, z + dz, 1.4, 1.1)
+                b.update(name=f"Bollard_{tag}", path=f"Yard.Bollard_{tag}", rgb=[46, 44, 52], material="Metal", transparency=0)
+                out.append(b)
+            c = vertical(x - 5.2, top + 0.15, z + 1.5, 0.3, 2.4)
+            c.update(name=f"Coil_{tag}", path=f"Yard.Coil_{tag}", rgb=[196, 166, 112], material="Fabric", transparency=0)
+            out.append(c)
+    return out
+
+
+def trimmed(p):
+    """The hull's and bow's tops sit just above the deck boards: lower the art top 0.3 so the deck shows."""
+    if p["path"] in ("Yard.Van.Hull", "Yard.Van.Bow"):
+        q = dict(p)
+        q["size"] = [p["size"][0], p["size"][1] - 0.3, p["size"][2]]
+        cf = list(p["cf"])
+        cf[0] -= cf[4] * 0.15
+        cf[1] -= cf[7] * 0.15
+        cf[2] -= cf[10] * 0.15
+        q["cf"] = cf
+        return q
+    return p
 
 
 # ---------------------------------------------------------------- voxelize one part in its own frame
@@ -130,12 +225,15 @@ def in_window(w):
     return False
 
 
-def voxel_part(p, style, vt, seed):
+def voxel_part(p, style, vt, seed, rgb=None):
     s = p["size"]
     world, _ = part_frame(p)
+    R = p["cf"][3:]
+    up = max(range(3), key=lambda a: abs(R[3 + a]))  # the local axis that points (most) up in the world
+    upsign = 1 if R[3 + up] > 0 else -1
     n = [max(1, round(s[a] / vt[a])) for a in range(3)]
     c = [s[a] / n[a] for a in range(3)]
-    base = tuple(p["rgb"])
+    base = tuple(rgb or p["rgb"])
     if style in ("clap", "baluster", "frame") and sum(base) > 600:
         base = darker(base, 0.84)  # white paint: keep the light tone near the old wall color so lit rooms don't blow out
     T = tones(base)
@@ -164,7 +262,7 @@ def voxel_part(p, style, vt, seed):
                 elif style == "baluster":
                     top = l[1] > s[1] / 2 - c[1]
                     bot = l[1] < -s[1] / 2 + c[1]
-                    post = i % 3 == 0
+                    post = (i if s[0] >= s[2] else k) % 3 == 0  # posts along the rail's long side
                     if not (top or bot or post):
                         continue
                     col = T[0] if top else (T[1] if r > 0.1 else T[2])
@@ -182,7 +280,7 @@ def voxel_part(p, style, vt, seed):
                         across, along = l[2] + s[2] / 2, l[0] + 10
                     pl = math.floor(across / 1.0)
                     frac = across - pl
-                    if l[1] < s[1] / 2 - c[1] * 0.99 and style == "plank":
+                    if upsign * l[up] < s[up] / 2 - c[up] * 0.99 and style == "plank":
                         # ceiling seen from the story below: dark beams every 4 studs across plain boards
                         col = darker(base, 0.5) if (w[0] % 4.0) < 0.8 else (T[1] if pl % 2 == 0 else T[2])
                     elif frac < 0.25:
@@ -195,7 +293,26 @@ def voxel_part(p, style, vt, seed):
                     row = math.floor((w[1] * 2 + math.hypot(w[0], w[2] - 215) * 2))
                     tile = math.floor((l[0] + (row % 2) * 0.5) / 1.0)
                     t = hsh(seed, row, tile)
-                    col = T[0] if t < 0.35 else (T[1] if t < 0.9 else T[2])
+                    col = T[0] if t < 0.2 else (T[1] if t < 0.9 else T[2])
+                elif style == "pile":
+                    ang = math.atan2(l[1], l[2])
+                    stave = math.floor((ang / (2 * math.pi) + 0.5) * 8)
+                    col = T[0] if stave % 2 == 0 else T[1]
+                    if w[1] < -2.0:
+                        col = (58, 74, 62) if stave % 2 == 0 else (46, 60, 52)  # wet, weedy below the waterline
+                    elif r < 0.06:
+                        col = T[2]
+                elif style == "hullplank":
+                    board = math.floor((w[1] + 10) / 0.5)
+                    piece = math.floor((l[2] + s[2] / 2 + hsh(seed, board) * 5) / 5.0)
+                    col = T[0] if hsh(seed, board, piece) < 0.4 else T[1]
+                    if board % 2 == 0 and hsh(seed, board, piece, 7) < 0.3:
+                        col = T[2]
+                elif style == "flat":
+                    col = T[1] if r > 0.06 else T[0]
+                elif style == "panel":
+                    edge = abs(l[0]) > s[0] / 2 - 0.35 or abs(l[1]) > s[1] / 2 - 0.35
+                    col = darker(base, 0.7) if edge else (T[0] if math.floor((l[0] + s[0] / 2) / 0.75) % 2 == 0 else T[1])
                 elif style == "metal":
                     col = T[1] if r > 0.1 else (T[0] if r > 0.04 else T[2])
                 elif style == "ringmetal":
@@ -241,14 +358,19 @@ def emit(cells, n, c, size, world, out):
     """Exposed faces, merged into runs of the same color along one tangent axis. Appends (4 world corners, rgb) to out."""
     for d, axis, sign in DIRS:
         t1, t2 = (axis + 1) % 3, (axis + 2) % 3
-        ma, oa = (t1, t2) if n[t1] >= n[t2] else (t2, t1)
-        rows = {}
-        for key, col in cells.items():
-            nb = (key[0] + d[0], key[1] + d[1], key[2] + d[2])
-            if nb in cells:
-                continue
-            rk = (key[axis], key[oa], col)
-            rows.setdefault(rk, []).append(key[ma])
+        exposed = [(key, col) for key, col in cells.items() if (key[0] + d[0], key[1] + d[1], key[2] + d[2]) not in cells]
+        best = None
+        for ma, oa in ((t1, t2), (t2, t1)):
+            rows = {}
+            for key, col in exposed:
+                rows.setdefault((key[axis], key[oa], col), []).append(key[ma])
+            cnt = 0
+            for idx in rows.values():
+                idx.sort()
+                cnt += 1 + sum(1 for a, b in zip(idx, idx[1:]) if b != a + 1)
+            if best is None or cnt < best[0]:
+                best = (cnt, ma, oa, rows)
+        _, ma, oa, rows = best
         for (ai, oi, col), idx in rows.items():
             idx.sort()
             start = prev = idx[0]
@@ -284,6 +406,7 @@ def to_blender(p):
 
 def main():
     parts = json.load(open(PARTS_JSON, encoding="utf8"))
+    parts += extras(parts)
     for p in parts:
         if p["name"].startswith(("S1Window", "S2Window")):
             _, local = part_frame(p)
@@ -293,11 +416,12 @@ def main():
         cl = classify(p)
         if not cl:
             continue
-        g, style, vt = cl
-        cells, n, c, world = voxel_part(p, style, vt, seed + 101)
+        g, style, vt, rgb = cl
+        q = trimmed(p)
+        cells, n, c, world = voxel_part(q, style, vt, seed + 101, rgb)
         quads = []
-        emit(cells, n, c, p["size"], world, quads)
-        groups.setdefault(g, []).append((p["name"], quads))
+        emit(cells, n, c, q["size"], world, quads)
+        groups.setdefault(g, []).append((p["path"], quads))
     # split groups over the triangle cap (whole parts stay together)
     meshes = []
     for g in sorted(groups):
@@ -350,7 +474,7 @@ def main():
                 verts.append(to_blender([v[a] - center[a] for a in range(3)]))
             faces.append((b, b + 1, b + 2, b + 3))
             uvs.append(u)
-        name = f"LH_{mname}"
+        name = mname
         me = bpy.data.meshes.new(name)
         me.from_pydata(verts, [], faces)
         me.validate()
@@ -364,7 +488,8 @@ def main():
         ob.location = to_blender(center)
         bpy.context.scene.collection.objects.link(ob)
         info[name] = {"center": [round(x, 4) for x in center], "size": [round(hi[a] - lo[a], 4) for a in range(3)],
-                      "tris": len(faces) * 2, "parts": [nm for nm, _ in plist]}
+                      "tris": len(faces) * 2, "parts": [nm for nm, _ in plist],
+                      "parent": {"H": "House.Lighthouse", "Y": "Yard", "V": "Yard.Van"}[mname[0]]}
     os.makedirs(os.path.join(ART, "blender"), exist_ok=True)
     os.makedirs(os.path.join(ART, "glb"), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ART, "blender", "lighthouse.blend"))
