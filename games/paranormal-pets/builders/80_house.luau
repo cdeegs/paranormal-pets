@@ -506,7 +506,7 @@ local function ramp(parent: any, name: string, x: number, zBottom: number, zTop:
 	for _, side in { -4.4, 4.4 } do
 		local rail = part(parent, `{name}Rail_{side}`, Vector3.new(0.4, 1.2, length), Vector3.new(TX + x + side, midY + 0.9, TZ + midZ), Color3.fromRGB(100, 70, 45))
 		rail.CFrame = CFrame.new(TX + x + side, midY + 0.9, TZ + midZ) * CFrame.Angles(tilt, 0, 0)
-		rail.CanCollide = false
+		rail.CanCollide = true -- side rails keep dogs and the Lamplighter from slipping off the ramp into the gap
 	end
 end
 
@@ -797,7 +797,7 @@ marker(relicSpawns, "S3_R3", -9, -5, Y3, RELIC_COLOR, 3)
 local patrols: { { number } } = {
 	{ 10, -4, Y1, 1 }, { 0, 16, Y1, 1 }, { 0, -15, Y1, 1 }, { -8, -15, Y1, 1 }, -- story 1, then to the foot of Ramp1
 	{ -8, 11.5, Y2, 2 }, { -2, 12, Y2, 2 }, { 8, 4, Y2, 2 }, { 6, -10, Y2, 2 }, { 8, 16, Y2, 2 }, { 0, 16, Y2, 2 }, -- up Ramp1, around story 2, to the foot of Ramp2
-	{ 0, -11, Y3, 3 }, { 7, -11, Y3, 3 }, { 7, 8, Y3, 3 }, { -7, 8, Y3, 3 }, { -7, -11, Y3, 3 }, { 0, -11, Y3, 3 }, -- up Ramp2, around the lamp
+	{ 0, -11, Y3, 3 }, { 7, -11, Y3, 3 }, { 7, 11, Y3, 3 }, { -7, 11, Y3, 3 }, { -7, -11, Y3, 3 }, { 0, -11, Y3, 3 }, -- up Ramp2, around the lamp
 	{ 0, 16, Y2, 2 }, { 8, 16, Y2, 2 }, { 8, 4, Y2, 2 }, { -2, 12, Y2, 2 }, { -8, 11.5, Y2, 2 }, { -8, -15, Y1, 1 }, { 0, -15, Y1, 1 }, -- and back down
 }
 for i, p in patrols do

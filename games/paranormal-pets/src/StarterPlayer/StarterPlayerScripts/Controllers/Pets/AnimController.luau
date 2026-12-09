@@ -65,6 +65,18 @@ local function animateDog(character: Model, dt: number)
 	if root == nil then
 		return
 	end
+	-- Roblox's default R15 animator (the Animate script and the Humanoid's Animator) rewrites every Motor6D each frame; remove them on this screen.
+	local humanoid: any = character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		local animator = humanoid:FindFirstChildOfClass("Animator")
+		if animator then
+			animator:Destroy()
+		end
+	end
+	local defaultAnimate = character:FindFirstChild("Animate")
+	if defaultAnimate then
+		defaultAnimate:Destroy()
+	end
 	local m = motorsOf(character)
 	if m.Leg_FL == nil then
 		return
@@ -156,6 +168,10 @@ local function animateLamplighter(model: Model, dt: number)
 		armRaise = 1.0
 	end
 	pose(m.Art_ArmR, CFrame.Angles(armRaise, 0, sweep), alpha)
+	-- The lantern hangs from the hand and stays upright however far the arm swings.
+	local upright = CFrame.Angles(-armRaise, 0, -sweep)
+	pose(m.Art_Lantern, upright, alpha)
+	pose(m.Art_Glow_ffc850, upright, alpha)
 	pose(m.Art_Head, CFrame.Angles(headBack, sweep * 0.8, 0), alpha)
 	pose(m.Art_Torso, CFrame.Angles(lean, 0, 0), alpha)
 end

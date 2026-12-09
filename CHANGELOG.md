@@ -1,5 +1,10 @@
 # Changelog
 
+## Animation fixes (2026-12-09, from the v53 playtest)
+- AnimController removes Roblox's default R15 Animate script and Humanoid Animator on each screen so the dog's leg, tail, neck and jaw poses show.
+- The Lamplighter's lantern and glow core counter-rotate so the lantern stays upright when his arm goes up.
+- Story 3 route points 13/14 moved to z 11 (they sat on the edge of the longer ramp hole and he fell in). Ramp side rails now collide so nobody slips off the ramp sides into the gap (he ended up under Ramp1).
+
 ## Ramp2 foot flush (2026-12-09)
 - Ramp2 is sunk 0.3 so its foot is flush with the story 2 floor (a 0.28 lip stopped the Lamplighter); route points at the ramp foot moved to z 16.
 
