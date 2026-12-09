@@ -201,8 +201,7 @@ part(yard, "Dock", Vector3.new(14, 0.4, 16), Vector3.new(0, 0, DOCK_Z), Color3.f
 -- Invisible rails on the dock's west side and south end (the east side is open to the boat).
 local dockWest = part(yard, "DockWallWest", Vector3.new(0.6, 14, 16), Vector3.new(-7.3, 7, DOCK_Z), Color3.new(1, 1, 1))
 invisible(dockWest)
-local dockSouth = part(yard, "DockWallSouth", Vector3.new(14, 14, 0.6), Vector3.new(0, 7, DOCK_Z - 8.3), Color3.new(1, 1, 1))
-invisible(dockSouth)
+-- (No wall on the south end: that is the front, where a boat arrives bow first and you hop across. The east side is open for side-on boats too.)
 for _, dx in { -6, 6 } do
 	for _, dz in { -7, 7 } do
 		local pile = cylinder(yard, `DockPile_{dx}_{dz}`, 1.6, 40, dx, -18, DOCK_Z + dz, Color3.fromRGB(70, 50, 34), Enum.Material.Wood)
@@ -230,7 +229,6 @@ startDock.Material = Enum.Material.WoodPlanks -- top at y = 0.2
 local startWalls: { { any } } = {
 	{ "StartWallWest", Vector3.new(0.6, 14, 16), Vector3.new(-7.3, 7, START_Z) },
 	{ "StartWallSouth", Vector3.new(14, 14, 0.6), Vector3.new(0, 7, START_Z - 8.3) },
-	{ "StartWallNorth", Vector3.new(14, 14, 0.6), Vector3.new(0, 7, START_Z + 8.3) },
 }
 for _, rail in startWalls do
 	invisible(part(yard, rail[1], rail[2], rail[3], Color3.new(1, 1, 1)))

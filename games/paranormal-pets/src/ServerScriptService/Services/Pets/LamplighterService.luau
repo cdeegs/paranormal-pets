@@ -219,7 +219,7 @@ local function onFrame()
 					walkTo(dest, true)
 				end
 			end
-			if stuckCount >= 4 and state ~= "Chase" then
+			if stuckCount >= 3 and state ~= "Chase" then
 				stuckCount = 0
 				local points = patrolPoints()
 				if #points > 0 then
@@ -312,6 +312,7 @@ function LamplighterService.spawn(): boolean
 	for _, d in copy:GetDescendants() do
 		if d:IsA("BasePart") then
 			(d :: any).Anchored = false
+			(d :: any).CollisionGroup = "Monster"
 		end
 	end
 	copy.Parent = live or Workspace
@@ -362,6 +363,30 @@ end
 
 -- Start: the per-frame brain.
 function LamplighterService:Start()
+	-- Furniture and props do not block HIM (he used to snag on every crate and chair); walls, floors and ramps still do. Dogs still collide with props.
+	local physics: any = game:GetService("PhysicsService")
+	pcall(function()
+		physics:RegisterCollisionGroup("Monster")
+		physics:RegisterCollisionGroup("Prop")
+	end)
+	pcall(function()
+		physics:CollisionGroupSetCollidable("Monster", "Prop", false)
+	end)
+	local propPrefixes = { "Crate", "Barrel", "Table", "Desk", "Chair", "Shelf", "Stove", "Bunk", "Closet", "Chest", "Coil", "Rug", "Telescope", "Oil", "LampPedestal", "Sconce", "Painting", "Lamp" }
+	local map = Workspace:FindFirstChild("Map")
+	local house = if map then map:FindFirstChild("House") else nil
+	if house then
+		for _, d in house:GetDescendants() do
+			if d:IsA("BasePart") then
+				for _, prefix in propPrefixes do
+					if string.sub(d.Name, 1, #prefix) == prefix then
+						(d :: any).CollisionGroup = "Prop"
+						break
+					end
+				end
+			end
+		end
+	end
 	RunService.Heartbeat:Connect(onFrame)
 end
 

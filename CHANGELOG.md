@@ -1,5 +1,9 @@
 # Changelog
 
+## Front hop and Lamplighter props (2026-12-09)
+- The invisible wall on the south (front) end of the lighthouse dock, and the north end of the start dock, are gone: dogs could not step in from the front, only from the east side.
+- Lamplighter: furniture and props are in a collision group ("Prop") that does not collide with him ("Monster"), so he can no longer snag on crates, chairs, tables and so on; walls, floors and ramps still block him, and dogs still collide with props. Stuck recovery now hops after 3 failed seconds.
+
 ## Bow approach (2026-12-09)
 - `Config/Boat.BumperDistance` 22 -> 20.2: driving the bow straight at a dock now stops about 1 stud short (it was 3), so you can hop across from the front of the boat as well as from the sides. The bow has no rail.
 
