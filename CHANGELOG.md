@@ -1,5 +1,9 @@
 # Changelog
 
+## Boat kicked off / stuck at start (2026-12-09)
+- Cause: when the 5 second countdown ended, ExpeditionService reset the boat to its berth and put everyone back on the dock, which unseated a driver who had already started driving and snapped the boat back into the dock. The boat is no longer reset at run start; it returns to its berth (nobody aboard) when everyone goes back to the lobby after the results.
+- The dock prompts can no longer pull a seated driver off the helm, work from 14 studs, and use X (climb onto the dock) and C (back on the boat) so they don't clash with E (grab). Re-run builder `80_house`.
+
 ## Lighting: less dark (2026-12-09)
 - The last pass was too dark. Now Brightness 0.55, ambient (48,56,90), outdoor ambient (64,74,112), exposure -0.1, fog 70..700, lighter atmosphere and contrast; the interior lamps, sconces and desk lamp are brighter again (between the first and second pass). Run `85_lighting` and `80_house`.
 

@@ -109,4 +109,4 @@ For every batch I will post a short "what to test" message like the ones above, 
 **Builders:** copy scripts, then run `75_lobby` (unchanged), `80_house`, `90_lamplighter`, `85_lighting`. Save and publish.
 
 ## Boat and docks
-**Try:** drive the boat into both docks: it should slide through them without sticking. Near the lighthouse dock, press E on the dock post prompt to climb onto the dock from the boat, F to hop back; at the start dock press E to hop on the boat. Builder: re-run `80_house`.
+**Try:** drive the boat into both docks: it should slide through them without sticking. Near the lighthouse dock, press X at the dock post to climb onto the dock from the boat, C to hop back; at the start dock press C to hop on the boat. Builder: re-run `80_house`.

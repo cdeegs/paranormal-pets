@@ -123,7 +123,7 @@ end
 -- Starts a run: empty pool, fresh creatures and relics.
 local function startRun()
 	SquadPoolService.reset()
-	BoatService.reset() -- the boat starts every run at its berth
+	-- (The boat is NOT reset here: players are already on the dock or driving by the time the countdown ends. It goes back to its berth when everyone returns to the lobby.)
 	restingSince = {}
 	local placed = CreatureService.spawnRun()
 	if placed == 0 then
@@ -176,6 +176,7 @@ local function onFrame()
 		if now >= endsAt then
 			GhostService.reviveAll()
 			LobbyService.returnAll() -- everyone back to the lobby
+			BoatService.reset() -- the boat goes back to its berth at the start dock (nobody is in the map now)
 			setState("Lobby", 0)
 		end
 	end

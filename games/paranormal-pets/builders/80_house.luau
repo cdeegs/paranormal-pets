@@ -272,14 +272,14 @@ local function postWithPrompt(name: string, x: number, z: number, promptName: st
 	pr.ObjectText = "Dock"
 	pr.KeyboardKeyCode = key
 	pr.HoldDuration = 0.2
-	pr.MaxActivationDistance = 30
+	pr.MaxActivationDistance = 14
 	pr.RequiresLineOfSight = false
 	pr.Parent = post
 	created += 1
 end
-postWithPrompt("DockPost_Off", -5.8, DOCK_Z + 6, "StepOff", "Climb onto the dock", Enum.KeyCode.E)
-postWithPrompt("DockPost_On", -5.8, DOCK_Z - 6, "StepOn", "Back on the boat", Enum.KeyCode.F)
-postWithPrompt("StartPost_On", -5.8, START_Z + 6, "StepOn", "Hop on the boat", Enum.KeyCode.E)
+postWithPrompt("DockPost_Off", -5.8, DOCK_Z + 6, "StepOff", "Climb onto the dock", Enum.KeyCode.X)
+postWithPrompt("DockPost_On", -5.8, DOCK_Z - 6, "StepOn", "Back on the boat", Enum.KeyCode.C)
+postWithPrompt("StartPost_On", -5.8, START_Z + 6, "StepOn", "Hop on the boat", Enum.KeyCode.C)
 
 -- The boat ("Van" is the name the server looks for): a drivable bank. It waits at the start dock. Sit at the helm (G), drive with W A S D; carry loot onto the deck
 -- and it banks. Its BankZone moves with it. BoatService drives it; everything is welded to the Hull and nothing is anchored.

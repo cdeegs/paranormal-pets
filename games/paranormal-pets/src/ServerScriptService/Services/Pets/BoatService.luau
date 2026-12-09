@@ -273,8 +273,10 @@ function BoatService:Start()
 			if d:IsA("ProximityPrompt") and (d.Name == "StepOff" or d.Name == "StepOn") then
 				local pr: any = d
 				pr.Triggered:Connect(function(player: Player)
-					if player:GetAttribute("InMap") ~= true or player:GetAttribute("Ghost") == true then
-						return
+					local character = player.Character
+					local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
+					if player:GetAttribute("InMap") ~= true or player:GetAttribute("Ghost") == true or humanoid == nil or humanoid.SeatPart ~= nil then
+						return -- never pull a driver off the helm
 					end
 					if pr.Name == "StepOn" then
 						BoatService.placeAboard(player, 0)
