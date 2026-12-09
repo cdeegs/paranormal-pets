@@ -2,7 +2,7 @@
 -- LobbyService: the lobby and its portals. Dogs spawn in the lobby (Map.Lobby.LobbySpawn, builder 75_lobby). Walking into a glowing
 -- portal sends you into that portal's map: the player attribute InMap becomes true and you appear at the map's start.
 --   * Lighthouse portal (Map.Lobby.PortalTrigger): the start dock next to the boat.
---   * Carnival portal (Map2.LobbyPortal.PortalTrigger, east of the lighthouse gate): the station platform next to the train (the bank).
+--   * Carnival portal (Map2.LobbyPortal.PortalTrigger, west of the lighthouse gate): the station platform next to the train (the bank).
 -- The first dog through a portal picks the night's map (Workspace attribute RunMap); during the countdown only that portal lets friends in.
 -- A map needs Progression.Maps[..].StarsToUnlock total stars (player attribute StarsTotal); a locked portal pushes you back. In Studio the
 -- lock is skipped (Config/Progression.Gate). Only dogs that are InMap count for the run (ExpeditionService), the ghost check, the monster and

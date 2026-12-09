@@ -93,7 +93,7 @@ local function objective(): (Vector3?, string?)
 	end
 	local character = player.Character
 	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
-	local boatFarFromLoot = loot ~= nil and hullPos ~= nil and (hullPos - loot).Magnitude > 70
+	local boatFarFromLoot = loot ~= nil and hullPos ~= nil and (hullPos - loot).Magnitude > 150
 	if humanoid and humanoid.SeatPart == nil and hullPos and (hullPos - from).Magnitude < 40 and boatFarFromLoot then
 		return hullPos, "Hop on the boat, then hold G at the wheel"
 	end

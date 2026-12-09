@@ -34,8 +34,8 @@ local function build(mapId: string, portal: any)
 	local bb: any = Instance.new("BillboardGui")
 	bb.Name = "PartySign"
 	bb.Size = UDim2.fromOffset(340, 120)
-	bb.StudsOffsetWorldSpace = Vector3.new(0, 18, 0)
-	bb.AlwaysOnTop = false
+	bb.StudsOffsetWorldSpace = Vector3.new(0, 30, 0)
+	bb.AlwaysOnTop = true
 	bb.MaxDistance = 170
 	bb.Adornee = portal
 	bb.Parent = portal
