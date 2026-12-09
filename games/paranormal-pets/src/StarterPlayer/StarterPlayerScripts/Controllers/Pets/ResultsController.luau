@@ -13,7 +13,7 @@ local Net = require(ReplicatedStorage.Shared.Net.Net)
 
 local ResultsController = {}
 
-type Results = { total: number, share: number, banked: { string }, reason: string }
+type Results = { total: number, share: number, banked: { string }, reason: string, stars: number?, quota: number? }
 
 local frame: any? = nil
 
@@ -55,7 +55,9 @@ local function show(results: Results)
 		return
 	end
 	f.Title.Text = if results.reason == "AllCaught" then "Everyone was caught!" elseif results.total > 0 then "Dawn! You made it!" else "Dawn came..."
-	f.Pool.Text = `Squad pool: {results.total} coins`
+	local stars = results.stars or 0
+	local starText = if stars > 0 then `  {string.rep("*", stars)} {stars} star{if stars == 1 then "" else "s"}!` else `  (quota {results.quota or 0} for a star)`
+	f.Pool.Text = `Squad pool: {results.total} coins{starText}`
 	f.Share.Text = `Your share: {results.share} coins (saved)`
 	f.Banked.Text = summary(results.banked)
 	f.Visible = true

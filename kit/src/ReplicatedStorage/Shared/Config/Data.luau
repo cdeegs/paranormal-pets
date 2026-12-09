@@ -19,7 +19,7 @@ local Template: Types.PlayerData = {
 	Settings = { Music = 0.5, Sfx = 0.8, ReduceFlashing = false }, -- race-ducks default mix (music under SFX)
 	LastSeen = 0,
 	LastSessionSeconds = 0,
-	Pets = { Forms = {}, Equipped = "", Banked = {}, Runs = 0 },
+	Pets = { Forms = {}, Equipped = "", Banked = {}, Runs = 0, Stars = {}, Perks = {} },
 	Sim = {
 		Units = {},
 		NextUid = 1,

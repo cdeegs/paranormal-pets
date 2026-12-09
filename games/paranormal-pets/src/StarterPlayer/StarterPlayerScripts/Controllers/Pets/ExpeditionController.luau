@@ -9,6 +9,8 @@ local Workspace = game:GetService("Workspace")
 
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local Relics = require(ReplicatedStorage.Shared.Config.Relics)
+local Progression = require(ReplicatedStorage.Shared.Config.Progression)
+local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 
 local BANNER_SECONDS = 3
@@ -54,7 +56,12 @@ local function refresh()
 		timerLabel.Text = if (state == "Running" or state == "Countdown" or state == "Results") then clock(left) else ""
 	end
 	if poolLabel then
-		poolLabel.Text = `Squad pool: {Workspace:GetAttribute("SquadPool") or 0}`
+		local pool = Workspace:GetAttribute("SquadPool") or 0
+		local mapId = Workspace:GetAttribute("RunMap") or Progression.CurrentMap
+		local stars = ProgressionRules.starsFor(mapId, pool)
+		local nextTarget = ProgressionRules.nextTarget(mapId, pool)
+		local starText = string.rep("*", stars) .. string.rep("-", 3 - stars)
+		poolLabel.Text = if nextTarget then `Pool {pool} / {nextTarget}  [{starText}]` else `Pool {pool}  [***] Max stars!`
 	end
 	if alert then
 		local lamp = Workspace:GetAttribute("LamplighterState")

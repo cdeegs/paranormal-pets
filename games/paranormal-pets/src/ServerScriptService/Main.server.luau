@@ -29,6 +29,7 @@ local ORDER = {
 	"Pets/ExpeditionService", -- the run itself: Dawn timer, banking, end of run
 	"Pets/LamplighterService", -- the monster
 	"Pets/GhostService", -- caught players float and ping
+	"Pets/ProgressionService", -- stars, quota and the Doghouse perks
 	"Pets/FormService", -- Forms unlock and equip
 	"Pets/GlitchService", -- the GL1TCH Kitten event
 	"Pets/SettingsService", -- Reduce Flashing

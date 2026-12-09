@@ -1,5 +1,12 @@
 # Changelog
 
+## Core loop: quota stars + the Doghouse (2026-12-09, Charlie's pick A+B)
+- Config/Progression + Pets/ProgressionRules (spec'd) + ProgressionService. Every map has a coin quota (Lighthouse 200): the squad pool reaching 1x / 1.5x / 2x earns 1 / 2 / 3 stars; your best stars per map are saved (Pets.Stars). Total stars gate the next maps (Graveyard 6, Mill 15; both marked "coming soon" in the Doghouse).
+- The run bar shows "Pool X / next target [stars]"; the results screen shows the stars earned.
+- Doghouse (lobby, key H or the button): spend coins on 4 permanent perks, 5 levels each: Strong Jaw (less slowdown from heavy loot), Sneaky Paws (less noise), Fast Paws (+2% speed per level), Golden Collar (+5% coins per level). Saved in Pets.Perks; the server checks everything (RequestBuyPerk). The server and the client both apply the speed perks.
+- Save template: Pets gains Stars and Perks (Reconcile fills older saves). New remote RequestBuyPerk: run build_remotes.
+- Boat bumper 14.8 (bow stops about 1 stud short).
+
 ## Rowboat (2026-12-09)
 - The boat is now a small rowing boat: hull 8 x 18 (was 12 x 26) with a pointed bow, low rails, two benches, oars in oarlocks, a lantern post at the bow, a small stern lantern and the tiller (Wheel) at the stern. The helm seat sits on the rear bench. Berth x 14 -> 12 so the gap to the dock stays 1 stud.
 - Bank disc 10 studs across (BankZoneRadius 5, ThrownBankRadius 8), bow bumper 14.2, bumper rays at +-3.

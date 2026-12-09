@@ -18,7 +18,7 @@ local Boat: BoatConfig = {
 	Accel = 1.6,
 	TurnRate = 1.5,
 	TurnNeedsSpeed = 4,
-	BumperDistance = 14.2, -- the bow stops about 1 stud from a dock: close enough to hop across from the front
+	BumperDistance = 14.8, -- the bow stops about 1 stud from a dock: close enough to hop across from the front
 	InputTimeout = 0.5,
 	PromptKey = "G",
 }

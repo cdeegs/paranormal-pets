@@ -117,3 +117,6 @@ For every batch I will post a short "what to test" message like the ones above, 
 ## Throws, R, sparkle and hiding
 **Try:** carry loot toward the boat and hold Q to throw it at the boat: it should bank the moment it touches the boat area (sparkle burst, coins go up) and never bounce away. Carry something and stand about 10 studs from the boat: "R: send it to the boat" shows; press R and it banks. Loose loot should twinkle, the Golden Bone glows gold. A "Hop!" arrow bobs over the bow when you are near the boat on foot. Stand inside a closet (story 1 near the east side, story 2 east side) while the Lamplighter walks by: he should not see you unless he is right next to it. When he does spot you his lantern flares red.
 **Builders:** copy scripts, then run `80_house` only. Save and publish.
+
+## Quota stars and the Doghouse
+**Try:** in the lobby, press H (or the Doghouse button): your coins, stars, 4 perks and the maps list. Buy a perk if you have coins. Start a run: the top bar shows "Pool X / 200 [stars]". Bank loot; at 200 you have 1 star, 300 = 2, 400 = 3. After the run the results screen shows the stars and your coins; the Doghouse shows your best stars per map. Try Fast Paws (a little faster), Strong Jaw (heavy loot slows you less), Golden Collar (more coins next run). New remote: run build_remotes. No 80_house needed.

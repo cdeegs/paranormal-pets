@@ -50,6 +50,8 @@ export type PetsData = {
 	Equipped: string, -- the Form you wear ("" = the plain dog)
 	Banked: { [string]: number }, -- creature id -> how many your squad banked while you were in the run (the Collection Book)
 	Runs: number, -- runs you finished
+	Stars: { [string]: number }, -- map id -> your best stars (0..3) on that map (Config/Progression)
+	Perks: { [string]: number }, -- Doghouse perk id -> level you bought (0..MaxLevel)
 }
 
 export type PlayerData = {

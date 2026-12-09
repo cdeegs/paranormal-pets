@@ -5,6 +5,7 @@
 -- the rate limit and every argument (type, range) before a handler runs; handlers still check distance and state.
 local Validate = require(script.Parent.Parent.Util.Validate)
 local Creatures = require(script.Parent.Parent.Config.Creatures)
+local Progression = require(script.Parent.Parent.Config.Progression)
 
 export type Def = {
 	dir: "ToServer" | "ToClient",
@@ -70,6 +71,15 @@ local Remotes: { [string]: Def } = {
 		rate = 2,
 		burst = 4,
 		note = "(charge: 0..1) server turns the charge into a throw speed from Config/Carry",
+	},
+
+	RequestBuyPerk = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.keyOf(Progression.PerkById) },
+		rate = 2,
+		burst = 4,
+		note = "(perkId: string) Doghouse: buy the next level of a dog perk; the server checks the level cap, your coins and that you are in the lobby",
 	},
 
 	-- Batch 6: ghosts

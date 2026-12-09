@@ -20,6 +20,9 @@ local CreatureService = require(script.Parent.CreatureService)
 local LamplighterService = require(script.Parent.LamplighterService)
 local GhostService = require(script.Parent.GhostService)
 local FormService = require(script.Parent.FormService)
+local ProgressionService = require(script.Parent.ProgressionService)
+local Progression = require(ReplicatedStorage.Shared.Config.Progression)
+local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
 local GlitchService = require(script.Parent.GlitchService)
 local SquadPoolService = require(script.Parent.SquadPoolService)
 local BoatService = require(script.Parent.BoatService)
@@ -179,6 +182,8 @@ local function startRun()
 	end
 	LamplighterService.spawn()
 	GlitchService.onRunStart()
+	Workspace:SetAttribute("RunMap", Progression.CurrentMap)
+	Workspace:SetAttribute("RunQuota", ProgressionRules.starTarget(Progression.CurrentMap, 1) or 0)
 	setState("Running", Expedition.DawnSeconds)
 end
 
@@ -190,14 +195,27 @@ local function endRun(reason: string)
 	local total = SquadPoolService.total()
 	local share = BankRules.share(total, LobbyService.inMapCount())
 	local banked = SquadPoolService.bankedList()
+	local inRun: { Player } = {}
 	for _, player in Players:GetPlayers() do
 		if LobbyService.isInMap(player) then
-			FormService.onRunFinished(player, share)
+			table.insert(inRun, player)
 		end
+	end
+	local mapId = Progression.CurrentMap
+	local stars = ProgressionService.recordRun(inRun, mapId, total) -- 0..3 stars from the squad pool
+	for _, player in inRun do
+		FormService.onRunFinished(player, ProgressionService.boostedShare(player, share))
 	end
 	CreatureService.clearRun()
 	setState("Results", Expedition.ResultsSeconds)
-	Net.Server.fireAll("ResultsShown", { total = total, share = share, banked = banked, reason = reason })
+	Net.Server.fireAll("ResultsShown", {
+		total = total,
+		share = share,
+		banked = banked,
+		reason = reason,
+		stars = stars,
+		quota = ProgressionRules.starTarget(mapId, 1) or 0,
+	})
 end
 
 -- Advances the run clock once a frame: the lobby waits for players, the others wait for their timer.
