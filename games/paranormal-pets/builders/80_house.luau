@@ -373,7 +373,7 @@ created += 1
 -- the tower centre; the front door is on the south face (z = -A1 local).
 local house = fresh("Map", "House")
 local TX, TZ = TOWER_X, TOWER_Z
-local A1, A2, A3 = 26, 18, 12
+local A1, A2, A3 = 26, 18, 14.5
 local H1, H2, H3 = 16, 14, 10
 local Y1 = GROUND
 local Y2 = Y1 + H1
@@ -695,7 +695,7 @@ for i = 0, 5 do
 	local post = part(tower, `LanternPost_{i}`, Vector3.new(1.2, H3, 1.2), Vector3.new(TX + CORNER * A3 * math.sin(theta), Y3 + H3 / 2, TZ + CORNER * A3 * math.cos(theta)), BLACK)
 	post.Material = Enum.Material.Metal
 end
-local roofCaps: { { any } } = { { "LanternRoofA", 30, 1.4, 10.7 }, { "LanternRoofB", 22, 1.6, 12.2 }, { "LanternCap", 8, 3, 14.5 } }
+local roofCaps: { { any } } = { { "LanternRoofA", 34, 1.4, 10.7 }, { "LanternRoofB", 26, 1.6, 12.2 }, { "LanternCap", 8, 3, 14.5 } }
 for _, c in roofCaps do
 	local cap = cylinder(tower, c[1], c[2], c[3], TX, Y3 + c[4], TZ, BLACK, Enum.Material.Metal)
 	cap.CanCollide = false
@@ -784,10 +784,14 @@ marker(relicSpawns, "S3_R1", -8, 9, Y3, RELIC_COLOR, 3)
 marker(relicSpawns, "S3_R2", 8, 9, Y3, RELIC_COLOR, 3)
 marker(relicSpawns, "S3_R3", -9, -5, Y3, RELIC_COLOR, 3)
 -- The Lamplighter walks two spots on every story, bottom to top.
+-- The Lamplighter's ROUTE: he walks these in order, in a loop, in straight lines (LamplighterService does no pathfinding for patrols), so every
+-- straight segment must be clear: up Ramp1 to story 2, along the north side to Ramp2, up to the lantern room, round it, and back down.
+-- {x, z, floor y, story}. Never put a point where a ramp is overhead (a ramp's underside is lower than he is tall).
 local patrols: { { number } } = {
-	{ 10, -4, Y1, 1 }, { 0, 16, Y1, 1 },
-	{ 8, 4, Y2, 2 }, { 6, -10, Y2, 2 },
-	{ 16, 0, Y3, 3 }, { 6, 8, Y3, 3 },
+	{ 10, -4, Y1, 1 }, { 0, 16, Y1, 1 }, { 0, -15, Y1, 1 }, { -8, -15, Y1, 1 }, -- story 1, then to the foot of Ramp1
+	{ -8, 11.5, Y2, 2 }, { -2, 12, Y2, 2 }, { 8, 4, Y2, 2 }, { 6, -10, Y2, 2 }, { 8, 15.5, Y2, 2 }, { 0, 15.5, Y2, 2 }, -- up Ramp1, around story 2, to the foot of Ramp2
+	{ 0, -11, Y3, 3 }, { 7, -11, Y3, 3 }, { 7, 8, Y3, 3 }, { -7, 8, Y3, 3 }, { -7, -11, Y3, 3 }, { 0, -11, Y3, 3 }, -- up Ramp2, around the lamp
+	{ 0, 15.5, Y2, 2 }, { 8, 15.5, Y2, 2 }, { 8, 4, Y2, 2 }, { -2, 12, Y2, 2 }, { -8, 11.5, Y2, 2 }, { -8, -15, Y1, 1 }, { 0, -15, Y1, 1 }, -- and back down
 }
 for i, p in patrols do
 	marker(patrolSpawns, `Patrol_{string.format("%02d", i)}`, p[1], p[2], p[3], Color3.fromRGB(255, 80, 80), p[4])

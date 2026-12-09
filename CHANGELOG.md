@@ -1,5 +1,10 @@
 # Changelog
 
+## Lamplighter route and lantern room (2026-12-09, from a real playtest)
+- Playtest findings: Ramp1 is too narrow for pathfinding at radius 3.5, and story 2 to story 3 and the lantern room had no navmesh path at any radius, so the Lamplighter looped on story 2 and pressed into walls. Also the four Blender loot models had Root.CanCollide off and fell through the floors (fixed in Studio by the PC session: Models.Relics.*.Root.CanCollide = true).
+- Patrols no longer use pathfinding. Builder `80_house` now lays a 23-point ROUTE (Patrol_01..23): story 1, up Ramp1, around story 2, up Ramp2, around the lamp, and back down; he walks it in straight lines, every segment checked clear of ramp undersides. Chase and investigate still use pathfinding (agent radius 2) and, if there is no path between floors, walk the route toward the target. After a chase he resumes at the nearest route point. He starts at the first route point on story 1.
+- The lantern room is bigger (apothem 14.5, was 12) so the passage beside the Ramp2 exit is wide enough for a dog and for him.
+
 ## Front hop and Lamplighter props (2026-12-09)
 - The invisible wall on the south (front) end of the lighthouse dock, and the north end of the start dock, are gone: dogs could not step in from the front, only from the east side.
 - Lamplighter: furniture and props are in a collision group ("Prop") that does not collide with him ("Monster"), so he can no longer snag on crates, chairs, tables and so on; walls, floors and ramps still block him, and dogs still collide with props. Stuck recovery now hops after 3 failed seconds.

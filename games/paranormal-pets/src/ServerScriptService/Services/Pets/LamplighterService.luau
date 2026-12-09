@@ -121,6 +121,13 @@ local function patrolPoints(): { Vector3 }
 	return points
 end
 
+-- Patrol: walk straight to the next route point (no pathfinding; the route is built so straight lines are clear).
+local function walkDirect(point: Vector3)
+	destination = point
+	waypoints = { point }
+	pathing = false
+end
+
 -- Starts walking toward `point`: computes a path (async) and follows its waypoints; falls back to a straight walk.
 local function walkTo(point: Vector3, force: boolean?)
 	destination = point
@@ -136,7 +143,7 @@ local function walkTo(point: Vector3, force: boolean?)
 	pathing = true
 	local start = rootPart.Position
 	task.spawn(function()
-		local path: any = PathfindingService:CreatePath({ AgentRadius = 3.5, AgentHeight = 6, AgentCanJump = false, WaypointSpacing = 5 })
+		local path: any = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 6, AgentCanJump = false, WaypointSpacing = 5 })
 		local ok = pcall(function()
 			path:ComputeAsync(start, point)
 		end)
@@ -147,7 +154,30 @@ local function walkTo(point: Vector3, force: boolean?)
 			end
 		end
 		if #list == 0 then
-			list = { point }
+			-- No path (the stories are joined by ramps pathfinding does not always like). On the same floor walk straight; between floors
+			-- follow the patrol route one node toward the goal (those straight segments are checked clear in builder 80_house).
+			local points = patrolPoints()
+			if math.abs(start.Y - point.Y) < 6 or #points == 0 then
+				list = { point }
+			else
+				local selfI, goalI, selfD, goalD = 1, 1, math.huge, math.huge
+				for i, p in points do
+					local ds = (p - start).Magnitude
+					if ds < selfD then
+						selfD = ds
+						selfI = i
+					end
+					local dg = (p - point).Magnitude
+					if dg < goalD then
+						goalD = dg
+						goalI = i
+					end
+				end
+				local n = #points
+				local forward = (goalI - selfI) % n
+				local nextI = if selfI == goalI then goalI elseif forward <= n - forward then selfI % n + 1 else (selfI - 2) % n + 1
+				list = { points[nextI] }
+			end
 		end
 		waypoints = list
 		pathing = false
@@ -183,6 +213,20 @@ local function setState(new: Rules.State)
 	if new == "Patrol" then
 		destination = nil
 		waypoints = {}
+		-- Resume the route at the point nearest to where he is now (not the one that happens to be next in the list).
+		local _, rootPart = parts()
+		local points = patrolPoints()
+		if rootPart and #points > 0 then
+			local best, bestD = 1, math.huge
+			for i, p in points do
+				local d = (p - rootPart.Position).Magnitude
+				if d < bestD then
+					bestD = d
+					best = i
+				end
+			end
+			patrolIndex = (best - 2) % #points + 1 -- the next step picks `best`
+		end
 	end
 end
 
@@ -276,7 +320,7 @@ local function onFrame()
 		local points = patrolPoints()
 		if #points > 0 and (destination == nil or follow(humanoid, rootPart)) then
 			patrolIndex = patrolIndex % #points + 1
-			walkTo(points[patrolIndex], true)
+			walkDirect(points[patrolIndex])
 		elseif destination then
 			follow(humanoid, rootPart)
 		end
@@ -306,8 +350,8 @@ function LamplighterService.spawn(): boolean
 	end
 	local live = Workspace:FindFirstChild("Live")
 	local copy: any = template:Clone()
-	-- He starts on the middle story (so he has to come down to hunt) and nothing in him may be anchored, or he cannot walk.
-	local startIndex = math.max(1, math.ceil(#points / 2))
+	-- He starts on story 1 near the door and nothing in him may be anchored, or he cannot walk.
+	local startIndex = 1 -- the first route point: story 1, near the door
 	copy:PivotTo(CFrame.new(points[startIndex] + Vector3.new(0, 4, 0)))
 	for _, d in copy:GetDescendants() do
 		if d:IsA("BasePart") then
