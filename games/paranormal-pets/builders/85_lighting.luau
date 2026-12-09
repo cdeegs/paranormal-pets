@@ -21,17 +21,17 @@ local function effect(className: string, name: string): any
 end
 
 Lighting.ClockTime = 0
-Lighting.Brightness = 0.25
-Lighting.Ambient = Color3.fromRGB(24, 28, 50) -- dark: the inside of the lighthouse is lit only by its lamps
-Lighting.OutdoorAmbient = Color3.fromRGB(34, 40, 72)
-Lighting.ExposureCompensation = -0.5
+Lighting.Brightness = 0.55 -- moody but clearly readable: floors, stairs, loot and the Lamplighter can be seen
+Lighting.Ambient = Color3.fromRGB(48, 56, 90)
+Lighting.OutdoorAmbient = Color3.fromRGB(64, 74, 112)
+Lighting.ExposureCompensation = -0.1
 Lighting.ColorShift_Top = Color3.fromRGB(0, 0, 0)
 Lighting.EnvironmentDiffuseScale = 0.15
 Lighting.EnvironmentSpecularScale = 0.1
 Lighting.GlobalShadows = true
 Lighting.FogColor = Color3.fromRGB(18, 22, 40)
-Lighting.FogStart = 40
-Lighting.FogEnd = 520
+Lighting.FogStart = 70
+Lighting.FogEnd = 700
 
 -- Remove any other Atmosphere, Sky effects or Bloom left over from the template, so only ours applies.
 for _, child in Lighting:GetChildren() do
@@ -42,7 +42,7 @@ for _, child in Lighting:GetChildren() do
 end
 
 local atmo = effect("Atmosphere", "PetsAtmosphere")
-atmo.Density = 0.34
+atmo.Density = 0.26
 atmo.Offset = 0.1
 atmo.Color = Color3.fromRGB(40, 52, 90)
 atmo.Decay = Color3.fromRGB(20, 24, 44)
@@ -55,8 +55,8 @@ bloom.Size = 28
 bloom.Threshold = 1.4
 
 local grade = effect("ColorCorrectionEffect", "PetsGrade")
-grade.Brightness = -0.08
-grade.Contrast = 0.2
+grade.Brightness = -0.03
+grade.Contrast = 0.14
 grade.Saturation = 0.05
 grade.TintColor = Color3.fromRGB(225, 232, 255)
 

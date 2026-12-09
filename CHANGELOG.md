@@ -1,5 +1,8 @@
 # Changelog
 
+## Lighting: less dark (2026-12-09)
+- The last pass was too dark. Now Brightness 0.55, ambient (48,56,90), outdoor ambient (64,74,112), exposure -0.1, fog 70..700, lighter atmosphere and contrast; the interior lamps, sconces and desk lamp are brighter again (between the first and second pass). Run `85_lighting` and `80_house`.
+
 ## Dog loot (2026-12-08)
 - The relics are now dog things: Bone Treat (10), Squeaky Chew Toy (15), Chewed-Up Sneaker (40), Golden Bone (90). Same weights and spawn odds, so the best loot is still at the top of the lighthouse. Ids: DogTreat, ChewToy, Sneaker, GoldenBone (`Config/Relics`). Builder `60_test_items` makes blocky stand-ins until the Blender models replace them.
 
