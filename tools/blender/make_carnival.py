@@ -710,6 +710,10 @@ def build_booth(name, cx, cz, f, kind):
     col, col2 = {"RingToss": (RED, CREAM), "BalloonDarts": (PURPLE, MUSTARD), "DuckPond": (TEAL, CREAM),
                  "CottonCandy": (PINK, CREAM), "Popcorn": (RED, CREAM)}[kind]
     stripe = S_stripe(col, col2, 1.5, "xz")
+    for nm, args in (("BoothBack", (7.5, 8, -6, 6, 0, 13)), ("BoothSide", (0, 8, -6, -5.5, 0, 9.5)), ("BoothSide", (0, 8, 5.5, 6, 0, 9.5)),
+                     ("BoothCounter", (-0.3, 1.8, -5.8, 5.8, 0, 3.9)), ("BoothRoof", (-2, 8.3, -6.3, 6.3, 8.0, 9.6))):
+        lo, hi = L(*args)
+        BOOTH_COLLIDERS.append(["box", nm, [round((lo[a] + hi[a]) / 2, 3) for a in range(3)], [round(abs(hi[a] - lo[a]), 3) for a in range(3)], 0])
     b.box(*L(0, 8, -6, 6, 0, 0.5), DECK, S_plank(DECK, "z"))
     b.box(*L(7.5, 8, -6, 6, 0, 9), col, stripe)
     b.box(*L(0, 8, -6, -5.5, 0, 9), col, stripe)
@@ -1212,16 +1216,20 @@ def build_props():
     for n, (x, z) in enumerate(((-135, 135), (-110, 60), (-138, -40), (-105, -100), (-60, -138), (40, -120), (135, -135),
                                 (105, -75), (138, 30), (110, 70), (135, 120), (-70, 30), (60, 30), (-45, -70))):
         tree(tr, x, z, 11 + hsh(n) * 6, n + 5)
+        TREES.append((x, z))
     p = new("Props_Clutter", "Props", 0.5)
     for x, z, n in ((50, 112, 3), (56, 116, 2), (-60, 116, 2), (-30, 50, 2), (34, 34, 2), (-40, -30, 3), (60, 20, 2), (-100, 20, 2),
                     (100, -60, 2), (-20, -120, 3), (135, -100, 2)):
         for s in range(n):
             ox, oz = (s % 2) * 3.2, (s // 2) * 3.2
             p.box((x + ox, 0, z + oz), (x + ox + 3, 3, z + oz + 3), WOOD, S_crate(WOOD))
+            PROP_BOXES.append(((x + ox, 0, z + oz), (x + ox + 3, 3, z + oz + 3)))
         if n == 3:
             p.box((x + 1.5, 3, z), (x + 4.5, 6, z + 3), WOOD, S_crate(WOOD))
+            PROP_BOXES.append(((x + 1.5, 3, z), (x + 4.5, 6, z + 3)))
     for x, z in ((-28, 30), (28, 76), (-60, -20), (70, 10), (-16, -60), (110, -110), (-128, 80)):
         p.cyl((x, 0, z), 1.3, 0, 3.4, (70, 80, 86), S_stripe((70, 80, 86), (56, 64, 70), 0.5, "y"))  # trash cans
+        PROP_BOXES.append(((x - 1.2, 0, z - 1.2), (x + 1.2, 3.4, z + 1.2)))
     p.cyl((40, 1.3, 0), 1.3, -54, -50.6, (70, 80, 86), "speck", axis="z", rin=0.8)  # tipped trash can
     p.cyl((40, 1.3, 0), 1.3, -54, -53.5, (70, 80, 86), "speck", axis="z")
     for s in range(5):
@@ -1230,11 +1238,13 @@ def build_props():
         ra = math.radians(a)
         x, z = 26 * math.cos(ra), 26 * math.sin(ra)
         p.obox((x, 1.4, z), (2.5, 0.25, 0.8), ra + math.pi / 2, WOOD, "wood")
+        PROP_OBOXES.append(((x + math.cos(ra) * 0.3, 1.6, z + math.sin(ra) * 0.3), (5, 3.2, 2.2), -math.degrees(ra + math.pi / 2)))
         p.obox((x + math.cos(ra) * 0.8, 2.4, z + math.sin(ra) * 0.8), (2.5, 0.8, 0.2), ra + math.pi / 2, WOOD, "wood")
         for s in (-2, 2):
             p.obox((x - math.sin(ra) * s, 0.6, z + math.cos(ra) * s), (0.25, 0.6, 0.6), ra + math.pi / 2, IRON, "flat")
     # clown photo cutout by the funhouse, face hole for pets
     cx, cz = 16, -70
+    PROP_BOXES.append(((cx - 3, 0, cz - 0.5), (cx + 3, 10, cz + 1.5)))
     p.box((cx - 3, 0, cz - 0.25), (cx + 3, 10, cz + 0.25), (226, 218, 200), S_stripe(RED, YELLOW, 1.5, "xy"))
     p.ell((cx, 7.5, cz), (2.2, 2.2, 0.3), (226, 218, 200), "flat")
     p.cyl((cx, 7.5, 0), 1.1, cz - 1, cz + 1, None, axis="z")
@@ -1245,9 +1255,234 @@ def build_props():
     # hay bales + a lost balloon tied to a pole
     for x, z in ((-50, 100), (-46, 100), (-48, 103), (64, -50), (-120, -60)):
         p.box((x, 0, z), (x + 3.5, 2.5, z + 2.5), (180, 150, 80), S_stripe((180, 150, 80), (150, 120, 60), 0.5, "y"))
+        PROP_BOXES.append(((x, 0, z), (x + 3.5, 2.5, z + 2.5)))
     p.seg((13, 13.5, 52), (11, 22, 50), 0.4, GHOST, "flat")
     p.ell((11, 23.5, 50), (1.1, 1.4, 1.1), DKRED, "speck")
 
+
+
+# ---------------------------------------------------------------- Studio data: invisible collision, lights, spawn, anchors
+# Colliders (Roblox local studs, map origin = 0,0,0; the place script adds the map offset). Kinds:
+#   ["box", name, center, size, yawDeg]          ["cyl", name, base center, height, diameter] (upright)
+#   ["slab", name, lowMid, highMid, width]      smooth tilted 1-stud slab whose TOP runs from lowMid to highMid (ramps over voxel steps)
+COLLIDERS = []
+LIGHTS = []  # [pos, rgb, range, brightness]
+
+
+def cbox(name, lo, hi, yaw=0):
+    c = [(lo[a] + hi[a]) / 2 for a in range(3)]
+    sz = [abs(hi[a] - lo[a]) for a in range(3)]
+    COLLIDERS.append(["box", name, [round(v, 3) for v in c], [round(v, 3) for v in sz], yaw])
+
+
+def cobox(name, c, size, yaw):
+    COLLIDERS.append(["box", name, [round(v, 3) for v in c], [round(v, 3) for v in size], round(yaw, 3)])
+
+
+def ccyl(name, x, y0, z, h, d):
+    COLLIDERS.append(["cyl", name, [x, y0, z], h, d])
+
+
+def cslab(name, lo, hi, w):
+    COLLIDERS.append(["slab", name, [round(v, 3) for v in lo], [round(v, 3) for v in hi], w])
+
+
+def cring(name, cx, cz, rin, rout, y0, y1, n, skip=None):
+    """A ring as n wall boxes (skip(angleDeg) -> True leaves a gap)."""
+    r = (rin + rout) / 2
+    seg = 2 * math.pi * r / n * 1.08
+    for k in range(n):
+        a = 360 * (k + 0.5) / n
+        if skip and skip(a):
+            continue
+        ra = math.radians(a)
+        cobox(name, (cx + r * math.cos(ra), (y0 + y1) / 2, cz + r * math.sin(ra)), (seg, y1 - y0, rout - rin), -(a + 90))
+
+
+def light(pos, rgb, rng, bright):
+    LIGHTS.append([[round(v, 2) for v in pos], list(rgb), rng, bright])
+
+
+def build_colliders():
+    cbox("Ground", (-150, -4, -150), (150, 0, 150))
+    for x0, x1, z0, z1 in ((-150, 150, -152, -149), (-150, 150, 149, 152), (-152, -149, -150, 150), (149, 152, -150, 150)):
+        cbox("Boundary", (x0, 0, z0), (x1, 60, z1))  # invisible wall at the fence line: nobody leaves the map
+    # station
+    cbox("Platform", (-40, 0, 112), (40, 1.5, 123.5))
+    cslab("PlatformRamp", (0, 0, 104), (0, 1.5, 112), 12)
+    cslab("PlatformRamp", (48, 0, 117.75), (40, 1.5, 117.75), 11.5)
+    cslab("PlatformRamp", (-48, 0, 117.75), (-40, 1.5, 117.75), 11.5)
+    for x in (-36, -18, 0, 18, 36):
+        for z in (113, 122.5):
+            cbox("CanopyPost", (x - 0.5, 1.5, z - 0.5), (x + 0.5, 14, z + 0.5))
+    cbox("CanopyRoof", (-41, 14, 110.5), (41, 17, 125))
+    for x in (-27, -9, 9, 27):
+        cbox("Bench", (x - 3, 1.5, 113.5), (x + 3, 4.2, 115.5))
+    cbox("StationHouse", (-36.5, 0, 101.5), (-13.5, 13.5, 111.5))
+    cbox("ClockTower", (-27.5, 10, 108), (-22.5, 22, 111.5))
+    for x in (-82, 80):
+        cbox("Bumper", (x, 0, 124.5), (x + 2, 3, 131.5))
+    # train (the bank): engine solid, cars = floor + low walls with the boarding gap on the platform side
+    cbox("TrainLoco", (2, 0, 124.5), (18, 9.6, 131.5))
+    cbox("TrainCowcatcher", (18, 0, 125), (20, 2.8, 131))
+    for x0 in (-14.5, -30.5):
+        x1 = x0 + 14
+        mid = (x0 + x1) / 2
+        cbox("TrainCarFloor", (x0, 0, 124.5), (x1, 2.0, 131.5))
+        cbox("TrainCarWall", (x0, 2, 131), (x1, 4.6, 131.5))
+        cbox("TrainCarWall", (x0, 2, 124.5), (x0 + 0.5, 4.6, 131.5))
+        cbox("TrainCarWall", (x1 - 0.5, 2, 124.5), (x1, 4.6, 131.5))
+        cbox("TrainCarWall", (x0, 2, 124.5), (mid - 3, 4.6, 125))
+        cbox("TrainCarWall", (mid + 3, 2, 124.5), (x1, 4.6, 125))
+        for bx in (x0 + 2, x0 + 9):
+            cbox("TrainBench", (bx, 2, 125.5), (bx + 1.2, 3.0, 130.5))
+        cbox("TrainCarRoof", (x0 - 0.3, 9, 124.2), (x1 + 0.3, 9.5, 131.8))
+    # gate + ticket booth
+    for sx in (-1, 1):
+        x0 = sx * 20 - 2.5
+        cbox("GatePillar", (x0 - 0.5, 0, 85), (x0 + 5.5, 24, 91))
+    cbox("GateBeam", (-20, 20, 87), (20, 33, 89))
+    for x in (-12, -6, 6, 12):
+        cbox("Turnstile", (x - 0.5, 0, 87), (x + 0.5, 3, 89))
+    cbox("TicketBooth", (-35.5, 0, 92.5), (-28.5, 11, 99.5))
+    # fences (the visible ones; the Boundary walls stop jumping over the outer fence)
+    for x0, x1 in ((-148, -96), (-84, -23), (23, 84), (96, 148)):
+        cbox("FenceFront", (x0, 0, 87.5), (x1, 7.5, 88.5))
+    # midway booths are added by build_booth (BOOTH_COLLIDERS); the high striker and the light poles
+    cbox("StrikerBase", (19, 0, 21), (25, 1, 27))
+    cbox("StrikerPole", (21.25, 1, 23.25), (22.75, 24, 24.75))
+    for side in (-1, 1):
+        for z in (20, 36, 52, 68, 84):
+            cbox("LightPole", (side * 13 - 0.75, 0, z - 0.75), (side * 13 + 0.75, 14, z + 0.75))
+    for a in (45, 135, 225, 315):
+        x, z = 30 * math.cos(math.radians(a)), 30 * math.sin(math.radians(a))
+        cbox("PlazaPole", (x - 0.75, 0, z - 0.75), (x + 0.75, 16, z + 0.75))
+    # carousel (static for now; phase 2 turns Carousel_Rotor + Carousel_Horses and these with them)
+    ccyl("CarouselBase", 0, 0, 0, 0.5, 33)
+    ccyl("CarouselDeck", 0, 0.5, 0, 0.5, 29)
+    ccyl("CarouselColumn", 0, 1.0, 0, 12, 5.2)
+    for ring_r, count, phase in ((11, 12, 0.0), (7, 8, 0.4)):
+        for s_ in range(count):
+            a = 2 * math.pi * s_ / count + phase
+            ccyl("CarouselPole", ring_r * math.cos(a), 1.0, ring_r * math.sin(a), 12, 0.9)
+    ccyl("CarouselRoof", 0, 11.5, 0, 2.0, 30)
+    cbox("CarouselLever", (15, 0, -1), (19, 1.5, 1))
+    # Ferris wheel: legs, axle, boarding deck + ramp + side rails, operator booth (gondolas are moving platforms: phase 2)
+    for zs in (WZ - 7.5, WZ + 7.5):
+        zt = WZ - 6.5 if zs < WZ else WZ + 6.5
+        for sx in (-1, 1):
+            lo, hi = (WX + sx * 17, 0, zs), (WX, WY, zt)
+            L = math.dist(lo, hi)
+            COLLIDERS.append(["beam", "WheelLeg", [round(v, 3) for v in lo], [round(v, 3) for v in hi], 1.8])
+        for y in (12, 24):
+            wx = 17 * (1 - y / WY)
+            zz = zs + (zt - zs) * y / WY
+            cbox("WheelBrace", (WX - wx, y - 0.6, zz - 0.6), (WX + wx, y + 0.6, zz + 0.6))
+        cbox("WheelFoot", (WX - 19, 0, zs - 1.5), (WX - 15, 1, zs + 1.5))
+        cbox("WheelFoot", (WX + 15, 0, zs - 1.5), (WX + 19, 1, zs + 1.5))
+    cbox("WheelDeck", (WX + 4, 0, WZ - 6), (WX + 12, 1.0, WZ + 6))
+    cslab("WheelDeckRamp", (WX + 18, 0, WZ), (WX + 12, 1.0, WZ), 8)
+    cbox("WheelDeckRail", (WX + 4, 1, WZ - 6), (WX + 12, 3.5, WZ - 5.5))
+    cbox("WheelDeckRail", (WX + 4, 1, WZ + 5.5), (WX + 12, 3.5, WZ + 6))
+    cbox("WheelBooth", (WX + 7.5, 0, WZ + 7.5), (WX + 13.5, 9.6, WZ + 12.5))
+    # big top: canvas wall with two 16-wide doors, center pole, ring curb, bleachers, ring catwalk (14), two ramps, upper catwalks (28)
+    door = lambda a: a < 15 or a > 345 or 165 < a < 195
+    cring("TentWall", TX, TZ, 32.6, 34, 0, WALL_H, 48, skip=door)
+    for sx in (-1, 1):  # wall above each door
+        cbox("TentDoorTop", (TX + sx * 33.3 - 1.2, 13, TZ - 9), (TX + sx * 33.3 + 1.2, WALL_H, TZ + 9))
+        for zz in (TZ - 8.5, TZ + 8.5):
+            cbox("AwningPost", (TX + sx * 40 - 0.6, 0, zz - 0.6), (TX + sx * 40 + 0.6, 15, zz + 0.6))
+    ccyl("TentPole", TX, 0, TZ, APEX + 4, 2)
+    cring("RingCurb", TX, TZ, 9.5, 10.5, 0, 1.5, 24)
+    for k in range(5):
+        cring("Bleacher", TX, TZ, 14 + 2 * k, 16 + 2 * k, 0, 1.5 + k, 40, skip=lambda a: not (35 <= a <= 145))
+    for k in range(3):
+        cring("Bleacher", TX, TZ, 14 + 2 * k, 16 + 2 * k, 0, 1.5 + k, 40, skip=lambda a: not (215 <= a <= 325))
+    CW, UP = 14.0, 28.0
+    cring("RingCatwalk", TX, TZ, 27, 32, CW - 1, CW, 40)
+    gapA = math.degrees(math.atan2(-23.5, 14)) % 360  # where the lower ramp arrives
+    gapB = math.degrees(math.atan2(15.5, -25)) % 360  # where the upper ramp leaves
+    cring("CatwalkRail", TX, TZ, 26.8, 27.4, CW, CW + 1.5, 60, skip=lambda a: abs(a - gapA) < 9 or abs(a - gapB) < 9)
+    for a in range(15, 360, 30):
+        ra = math.radians(a)
+        x, z = TX + 29.5 * math.cos(ra), TZ + 29.5 * math.sin(ra)
+        if abs(z - TZ) < 11 or (TX - 23 <= x <= TX + 16 and TZ - 27 <= z <= TZ - 20):
+            continue
+        cbox("CatwalkPost", (x - 0.5, 0, z - 0.5), (x + 0.5, CW - 1, z + 0.5))
+    cslab("TentRampLow", (TX - 22, 0.5, TZ - 23.5), (TX + 15, CW, TZ - 23.5), 5)
+    cslab("TentRampHigh", (TX - 27, CW, TZ + 15.5), (TX + 9.5, UP, TZ + 15.5), 5)
+    cbox("UpperCatwalk", (TX + 9.5, UP - 1, TZ - 18), (TX + 14.5, UP, TZ + 18))
+    cbox("UpperCatwalk", (TX - 20, UP - 1, TZ - 2.5), (TX + 20, UP, TZ + 2.5))
+    for x0, x1, z0, z1 in ((TX + 14.1, TX + 14.5, TZ - 18, TZ - 3), (TX + 14.1, TX + 14.5, TZ + 3, TZ + 18),
+                           (TX + 9.5, TX + 9.9, TZ - 18, TZ - 3), (TX + 9.5, TX + 9.9, TZ + 3, TZ + 12.5),
+                           (TX - 20, TX + 8, TZ - 2.5, TZ - 2.1), (TX + 16, TX + 20, TZ - 2.5, TZ - 2.1),
+                           (TX - 20, TX + 8, TZ + 2.1, TZ + 2.5), (TX + 16, TX + 20, TZ + 2.1, TZ + 2.5)):
+        cbox("UpperRail", (x0, UP, z0), (x1, UP + 1.5, z1))
+    for dx, dz in ((-4, 3), (4, 3), (0, -5)):
+        ccyl("Drum", TX + dx, 0, TZ + dz, 2.5, 2.8)
+    cbox("Cannon", (TX + 0.4, 0, TZ - 1.2), (TX + 3.6, 3.8, TZ + 6))
+    cbox("CageWagon", (TX + 13.5, 0, TZ - 16.5), (TX + 20.5, 6.6, TZ - 11.5))
+    # funhouse: shell with the mouth door (12 x 12) and back exit (8 x 12), roof, turrets, face, mirror maze walls
+    X0, X1, Z0, Z1, H = -25, 25, -112, -78, 18
+    cbox("FunFront", (X0, 0, Z1 - 1), (-6, H, Z1))
+    cbox("FunFront", (6, 0, Z1 - 1), (X1, H, Z1))
+    cbox("FunFront", (-6, 12, Z1 - 1), (6, H, Z1))
+    cbox("FunFace", (-10, 3, Z1), (-6, 23, Z1 + 1.6))
+    cbox("FunFace", (6, 3, Z1), (10, 23, Z1 + 1.6))
+    cbox("FunFace", (-6, 12, Z1), (6, 23, Z1 + 1.6))
+    cbox("FunBack", (X0, 0, Z0), (-4, H, Z0 + 1))
+    cbox("FunBack", (4, 0, Z0), (X1, H, Z0 + 1))
+    cbox("FunBack", (-4, 12, Z0), (4, H, Z0 + 1))
+    cbox("FunSide", (X0, 0, Z0), (X0 + 1, H, Z1))
+    cbox("FunSide", (X1 - 1, 0, Z0), (X1, H, Z1))
+    cbox("FunRoof", (X0, H - 1, Z0), (X1, H + 1.5, Z1))
+    for sx in (-1, 1):
+        ccyl("FunTurret", sx * 25, 0, Z1, 24, 7)
+    mx0, mz1, S_ = -24, -79, 8
+    for c, r in FUN_MAZE["v"]:
+        x = mx0 + S_ * (c + 1)
+        cbox("Mirror", (x - 0.5, 0, mz1 - S_ * (r + 1) - 0.5), (x + 0.5, H - 1, mz1 - S_ * r + 0.5))
+    for c, r in FUN_MAZE["h"]:
+        z = mz1 - S_ * (r + 1)
+        cbox("Mirror", (mx0 + S_ * c - 0.5, 0, z - 0.5), (mx0 + S_ * (c + 1) + 0.5, H - 1, z + 0.5))
+    # props
+    for n_, (x, z) in enumerate(TREES):
+        cbox("TreeTrunk", (x - 1, 0, z - 1), (x + 1, 10, z + 1))
+    for lo, hi in PROP_BOXES:
+        cbox("Prop", lo, hi)
+    for c, size, yaw in PROP_OBOXES:
+        cobox("Prop", c, size, yaw)
+    COLLIDERS.extend(BOOTH_COLLIDERS)
+
+    # lights (PointLights in invisible parts): warm lamps, the gate, carousel, wheel, tent, clown, maze, booths, station
+    for side in (-1, 1):
+        for z in (20, 36, 52, 68, 84):
+            light((side * 13, 13.5, z), (255, 200, 120), 28, 1.4)
+    for a in (45, 135, 225, 315):
+        light((30 * math.cos(math.radians(a)), 15.5, 30 * math.sin(math.radians(a))), (255, 200, 120), 30, 1.4)
+    light((0, 9, 0), (255, 190, 120), 26, 1.6)
+    light((0, 26, 95), (255, 90, 90), 34, 2.0)
+    light((0, 40, 92), (200, 225, 255), 30, 1.5)
+    for x in (-18, 18):
+        light((x, 9, 118), (255, 200, 120), 22, 1.4)
+    light((20, 7.5, 128), (255, 210, 140), 20, 1.4)
+    light((WX, WY, WZ + 10), (90, 255, 210), 50, 1.4)
+    light((WX + 10, 6, WZ), (255, 200, 120), 22, 1.4)
+    for dx, dz in ((0, 0), (-18, 0), (18, 0), (0, 18), (0, -18)):
+        light((TX + dx, 20, TZ + dz), (255, 190, 120), 32, 1.5)
+    light((0, 15, -70), (160, 255, 100), 26, 1.8)
+    for x in (-12, 12):
+        for z in (-85, -103):
+            light((x, 15, z), (180, 120, 255), 18, 1.2)
+    for x in (-20, 20):
+        for z in (24, 44, 66):
+            light((x, 8, z), (255, 200, 120), 14, 1.0)
+
+
+TREES = []
+PROP_BOXES = []
+PROP_OBOXES = []
+BOOTH_COLLIDERS = []
 
 # ---------------------------------------------------------------- build + export
 def main():
@@ -1263,6 +1498,10 @@ def main():
     build_bigtop()
     build_funhouse()
     build_props()
+    build_colliders()
+    for nm, (x, z) in (("Anchor_A", (-145, -145)), ("Anchor_B", (145, 145))):
+        a = new(nm, "Anchors", 1.0)
+        a.box((x, 0, z), (x + 1, 1, z + 1), (255, 0, 255), "flat")
 
     meshes = []  # (name, obj, part, quads)
     for n, o in enumerate(OBJS):
@@ -1386,7 +1625,8 @@ def main():
         bpy.ops.export_scene.gltf(filepath=os.path.join(outg, sec.lower() + ".glb"), export_format="GLB", export_yup=True,
                                   use_selection=True)
     with open(os.path.join(outg, "carnival.json"), "w") as fh:
-        json.dump({"meshes": info, "funhouse_maze": FUN_MAZE,
+        json.dump({"meshes": info, "funhouse_maze": FUN_MAZE, "colliders": COLLIDERS, "lights": LIGHTS,
+                   "spawn": [0, 1.5, 117], "origin_hint": "map local origin; place script adds the Map2 offset",
                    "notes": "Roblox studs. Place MeshPart at CFrame.new(center) * CFrame.Angles(0, math.pi, 0). "
                             "rotate = spins about axis through pivot; hang = gondola pivot (keep upright)."}, fh, indent=1)
     tot = 0

@@ -130,6 +130,16 @@ local Remotes: { [string]: Def } = {
 		note = "(formId: string) server checks you unlocked it",
 	},
 
+	-- Map 2 testing: the Studio Admin bar (F2) teleport buttons. LobbyService ignores it outside Studio.
+	RequestStudioTeleport = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.enum({ "Carnival", "Lobby" }) },
+		rate = 1,
+		burst = 2,
+		note = "(where: 'Carnival' | 'Lobby') Studio only: the server moves your dog there",
+	},
+
 	-- Batch 8: settings
 	RequestSetReduceFlashing = {
 		dir = "ToServer",

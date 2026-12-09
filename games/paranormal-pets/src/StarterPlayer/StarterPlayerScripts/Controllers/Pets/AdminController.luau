@@ -1,7 +1,8 @@
 --!strict
 -- AdminController: a Studio-only test bar. It does NOTHING in a live server (RunService:IsStudio() is false there).
 -- A small panel at the left edge, F2 toggles it. Buttons: every Form (skin) so you can preview each one on your dog without
--- unlocking it, plus None. The server (FormService) allows this only in Studio. Built in code because it is a dev tool, not part of the game UI.
+-- unlocking it, plus None. The server (FormService) allows this only in Studio. Teleport buttons: Carnival (map 2, Moonlight Carnival) and
+-- back to the Lobby; the server (LobbyService) moves the dog, only in Studio. Built in code because it is a dev tool, not part of the game UI.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -45,7 +46,7 @@ function AdminController:Start()
 	local panel: any = Instance.new("Frame")
 	panel.Name = "Panel"
 	panel.Position = UDim2.new(0, 8, 0.5, -130)
-	panel.Size = UDim2.fromOffset(170, 40 + 36 * (#Creatures.List + 2))
+	panel.Size = UDim2.fromOffset(170, 40 + 36 * (#Creatures.List + 4))
 	panel.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
 	panel.BackgroundTransparency = 0.15
 	panel.Parent = gui
@@ -83,6 +84,14 @@ function AdminController:Start()
 			end
 		end)
 	end
+
+	local after = #Creatures.List + 2
+	button(panel, "Teleport: Carnival", after, Color3.fromRGB(150, 40, 60), function()
+		Net.Client.fire("RequestStudioTeleport", "Carnival")
+	end)
+	button(panel, "Teleport: Lobby", after + 1, Color3.fromRGB(60, 70, 130), function()
+		Net.Client.fire("RequestStudioTeleport", "Lobby")
+	end)
 
 	UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
 		if not processed and input.KeyCode == Enum.KeyCode.F2 then
