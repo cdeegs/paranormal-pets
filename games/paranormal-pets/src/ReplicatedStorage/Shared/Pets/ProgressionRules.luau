@@ -1,0 +1,189 @@
+--!strict
+-- Pets/ProgressionRules: stars, perks and map unlocks as plain math (no Instances), so the spec can test every rule.
+local Progression = require(script.Parent.Parent.Config.Progression)
+
+local ProgressionRules = {}
+
+-- The quota grows with the streak: `level` = nights the squad has cleared in a row (0 = a fresh night).
+function ProgressionRules.quotaScale(level: number?): number
+	local nights = math.clamp(math.floor(level or 0), 0, Progression.Streak.MaxQuotaNights)
+	return 1 + Progression.Streak.QuotaPerNight * nights
+end
+
+-- Coins needed for star `n` (1..3) on a map at streak `level`, or nil for an unknown map or star.
+function ProgressionRules.starTarget(mapId: string, n: number, level: number?): number?
+	local map = Progression.MapById[mapId]
+	local mult = Progression.StarMultipliers[n]
+	if map == nil or mult == nil then
+		return nil
+	end
+	return math.ceil(math.floor(map.Quota * mult * ProgressionRules.quotaScale(level) * 1000 + 0.5) / 1000)
+end
+
+-- How many stars (0..3) a squad pool earns on a map.
+function ProgressionRules.starsFor(mapId: string, pool: number, level: number?): number
+	local stars = 0
+	for n = 1, #Progression.StarMultipliers do
+		local target = ProgressionRules.starTarget(mapId, n, level)
+		if target and pool >= target then
+			stars = n
+		end
+	end
+	return stars
+end
+
+-- The next target to aim for given the pool so far (nil once all 3 stars are earned).
+function ProgressionRules.nextTarget(mapId: string, pool: number, level: number?): number?
+	for n = 1, #Progression.StarMultipliers do
+		local target = ProgressionRules.starTarget(mapId, n, level)
+		if target and pool < target then
+			return target
+		end
+	end
+	return nil
+end
+
+-- Your best stars summed over every map.
+function ProgressionRules.totalStars(stars: { [string]: number }): number
+	local total = 0
+	for id, n in stars do
+		if Progression.MapById[id] and type(n) == "number" then
+			total += math.clamp(math.floor(n), 0, #Progression.StarMultipliers)
+		end
+	end
+	return total
+end
+
+-- True if a map is playable now: it exists, is built, and you have the stars.
+function ProgressionRules.mapOpen(mapId: string, stars: { [string]: number }): boolean
+	local map = Progression.MapById[mapId]
+	return map ~= nil and map.Available and ProgressionRules.totalStars(stars) >= map.StarsToUnlock
+end
+
+-- Records a run's stars: keeps the best. Returns the new best and whether it improved.
+function ProgressionRules.recordStars(stars: { [string]: number }, mapId: string, earned: number): (number, boolean)
+	local old = stars[mapId] or 0
+	if earned > old then
+		stars[mapId] = earned
+		return earned, true
+	end
+	return old, false
+end
+
+-- Cost of the next level of a perk, or nil if it is maxed (or unknown).
+function ProgressionRules.perkCost(perkId: string, level: number): number?
+	local perk = Progression.PerkById[perkId]
+	if perk == nil or level >= perk.MaxLevel then
+		return nil
+	end
+	return perk.Costs[level + 1]
+end
+
+-- True if you can afford and may buy the next level.
+function ProgressionRules.canBuy(perkId: string, level: number, money: number): boolean
+	local cost = ProgressionRules.perkCost(perkId, level)
+	return cost ~= nil and money >= cost
+end
+
+local function perLevel(perkId: string): number
+	local perk = Progression.PerkById[perkId]
+	return if perk then perk.PerLevel else 0
+end
+
+local function lvl(perks: { [string]: number }, perkId: string): number
+	local perk = Progression.PerkById[perkId]
+	local n = perks[perkId]
+	if perk == nil or type(n) ~= "number" then
+		return 0
+	end
+	return math.clamp(math.floor(n), 0, perk.MaxLevel)
+end
+
+-- Strong Jaw: moves a weight slowdown multiplier (e.g. 0.7) toward 1 by 20% of the gap per level.
+function ProgressionRules.jaw(perks: { [string]: number }, baseMultiplier: number): number
+	local keep = math.max(0, 1 - perLevel("StrongJaw") * lvl(perks, "StrongJaw"))
+	return 1 - (1 - baseMultiplier) * keep
+end
+
+-- Sneaky Paws: multiplier on the noise radius a carried creature makes.
+function ProgressionRules.noise(perks: { [string]: number }): number
+	return math.max(0, 1 - perLevel("SneakyPaws") * lvl(perks, "SneakyPaws"))
+end
+
+-- Fast Paws: multiplier on walk and sprint speed.
+function ProgressionRules.speed(perks: { [string]: number }): number
+	return 1 + perLevel("FastPaws") * lvl(perks, "FastPaws")
+end
+
+-- Golden Collar: multiplier on the coins you earn from a run.
+function ProgressionRules.coins(perks: { [string]: number }): number
+	return 1 + perLevel("GoldenCollar") * lvl(perks, "GoldenCollar")
+end
+
+-- The squad's streak level: the lowest streak among the dogs in the run, so a newcomer never faces a veteran's quota.
+function ProgressionRules.squadLevel(streaks: { number }): number
+	local lowest = math.huge
+	for _, n in streaks do
+		lowest = math.min(lowest, math.max(0, math.floor(n)))
+	end
+	return if lowest == math.huge then 0 else lowest
+end
+
+-- Extra payout from the streak (0.1 per cleared night, capped).
+function ProgressionRules.streakBonus(level: number): number
+	return Progression.Streak.PayoutPerNight * math.clamp(math.floor(level), 0, Progression.Streak.MaxPayoutNights)
+end
+
+-- After a night: a star keeps the streak going (+1), none resets it. Returns the new streak.
+function ProgressionRules.nextStreak(streak: number, starsEarned: number): number
+	return if starsEarned >= 1 then streak + 1 else 0
+end
+
+-- Every coin multiplier together: perks (Golden Collar) + streak bonus + VIP are added up, then the 2x boost multiplies.
+function ProgressionRules.payoutMultiplier(perks: { [string]: number }, level: number, vip: boolean, boosted: boolean): number
+	local sum = ProgressionRules.coins(perks) + ProgressionRules.streakBonus(level) + (if vip then Progression.Bonus.VipCoins else 0)
+	return sum * (if boosted then Progression.Bonus.BoostMultiplier else 1)
+end
+
+-- Today's contracts for a day number (days since 1970, UTC): the same three for everyone, different each day.
+function ProgressionRules.todaysContracts(day: number): { Progression.Contract }
+	local list = Progression.Daily.Contracts
+	local out: { Progression.Contract } = {}
+	local n = #list
+	for k = 0, math.min(Progression.Daily.PerDay, n) - 1 do
+		table.insert(out, list[(day * 3 + k * 2) % n + 1])
+	end
+	return out
+end
+
+export type Daily = { Day: number, LoginStreak: number, Progress: { [string]: number }, Done: { [string]: boolean } }
+
+-- First login of a day: starts fresh contracts and a login streak, returns the login bonus coins (0 if you already logged in today).
+function ProgressionRules.loginUpdate(daily: Daily, today: number): number
+	if daily.Day == today then
+		return 0
+	end
+	daily.LoginStreak = if daily.Day == today - 1 then daily.LoginStreak + 1 else 1
+	daily.Day = today
+	daily.Progress = {}
+	daily.Done = {}
+	return Progression.Daily.LoginBonus * math.min(daily.LoginStreak, Progression.Daily.LoginBonusMaxDays)
+end
+
+-- Adds progress for an event ("creature", "relic", "coins", "clear", "golden", "survive"). Returns the contracts this completed.
+function ProgressionRules.addProgress(daily: Daily, event: string, amount: number): { Progression.Contract }
+	local completed: { Progression.Contract } = {}
+	for _, c in ProgressionRules.todaysContracts(daily.Day) do
+		if c.Event == event and not daily.Done[c.Id] then
+			local now = (daily.Progress[c.Id] or 0) + amount
+			daily.Progress[c.Id] = math.min(now, c.Target)
+			if now >= c.Target then
+				daily.Done[c.Id] = true
+				table.insert(completed, c)
+			end
+		end
+	end
+	return completed
+end
+
+return ProgressionRules

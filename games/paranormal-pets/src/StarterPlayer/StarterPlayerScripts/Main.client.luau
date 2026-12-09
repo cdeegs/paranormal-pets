@@ -27,6 +27,7 @@ local ORDER = {
 	"PurchaseController",
 	"ShopController", -- the generic Shop screen: tabs, product rows from Config/Products, kit-registered tabs
 	-- Paranormal Pets controllers (TableKit and SimKit are not used by this game)
+	"Pets/LoadingController", -- the cover screen first: nothing may pop in
 	"Pets/DogController",
 	"Pets/CameraController",
 	"Pets/CarryController",
@@ -38,6 +39,12 @@ local ORDER = {
 	"Pets/GlitchController", -- the GL1TCH event: screen flicker, portal glow, countdown
 	"Pets/AudioController", -- music and sound effects (ids in Config/Audio)
 	"Pets/SettingsController", -- the Settings panel (Reduce Flashing)
+	"Pets/BoatController", -- steering the bank boat
+	"Pets/LampController", -- spins the lighthouse lamp
+	"Pets/DoghouseController", -- the lobby Doghouse: perks and map stars
+	"Pets/FxController", -- loot sparkle, Golden Bone glow, the "Hop!" arrow
+	"Pets/AnimController", -- dog, creature and Lamplighter animation
+	"Pets/AdminController", -- Studio-only skin bar for testing
 }
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")

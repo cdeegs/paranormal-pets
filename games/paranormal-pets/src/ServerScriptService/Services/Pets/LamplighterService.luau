@@ -10,6 +10,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
+local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 local PathfindingService = (game :: any):GetService("PathfindingService")
 
@@ -29,9 +30,13 @@ local lastSeenAt: Vector3? = nil
 local destination: Vector3? = nil -- where he is walking
 local heardAt: Vector3? = nil -- the loudest recent noise, waiting to be handled
 local lastCatch = -math.huge
+local safeUntil = 0 -- os.clock() until which he cannot see anyone (a calm start to the night)
 local glitch = false -- the GL1TCH event is on: he is faster
 local patrolIndex = 0
 local lastPath = -math.huge
+local probeAt = 0 -- stuck check: when we last compared his position
+local probePos = Vector3.zero
+local stuckCount = 0
 local pathing = false
 local waypoints: { Vector3 } = {}
 
@@ -68,6 +73,20 @@ local function clearLine(from: Vector3, root: BasePart): boolean
 	return result == nil or (root.Parent ~= nil and result.Instance:IsDescendantOf(root.Parent))
 end
 
+local hideZones: { BasePart } = {} -- invisible HideZone parts inside the closets (found once at Start)
+
+-- True if this point is inside a closet's hiding zone.
+local function isHidden(position: Vector3): boolean
+	for _, zone in hideZones do
+		local local_ = zone.CFrame:PointToObjectSpace(position)
+		local half = zone.Size / 2
+		if math.abs(local_.X) <= half.X and math.abs(local_.Y) <= half.Y and math.abs(local_.Z) <= half.Z then
+			return true
+		end
+	end
+	return false
+end
+
 -- Returns the dog he sees right now (the nearest in the cone with a clear line) and how far it is, or nil.
 local function look(rootPart: BasePart): (Player?, number)
 	local best: Player? = nil
@@ -80,11 +99,12 @@ local function look(rootPart: BasePart): (Player?, number)
 	flatFacing = flatFacing.Unit
 	local eye = rootPart.Position + Vector3.new(0, 2, 0)
 	for _, player in Players:GetPlayers() do
-		local root = dogRoot(player)
+		local root = if player:GetAttribute("InMap") == true then dogRoot(player) else nil -- dogs in the lobby are not hunted
 		if root then
 			local offset = Vector3.new(root.Position.X - rootPart.Position.X, 0, root.Position.Z - rootPart.Position.Z)
 			local distance = offset.Magnitude
-			if distance < bestDistance then
+			local hiding = isHidden(root.Position) and distance > Config.HideNoticeDistance
+			if distance < bestDistance and not hiding then
 				local angle = if distance < 0.1 then 0 else math.deg(math.acos(math.clamp(flatFacing:Dot(offset.Unit), -1, 1)))
 				if Rules.inVision(distance, angle) and clearLine(eye, root) then
 					best = player
@@ -118,6 +138,13 @@ local function patrolPoints(): { Vector3 }
 	return points
 end
 
+-- Patrol: walk straight to the next route point (no pathfinding; the route is built so straight lines are clear).
+local function walkDirect(point: Vector3)
+	destination = point
+	waypoints = { point }
+	pathing = false
+end
+
 -- Starts walking toward `point`: computes a path (async) and follows its waypoints; falls back to a straight walk.
 local function walkTo(point: Vector3, force: boolean?)
 	destination = point
@@ -133,7 +160,7 @@ local function walkTo(point: Vector3, force: boolean?)
 	pathing = true
 	local start = rootPart.Position
 	task.spawn(function()
-		local path: any = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 6, AgentCanJump = false })
+		local path: any = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 6, AgentCanJump = false, WaypointSpacing = 5 })
 		local ok = pcall(function()
 			path:ComputeAsync(start, point)
 		end)
@@ -144,7 +171,30 @@ local function walkTo(point: Vector3, force: boolean?)
 			end
 		end
 		if #list == 0 then
-			list = { point }
+			-- No path (the stories are joined by ramps pathfinding does not always like). On the same floor walk straight; between floors
+			-- follow the patrol route one node toward the goal (those straight segments are checked clear in builder 80_house).
+			local points = patrolPoints()
+			if math.abs(start.Y - point.Y) < 6 or #points == 0 then
+				list = { point }
+			else
+				local selfI, goalI, selfD, goalD = 1, 1, math.huge, math.huge
+				for i, p in points do
+					local ds = (p - start).Magnitude
+					if ds < selfD then
+						selfD = ds
+						selfI = i
+					end
+					local dg = (p - point).Magnitude
+					if dg < goalD then
+						goalD = dg
+						goalI = i
+					end
+				end
+				local n = #points
+				local forward = (goalI - selfI) % n
+				local nextI = if selfI == goalI then goalI elseif forward <= n - forward then selfI % n + 1 else (selfI - 2) % n + 1
+				list = { points[nextI] }
+			end
 		end
 		waypoints = list
 		pathing = false
@@ -169,6 +219,28 @@ local function follow(humanoid: any, rootPart: BasePart): boolean
 	return false
 end
 
+-- His lantern flares red-white and settles back: the tell that he has spotted a dog.
+local function flare()
+	local m = model
+	local lantern = if m then m:FindFirstChild("Lantern", true) else nil
+	if lantern == nil or not lantern:IsA("BasePart") then
+		return
+	end
+	local found: any = lantern:FindFirstChildOfClass("PointLight")
+	if found == nil then
+		found = Instance.new("PointLight")
+		found.Parent = lantern
+	end
+	local l: any = found
+	local oldColor, oldBrightness, oldRange = l.Color, l.Brightness, l.Range
+	l.Color = Color3.fromRGB(255, 70, 50)
+	l.Brightness = Config.Flare.Brightness
+	l.Range = Config.Flare.Range
+	task.delay(Config.Flare.Hold, function() -- stays red a moment so you actually see it, then fades back
+		TweenService:Create(l, TweenInfo.new(Config.Flare.Seconds), { Color = oldColor, Brightness = oldBrightness, Range = oldRange }):Play()
+	end)
+end
+
 -- Changes state and publishes it (the client shows "He heard something...").
 local function setState(new: Rules.State)
 	if new == state then
@@ -176,10 +248,27 @@ local function setState(new: Rules.State)
 	end
 	state = new
 	stateSince = os.clock()
+	if new == "Chase" then
+		flare()
+	end
 	Workspace:SetAttribute("LamplighterState", state)
 	if new == "Patrol" then
 		destination = nil
 		waypoints = {}
+		-- Resume the route at the point nearest to where he is now (not the one that happens to be next in the list).
+		local _, rootPart = parts()
+		local points = patrolPoints()
+		if rootPart and #points > 0 then
+			local best, bestD = 1, math.huge
+			for i, p in points do
+				local d = (p - rootPart.Position).Magnitude
+				if d < bestD then
+					bestD = d
+					best = i
+				end
+			end
+			patrolIndex = (best - 2) % #points + 1 -- the next step picks `best`
+		end
 	end
 end
 
@@ -197,7 +286,62 @@ local function onFrame()
 		return
 	end
 	local now = os.clock()
+	-- Stuck check (every second): if he is meant to be walking but has barely moved, first try again (jump and a fresh path from where
+	-- he is); after 4 tries in a row skip him to the next patrol point, so he always keeps moving and visits every story.
+	if now - probeAt >= 1 then
+		local moved = flat(rootPart.Position, probePos)
+		probeAt = now
+		probePos = rootPart.Position
+		local walking = (state == "Patrol" or state == "Investigate" or state == "Chase") and destination ~= nil
+		if walking and moved < 0.8 then
+			stuckCount += 1
+			humanoid.Jump = true
+			if stuckCount % 2 == 0 then
+				waypoints = {}
+				pathing = false
+				lastPath = -math.huge
+				local dest = destination
+				if dest then
+					walkTo(dest, true)
+				end
+			end
+			if stuckCount >= 3 and state == "Chase" then
+				-- Stuck mid-chase (a ramp or slab edge between him and the dog): if the dog is close he lunges and catches it,
+				-- otherwise he gives up and searches, so a chase never freezes.
+				stuckCount = 0
+				local chased = target
+				local chasedRoot = if chased then dogRoot(chased) else nil
+				if chased and chasedRoot and flat(chasedRoot.Position, rootPart.Position) <= 9 and math.abs(chasedRoot.Position.Y - rootPart.Position.Y) < 6 and now - lastCatch >= Config.CatchCooldown then
+					catchDog(chased)
+				else
+					lastSeen = now - Config.Vision.LoseSightAfter - 0.1
+					destination = nil
+					waypoints = {}
+					pathing = false
+				end
+			end
+			if stuckCount >= 3 and state ~= "Chase" then
+				stuckCount = 0
+				local points = patrolPoints()
+				if #points > 0 then
+					patrolIndex = patrolIndex % #points + 1
+					local model2: any = model
+					if model2 then
+						model2:PivotTo(CFrame.new(points[patrolIndex] + Vector3.new(0, 4, 0)))
+					end
+					destination = nil
+					waypoints = {}
+					pathing = false
+				end
+			end
+		else
+			stuckCount = 0
+		end
+	end
 	local seen, seenDistance = look(rootPart)
+	if now < safeUntil then
+		seen = nil
+	end
 	if seen then
 		target = seen
 		lastSeen = now
@@ -230,13 +374,13 @@ local function onFrame()
 		heardAt = nil
 	end
 	setState(nextState :: Rules.State)
-	humanoid.WalkSpeed = Rules.speedFor(state, glitch)
+	humanoid.WalkSpeed = Rules.speedFor(state, glitch) * (Workspace:GetAttribute("RunSpeedMult") or 1)
 
 	if state == "Patrol" then
 		local points = patrolPoints()
 		if #points > 0 and (destination == nil or follow(humanoid, rootPart)) then
 			patrolIndex = patrolIndex % #points + 1
-			walkTo(points[patrolIndex], true)
+			walkDirect(points[patrolIndex])
 		elseif destination then
 			follow(humanoid, rootPart)
 		end
@@ -266,7 +410,23 @@ function LamplighterService.spawn(): boolean
 	end
 	local live = Workspace:FindFirstChild("Live")
 	local copy: any = template:Clone()
-	copy:PivotTo(CFrame.new(points[#points] + Vector3.new(0, 4, 0)))
+	-- He starts on story 1 near the door and nothing in him may be anchored, or he cannot walk.
+	local startIndex = 1 -- the first route point: story 1, near the door
+	copy:PivotTo(CFrame.new(points[startIndex] + Vector3.new(0, 4, 0)))
+	for _, d in copy:GetDescendants() do
+		if d:IsA("BasePart") then
+			(d :: any).Anchored = false
+			(d :: any).CollisionGroup = "Monster"
+		end
+	end
+	-- His lantern light shines down the ramps into the floor below: keep it modest and let walls and floors block it.
+	local lanternPart: any = copy:FindFirstChild("Lantern", true)
+	local lanternLight: any = if lanternPart then lanternPart:FindFirstChildOfClass("PointLight") else nil
+	if lanternLight then
+		lanternLight.Range = 18
+		lanternLight.Brightness = 1.4
+		lanternLight.Shadows = true
+	end
 	copy.Parent = live or Workspace
 	local root = copy:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if root then
@@ -275,13 +435,16 @@ function LamplighterService.spawn(): boolean
 	model = copy :: Model
 	state = "Patrol"
 	stateSince = os.clock()
-	patrolIndex = #points
+	patrolIndex = startIndex
 	destination = nil
 	waypoints = {}
 	target = nil
+	probeAt = os.clock()
+	probePos = points[startIndex]
 	heardAt = nil
 	lastCatch = -math.huge
 	lastSeen = -math.huge
+	safeUntil = os.clock() + Config.SafeSeconds
 	Workspace:SetAttribute("LamplighterState", "Patrol")
 	return true
 end
@@ -292,6 +455,11 @@ function LamplighterService.setGlitch(on: boolean)
 end
 
 -- Removes him (the end of a run).
+-- A revived dog gets a few seconds of peace: he cannot catch anyone until the catch cooldown has run again.
+function LamplighterService.grantGrace()
+	lastCatch = os.clock()
+end
+
 function LamplighterService.despawn()
 	if model then
 		model:Destroy()
@@ -313,6 +481,33 @@ end
 
 -- Start: the per-frame brain.
 function LamplighterService:Start()
+	-- Furniture and props do not block HIM (he used to snag on every crate and chair); walls, floors and ramps still do. Dogs still collide with props.
+	local physics: any = game:GetService("PhysicsService")
+	pcall(function()
+		physics:RegisterCollisionGroup("Monster")
+		physics:RegisterCollisionGroup("Prop")
+	end)
+	pcall(function()
+		physics:CollisionGroupSetCollidable("Monster", "Prop", false)
+	end)
+	local propPrefixes = { "Crate", "Barrel", "Table", "Desk", "Chair", "Shelf", "Stove", "Bunk", "Closet", "Chest", "Coil", "Rug", "Telescope", "Oil", "LampPedestal", "Sconce", "Painting", "Lamp" }
+	local map = Workspace:FindFirstChild("Map")
+	local house = if map then map:FindFirstChild("House") else nil
+	if house then
+		for _, d in house:GetDescendants() do
+			if d:IsA("BasePart") then
+				if d.Name == "HideZone" then
+					table.insert(hideZones, d :: BasePart)
+				end
+				for _, prefix in propPrefixes do
+					if string.sub(d.Name, 1, #prefix) == prefix then
+						(d :: any).CollisionGroup = "Prop"
+						break
+					end
+				end
+			end
+		end
+	end
 	RunService.Heartbeat:Connect(onFrame)
 end
 

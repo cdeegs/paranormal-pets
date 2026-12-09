@@ -10,10 +10,11 @@ local Workspace = game:GetService("Workspace")
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local Relics = require(ReplicatedStorage.Shared.Config.Relics)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
+local Extras = require(ReplicatedStorage.Shared.Config.Extras)
 
 local ResultsController = {}
 
-type Results = { total: number, share: number, banked: { string }, reason: string }
+type Results = { total: number, share: number, banked: { string }, reason: string, stars: number?, quota: number?, night: number?, event: string?, pushed: boolean?, friends: number?, paid: { [string]: number }? }
 
 local frame: any? = nil
 
@@ -27,7 +28,7 @@ local function nameOf(id: string): string
 	return if relic then relic.DisplayName else id
 end
 
--- Turns a list of ids into "Sheet Pup x2, Candlestick x1".
+-- Turns a list of ids into "Sheet Pup x2, Bone Treat x1".
 local function summary(banked: { string }): string
 	if #banked == 0 then
 		return "Nothing banked this time."
@@ -55,8 +56,21 @@ local function show(results: Results)
 		return
 	end
 	f.Title.Text = if results.reason == "AllCaught" then "Everyone was caught!" elseif results.total > 0 then "Dawn! You made it!" else "Dawn came..."
-	f.Pool.Text = `Squad pool: {results.total} coins`
-	f.Share.Text = `Your share: {results.share} coins (saved)`
+	local stars = results.stars or 0
+	local starText = if stars > 0 then `  {string.rep("*", stars)} {stars} star{if stars == 1 then "" else "s"}!` else ` (need {results.quota or 0})`
+	f.Pool.Text = `Night {results.night or 1}: pool {results.total}{starText}`
+	local tags = ""
+	local ev = Extras.EventById[results.event or ""]
+	if ev then
+		tags ..= `  {ev.Name}!`
+	end
+	if results.pushed then
+		tags ..= "  Pushed your luck!"
+	end
+	if (results.friends or 0) > 0 then
+		tags ..= `  Squad bonus +{math.min(results.friends or 0, Extras.Friends.MaxExtraDogs) * Extras.Friends.PerExtraDog * 100}%`
+	end
+	f.Share.Text = `Your share: {(results.paid and results.paid[tostring(Players.LocalPlayer.UserId)]) or results.share} coins (saved){tags}`
 	f.Banked.Text = summary(results.banked)
 	f.Visible = true
 end

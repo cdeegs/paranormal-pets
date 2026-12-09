@@ -24,6 +24,8 @@ local DogConfig = require(ReplicatedStorage.Shared.Config.Dog)
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local CarryRules = require(ReplicatedStorage.Shared.Pets.CarryRules)
 local NoiseService = require(script.Parent.NoiseService)
+local ProgressionService = require(script.Parent.ProgressionService)
+local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 
@@ -349,7 +351,7 @@ local function onFrame(dt: number)
 			local character = player.Character
 			local dogRoot = if character then character.PrimaryPart else nil
 			if dogRoot then
-				NoiseService.Emit(dogRoot.Position, loudnessOf(h.item), tostring(h.item:GetAttribute(CarryConfig.ItemIdAttribute)))
+				NoiseService.Emit(dogRoot.Position, loudnessOf(h.item) * ProgressionRules.noise(ProgressionService.perksOf(player)), tostring(h.item:GetAttribute(CarryConfig.ItemIdAttribute)))
 			end
 		end
 	end

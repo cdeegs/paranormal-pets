@@ -13,7 +13,8 @@ local StarterGui = game:GetService("StarterGui")
 
 local FREDOKA = "rbxasset://fonts/families/FredokaOne.json"
 local INK = Color3.fromHex("0C0C0C")
-local NIGHT = Color3.fromHex("1C1D33")
+local NIGHT = Color3.fromHex("2A1B47") -- spooky purple (house theme: purple panels, teal glow borders, square pixel corners)
+local GLOW = Color3.fromHex("3CFFD0")
 local SUN = Color3.fromHex("FFD84A")
 local created = 0
 
@@ -60,8 +61,8 @@ local bar = make("Frame", {
 	BackgroundColor3 = NIGHT,
 	BackgroundTransparency = 0.2,
 }, gui)
-make("UICorner", { CornerRadius = UDim.new(0, 12) }, bar)
-make("UIStroke", { Color = INK, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, bar)
+make("UICorner", { CornerRadius = UDim.new(0, 4) }, bar)
+make("UIStroke", { Color = GLOW, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, bar)
 label(bar, "State", 0.02, 0.3, 22, Color3.new(1, 1, 1))
 label(bar, "Timer", 0.32, 0.2, 28, SUN)
 label(bar, "Pool", 0.54, 0.44, 24, Color3.new(1, 1, 1))
@@ -103,8 +104,8 @@ local results = make("Frame", {
 	BackgroundTransparency = 0.1,
 	Visible = false,
 }, gui)
-make("UICorner", { CornerRadius = UDim.new(0, 16) }, results)
-make("UIStroke", { Color = INK, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, results)
+make("UICorner", { CornerRadius = UDim.new(0, 4) }, results)
+make("UIStroke", { Color = GLOW, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, results)
 local function row(name: string, y: number, h: number, size: number, color: Color3)
 	local l = make("TextLabel", {
 		Name = name,

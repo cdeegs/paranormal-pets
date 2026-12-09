@@ -11,13 +11,18 @@ export type LamplighterConfig = {
 	SearchTime: number,
 	CatchDistance: number,
 	CatchCooldown: number,
+	CatchWarning: number, -- seconds he must have been chasing (lantern flared) before he can catch
+	SafeSeconds: number, -- seconds at the start of a night when he cannot see anyone
+	SoloReviveSeconds: number, -- a lone dog that is caught floats this long, then is back on its paws (the night does not end)
 	RepathEvery: number,
+	HideNoticeDistance: number,
+	Flare: { Hold: number, Seconds: number, Brightness: number, Range: number },
 }
 
 local Lamplighter: LamplighterConfig = {
 	PatrolSpeed = 8,
 	InvestigateSpeed = 12,
-	ChaseSpeed = 19, -- slower than a sprinting dog (24), faster than a walking one (16)
+	ChaseSpeed = 17.5, -- slower than a sprinting dog (24), a little faster than a walking one (16)
 	GlitchSpeedMultiplier = 1.25, -- during the GL1TCH event (Batch 8)
 
 	Vision = {
@@ -33,7 +38,12 @@ local Lamplighter: LamplighterConfig = {
 	SearchTime = 8, -- seconds he looks around the last spot before going back to Patrol
 	CatchDistance = 4,
 	CatchCooldown = 3, -- seconds before he can catch another dog
+	CatchWarning = 1.2, -- the red lantern flare is a fair warning: no catch until he has chased you this long
+	SafeSeconds = 20, -- a calm start: he cannot see anyone for the first 20 s of a night
+	SoloReviveSeconds = 10,
 	RepathEvery = 0.5, -- seconds between path recomputes while chasing
+	HideNoticeDistance = 6, -- studs: a dog hiding in a closet is invisible to him unless he is this close
+	Flare = { Hold = 0.7, Seconds = 1.2, Brightness = 8, Range = 40 }, -- his lantern flares red the moment he spots you (a fair warning to run)
 }
 
 return Lamplighter

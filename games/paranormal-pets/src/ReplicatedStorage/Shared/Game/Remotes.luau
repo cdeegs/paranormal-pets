@@ -5,6 +5,8 @@
 -- the rate limit and every argument (type, range) before a handler runs; handlers still check distance and state.
 local Validate = require(script.Parent.Parent.Util.Validate)
 local Creatures = require(script.Parent.Parent.Config.Creatures)
+local Progression = require(script.Parent.Parent.Config.Progression)
+local Extras = require(script.Parent.Parent.Config.Extras)
 
 export type Def = {
 	dir: "ToServer" | "ToClient",
@@ -55,6 +57,14 @@ local Remotes: { [string]: Def } = {
 		burst = 6,
 		note = "() drop whatever is in your mouth",
 	},
+	RequestBank = {
+		dir = "ToServer",
+		kind = "Event",
+		args = {},
+		rate = 2,
+		burst = 3,
+		note = "() send what is in your mouth to the boat; server checks you are within Bank.RemoteBankRange of the bank disc",
+	},
 	RequestToss = {
 		dir = "ToServer",
 		kind = "Event",
@@ -62,6 +72,32 @@ local Remotes: { [string]: Def } = {
 		rate = 2,
 		burst = 4,
 		note = "(charge: 0..1) server turns the charge into a throw speed from Config/Carry",
+	},
+
+	RequestPushLuck = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.boolean() },
+		rate = 2,
+		burst = 4,
+		note = "(want: boolean) lobby vote for a harder, better paying night; the server tallies it when the night starts",
+	},
+	RequestEquip = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.keyOf(Extras.CosmeticById) },
+		rate = 2,
+		burst = 4,
+		note = "(cosmeticId: string) wear or take off a cosmetic you own",
+	},
+
+	RequestBuyPerk = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.keyOf(Progression.PerkById) },
+		rate = 2,
+		burst = 4,
+		note = "(perkId: string) Doghouse: buy the next level of a dog perk; the server checks the level cap, your coins and that you are in the lobby",
 	},
 
 	-- Batch 6: ghosts
@@ -72,6 +108,16 @@ local Remotes: { [string]: Def } = {
 		rate = 1,
 		burst = 3,
 		note = "(position: Vector3) ghosts only; server checks you are a ghost and the cooldown",
+	},
+
+	-- Boat (bank boat)
+	BoatInput = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.number({ min = -1, max = 1 }), Validate.number({ min = -1, max = 1 }) },
+		rate = 20,
+		burst = 30,
+		note = "(throttle -1..1, steer -1..1) only the seated driver's keys count; server drives the boat",
 	},
 
 	-- Batch 7: Forms

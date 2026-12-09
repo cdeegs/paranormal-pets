@@ -1,5 +1,171 @@
 # Changelog
 
+## Loading screen + UI cleanup (2026-12-09)
+- LoadingController: a purple/teal cover screen with a progress bar and tips at the start and on every portal trip; it preloads the lobby / lighthouse meshes, lights and sounds so nothing pops in, then fades out.
+- Coin counter chip on the HUD; boat hint above the G prompt; Doghouse perk text bigger and Buy buttons say how many coins you are short.
+- Needs Workspace.StreamingEnabled = false in Studio (if it is on, lights and meshes stream in late).
+
+## Fair nights + first minutes (2026-12-09, from the v80 playtest)
+- Lamplighter: cannot see anyone for the first 20 s of a night (Config SafeSeconds); a catch needs 1.2 s of chase first (CatchWarning, so the red lantern is a real warning, a dog next to him starts a chase instead of an instant catch); his lunge ignores dogs on another floor; chase speed 19 -> 17.5. Spec updated.
+- A lone dog that is caught floats for 10 s then is back on its paws (the night no longer ends on the first catch); with friends the night still ends when everyone is caught.
+- A lone dog's countdown is 5 s instead of 20 s.
+- GL1TCH Kitten now appears in 25% of nights (was every night).
+- Lobby spawn faces the plaza/portal; the camera swings behind the dog when you go through the portal or come home.
+- Old kit screens (HUD chairs/income, Shop, Inventory, Daily rewards, Codes, Tutorial) are switched off at runtime.
+- Boat hint line at the start of a night (walk on, hold G, W/S row, A/D turn, Space hop off). Doghouse book tab shows cards.
+
+## UI overhaul: spooky-but-fun theme (2026-12-09)
+- One look for every screen: spooky purple panels (2A1B47), teal glow borders, near-square pixel corners, Fredoka with ink strokes, gold/orange accents. Builders 40_dog_hud, 45_run_hud, 55_forms_ui, 56_settings_ui restyled (re-run them); the Doghouse and the lobby buttons use the same look.
+- The Doghouse is now tabbed (Upgrades, Today, Book, Wardrobe, Shop) instead of one long scroll, with the coins, stars and nights-in-a-row header always visible.
+
+## Lobby v2: large spooky pet cemetery (2026-12-09, replaces the shelter)
+- 75_lobby now builds the gameplay layer of a big cemetery island (radius 120): spawn gate (south), plaza with a ghost-dog statue, Doghouse crypt and Wardrobe crypt, collection book obelisk, the portal gate (north) with party pads, 8 fenced show-off plots (Map.Lobby.Plots.Plot_1..8, Pedestal_1..6, NameSign). The Blender voxel art (art\blender\lobby.blend on the PC) goes over it.
+- New ShowcaseService: each dog gets a plot; its banked creatures and relics (collection book) stand on the pedestals, with the name on the sign.
+
+## Lobby: haunted pet shelter (2026-12-09)
+- Builder 75_lobby now builds a brick shelter on the lobby island: front door, kennel row, party rug with benches, Doghouse counter ("THE DOGHOUSE (H)"), portrait wall ("COLLECTION BOOK (H)") and the spooky portal arch on the back wall (PortalTrigger kept). Stepped voxel roof, glowing windows, yard lamps and gravestones.
+
+## Replay round: rare nights, book, push luck, friends, cosmetics, weekly (2026-12-09)
+- Config/Extras + ExtrasService. Rare nights (Blood Moon 12%, Fog Night 10%, Golden Night 6%): payout bonus, Blood Moon makes the Lamplighter 15% faster; banner + tint/fog on the client.
+- Push your luck: a lobby toggle; if most dogs going in vote yes, quota +2 streak levels and payout x1.25 on top of the streak bonus.
+- Friend bonus: +10% payout per extra dog in the squad (max +30%).
+- Collection book: every creature/relic banked is a page (Pets.Book); rewards at 25%, 50%, 100% (100% also gives the Collector Collar). Shown in the Doghouse.
+- Weekly goal (rotates: 3 Golden Bones, 25 relics, 5 nights): 500 coins + the free Weekly Medal collar.
+- Cosmetics: collars, hats, trails worn on the dog (Pets.Owned/Wear); 6 sold for Robux (Products Kind "Cosmetic", Id = 0 placeholders), 2 earned. Wardrobe in the Doghouse.
+- Results screen line shortened ("Night 2: pool 0 (need 224)") plus tags for event, push and squad bonus.
+- New remotes: RequestPushLuck, RequestEquip (run build_remotes). New save keys: Book, BookClaimed, Owned, Wear, Weekly.
+
+## Party, nights streak, daily contracts, shop (2026-12-09)
+- Party lobby: the portal only admits players while the night is in Lobby/Countdown; the gather window is 20 s (Expedition.CountdownSeconds). Lobby has an "Invite friends" button (SocialService).
+- Nights streak: each cleared night (1+ stars) raises the next quota (+12%/night, max 8) and payout (+10%/night, max 5). A failed night resets only the streak (Pets.Streak, BestStreak); stars, perks and coins stay.
+- Daily contracts: 3 of 7 per day (Config/Progression Daily) plus a login streak bonus (40 coins x up to 7 days). Shown in the Doghouse "Today" section.
+- Monetization (placeholder ids, Id = 0 is free in Studio and "Soon" live): Revive (R$25, button shows while you are a ghost in a running night, brings you back and gives the Lamplighter a short grace), 2x Coins 30 min (R$49), 3 Forms for sale (99/149/249), VIP pass (+25% payout, R$299). Server grants live in ProgressionService / ExpeditionService.
+- Closets removed from the lighthouse (builder 80_house).
+- Save template: Pets gains Streak, BestStreak, BoostUntil, Daily. No new remotes.
+
+## Doghouse fixes (2026-12-09, from the v69 playtest)
+- Doghouse button moved to the bottom-left (it was hidden under the Studio admin list); the panel header (coins, stars) now refreshes while it is open.
+- In the lobby the top bar shows the quota instead of the last run's pool.
+- Lamplighter stuck mid-chase (3 s without moving): within 9 studs of the dog he lunges and catches it, otherwise he gives up and searches, so a chase never freezes.
+
+## Core loop: quota stars + the Doghouse (2026-12-09, Charlie's pick A+B)
+- Config/Progression + Pets/ProgressionRules (spec'd) + ProgressionService. Every map has a coin quota (Lighthouse 200): the squad pool reaching 1x / 1.5x / 2x earns 1 / 2 / 3 stars; your best stars per map are saved (Pets.Stars). Total stars gate the next maps (Graveyard 6, Mill 15; both marked "coming soon" in the Doghouse).
+- The run bar shows "Pool X / next target [stars]"; the results screen shows the stars earned.
+- Doghouse (lobby, key H or the button): spend coins on 4 permanent perks, 5 levels each: Strong Jaw (less slowdown from heavy loot), Sneaky Paws (less noise), Fast Paws (+2% speed per level), Golden Collar (+5% coins per level). Saved in Pets.Perks; the server checks everything (RequestBuyPerk). The server and the client both apply the speed perks.
+- Save template: Pets gains Stars and Perks (Reconcile fills older saves). New remote RequestBuyPerk: run build_remotes.
+- Boat bumper 14.8 (bow stops about 1 stud short).
+
+## Rowboat (2026-12-09)
+- The boat is now a small rowing boat: hull 8 x 18 (was 12 x 26) with a pointed bow, low rails, two benches, oars in oarlocks, a lantern post at the bow, a small stern lantern and the tiller (Wheel) at the stern. The helm seat sits on the rear bench. Berth x 14 -> 12 so the gap to the dock stays 1 stud.
+- Bank disc 10 studs across (BankZoneRadius 5, ThrownBankRadius 8), bow bumper 14.2, bumper rays at +-3.
+- Needs the boat art regenerated in Blender (voxel style) after 80_house runs.
+
+## Story 2 light leak (2026-12-09)
+- The lantern Bulb light had no shadows and range 50, so it shone through the floors and washed out story 2. Now range 18 with shadows; the Lamplighter's lantern light is range 18, brightness 1.4, with shadows.
+
+## Lamp on solid floor, take 2 (2026-12-09)
+- Floor under the lamp only starts 10 studs south of the tower center, so LAMP_Z is 12, the pedestal is 3.6 wide and the cage 4.6 wide (fits inside the glass).
+
+## Lamp fully on the floor, dimmer hanging lamps (2026-12-09, from the v60 playtest)
+- LAMP_Z 10 -> 11.2 so the pedestal's north edge no longer overhangs the ramp opening. Hanging lamps dimmer (0.28, range 20) because story 2 washed out.
+
+## Furniture layout and lamp position (2026-12-09)
+- Props moved so they make sense: story 1 = entrance hall (chest, crate by the door), living area east (rug, table, two chairs), kitchen on the south wall (stove between the windows, a bookshelf each side), supplies NE; story 2 = bunk bed on the east wall with a rug, desk and chair under a painting by the door wall, barrels by the door, telescope at the west window, nothing over the Ramp1 gap or under Ramp2; story 3 = desk and coil moved clear of the ramp opening.
+- The lamp (LAMP_Z 6 -> 10) and its pedestal now stand on solid floor south of the longer Ramp2 opening (it was floating over the opening). Opening ends 7.8 from the foot.
+- Lantern room less yellow: glass transparency 0.9, beams 0.86, bulb light 1.1/range 50.
+- Route points adjusted around the new furniture.
+
+## Ramp rails only on Ramp1 (2026-12-09, from the v54 lap)
+- Solid ramp rails made him jump and stall where Ramp2's ends meet his route (lantern room entrance and the story 2 foot). Only Ramp1 keeps solid rails now.
+
+## Animation fixes (2026-12-09, from the v53 playtest)
+- AnimController removes Roblox's default R15 Animate script and Humanoid Animator on each screen so the dog's leg, tail, neck and jaw poses show.
+- The Lamplighter's lantern and glow core counter-rotate so the lantern stays upright when his arm goes up.
+- Story 3 route points 13/14 moved to z 11 (they sat on the edge of the longer ramp hole and he fell in). Ramp side rails now collide so nobody slips off the ramp sides into the gap (he ended up under Ramp1).
+
+## Ramp2 foot flush (2026-12-09)
+- Ramp2 is sunk 0.3 so its foot is flush with the story 2 floor (a 0.28 lip stopped the Lamplighter); route points at the ramp foot moved to z 16.
+
+## Ramp headroom and longer flare (2026-12-09, from the v51 playtest)
+- The story 3 floor hole over Ramp2 is longer (starts 6 studs from the ramp's foot instead of 11.5) so the Lamplighter's tall hat clears the slab on the way up and down (clearance was 7.3 studs at the old hole edge).
+- The lantern flare stays red for 0.7 s, then fades over 1.2 s (it was only visible for about 0.25 s).
+
+## Animation controller (2026-12-09)
+- New client AnimController + Config/Anim: code-driven animation via Motor6D.Transform on each screen. Dog: diagonal leg swing, tail wag (faster running), head bob, jaw dip on grab (works on the current rig). Creatures: bob, wiggle, Moth Bunny hop, struggle when carried, spin when thrown (needs Motor6Ds named after each Art_ part with Part0 = Root). Lamplighter: walk swing, lantern arm raise + head tilt when he spots a dog, lantern sweep when searching (needs Motor6Ds Art_ArmR, Art_ArmL, Art_LegR, Art_LegL, Art_Head, Art_Torso). Models without the joints just stay still.
+
+## Satisfying throws and polish (2026-12-09)
+- Throws collect on hit: in Auto bank mode a flying or loose item that touches the boat's bank area (Config/Expedition.Bank.ThrownBankRadius 9, VerticalReach 12) banks at once, so it can't bounce away. Gold sparkle burst over the boat when anything banks.
+- New R key (gamepad Y): from up to 10 studs past the boat's bank disc (Bank.RemoteBankRange) it sends your mouthful straight to the boat. A "R: send it to the boat" hint shows when you are in range. Remote `RequestBank`, server re-checks run state, range and your mouth.
+- Loot sparkle on every loose creature and relic; Golden Bone also glows gold (client only, FxController). A bouncing "Hop!" arrow floats over the boat's bow when you are near on foot.
+- Lamplighter: his lantern flares red the moment he spots a dog (Config/Lamplighter.Flare). Two closets (story 1 and story 2) now have an invisible HideZone: a dog standing inside is not seen unless he is within HideNoticeDistance (6).
+- Not done: footstep and lantern-creak sounds (needs sound assets; deferred, no ForgeGUI spend yet).
+
+## Lamplighter route and lantern room (2026-12-09, from a real playtest)
+- Playtest findings: Ramp1 is too narrow for pathfinding at radius 3.5, and story 2 to story 3 and the lantern room had no navmesh path at any radius, so the Lamplighter looped on story 2 and pressed into walls. Also the four Blender loot models had Root.CanCollide off and fell through the floors (fixed in Studio by the PC session: Models.Relics.*.Root.CanCollide = true).
+- Patrols no longer use pathfinding. Builder `80_house` now lays a 23-point ROUTE (Patrol_01..23): story 1, up Ramp1, around story 2, up Ramp2, around the lamp, and back down; he walks it in straight lines, every segment checked clear of ramp undersides. Chase and investigate still use pathfinding (agent radius 2) and, if there is no path between floors, walk the route toward the target. After a chase he resumes at the nearest route point. He starts at the first route point on story 1.
+- The lantern room is bigger (apothem 14.5, was 12) so the passage beside the Ramp2 exit is wide enough for a dog and for him.
+
+## Front hop and Lamplighter props (2026-12-09)
+- The invisible wall on the south (front) end of the lighthouse dock, and the north end of the start dock, are gone: dogs could not step in from the front, only from the east side.
+- Lamplighter: furniture and props are in a collision group ("Prop") that does not collide with him ("Monster"), so he can no longer snag on crates, chairs, tables and so on; walls, floors and ramps still block him, and dogs still collide with props. Stuck recovery now hops after 3 failed seconds.
+
+## Bow approach (2026-12-09)
+- `Config/Boat.BumperDistance` 22 -> 20.2: driving the bow straight at a dock now stops about 1 stud short (it was 3), so you can hop across from the front of the boat as well as from the sides. The bow has no rail.
+
+## Round 3 fixes (2026-12-09)
+- Vents removed (both ducts and their floor holes).
+- Lighthouse interior is dimmer: windows are plain tinted glass (no longer neon), calmer wall and floor colors, weaker hanging lamps, sconces, desk lamp, stove glow and lamp-room light.
+- More z-fighting fixes: neighbouring wall and roof segments overlap at the corners, so their tops are now staggered by 0.03; the stair steps no longer overlap each other.
+- The docks and stairs are solid for the boat again. The boat stops 3 studs short of a dock or the stairs when driven straight at them (`Config/Boat.BumperDistance`, three rays in BoatService); reverse and turning still work. Only the invisible dog rails are ghosts to the boat.
+- The X / C dock prompts are gone. The boat rails are lower (1 stud) and the deck is level with the docks, so you just jump or walk between the boat and a dock.
+- Lamplighter: wider path clearance (AgentRadius 3.5), chairs and the chest no longer collide, and a stuck check every second (jump, then a fresh path, then after 4 tries a hop to the next patrol point).
+
+## Boat kicked off / stuck at start (2026-12-09)
+- Cause: when the 5 second countdown ended, ExpeditionService reset the boat to its berth and put everyone back on the dock, which unseated a driver who had already started driving and snapped the boat back into the dock. The boat is no longer reset at run start; it returns to its berth (nobody aboard) when everyone goes back to the lobby after the results.
+- The dock prompts can no longer pull a seated driver off the helm, work from 14 studs, and use X (climb onto the dock) and C (back on the boat) so they don't clash with E (grab). Re-run builder `80_house`.
+
+## Lighting: less dark (2026-12-09)
+- The last pass was too dark. Now Brightness 0.55, ambient (48,56,90), outdoor ambient (64,74,112), exposure -0.1, fog 70..700, lighter atmosphere and contrast; the interior lamps, sconces and desk lamp are brighter again (between the first and second pass). Run `85_lighting` and `80_house`.
+
+## Dog loot (2026-12-08)
+- The relics are now dog things: Bone Treat (10), Squeaky Chew Toy (15), Chewed-Up Sneaker (40), Golden Bone (90). Same weights and spawn odds, so the best loot is still at the top of the lighthouse. Ids: DogTreat, ChewToy, Sneaker, GoldenBone (`Config/Relics`). Builder `60_test_items` makes blocky stand-ins until the Blender models replace them.
+
+## Darker night and Lamplighter movement (2026-12-08)
+- Much darker: lighting Brightness 0.25, ambient and outdoor ambient far lower, exposure -0.5, denser fog (40..520) and atmosphere, stronger contrast. Interior lamps, sconces and the desk lamp are dimmer and shorter-range. The lamps and windows are what light the lighthouse now. Run builders `85_lighting` and `80_house`.
+- The Lamplighter now starts on the middle story instead of the top, every part of him is unanchored when he spawns (an anchored imported model could not walk), and a stuck check every 3 s sends him to the next patrol point if he has barely moved, so he always patrols all three stories.
+
+## Boat dock fixes (2026-12-08)
+- The boat no longer collides with the docks, the stairs or their invisible rails (collision groups "Boat" and "Dock", set in BoatService), so it can't fuse with a dock. Dogs still stand on both.
+- Step-on / step-off prompts on dock posts: at the lighthouse dock E = "Climb onto the dock" (from the boat) and F = "Back on the boat"; at the start dock E = "Hop on the boat". They work from up to 30 studs away, so leaving the boat never depends on how it is parked. Builder `80_house` (posts and DockSpot), `BoatService`.
+
+## Lighthouse round 2 (2026-12-08)
+
+BATCH REPORT - Interior, vents, Lamplighter, z-fighting
+
+Built:
+- The lamp spin no longer depends on the model pivot: LampController turns each lamp part around the Pivot part's position, so the lamp stays in the top lantern room.
+- The Lamplighter is now an old voxel-style watchman: white beard and brows, tall hat, long coat, a lantern held out in front (builder `90_lamplighter`).
+- Z-fighting fixes: the boat's decks sit above the hull and bow, X-braces under the platform have different thicknesses, floor slabs use exact strips (no overlaps), walls and roof edges stop a hair below the slabs, the foundation is hidden under the deck, closets no longer share faces.
+- Interior: story 1 living room (rug, table and chairs, two bookshelves, a stove with chimney, barrels, rope, a chest, paintings, wall lights), story 2 bedroom and study (bunk bed, desk with lamp and book, rug, barrels, a brass telescope, paintings), story 3 keeper's desk with logbook, oil barrels, a telescope and lamp posts on the gallery. Door headers close the gaps over the doors.
+- Two secret vents (metal crawl ducts): Vent1 climbs along the north wall of story 1 from the corner by the bookshelves to the terrace outside story 2; Vent2 climbs from the north-west of story 2 to the gallery beside the lantern room. Both skip the main ramps.
+- The portal (GL1TCH event) moved to the east side of story 1 and the Kitten's spot to story 2 east, to stay clear of the vents.
+
+Files: `builders/80_house`, `builders/90_lamplighter`, `Controllers/Pets/LampController`.
+
+## Lighthouse rebuild, lobby portal, boat fix (2026-12-08)
+
+BATCH REPORT - Screwpile lighthouse (3 stories), spinning lamp, lobby, far dock
+
+Built:
+- The lighthouse now follows the reference photo: story 1 a white hexagonal cottage with a railed balcony all around and a wide red hip roof, story 2 a smaller white story with a red roof edge and a gallery, story 3 a black lantern room with a gallery rail, caps and an antenna, all on red cross-braced steel stilts over the water.
+- The lamp spins: a bulb with two long light beams turns once every 8 seconds (`Config/Lamp`, `Controllers/Pets/LampController`).
+- Loot is spread over the 3 stories and still goes up in value (creatures 6, relics 9 per run; best relics inside the lantern room). The Lamplighter walks 2 spots per story.
+- Far start dock: you arrive on a dock 130 studs south of the lighthouse with the boat parked beside it. Sail north to the lighthouse dock.
+- Boat steering fixed: the whole boat is turned so the bow is the hull's LookVector. W drives toward the bow, the seat and the dog face the bow.
+- Lobby (builder `75_lobby`, `LobbyService`): you spawn in a small lobby island with one glowing portal. Walking in sends you to the start dock and into the run (attribute `InMap`). Only dogs in the map count for the run, ghosts and the Lamplighter. After the results everyone goes back to the lobby.
+
+Files: builders `75_lobby`, `80_house`; `LobbyService`, `BoatService`, `ExpeditionService`, `GhostService`, `LamplighterService`, `LampController`, `Config/Lamp`, `Config/Expedition`.
+
 ## Batch 9 - Art and sound (2026-12-08)
 
 BATCH REPORT - Batch 9: Art and sound
@@ -360,3 +526,18 @@ Built:
 - Config: 10 creature and 15 relic markers per run (every marker fills).
 
 Known issues: not tested in Studio. Patrol markers are 2 per floor; if the Lamplighter gets stuck on a ramp, tell me which. The Blender art for the dog and creatures is separate.
+
+BATCH REPORT - Stilt Lighthouse over water, drivable bank boat, dark lighting, Studio skin bar
+
+Built:
+- The level is open water. The Lighthouse (taller: 5 floors of 18 studs, a tiered red roof, a slim red and white tower, lantern and beams, warm windows, red eaves) stands on a platform held up by red steel stilts, like the reference photo. A pier joins the platform to the boat berth. Climbing, closets and floor-by-floor loot are unchanged.
+- The bank is now a drivable boat (Map.Yard.Van): use the Drive prompt (G) at the wheel, drive with W A S D (or the stick), Space to get off. Carry loot onto the deck and it banks; the green disc moves with the boat. Config/Boat holds speed and turning, Pets/BoatRules the math (BoatRules.spec), BoatService drives it on the server, BoatController sends the keys (new remote BoatInput). The boat returns to its berth at the start of each run. BankZoneRadius is now 6.
+- Dark and spooky: new builder 85_lighting (night, dim blue ambient, fog, atmosphere, bloom, color grade) and dimmer warm lamps inside.
+- Studio-only Admin bar (AdminController, F2): equip any Form on your dog without unlocking it. Does nothing in a live server.
+
+Install: scripts, run `kit/tools/build_remotes.luau` (new remote BoatInput), then builders 80_house and 85_lighting, save.
+Known issues: not tested in Studio; the boat physics (sliding on the sea, dogs riding the deck) is the riskiest part. Tell me what feels wrong.
+
+BATCH REPORT - Fix: the sea was hidden by the template Baseplate; start aboard; staircase from the sea; Form costumes
+
+Found by a real Studio playtest: v30 looked unchanged because the template Baseplate (grey slab at y=0) covered the Sea and stilts. Builder 80_house now deletes the Baseplate. Also: the deck is raised 14 studs on cross-braced stilts; a 16-step staircase and a landing dock join the sea to the deck; you start aboard the boat (BoatService places each dog on the deck; the boat returns to the berth each run); the tower is white with wide red tiered roofs; 85_lighting removes leftover Atmosphere/Bloom effects and is a little brighter; Forms are now a real creature costume welded to the dog (the Studio admin bar previews any Form without saving).

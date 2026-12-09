@@ -46,6 +46,17 @@ return function(): string
 		check(not bank(true, false, inside, 10), "drop: carried does not bank")
 	end
 	check(not bank(true, false, 0, 10, false), "nothing banks when no run is on")
+	local B = Expedition.Bank
+	check(BankRules.looseItemBanks(true, false, B.ThrownBankRadius - 1, 3) == (B.Mode == "Auto"), "auto: a thrown item that hits the boat banks")
+	check(not BankRules.looseItemBanks(true, false, B.ThrownBankRadius + 1, 0), "a throw that falls short does not bank")
+	check(not BankRules.looseItemBanks(true, false, 1, B.VerticalReach + 5), "far above or below does not bank")
+	check(not BankRules.looseItemBanks(true, true, 1, 0), "a carried item is not 'loose'")
+	check(not BankRules.looseItemBanks(false, false, 1, 0), "loose items do not bank when no run is on")
+	local reach = Expedition.BankZoneRadius + B.RemoteBankRange
+	check(BankRules.canSendFromRange(true, true, reach - 1), "R works from about 10 studs past the disc")
+	check(not BankRules.canSendFromRange(true, true, reach + 1), "R does not work from further away")
+	check(not BankRules.canSendFromRange(true, false, 1), "R needs something in your mouth")
+	check(not BankRules.canSendFromRange(false, true, 1), "R needs a run to be on")
 
 	check(BankRules.share(100, 4) == 25, "even split")
 	check(BankRules.share(10, 4) == 2, "split rounds down")

@@ -11,6 +11,8 @@ local DogConfig = require(ReplicatedStorage.Shared.Config.Dog)
 local ExpeditionConfig = require(ReplicatedStorage.Shared.Config.Expedition)
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local Stamina = require(ReplicatedStorage.Shared.Pets.Stamina)
+local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
+local ProgressionService = require(script.Parent.ProgressionService)
 local CarryRules = require(ReplicatedStorage.Shared.Pets.CarryRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local NoiseService = require(script.Parent.NoiseService)
@@ -84,7 +86,9 @@ local function stepPlayer(player: Player, entry: Entry, dt: number)
 	Stamina.step(entry.state, DogConfig.Stamina, entry.wantsSprint, moving, dt)
 	-- Carrying something heavy slows you down (Config/Carry.Weights; CarryService sets the weight attribute).
 	local carrySpeed = CarryRules.multipliers(player:GetAttribute(CarryConfig.WeightAttribute) :: string?)
-	humanoid.WalkSpeed = Stamina.speed(entry.state, DogConfig.WalkSpeed, DogConfig.SprintSpeed) * carrySpeed
+	local perks = ProgressionService.perksOf(player) -- Doghouse perks: Strong Jaw lessens the slowdown, Fast Paws adds speed
+	carrySpeed = ProgressionRules.jaw(perks, carrySpeed)
+	humanoid.WalkSpeed = Stamina.speed(entry.state, DogConfig.WalkSpeed, DogConfig.SprintSpeed) * carrySpeed * ProgressionRules.speed(perks)
 	if player:GetAttribute("Ghost") == true then
 		humanoid.WalkSpeed = ExpeditionConfig.Ghost.FloatSpeed -- ghosts float at their own speed (GhostService)
 	end

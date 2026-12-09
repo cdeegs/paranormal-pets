@@ -14,6 +14,8 @@ local Workspace = game:GetService("Workspace")
 
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local CarryRules = require(ReplicatedStorage.Shared.Pets.CarryRules)
+local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
+local BankRules = require(ReplicatedStorage.Shared.Pets.BankRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Toasts = require(script.Parent.Parent.Toasts)
 
@@ -27,6 +29,7 @@ local lastRequest = -math.huge
 local lastGrabAt = -math.huge -- when you last asked to grab: for a moment after it, the server hasn't told you the mouth is full yet
 local chargeBar: any? = nil
 local dots: { BasePart } = {} -- the aim arc shown while you charge
+local sendHint: TextLabel? = nil -- "R: send to boat" shown while you carry something within reach of the boat
 local chargeStart: number? = nil -- os.clock() when you began holding toss; nil when not charging
 
 -- Returns your dog's MouthAttachment, or nil while you have no dog.
@@ -202,7 +205,40 @@ local function drawCharge()
 end
 
 -- Runs every frame: picks the target, moves the glow onto it, and updates the phone button label.
+-- Flat distance from your dog to the bank disc, or nil if there is no dog or boat yet.
+local function distanceToBank(): number?
+	local character = player.Character
+	local root = if character then character.PrimaryPart else nil
+	local map = Workspace:FindFirstChild("Map")
+	local yard = if map then map:FindFirstChild("Yard") else nil
+	local van = if yard then yard:FindFirstChild("Van") else nil
+	local zone = if van then van:FindFirstChild("BankZone") else nil
+	if root == nil or zone == nil or not zone:IsA("BasePart") then
+		return nil
+	end
+	local d = root.Position - (zone :: BasePart).Position
+	return Vector3.new(d.X, 0, d.Z).Magnitude
+end
+
+-- R / gamepad Y: ask the server to send your mouthful to the boat (it checks the range again).
+local function sendToBoat()
+	if carrying() then
+		Net.Client.fire("RequestBank")
+	end
+end
+
+local function updateSendHint()
+	local label = sendHint
+	if label == nil then
+		return
+	end
+	local distance = if carrying() then distanceToBank() else nil
+	label.Visible = distance ~= nil and BankRules.canSendFromRange(Workspace:GetAttribute("RunState") == "Running", true, distance)
+		and distance > Expedition.BankZoneRadius
+end
+
 local function onFrame()
+	updateSendHint()
 	target = findTarget()
 	if glow then
 		glow.Adornee = target
@@ -275,6 +311,37 @@ function CarryController:Start()
 		end
 		return Enum.ContextActionResult.Pass
 	end, false, 2000, Enum.KeyCode.E, Enum.KeyCode.ButtonR1)
+
+	ContextActionService:BindActionAtPriority("DogSendToBoat", function(_name: string, inputState: EnumItem): EnumItem?
+		if inputState == Enum.UserInputState.Begin then
+			sendToBoat()
+		end
+		return Enum.ContextActionResult.Pass
+	end, false, 2000, Enum.KeyCode.R, Enum.KeyCode.ButtonY)
+
+	-- The hint (made here so no builder has to run for it).
+	local playerGui = player:WaitForChild("PlayerGui")
+	local hudGui = Instance.new("ScreenGui")
+	hudGui.Name = "BankHint"
+	hudGui.ResetOnSpawn = false
+	hudGui.IgnoreGuiInset = true
+	local label = Instance.new("TextLabel")
+	label.AnchorPoint = Vector2.new(0.5, 1)
+	label.Position = UDim2.fromScale(0.5, 0.82)
+	label.Size = UDim2.fromOffset(280, 40)
+	label.BackgroundColor3 = Color3.fromRGB(20, 26, 40)
+	label.BackgroundTransparency = 0.25
+	label.TextColor3 = Color3.fromRGB(255, 226, 120)
+	label.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+	label.TextSize = 20
+	label.Text = "R: send it to the boat"
+	label.Visible = false
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 10)
+	corner.Parent = label
+	label.Parent = hudGui
+	hudGui.Parent = playerGui
+	sendHint = label
 
 	RunService.Heartbeat:Connect(onFrame)
 end
