@@ -15,17 +15,18 @@ export type ProgressionConfig = {
 	Daily: { PerDay: number, LoginBonus: number, LoginBonusMaxDays: number, Contracts: { Contract } },
 	Bonus: { VipCoins: number, BoostMultiplier: number }, -- paid perks: VIP +25% coins, the 2x boost
 	Gather: { GatherSeconds: number }, -- party lobby: how long the portal waits for friends after the first dog steps in
+	Gate: { SkipLockInStudio: boolean, LockedPushBack: number, LockedPushCooldown: number }, -- the star lock on a map's lobby portal
 	StarMultipliers: { number }, -- quota x this = coins needed for star 1, 2, 3
 	Maps: { MapDef },
 	MapById: { [string]: MapDef },
-	CurrentMap: string, -- the map the lobby portal sends you to
+	CurrentMap: string, -- the default map (the lighthouse portal). Each lobby portal names its own map: see Pets/MapPlaces
 	Perks: { PerkDef },
 	PerkById: { [string]: PerkDef },
 }
 
 local Maps: { MapDef } = {
 	{ Id = "Lighthouse", Name = "The Stilt Lighthouse", Blurb = "A keeper's lighthouse. The Lamplighter is on watch.", Quota = 200, StarsToUnlock = 0, Available = true },
-	{ Id = "Graveyard", Name = "Foggy Graveyard", Blurb = "Crooked crypts in the mist. Coming soon.", Quota = 350, StarsToUnlock = 6, Available = false },
+	{ Id = "Carnival", Name = "Moonlight Carnival", Blurb = "A closed-down night carnival. Bank your loot on the train.", Quota = 300, StarsToUnlock = 6, Available = true },
 	{ Id = "Mill", Name = "The Midnight Mill", Blurb = "A haunted mill with moving gears. Coming soon.", Quota = 500, StarsToUnlock = 15, Available = false },
 }
 
@@ -59,6 +60,9 @@ local Progression: ProgressionConfig = {
 	Daily = { PerDay = 3, LoginBonus = 40, LoginBonusMaxDays = 7, Contracts = Contracts },
 	Bonus = { VipCoins = 0.25, BoostMultiplier = 2 },
 	Gather = { GatherSeconds = 20 },
+	-- A locked portal (too few total stars) pushes your dog back this many studs (at most once per cooldown seconds). In Studio the lock is
+	-- skipped so every map can be tested.
+	Gate = { SkipLockInStudio = true, LockedPushBack = 8, LockedPushCooldown = 1 },
 	StarMultipliers = { 1, 1.5, 2 },
 	Maps = Maps,
 	MapById = index(Maps, "Id"),

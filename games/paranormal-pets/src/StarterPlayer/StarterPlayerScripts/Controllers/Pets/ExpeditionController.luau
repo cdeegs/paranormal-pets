@@ -16,6 +16,7 @@ local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Extras = require(ReplicatedStorage.Shared.Config.Extras)
 local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local DataController = require(script.Parent.Parent.DataController)
+local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 
 local BANNER_SECONDS = 3
 
@@ -87,15 +88,39 @@ local function nameOf(id: string): string
 	return if relic then relic.DisplayName else id
 end
 
+-- The carnival portal's sign shows this player's lock: OPEN, or LOCKED with your total stars / the stars it needs.
+local lastSignText = ""
+local function refreshPortalSign()
+	local sign = MapPlaces.portalSign("Carnival")
+	local label: any = if sign then sign:FindFirstChild("Label", true) else nil
+	if label == nil then
+		return
+	end
+	local map = Progression.MapById.Carnival
+	local stars = Players.LocalPlayer:GetAttribute("StarsTotal")
+	local have = if type(stars) == "number" then stars else 0
+	local open = have >= map.StarsToUnlock or (RunService:IsStudio() and Progression.Gate.SkipLockInStudio)
+	local text = if open then (if have >= map.StarsToUnlock then "MOONLIGHT CARNIVAL - OPEN" else "MOONLIGHT CARNIVAL - OPEN (Studio)")
+		else `LOCKED  {math.min(have, map.StarsToUnlock)} / {map.StarsToUnlock} STARS`
+	if text ~= lastSignText then
+		lastSignText = text
+		label.Text = text
+		label.TextColor3 = if open then Color3.fromRGB(200, 150, 255) else Color3.fromRGB(255, 110, 110)
+	end
+end
+
 -- Writes the state, timer and pool labels from the server's attributes.
 local function refresh()
+	refreshPortalSign()
 	local state = Workspace:GetAttribute("RunState") or "Lobby"
 	local endsAt = Workspace:GetAttribute("RunEndsAt") or 0
 	local left = endsAt - Workspace:GetServerTimeNow()
 	if stateLabel then
 		stateLabel.Text = if state == "Running"
 			then "Dawn in"
-			elseif state == "Countdown" then (if Players.LocalPlayer:GetAttribute("InMap") == true then "Boat leaves in" else "Night starting! Enter the portal")
+			elseif state == "Countdown" then (if Players.LocalPlayer:GetAttribute("InMap") == true
+				then (if MapPlaces.runMap() == "Carnival" then "Gates open in" else "Boat leaves in")
+				else `Night starting! Enter the {if MapPlaces.runMap() == "Carnival" then "carnival" else "lighthouse"} portal`)
 			elseif state == "Results" then "Run over"
 			else "Waiting for players"
 	end
@@ -104,7 +129,7 @@ local function refresh()
 	end
 	if poolLabel then
 		local pool = Workspace:GetAttribute("SquadPool") or 0
-		local mapId = Workspace:GetAttribute("RunMap") or Progression.CurrentMap
+		local mapId = MapPlaces.runMap()
 		local petsData: any = DataController.Get("Pets") or {}
 		local level = if state == "Lobby" then math.min(petsData.Streak or 0, 99) else (Workspace:GetAttribute("RunLevel") or 0)
 		local stars = ProgressionRules.starsFor(mapId, pool, level)
@@ -126,7 +151,9 @@ local function refresh()
 		end
 		local text = ""
 		if inMap and (state == "Countdown" or (state == "Running" and (Workspace:GetServerTimeNow() - (Workspace:GetAttribute("RunEndsAt") or 0) + Expedition.DawnSeconds) < 90)) then
-			text = if sitting then "W/S: row   A/D: turn   Space: hop off at the lighthouse dock" else "Walk onto the boat and hold G at the wheel to row. Grab a creature, bring it back to the boat!"
+			text = if MapPlaces.runMap() == "Carnival" then "Grab creatures and relics around the carnival and bring them back to the train!"
+				elseif sitting then "W/S: row   A/D: turn   Space: hop off at the lighthouse dock"
+				else "Walk onto the boat and hold G at the wheel to row. Grab a creature, bring it back to the boat!"
 		end
 		hintLabel.Text = text
 		hintLabel.Visible = text ~= ""

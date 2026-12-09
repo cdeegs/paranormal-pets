@@ -24,12 +24,12 @@ local PurchaseService = require(script.Parent.Parent.PurchaseService)
 local FormService = require(script.Parent.FormService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local ExtrasService = require(script.Parent.ExtrasService)
-local Progression = require(ReplicatedStorage.Shared.Config.Progression)
 local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
 local GlitchService = require(script.Parent.GlitchService)
 local SquadPoolService = require(script.Parent.SquadPoolService)
 local BoatService = require(script.Parent.BoatService)
 local LobbyService = require(script.Parent.LobbyService)
+local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 
 local ExpeditionService = {}
 
@@ -40,16 +40,19 @@ local runLevel = 0 -- the squad's streak level for the current night (0 = a fres
 local endsAt = 0
 local restingSince: { [Instance]: number } = {} -- "Drop" mode: when a loose item first sat in the zone
 
--- Returns the center of the van's bank zone (flat), or nil if the yard isn't built yet.
+-- Returns the center of the run map's bank disc (the boat at the lighthouse, the train at the carnival), or nil if it isn't built.
 local function zoneCenter(): Vector3?
-	local map = Workspace:FindFirstChild("Map")
-	local yard = if map then map:FindFirstChild("Yard") else nil
-	local van = if yard then yard:FindFirstChild("Van") else nil
-	local zone = if van then van:FindFirstChild("BankZone") else nil
-	if zone and zone:IsA("BasePart") then
-		return (zone :: BasePart).Position
+	local zone = MapPlaces.bankZone()
+	return if zone then zone.Position else nil
+end
+
+-- The map's monster. Lighthouse: the Lamplighter. Carnival: nobody yet.
+-- RINGMASTER HOOK: his rig is ServerStorage.Monsters.Ringmaster (same joints as the Lamplighter) and his patrol markers are
+-- Workspace.Map2.MoonlightCarnival.Spawns.Patrol (Patrol_01..). A RingmasterService with spawn()/despawn()/grantGrace() slots in here.
+local function spawnMonster(mapId: string)
+	if mapId == "Lighthouse" then
+		LamplighterService.spawn()
 	end
-	return nil
 end
 
 -- Flat (ground) distance between two points.
@@ -189,12 +192,15 @@ local function startRun()
 	SquadPoolService.reset()
 	-- (The boat is NOT reset here: players are already on the dock or driving by the time the countdown ends. It goes back to its berth when everyone returns to the lobby.)
 	restingSince = {}
-	local placed = CreatureService.spawnRun()
+	local mapId = MapPlaces.runMap()
+	local placed = CreatureService.spawnRun(mapId)
 	if placed == 0 then
-		warn("[ExpeditionService] nothing spawned: run builders 80_house and 60_test_items")
+		warn(`[ExpeditionService] nothing spawned on {mapId}: run builders 80_house and 60_test_items (carnival: CarnivalArt.apply())`)
 	end
-	LamplighterService.spawn()
-	GlitchService.onRunStart()
+	spawnMonster(mapId)
+	if mapId == "Lighthouse" then
+		GlitchService.onRunStart() -- the GL1TCH Kitten event lives in the lighthouse (its exits and glitch portal)
+	end
 	local going: { Player } = {}
 	for _, player in Players:GetPlayers() do
 		if LobbyService.isInMap(player) then
@@ -203,9 +209,9 @@ local function startRun()
 	end
 	nightNumber = ProgressionService.levelFor(going) + 1
 	runLevel = nightNumber - 1 + ExtrasService.startNight(going) -- push your luck adds quota levels
-	Workspace:SetAttribute("RunMap", Progression.CurrentMap)
+	Workspace:SetAttribute("RunMap", mapId)
 	Workspace:SetAttribute("RunLevel", runLevel)
-	Workspace:SetAttribute("RunQuota", ProgressionRules.starTarget(Progression.CurrentMap, 1, runLevel) or 0)
+	Workspace:SetAttribute("RunQuota", ProgressionRules.starTarget(mapId, 1, runLevel) or 0)
 	setState("Running", Expedition.DawnSeconds)
 end
 
@@ -223,7 +229,7 @@ local function endRun(reason: string)
 			table.insert(inRun, player)
 		end
 	end
-	local mapId = Progression.CurrentMap
+	local mapId = MapPlaces.runMap()
 	local stars = ProgressionService.recordRun(inRun, mapId, total, runLevel) -- 0..3 stars from the squad pool; moves each streak
 	local paid: { [string]: number } = {}
 	for _, player in inRun do

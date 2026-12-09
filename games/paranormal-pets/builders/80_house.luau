@@ -365,6 +365,7 @@ board.Name = "Label"
 board.Size = UDim2.fromOffset(180, 40)
 board.StudsOffset = Vector3.new(0, 6, 0)
 board.AlwaysOnTop = true
+board.MaxDistance = 250 -- only near the boat (map 2 is far away and must not see it)
 board.Parent = zone
 created += 1
 local text: any = Instance.new("TextLabel")

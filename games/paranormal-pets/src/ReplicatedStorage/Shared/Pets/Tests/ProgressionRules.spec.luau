@@ -25,7 +25,10 @@ return function(): string
 
 	local stars: { [string]: number } = {}
 	check(Rules.mapOpen("Lighthouse", stars), "the first map is always open")
-	check(not Rules.mapOpen("Graveyard", stars), "an unbuilt map stays closed")
+	check(not Rules.mapOpen("Mill", stars), "an unbuilt map stays closed")
+	check(not Rules.mapOpen("Carnival", stars), "the carnival needs stars")
+	check(Rules.mapOpen("Carnival", { Lighthouse = 3, Carnival = 3 }), "6 stars open the carnival")
+	check(not Rules.mapOpen("Carnival", { Lighthouse = 3, Nope = 3 }), "unknown maps add no stars")
 	local best, improved = Rules.recordStars(stars, "Lighthouse", 2)
 	check(best == 2 and improved, "first record improves")
 	best, improved = Rules.recordStars(stars, "Lighthouse", 1)

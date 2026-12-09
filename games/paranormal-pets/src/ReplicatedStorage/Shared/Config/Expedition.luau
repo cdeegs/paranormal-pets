@@ -13,6 +13,7 @@ export type ExpeditionConfig = {
 	MinPlayersToStart: number,
 	CreatureSpawnsPerRun: number,
 	RelicSpawnsPerRun: number,
+	Carnival: { CreatureSpawnsPerRun: number, RelicSpawnsPerRun: number, SlotSpacing: number },
 	Ghost: { FloatSpeed: number, FloatHeight: number, Transparency: number, PingCooldown: number, PingLifetime: number },
 	Glitch: { PortalSeconds: number, SpawnChance: number, PortalRadius: number, AlertRadius: number, FlickerHz: number },
 }
@@ -37,6 +38,14 @@ local Expedition: ExpeditionConfig = {
 
 	CreatureSpawnsPerRun = 6, -- the Lighthouse has 2 creature markers per story (3 stories): every marker fills
 	RelicSpawnsPerRun = 9, -- 3 relic markers per story
+
+	-- Map 2, the Moonlight Carnival (Workspace.Map2.MoonlightCarnival): bigger, so more loot. Its markers are in MoonlightCarnival.Spawns
+	-- (Creature / Relic with Tier 1..3: midway 1, plaza + wheel 2, big top catwalks + funhouse maze 3). Quota is in Config/Progression.
+	Carnival = {
+		CreatureSpawnsPerRun = 8,
+		RelicSpawnsPerRun = 12,
+		SlotSpacing = 4, -- studs between dogs arriving on the station platform
+	},
 
 	Ghost = {
 		FloatSpeed = 20,

@@ -1,8 +1,12 @@
 --!strict
--- LobbyService: the lobby and its portal. Dogs spawn in the lobby (Map.Lobby.LobbySpawn, builder 75_lobby). Walking into the glowing
--- portal (Map.Lobby.PortalTrigger) sends you into the map: the player attribute InMap becomes true and you appear on the start dock next to the
--- boat. Only dogs that are InMap count for the run (ExpeditionService), the ghost check, the Lamplighter and the boat. When the run's results
--- are over, returnAll() sends everyone back to the lobby.
+-- LobbyService: the lobby and its portals. Dogs spawn in the lobby (Map.Lobby.LobbySpawn, builder 75_lobby). Walking into a glowing
+-- portal sends you into that portal's map: the player attribute InMap becomes true and you appear at the map's start.
+--   * Lighthouse portal (Map.Lobby.PortalTrigger): the start dock next to the boat.
+--   * Carnival portal (Map2.LobbyPortal.PortalTrigger, east of the lighthouse gate): the station platform next to the train (the bank).
+-- The first dog through a portal picks the night's map (Workspace attribute RunMap); during the countdown only that portal lets friends in.
+-- A map needs Progression.Maps[..].StarsToUnlock total stars (player attribute StarsTotal); a locked portal pushes you back. In Studio the
+-- lock is skipped (Config/Progression.Gate). Only dogs that are InMap count for the run (ExpeditionService), the ghost check, the monster and
+-- the boat. When the run's results are over, returnAll() sends everyone back to the lobby.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -12,6 +16,9 @@ local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local BoatService = require(script.Parent.BoatService)
 local MoveGuardService = require(script.Parent.MoveGuardService)
+local Progression = require(ReplicatedStorage.Shared.Config.Progression)
+local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
+local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 
 local LobbyService = {}
 
@@ -31,8 +38,69 @@ function LobbyService.inMapCount(): number
 	return count
 end
 
--- Sends one dog through the portal: it is in the map now and starts on the start dock.
-function LobbyService.enter(player: Player)
+-- True if this dog has the stars for a map (always in Studio while Gate.SkipLockInStudio is on).
+function LobbyService.canEnter(player: Player, mapId: string): boolean
+	local map = Progression.MapById[mapId]
+	if map == nil or not map.Available then
+		return false
+	end
+	if RunService:IsStudio() and Progression.Gate.SkipLockInStudio then
+		return true
+	end
+	local stars = player:GetAttribute("StarsTotal")
+	return (if type(stars) == "number" then stars else 0) >= map.StarsToUnlock
+end
+
+local pushedAt: { [Player]: number } = {}
+
+-- A locked (or wrong-map) portal: nudge the dog back out of it so it doesn't stand in the swirl.
+local function pushBack(player: Player, portal: BasePart)
+	local now = os.clock()
+	if (pushedAt[player] or 0) + Progression.Gate.LockedPushCooldown > now then
+		return
+	end
+	pushedAt[player] = now
+	local character: any = player.Character
+	local root: any = if character then character:FindFirstChild("HumanoidRootPart") else nil
+	if root == nil then
+		return
+	end
+	local away = -portal.CFrame.LookVector -- the portal's front faces -Z of its part (toward the spawn)
+	local flat = Vector3.new(away.X, 0, away.Z)
+	local dir = if flat.Magnitude > 0.01 then flat.Unit else Vector3.new(0, 0, -1)
+	if dir:Dot(root.Position - portal.Position) < 0 then
+		dir = -dir
+	end
+	local spot = Vector3.new(portal.Position.X, root.Position.Y, portal.Position.Z) + dir * Progression.Gate.LockedPushBack
+	root.AssemblyLinearVelocity = Vector3.zero
+	character:PivotTo(CFrame.lookAt(spot, spot - dir))
+	MoveGuardService.reset(player)
+end
+
+-- Puts a dog on the carnival's station platform (facing the gate), `slot` spreads the squad along the platform.
+local function placeAtCarnival(player: Player, slot: number)
+	local spot = MapPlaces.carnivalArrival()
+	local character: any = player.Character
+	if spot == nil or character == nil then
+		warn("[LobbyService] no carnival SpawnPoint: run require(game.ServerStorage.CarnivalArt).apply()")
+		return
+	end
+	local humanoid: any = character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.Sit = false
+	end
+	local root: any = character:FindFirstChild("HumanoidRootPart")
+	if root then
+		root.AssemblyLinearVelocity = Vector3.zero
+	end
+	local offset = ((slot % 4) - 1.5) * Expedition.Carnival.SlotSpacing
+	character:PivotTo(CFrame.new(spot.Position + Vector3.new(offset, 3.5, 0))) -- unrotated = facing -Z: up the midway to the gate
+	MoveGuardService.reset(player)
+end
+
+-- Sends one dog through a portal: it is in the map now and starts at that map's start.
+function LobbyService.enter(player: Player, mapId: string?)
+	local id = mapId or Progression.CurrentMap
 	if LobbyService.isInMap(player) then
 		return
 	end
@@ -45,8 +113,23 @@ function LobbyService.enter(player: Player)
 	if humanoid == nil or humanoid.Health <= 0 then
 		return
 	end
+	local portal = MapPlaces.portal(id)
+	local first = LobbyService.inMapCount() == 0
+	if not LobbyService.canEnter(player, id) or (not first and MapPlaces.runMap() ~= id) then
+		if portal then
+			pushBack(player, portal) -- locked, or the squad already picked the other map this night
+		end
+		return
+	end
+	if first then
+		Workspace:SetAttribute("RunMap", id) -- the first dog picks tonight's map
+	end
 	player:SetAttribute("InMap", true)
-	BoatService.placeAtDock(player, LobbyService.inMapCount() - 1)
+	if id == "Carnival" then
+		placeAtCarnival(player, LobbyService.inMapCount() - 1)
+	else
+		BoatService.placeAtDock(player, LobbyService.inMapCount() - 1)
+	end
 end
 
 -- Everyone in the map goes back to the lobby (a fresh spawn at the lobby point).
@@ -92,22 +175,25 @@ function LobbyService:Init()
 	end)
 end
 
--- Start: listens for dogs touching the portal.
+-- Start: listens for dogs touching each map's portal.
 function LobbyService:Start()
-	local map = Workspace:FindFirstChild("Map")
-	local lobby = if map then map:FindFirstChild("Lobby") else nil
-	local trigger: any = if lobby then lobby:FindFirstChild("PortalTrigger") else nil
-	if trigger == nil then
-		warn("[LobbyService] no lobby portal found: run builder 75_lobby")
-		return
-	end
-	trigger.Touched:Connect(function(other: BasePart)
-		local model = other:FindFirstAncestorOfClass("Model")
-		local player = if model then Players:GetPlayerFromCharacter(model) else nil
-		if player then
-			LobbyService.enter(player)
-		end
+	Players.PlayerRemoving:Connect(function(player: Player)
+		pushedAt[player] = nil
 	end)
+	for _, mapId in MapPlaces.Portals do
+		local trigger = MapPlaces.portal(mapId)
+		if trigger == nil then
+			warn(`[LobbyService] no {mapId} portal found: run builder 75_lobby (lighthouse) or CarnivalArt.apply() (carnival)`)
+			continue
+		end
+		trigger.Touched:Connect(function(other: BasePart)
+			local model = other:FindFirstAncestorOfClass("Model")
+			local player = if model then Players:GetPlayerFromCharacter(model) else nil
+			if player then
+				LobbyService.enter(player, mapId)
+			end
+		end)
+	end
 end
 
 return LobbyService

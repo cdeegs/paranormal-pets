@@ -64,8 +64,11 @@ local function decorate(item: Instance)
 	refresh()
 end
 
--- The boat model's bow position (forward = the hull's LookVector), or nil.
+-- The boat model's bow position (forward = the hull's LookVector), or nil (also nil at the carnival: no boat there).
 local function bowAndSpeed(): (Vector3?, number)
+	if Workspace:GetAttribute("RunMap") == "Carnival" then
+		return nil, 0
+	end
 	local map = Workspace:FindFirstChild("Map")
 	local yard = if map then map:FindFirstChild("Yard") else nil
 	local van = if yard then yard:FindFirstChild("Van") else nil

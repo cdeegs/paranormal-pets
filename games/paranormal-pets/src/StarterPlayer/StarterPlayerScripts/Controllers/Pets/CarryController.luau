@@ -18,6 +18,7 @@ local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local BankRules = require(ReplicatedStorage.Shared.Pets.BankRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Toasts = require(script.Parent.Parent.Toasts)
+local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 
 local CarryController = {}
 
@@ -209,11 +210,8 @@ end
 local function distanceToBank(): number?
 	local character = player.Character
 	local root = if character then character.PrimaryPart else nil
-	local map = Workspace:FindFirstChild("Map")
-	local yard = if map then map:FindFirstChild("Yard") else nil
-	local van = if yard then yard:FindFirstChild("Van") else nil
-	local zone = if van then van:FindFirstChild("BankZone") else nil
-	if root == nil or zone == nil or not zone:IsA("BasePart") then
+	local zone = MapPlaces.bankZone() -- the boat at the lighthouse, the train at the carnival
+	if root == nil or zone == nil then
 		return nil
 	end
 	local d = root.Position - (zone :: BasePart).Position
@@ -233,6 +231,10 @@ local function updateSendHint()
 		return
 	end
 	local distance = if carrying() then distanceToBank() else nil
+	local want = if MapPlaces.runMap() == "Carnival" then "R: send it to the train" else "R: send it to the boat"
+	if label.Text ~= want then
+		label.Text = want
+	end
 	label.Visible = distance ~= nil and BankRules.canSendFromRange(Workspace:GetAttribute("RunState") == "Running", true, distance)
 		and distance > Expedition.BankZoneRadius
 end

@@ -1636,4 +1636,5 @@ def main():
     print("MAKE total tris", tot, "meshes", len(info), "colors", len(colors))
 
 
-main()
+if __name__ == "__main__":
+    main()

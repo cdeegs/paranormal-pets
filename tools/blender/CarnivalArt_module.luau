@@ -7,6 +7,9 @@
 -- Art MeshParts never collide; the Colliders folder is the collision (smooth slabs over every stepped voxel ramp).
 -- Moving pieces carry attributes for phase 2: RotateAxis + RotatePivot (Wheel_Rotor, Carousel_Rotor, Carousel_Horses), HangPivot (gondolas),
 -- Bank (the train).
+-- Runs (make_carnival_portal_studio.py): MoonlightCarnival.Spawns (Creature / Relic markers with Tier, Patrol markers for the Ringmaster),
+-- MoonlightCarnival.BankZone (the train's bank disc) and Map2.LobbyPortal: the carnival portal in the cemetery lobby (art + PortalTrigger +
+-- PortalSign + invisible collision), stored as ServerStorage.CarnivalArtStore.LobbyPortal. apply() puts both back.
 local M = {}
 
 function M.apply()
@@ -24,6 +27,14 @@ function M.apply()
 	end
 	local m = store.MoonlightCarnival:Clone()
 	m.Parent = map2
+	local oldPortal = map2:FindFirstChild("LobbyPortal")
+	if oldPortal then
+		oldPortal:Destroy()
+	end
+	local portalStore = store:FindFirstChild("LobbyPortal")
+	if portalStore then
+		portalStore:Clone().Parent = map2
+	end
 	local meshes, colliders = 0, 0
 	for _, d in m:GetDescendants() do
 		if d:IsA("MeshPart") then
@@ -37,9 +48,11 @@ end
 
 function M.revert()
 	local map2 = workspace:FindFirstChild("Map2")
-	local old = if map2 then map2:FindFirstChild("MoonlightCarnival") else nil
-	if old then
-		old:Destroy()
+	for _, name in { "MoonlightCarnival", "LobbyPortal" } do
+		local old = if map2 then map2:FindFirstChild(name) else nil
+		if old then
+			old:Destroy()
+		end
 	end
 end
 

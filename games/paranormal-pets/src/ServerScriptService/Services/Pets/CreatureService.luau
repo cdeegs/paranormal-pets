@@ -16,6 +16,7 @@ local Relics = require(ReplicatedStorage.Shared.Config.Relics)
 local CarryRules = require(ReplicatedStorage.Shared.Pets.CarryRules)
 local BankRules = require(ReplicatedStorage.Shared.Pets.BankRules)
 local TierRules = require(ReplicatedStorage.Shared.Pets.TierRules)
+local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 
 local CreatureService = {}
 
@@ -55,9 +56,10 @@ local function stepCreature(item: any, now: number)
 	end
 end
 
--- Returns the spawn Parts in Workspace.Spawns.<folderName>, shuffled.
-local function shuffledPoints(folderName: string): { BasePart }
-	local spawns = Workspace:FindFirstChild("Spawns")
+-- Returns the spawn Parts in <the map's spawns folder>.<folderName>, shuffled (Pets/MapPlaces: Workspace.Spawns for the lighthouse,
+-- Map2.MoonlightCarnival.Spawns for the carnival).
+local function shuffledPoints(folderName: string, mapId: string): { BasePart }
+	local spawns = MapPlaces.spawns(mapId)
 	local folder = if spawns then spawns:FindFirstChild(folderName) else nil
 	local points: { BasePart } = {}
 	if folder then
@@ -110,8 +112,11 @@ local function fill(points: { BasePart }, count: number, source: Instance?, ids:
 	return placed
 end
 
--- Puts this run's creatures and relics on the spawn points (random points, weighted picks). Returns how many it placed.
-function CreatureService.spawnRun(): number
+-- Puts this run's creatures and relics on the map's spawn points (random points, weighted picks). Returns how many it placed.
+function CreatureService.spawnRun(mapId: string?): number
+	local id = mapId or MapPlaces.runMap()
+	local creatureCount = if id == "Carnival" then Expedition.Carnival.CreatureSpawnsPerRun else Expedition.CreatureSpawnsPerRun
+	local relicCount = if id == "Carnival" then Expedition.Carnival.RelicSpawnsPerRun else Expedition.RelicSpawnsPerRun
 	CreatureService.clearRun()
 	local models = ReplicatedStorage:FindFirstChild("Models")
 	local ids: { string } = {}
@@ -122,7 +127,7 @@ function CreatureService.spawnRun(): number
 		table.insert(weights, c.SpawnWeight)
 		table.insert(values, c.BankValue)
 	end
-	local placed = fill(shuffledPoints("Creature"), Expedition.CreatureSpawnsPerRun, if models then models:FindFirstChild("Creatures") else nil, ids, weights, values)
+	local placed = fill(shuffledPoints("Creature", id), creatureCount, if models then models:FindFirstChild("Creatures") else nil, ids, weights, values)
 	local relicIds: { string } = {}
 	local relicWeights: { number } = {}
 	local relicValues: { number } = {}
@@ -131,7 +136,7 @@ function CreatureService.spawnRun(): number
 		table.insert(relicWeights, r.SpawnWeight)
 		table.insert(relicValues, r.Value)
 	end
-	placed += fill(shuffledPoints("Relic"), Expedition.RelicSpawnsPerRun, if models then models:FindFirstChild("Relics") else nil, relicIds, relicWeights, relicValues)
+	placed += fill(shuffledPoints("Relic", id), relicCount, if models then models:FindFirstChild("Relics") else nil, relicIds, relicWeights, relicValues)
 	return placed
 end
 
