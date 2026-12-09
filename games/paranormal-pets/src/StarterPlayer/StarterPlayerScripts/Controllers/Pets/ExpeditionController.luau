@@ -152,7 +152,7 @@ function ExpeditionController:Start()
 	local evText: any = Instance.new("TextLabel")
 	evText.BackgroundTransparency = 1
 	evText.AnchorPoint = Vector2.new(0.5, 0)
-	evText.Position = UDim2.new(0.5, 0, 0, 96)
+	evText.Position = UDim2.new(0.5, 0, 0, 134)
 	evText.Size = UDim2.new(0.8, 0, 0, 30)
 	evText.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
 	evText.TextSize = 22

@@ -245,7 +245,7 @@ local function refresh()
 		row.LayoutOrder = nextOrder()
 		round(row, 8)
 		row.Parent = content
-		label(row, `{cos.Name}  ({cos.Slot})`, 18, cos.Color, UDim2.fromOffset(12, 0), UDim2.new(1, -150, 1, 0))
+		label(row, `{cos.Name}  ({cos.Slot})`, 18, cos.Color:Lerp(Color3.new(1, 1, 1), 0.55), UDim2.fromOffset(12, 0), UDim2.new(1, -150, 1, 0))
 		if owned[cos.Id] then
 			local on = wear[cos.Slot] == cos.Id
 			smallButton(row, if on then "Wearing" else "Wear", if on then Color3.fromRGB(70, 150, 90) else Color3.fromRGB(70, 110, 170), function()

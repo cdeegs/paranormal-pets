@@ -14,7 +14,7 @@ local Extras = require(ReplicatedStorage.Shared.Config.Extras)
 
 local ResultsController = {}
 
-type Results = { total: number, share: number, banked: { string }, reason: string, stars: number?, quota: number?, night: number?, event: string?, pushed: boolean?, friends: number? }
+type Results = { total: number, share: number, banked: { string }, reason: string, stars: number?, quota: number?, night: number?, event: string?, pushed: boolean?, friends: number?, paid: { [string]: number }? }
 
 local frame: any? = nil
 
@@ -70,7 +70,7 @@ local function show(results: Results)
 	if (results.friends or 0) > 0 then
 		tags ..= `  Squad bonus +{math.min(results.friends or 0, Extras.Friends.MaxExtraDogs) * Extras.Friends.PerExtraDog * 100}%`
 	end
-	f.Share.Text = `Your share: {results.share} coins (saved){tags}`
+	f.Share.Text = `Your share: {(results.paid and results.paid[tostring(Players.LocalPlayer.UserId)]) or results.share} coins (saved){tags}`
 	f.Banked.Text = summary(results.banked)
 	f.Visible = true
 end

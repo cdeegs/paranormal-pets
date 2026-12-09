@@ -223,11 +223,13 @@ local function endRun(reason: string)
 	end
 	local mapId = Progression.CurrentMap
 	local stars = ProgressionService.recordRun(inRun, mapId, total, runLevel) -- 0..3 stars from the squad pool; moves each streak
+	local paid: { [string]: number } = {}
 	for _, player in inRun do
-		FormService.onRunFinished(player, math.floor(ProgressionService.boostedShare(player, share, runLevel) * ExtrasService.nightMultiplier(#inRun)))
+		local amount = math.floor(ProgressionService.boostedShare(player, share, runLevel) * ExtrasService.nightMultiplier(#inRun))
+		paid[tostring(player.UserId)] = amount
+		FormService.onRunFinished(player, amount)
 	end
 	CreatureService.clearRun()
-	ExtrasService.endNight()
 	setState("Results", Expedition.ResultsSeconds)
 	Net.Server.fireAll("ResultsShown", {
 		total = total,
@@ -240,7 +242,9 @@ local function endRun(reason: string)
 		event = Workspace:GetAttribute("RunEvent"),
 		pushed = Workspace:GetAttribute("RunPush") == true,
 		friends = math.max(0, #inRun - 1),
+		paid = paid,
 	})
+	ExtrasService.endNight()
 end
 
 -- Advances the run clock once a frame: the lobby waits for players, the others wait for their timer.
