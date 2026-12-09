@@ -17,7 +17,7 @@ function ProgressionRules.starTarget(mapId: string, n: number, level: number?): 
 	if map == nil or mult == nil then
 		return nil
 	end
-	return math.ceil(map.Quota * mult * ProgressionRules.quotaScale(level))
+	return math.ceil(math.floor(map.Quota * mult * ProgressionRules.quotaScale(level) * 1000 + 0.5) / 1000)
 end
 
 -- How many stars (0..3) a squad pool earns on a map.

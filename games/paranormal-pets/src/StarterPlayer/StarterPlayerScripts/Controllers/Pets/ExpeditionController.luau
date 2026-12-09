@@ -12,6 +12,7 @@ local Relics = require(ReplicatedStorage.Shared.Config.Relics)
 local Progression = require(ReplicatedStorage.Shared.Config.Progression)
 local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
+local DataController = require(script.Parent.Parent.DataController)
 
 local BANNER_SECONDS = 3
 
@@ -58,11 +59,13 @@ local function refresh()
 	if poolLabel then
 		local pool = Workspace:GetAttribute("SquadPool") or 0
 		local mapId = Workspace:GetAttribute("RunMap") or Progression.CurrentMap
-		local stars = ProgressionRules.starsFor(mapId, pool)
-		local nextTarget = ProgressionRules.nextTarget(mapId, pool)
+		local petsData: any = DataController.Get("Pets") or {}
+		local level = if state == "Lobby" then math.min(petsData.Streak or 0, 99) else (Workspace:GetAttribute("RunLevel") or 0)
+		local stars = ProgressionRules.starsFor(mapId, pool, level)
+		local nextTarget = ProgressionRules.nextTarget(mapId, pool, level)
 		local starText = string.rep("*", stars) .. string.rep("-", 3 - stars)
 		if state == "Lobby" then
-			poolLabel.Text = `Quota {ProgressionRules.starTarget(mapId, 1) or 0} coins for a star`
+			poolLabel.Text = `Quota {ProgressionRules.starTarget(mapId, 1, level) or 0} coins for a star`
 		else
 			poolLabel.Text = if nextTarget then `Pool {pool} / {nextTarget}  [{starText}]` else `Pool {pool}  [***] Max stars!`
 		end
