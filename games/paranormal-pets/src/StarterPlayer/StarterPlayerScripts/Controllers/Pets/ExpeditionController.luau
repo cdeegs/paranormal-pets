@@ -206,8 +206,8 @@ function ExpeditionController:Start()
 	eventLabel = evText
 	local hint: any = Instance.new("TextLabel")
 	hint.BackgroundTransparency = 1
-	hint.AnchorPoint = Vector2.new(0.5, 1)
-	hint.Position = UDim2.new(0.5, 0, 1, -230)
+	hint.AnchorPoint = Vector2.new(0.5, 0)
+	hint.Position = UDim2.new(0.5, 0, 0, 176)
 	hint.Size = UDim2.new(0.8, 0, 0, 32)
 	hint.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
 	hint.TextSize = 26

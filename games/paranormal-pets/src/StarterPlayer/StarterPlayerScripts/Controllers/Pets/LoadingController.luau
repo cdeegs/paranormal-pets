@@ -158,8 +158,40 @@ local function preload(root: Instance?, timeout: number)
 	end
 end
 
--- Covers the screen, preloads `root`, waits a beat so lights and meshes are in, then reveals.
-local function cycle(root: Instance?, timeout: number)
+-- Waits until `root` has stopped changing (no instances added or removed for `quiet` seconds), up to `cap` seconds.
+local function settle(root: Instance?, quiet: number, cap: number)
+	if root == nil then
+		return
+	end
+	local started = os.clock()
+	local lastCount = -1
+	local stableSince = os.clock()
+	while os.clock() - started < cap do
+		local count = #root:GetDescendants()
+		if count ~= lastCount then
+			lastCount = count
+			stableSince = os.clock()
+		elseif os.clock() - stableSince >= quiet then
+			return
+		end
+		task.wait(0.25)
+	end
+end
+
+-- Puts the camera behind the dog, looking the way it faces.
+local function faceCamera()
+	local cam = Workspace.CurrentCamera
+	local character = player.Character
+	local root: any = if character then character:FindFirstChild("HumanoidRootPart") else nil
+	if cam and root then
+		local look: Vector3 = root.CFrame.LookVector
+		local from: Vector3 = root.Position - look * 16 + Vector3.new(0, 7, 0)
+		cam.CFrame = CFrame.lookAt(from, root.Position)
+	end
+end
+
+-- Covers the screen, preloads `root`, waits until it stops changing and a few frames have drawn, then reveals.
+local function cycle(root: Instance?, timeout: number, minShow: number?)
 	if busy then
 		return
 	end
@@ -167,7 +199,9 @@ local function cycle(root: Instance?, timeout: number)
 	show()
 	local t0 = os.clock()
 	preload(root, timeout)
-	task.wait(math.max(0, MIN_SHOW - (os.clock() - t0)))
+	settle(root, 1.2, 8)
+	task.wait(math.max(0, (minShow or MIN_SHOW) - (os.clock() - t0)))
+	faceCamera()
 	setProgress(1)
 	busy = false
 	hide()
@@ -191,7 +225,7 @@ function LoadingController:Start()
 			player.CharacterAdded:Wait()
 		end
 		busy = false
-		cycle(lobby, MAX_WAIT - (os.clock() - started))
+		cycle(lobby, MAX_WAIT - (os.clock() - started), 5) -- lights and textures need a few seconds to draw after they load
 	end)
 	-- Every portal trip (in and back) is covered while the other half of the world is made ready.
 	player:GetAttributeChangedSignal("InMap"):Connect(function()
@@ -201,7 +235,7 @@ function LoadingController:Start()
 		end
 		local inMap = player:GetAttribute("InMap") == true
 		local root = if inMap then (map:FindFirstChild("House") or map) else map:FindFirstChild("Lobby")
-		task.spawn(cycle, root, 6)
+		task.spawn(cycle, root, 6, 3)
 	end)
 end
 
