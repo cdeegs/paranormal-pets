@@ -1,5 +1,8 @@
 # Changelog
 
+## Ramp2 foot flush (2026-12-09)
+- Ramp2 is sunk 0.3 so its foot is flush with the story 2 floor (a 0.28 lip stopped the Lamplighter); route points at the ramp foot moved to z 16.
+
 ## Ramp headroom and longer flare (2026-12-09, from the v51 playtest)
 - The story 3 floor hole over Ramp2 is longer (starts 6 studs from the ramp's foot instead of 11.5) so the Lamplighter's tall hat clears the slab on the way up and down (clearance was 7.3 studs at the old hole edge).
 - The lantern flare stays red for 0.7 s, then fades over 1.2 s (it was only visible for about 0.25 s).

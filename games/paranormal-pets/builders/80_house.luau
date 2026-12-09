@@ -693,7 +693,7 @@ hexSlab(tower, "Slab3", Y3, 23, { { RAMP2_X - 4.7, RAMP2_X + 4.7, RAMP2_Z1, RAMP
 hexWall(tower, "Fascia3A", 21.5, 2.4, 5, RED, Y3 - 4.4, false, true) -- the red edge under the gallery (the roof of story 2)
 hexWall(tower, "Fascia3B", 23.4, 1.6, 3, ROOF_RED, Y3 - 3.2, false, true)
 hexWall(tower, "GalleryRail", 22.4, 3.2, 0.4, BLACK, Y3, false)
-ramp(tower, "Ramp2", RAMP2_X, RAMP2_Z0, RAMP2_Z1, Y2, H2)
+ramp(tower, "Ramp2", RAMP2_X, RAMP2_Z0, RAMP2_Z1, Y2 - 0.3, H2 + 0.3) -- sunk 0.3 so its foot is flush with the floor (a 0.28 lip stopped the Lamplighter)
 hexWall(tower, "LanternBase", A3, 1.4, 1.4, BLACK, Y3, true)
 hexWall(tower, "LanternGlass", A3, 7.4, 0.5, Color3.fromRGB(255, 190, 100), Y3 + 1.4, true, false, Enum.Material.Neon, 0.75)
 hexWall(tower, "LanternBand", A3, 1.2, 1.4, BLACK, Y3 + 8.8, true)
@@ -796,9 +796,9 @@ marker(relicSpawns, "S3_R3", -9, -5, Y3, RELIC_COLOR, 3)
 -- {x, z, floor y, story}. Never put a point where a ramp is overhead (a ramp's underside is lower than he is tall).
 local patrols: { { number } } = {
 	{ 10, -4, Y1, 1 }, { 0, 16, Y1, 1 }, { 0, -15, Y1, 1 }, { -8, -15, Y1, 1 }, -- story 1, then to the foot of Ramp1
-	{ -8, 11.5, Y2, 2 }, { -2, 12, Y2, 2 }, { 8, 4, Y2, 2 }, { 6, -10, Y2, 2 }, { 8, 15.5, Y2, 2 }, { 0, 15.5, Y2, 2 }, -- up Ramp1, around story 2, to the foot of Ramp2
+	{ -8, 11.5, Y2, 2 }, { -2, 12, Y2, 2 }, { 8, 4, Y2, 2 }, { 6, -10, Y2, 2 }, { 8, 16, Y2, 2 }, { 0, 16, Y2, 2 }, -- up Ramp1, around story 2, to the foot of Ramp2
 	{ 0, -11, Y3, 3 }, { 7, -11, Y3, 3 }, { 7, 8, Y3, 3 }, { -7, 8, Y3, 3 }, { -7, -11, Y3, 3 }, { 0, -11, Y3, 3 }, -- up Ramp2, around the lamp
-	{ 0, 15.5, Y2, 2 }, { 8, 15.5, Y2, 2 }, { 8, 4, Y2, 2 }, { -2, 12, Y2, 2 }, { -8, 11.5, Y2, 2 }, { -8, -15, Y1, 1 }, { 0, -15, Y1, 1 }, -- and back down
+	{ 0, 16, Y2, 2 }, { 8, 16, Y2, 2 }, { 8, 4, Y2, 2 }, { -2, 12, Y2, 2 }, { -8, 11.5, Y2, 2 }, { -8, -15, Y1, 1 }, { 0, -15, Y1, 1 }, -- and back down
 }
 for i, p in patrols do
 	marker(patrolSpawns, `Patrol_{string.format("%02d", i)}`, p[1], p[2], p[3], Color3.fromRGB(255, 80, 80), p[4])
