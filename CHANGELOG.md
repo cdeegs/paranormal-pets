@@ -1,5 +1,8 @@
 # Changelog
 
+## Ramp rails only on Ramp1 (2026-12-09, from the v54 lap)
+- Solid ramp rails made him jump and stall where Ramp2's ends meet his route (lantern room entrance and the story 2 foot). Only Ramp1 keeps solid rails now.
+
 ## Animation fixes (2026-12-09, from the v53 playtest)
 - AnimController removes Roblox's default R15 Animate script and Humanoid Animator on each screen so the dog's leg, tail, neck and jaw poses show.
 - The Lamplighter's lantern and glow core counter-rotate so the lantern stays upright when his arm goes up.

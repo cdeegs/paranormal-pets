@@ -490,7 +490,7 @@ local function hexSlab(parent: any, name: string, y: number, a: number, holes: {
 end
 
 -- A ramp from (x, zBottom) at height yBottom up to zTop at yBottom + rise (8 wide), with handrails.
-local function ramp(parent: any, name: string, x: number, zBottom: number, zTop: number, yBottom: number, rise: number)
+local function ramp(parent: any, name: string, x: number, zBottom: number, zTop: number, yBottom: number, rise: number, solidRails: boolean?)
 	local run = math.abs(zTop - zBottom)
 	local angle = math.atan2(rise, run)
 	local length = math.sqrt(rise * rise + run * run)
@@ -506,7 +506,7 @@ local function ramp(parent: any, name: string, x: number, zBottom: number, zTop:
 	for _, side in { -4.4, 4.4 } do
 		local rail = part(parent, `{name}Rail_{side}`, Vector3.new(0.4, 1.2, length), Vector3.new(TX + x + side, midY + 0.9, TZ + midZ), Color3.fromRGB(100, 70, 45))
 		rail.CFrame = CFrame.new(TX + x + side, midY + 0.9, TZ + midZ) * CFrame.Angles(tilt, 0, 0)
-		rail.CanCollide = true -- side rails keep dogs and the Lamplighter from slipping off the ramp into the gap
+		rail.CanCollide = solidRails == true -- solid side rails (Ramp1 only) keep him from slipping off the ramp into the gap; Ramp2's ends sit on his route
 	end
 end
 
@@ -686,7 +686,7 @@ painting(tower, "Painting2_B", 8, -17.1, Y2 + 7, 4, 3, Color3.fromRGB(150, 90, 1
 sconce(tower, "Sconce2_A", -3, -16.9, Y2 + 7)
 sconce(tower, "Sconce2_B", 3, -16.9, Y2 + 7)
 part(tower, "DoorHeader2", Vector3.new(DOOR_W, H2 - 10.1, 1.5), Vector3.new(TX, Y2 + 10 + (H2 - 10.1) / 2, TZ - A2), WHITE)
-ramp(tower, "Ramp1", RAMP1_X, RAMP1_Z0, RAMP1_Z1, Y1, H1)
+ramp(tower, "Ramp1", RAMP1_X, RAMP1_Z0, RAMP1_Z1, Y1, H1, true)
 
 -- Story 3: a black lantern room on a gallery, with the spinning lamp -------------------------------------------------------------------
 hexSlab(tower, "Slab3", Y3, 23, { { RAMP2_X - 4.7, RAMP2_X + 4.7, RAMP2_Z1, RAMP2_Z0 - 6 } }, Color3.fromRGB(70, 70, 78))
