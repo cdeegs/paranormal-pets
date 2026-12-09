@@ -1,5 +1,14 @@
 # Changelog
 
+## Fair nights + first minutes (2026-12-09, from the v80 playtest)
+- Lamplighter: cannot see anyone for the first 20 s of a night (Config SafeSeconds); a catch needs 1.2 s of chase first (CatchWarning, so the red lantern is a real warning, a dog next to him starts a chase instead of an instant catch); his lunge ignores dogs on another floor; chase speed 19 -> 17.5. Spec updated.
+- A lone dog that is caught floats for 10 s then is back on its paws (the night no longer ends on the first catch); with friends the night still ends when everyone is caught.
+- A lone dog's countdown is 5 s instead of 20 s.
+- GL1TCH Kitten now appears in 25% of nights (was every night).
+- Lobby spawn faces the plaza/portal; the camera swings behind the dog when you go through the portal or come home.
+- Old kit screens (HUD chairs/income, Shop, Inventory, Daily rewards, Codes, Tutorial) are switched off at runtime.
+- Boat hint line at the start of a night (walk on, hold G, W/S row, A/D turn, Space hop off). Doghouse book tab shows cards.
+
 ## UI overhaul: spooky-but-fun theme (2026-12-09)
 - One look for every screen: spooky purple panels (2A1B47), teal glow borders, near-square pixel corners, Fredoka with ink strokes, gold/orange accents. Builders 40_dog_hud, 45_run_hud, 55_forms_ui, 56_settings_ui restyled (re-run them); the Doghouse and the lobby buttons use the same look.
 - The Doghouse is now tabbed (Upgrades, Today, Book, Wardrobe, Shop) instead of one long scroll, with the coins, stars and nights-in-a-row header always visible.

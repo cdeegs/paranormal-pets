@@ -6,6 +6,7 @@ export type ExpeditionConfig = {
 	MaxSquadSize: number,
 	DawnSeconds: number,
 	CountdownSeconds: number,
+	SoloCountdownSeconds: number,
 	ResultsSeconds: number,
 	BankZoneRadius: number,
 	Bank: { Mode: "Auto" | "Drop", DropSettleSeconds: number, ThrownBankRadius: number, RemoteBankRange: number, VerticalReach: number },
@@ -20,6 +21,7 @@ local Expedition: ExpeditionConfig = {
 	MaxSquadSize = 4, -- 1 server = 1 squad in the MVP
 	DawnSeconds = 600, -- 10 minutes until dawn ends the run
 	CountdownSeconds = 20, -- party lobby: after the first dog steps into the portal, friends have this long to join before the night starts (also the walk to the boat)
+	SoloCountdownSeconds = 5, -- a lone dog (nobody else on the server) only waits this long
 	ResultsSeconds = 15, -- results screen, then back to the yard
 	BankZoneRadius = 5, -- studs around the boat's bank disc (the disc is 10 studs across and moves with the boat)
 	Bank = {
@@ -46,7 +48,7 @@ local Expedition: ExpeditionConfig = {
 
 	Glitch = {
 		PortalSeconds = 45, -- the escape timer after grabbing the GL1TCH Kitten
-		SpawnChance = 1, -- chance per run that the Kitten appears (1 = every run, for testing; lower it before launch)
+		SpawnChance = 0.25, -- chance per run that the Kitten appears (it is worth 500 coins, 2.5 quotas)
 		PortalRadius = 6, -- studs: the Kitten must reach this close to the portal to escape
 		AlertRadius = 80, -- studs: grabbing it makes this much noise, so the Lamplighter comes
 		FlickerHz = 2, -- the glitch screen flicker, flashes per second (must stay under Config/Safety.MaxFlashesPerSecond)

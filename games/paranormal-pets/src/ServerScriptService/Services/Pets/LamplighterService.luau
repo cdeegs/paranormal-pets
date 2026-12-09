@@ -30,6 +30,7 @@ local lastSeenAt: Vector3? = nil
 local destination: Vector3? = nil -- where he is walking
 local heardAt: Vector3? = nil -- the loudest recent noise, waiting to be handled
 local lastCatch = -math.huge
+local safeUntil = 0 -- os.clock() until which he cannot see anyone (a calm start to the night)
 local glitch = false -- the GL1TCH event is on: he is faster
 local patrolIndex = 0
 local lastPath = -math.huge
@@ -310,7 +311,7 @@ local function onFrame()
 				stuckCount = 0
 				local chased = target
 				local chasedRoot = if chased then dogRoot(chased) else nil
-				if chased and chasedRoot and flat(chasedRoot.Position, rootPart.Position) <= 9 and now - lastCatch >= Config.CatchCooldown then
+				if chased and chasedRoot and flat(chasedRoot.Position, rootPart.Position) <= 9 and math.abs(chasedRoot.Position.Y - rootPart.Position.Y) < 6 and now - lastCatch >= Config.CatchCooldown then
 					catchDog(chased)
 				else
 					lastSeen = now - Config.Vision.LoseSightAfter - 0.1
@@ -338,6 +339,9 @@ local function onFrame()
 		end
 	end
 	local seen, seenDistance = look(rootPart)
+	if now < safeUntil then
+		seen = nil
+	end
 	if seen then
 		target = seen
 		lastSeen = now
@@ -440,6 +444,7 @@ function LamplighterService.spawn(): boolean
 	heardAt = nil
 	lastCatch = -math.huge
 	lastSeen = -math.huge
+	safeUntil = os.clock() + Config.SafeSeconds
 	Workspace:SetAttribute("LamplighterState", "Patrol")
 	return true
 end

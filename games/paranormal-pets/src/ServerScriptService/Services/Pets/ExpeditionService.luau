@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
+local Lamp = require(ReplicatedStorage.Shared.Config.Lamplighter)
 local BankRules = require(ReplicatedStorage.Shared.Pets.BankRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
@@ -33,6 +34,7 @@ local LobbyService = require(script.Parent.LobbyService)
 local ExpeditionService = {}
 
 local state = "Lobby"
+local soloGhostSince: number? = nil -- os.clock() when the lone dog was caught
 local nightNumber = 1 -- the squad streak + 1 (shown in the results)
 local runLevel = 0 -- the squad's streak level for the current night (0 = a fresh night)
 local endsAt = 0
@@ -253,7 +255,8 @@ local function onFrame()
 	local count = LobbyService.inMapCount() -- only dogs that went through the lobby portal
 	if state == "Lobby" then
 		if count >= Expedition.MinPlayersToStart then
-			setState("Countdown", Expedition.CountdownSeconds)
+			-- A lone dog does not wait for friends that are not coming.
+			setState("Countdown", if #Players:GetPlayers() <= 1 then Expedition.SoloCountdownSeconds else Expedition.CountdownSeconds)
 		end
 	elseif state == "Countdown" then
 		if count < Expedition.MinPlayersToStart then
@@ -265,7 +268,23 @@ local function onFrame()
 		if count == 0 or now >= endsAt then
 			endRun("Dawn")
 		elseif GhostService.everyoneIsGhost() then
-			endRun("AllCaught")
+			if count == 1 then
+				-- A lone dog that is caught does not end the night: it floats as a ghost for a few seconds, then is back on its paws.
+				if soloGhostSince == nil then
+					soloGhostSince = os.clock()
+				elseif os.clock() - soloGhostSince >= Lamp.SoloReviveSeconds then
+					soloGhostSince = nil
+					for _, player in Players:GetPlayers() do
+						if LobbyService.isInMap(player) and GhostService.reviveOne(player) then
+							LamplighterService.grantGrace()
+						end
+					end
+				end
+			else
+				endRun("AllCaught")
+			end
+		else
+			soloGhostSince = nil
 		end
 	elseif state == "Results" then
 		if now >= endsAt then

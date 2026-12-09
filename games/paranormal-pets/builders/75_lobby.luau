@@ -107,7 +107,7 @@ end
 local spawn: any = Instance.new("SpawnLocation")
 spawn.Name = "LobbySpawn"
 spawn.Size = Vector3.new(14, 0.4, 14)
-spawn.Position = at(0, 0.5, -88)
+spawn.CFrame = CFrame.new(at(0, 0.5, -88)) * CFrame.Angles(0, math.pi, 0) -- faces +Z: toward the plaza and the portal
 spawn.Anchored = true
 spawn.Neutral = true
 spawn.Duration = 0
