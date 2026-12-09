@@ -145,17 +145,22 @@ function LobbyService.returnAll()
 end
 
 -- Studio only (Admin bar, F2): spots the teleport buttons go to. Carnival = map 2's station platform (Workspace.Map2.MoonlightCarnival.SpawnPoint).
+local function asPart(found: Instance?): BasePart?
+	if found ~= nil and found:IsA("BasePart") then
+		return found :: BasePart
+	end
+	return nil
+end
+
 local function studioSpot(place: string): BasePart?
 	if place == "Carnival" then
 		local map2 = Workspace:FindFirstChild("Map2")
 		local carnival = if map2 then map2:FindFirstChild("MoonlightCarnival") else nil
-		local spot = if carnival then carnival:FindFirstChild("SpawnPoint") else nil
-		return if spot and spot:IsA("BasePart") then spot else nil
+		return asPart(if carnival then carnival:FindFirstChild("SpawnPoint") else nil)
 	end
 	local map = Workspace:FindFirstChild("Map")
 	local lobby = if map then map:FindFirstChild("Lobby") else nil
-	local spot = if lobby then lobby:FindFirstChild("LobbySpawn") else nil
-	return if spot and spot:IsA("BasePart") then spot else nil
+	return asPart(if lobby then lobby:FindFirstChild("LobbySpawn") else nil)
 end
 
 -- Init: the Studio-only teleport (the portal is wired in Start). Must not yield.
