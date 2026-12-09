@@ -27,6 +27,7 @@ local ORDER = {
 	"PurchaseController",
 	"ShopController", -- the generic Shop screen: tabs, product rows from Config/Products, kit-registered tabs
 	-- Paranormal Pets controllers (TableKit and SimKit are not used by this game)
+	"Pets/LoadingController", -- the cover screen first: nothing may pop in
 	"Pets/DogController",
 	"Pets/CameraController",
 	"Pets/CarryController",
