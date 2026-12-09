@@ -20,7 +20,7 @@ export type ExpeditionConfig = {
 
 local Expedition: ExpeditionConfig = {
 	MaxSquadSize = 4, -- 1 server = 1 squad in the MVP
-	DawnSeconds = 600, -- 10 minutes until dawn ends the run
+	DawnSeconds = 240, -- 4 minutes until dawn ends the run (was 10: too slow)
 	CountdownSeconds = 20, -- party lobby: after the first dog steps into the portal, friends have this long to join before the night starts (also the walk to the boat)
 	SoloCountdownSeconds = 5, -- a lone dog (nobody else on the server) only waits this long
 	ResultsSeconds = 15, -- results screen, then back to the yard

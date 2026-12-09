@@ -25,18 +25,18 @@ export type ProgressionConfig = {
 }
 
 local Maps: { MapDef } = {
-	{ Id = "Lighthouse", Name = "The Stilt Lighthouse", Blurb = "Sneak past the Lamplighter!", Quota = 200, StarsToUnlock = 0, Available = true },
-	{ Id = "Carnival", Name = "Moonlight Carnival", Blurb = "Bank loot on the train!", Quota = 300, StarsToUnlock = 6, Available = true },
+	{ Id = "Lighthouse", Name = "The Stilt Lighthouse", Blurb = "Sneak past the Lamplighter!", Quota = 120, StarsToUnlock = 0, Available = true },
+	{ Id = "Carnival", Name = "Moonlight Carnival", Blurb = "Bank loot on the train!", Quota = 180, StarsToUnlock = 6, Available = true },
 	{ Id = "Mill", Name = "The Midnight Mill", Blurb = "Coming soon!", Quota = 500, StarsToUnlock = 15, Available = false },
 }
 
 local Perks: { PerkDef } = {
-	{ Id = "StrongJaw", Name = "Strong Jaw", Blurb = "Heavy loot slows you less.", MaxLevel = 5, Costs = { 150, 300, 600, 1200, 2400 }, PerLevel = 0.2 },
-	{ Id = "SneakyPaws", Name = "Sneaky Paws", Blurb = "Make less noise.", MaxLevel = 5, Costs = { 150, 300, 600, 1200, 2400 }, PerLevel = 0.08 },
-	{ Id = "FastPaws", Name = "Fast Paws", Blurb = "Run faster!", MaxLevel = 5, Costs = { 200, 400, 800, 1600, 3200 }, PerLevel = 0.02 },
-	{ Id = "LongReach", Name = "Long Reach", Blurb = "Press R from farther away.", MaxLevel = 5, Costs = { 200, 400, 800, 1600, 3200 }, PerLevel = 2.5 },
-	{ Id = "QuickRevive", Name = "Quick Revive", Blurb = "Get revived faster.", MaxLevel = 4, Costs = { 250, 500, 1000, 2000 }, PerLevel = 1.5 },
-	{ Id = "GoldenCollar", Name = "Golden Collar", Blurb = "Earn more coins!", MaxLevel = 5, Costs = { 250, 500, 1000, 2000, 4000 }, PerLevel = 0.05 },
+	{ Id = "StrongJaw", Name = "Strong Jaw", Blurb = "Heavy loot slows you less.", MaxLevel = 5, Costs = { 60, 150, 300, 700, 1500 }, PerLevel = 0.2 },
+	{ Id = "SneakyPaws", Name = "Sneaky Paws", Blurb = "Make less noise.", MaxLevel = 5, Costs = { 60, 150, 300, 700, 1500 }, PerLevel = 0.08 },
+	{ Id = "FastPaws", Name = "Fast Paws", Blurb = "Run faster!", MaxLevel = 5, Costs = { 80, 200, 400, 900, 1800 }, PerLevel = 0.02 },
+	{ Id = "LongReach", Name = "Long Reach", Blurb = "Press R from farther away.", MaxLevel = 5, Costs = { 80, 200, 400, 900, 1800 }, PerLevel = 2.5 },
+	{ Id = "QuickRevive", Name = "Quick Revive", Blurb = "Get revived faster.", MaxLevel = 4, Costs = { 100, 250, 500, 1000 }, PerLevel = 1.5 },
+	{ Id = "GoldenCollar", Name = "Golden Collar", Blurb = "Earn more coins!", MaxLevel = 5, Costs = { 100, 250, 500, 1000, 2000 }, PerLevel = 0.05 },
 }
 
 local function index<T>(list: { T }, key: string): { [string]: T }

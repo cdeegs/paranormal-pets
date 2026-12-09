@@ -27,6 +27,7 @@ local timerLabel: any? = nil
 local poolLabel: any? = nil
 local banner: any? = nil
 local alert: any? = nil
+local chaseEdges: any? = nil
 local bannerUntil = 0
 local eventLabel: any? = nil
 local hintLabel: any? = nil
@@ -153,7 +154,7 @@ local function refresh()
 		if inMap and (state == "Countdown" or (state == "Running" and (Workspace:GetServerTimeNow() - (Workspace:GetAttribute("RunEndsAt") or 0) + Expedition.DawnSeconds) < 90)) then
 			text = if MapPlaces.runMap() == "Carnival" then "Grab creatures and relics around the carnival and bring them back to the train!"
 				elseif sitting then "WASD to row boat"
-				else "Hop on the boat!"
+				else "Hold G to row!"
 		end
 		hintLabel.Text = text
 		hintLabel.Visible = text ~= ""
@@ -166,6 +167,10 @@ local function refresh()
 			else ""
 		alert.Text = text
 		alert.Visible = text ~= "" and state == "Running"
+		local ce: any = chaseEdges
+		if ce then
+			ce.Visible = lamp == "Chase" and state == "Running"
+		end
 	end
 	applyEvent()
 	if banner and os.clock() > bannerUntil then
@@ -193,6 +198,28 @@ function ExpeditionController:Start()
 	evGui.Name = "NightEvent"
 	evGui.ResetOnSpawn = false
 	evGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	-- Red screen edges while the Lamplighter chases you: the clear "RUN!" signal.
+	local vig: any = Instance.new("Frame")
+	vig.Name = "ChaseEdges"
+	vig.BackgroundTransparency = 1
+	vig.Size = UDim2.fromScale(1, 1)
+	vig.Visible = false
+	vig.Parent = evGui
+	local edges: { any } = {}
+	for _, e in { { 0, 0, 1, 0.18, 90 }, { 0, 0.82, 1, 0.18, 270 }, { 0, 0, 0.12, 1, 0 }, { 0.88, 0, 0.12, 1, 180 } } do
+		local f: any = Instance.new("Frame")
+		f.BackgroundColor3 = Color3.fromRGB(220, 20, 20)
+		f.BorderSizePixel = 0
+		f.Position = UDim2.fromScale(e[1], e[2])
+		f.Size = UDim2.fromScale(e[3], e[4])
+		local g: any = Instance.new("UIGradient")
+		g.Rotation = e[5]
+		g.Transparency = NumberSequence.new(0.2, 1)
+		g.Parent = f
+		f.Parent = vig
+		table.insert(edges, f)
+	end
+	chaseEdges = vig
 	local evText: any = Instance.new("TextLabel")
 	evText.BackgroundTransparency = 1
 	evText.AnchorPoint = Vector2.new(0.5, 0)

@@ -59,7 +59,7 @@ local function show(results: Results)
 	if f == nil then
 		return
 	end
-	f.Title.Text = if results.reason == "AllCaught" then "Everyone got caught!" elseif results.total > 0 then "Dawn! You made it!" else "Dawn came!"
+	f.Title.Text = if results.reason == "AllCaught" then "Everyone got caught!" elseif (results.stars or 0) > 0 then "Quota made! Nice!" elseif results.total > 0 then "Dawn! Missed quota." else "Dawn came!"
 	local stars = results.stars or 0
 	local starRow: any = f:FindFirstChild("StarRow")
 	if starRow then
@@ -104,7 +104,7 @@ local function teaserText(): string
 		if not (pets.BookClaimed and pets.BookClaimed[tostring(m.Percent)]) then
 			local need = math.ceil(totalPages * m.Percent / 100) - found
 			if need > 0 and need <= 2 then
-				return `{need} more pages: +{m.Coins} coins`
+				return `{need} more {if need == 1 then "page" else "pages"}: +{m.Coins} coins`
 			end
 			break
 		end

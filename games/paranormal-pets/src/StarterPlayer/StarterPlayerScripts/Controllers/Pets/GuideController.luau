@@ -84,18 +84,20 @@ local function objective(): (Vector3?, string?)
 	local van = if yard then yard:FindFirstChild("Van") else nil
 	local hull: any = if van then van:FindFirstChild("Hull") else nil
 	local hullPos: Vector3? = if hull then hull.Position else nil
+	local wheel: any = if van then van:FindFirstChild("Wheel") else nil
+	local helmPos: Vector3? = if wheel then wheel.Position else hullPos -- the Row prompt is at the back of the boat
 	if player:GetAttribute(CarryConfig.WeightAttribute) ~= nil then
 		return hullPos, "Bring it to the boat!"
 	end
 	local loot, d = nearestLoot(from)
 	if loot and d < 70 then
-		return loot, "Press E to grab!"
+		return loot, (if d < 14 then "Press E to grab!" else "Go get it!")
 	end
 	local character = player.Character
 	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
 	local boatFarFromLoot = loot ~= nil and hullPos ~= nil and (hullPos - loot).Magnitude > 150
 	if humanoid and humanoid.SeatPart == nil and hullPos and (hullPos - from).Magnitude < 40 and boatFarFromLoot then
-		return hullPos, "Hop on the boat!"
+		return helmPos, "Hold G to row!"
 	end
 	if loot and boatFarFromLoot then
 		return loot, "Row to the lighthouse!"
