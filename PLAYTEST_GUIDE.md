@@ -126,3 +126,6 @@ For every batch I will post a short "what to test" message like the ones above, 
 
 ## Replay round (rare nights, book, push luck, friends, cosmetics, weekly)
 **Try:** in the lobby toggle "Push your luck" (only counts if most of the squad votes yes); on the night the bar shows the higher quota and a banner. Play several nights: sometimes a Blood Moon (red tint, faster Lamplighter), Fog Night (fog) or Golden Night banner appears; the results line names it. Bank things: the Doghouse Collection book fills (rewards at 25/50/100%). The Weekly line shows its progress. Wardrobe: buy (free test in Studio) or wear a collar, hat or trail, check it shows on the dog and survives respawn. With a friend the results say "Squad bonus +10%". New remotes: run build_remotes. No 80_house needed.
+
+## Lobby: haunted pet shelter
+**Try:** spawn in front of the shelter, walk through the front door (dog must fit easily), look at the kennels, rug and benches, the Doghouse counter and portrait wall (press H opens the shop/book), then walk into the glowing arch at the back to start the night. Builder: run `75_lobby` only (not 80_house).

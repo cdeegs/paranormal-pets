@@ -1,5 +1,8 @@
 # Changelog
 
+## Lobby: haunted pet shelter (2026-12-09)
+- Builder 75_lobby now builds a brick shelter on the lobby island: front door, kennel row, party rug with benches, Doghouse counter ("THE DOGHOUSE (H)"), portrait wall ("COLLECTION BOOK (H)") and the spooky portal arch on the back wall (PortalTrigger kept). Stepped voxel roof, glowing windows, yard lamps and gravestones.
+
 ## Replay round: rare nights, book, push luck, friends, cosmetics, weekly (2026-12-09)
 - Config/Extras + ExtrasService. Rare nights (Blood Moon 12%, Fog Night 10%, Golden Night 6%): payout bonus, Blood Moon makes the Lamplighter 15% faster; banner + tint/fog on the client.
 - Push your luck: a lobby toggle; if most dogs going in vote yes, quota +2 streak levels and payout x1.25 on top of the streak bonus.
