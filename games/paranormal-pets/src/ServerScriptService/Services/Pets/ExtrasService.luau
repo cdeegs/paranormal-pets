@@ -140,7 +140,16 @@ end
 -- Returns the extra streak levels the vote adds (0 or Config.PushLuck.ExtraLevels).
 function ExtrasService.startNight(going: { Player }): number
 	activeEvent = nil
-	local roll = math.random()
+	-- Rookies (anyone with fewer than 3 finished nights) get calm nights: no rare event, and the Lamplighter waits longer.
+	local rookie = false
+	for _, player in going do
+		local pets = petsOf(player)
+		if pets == nil or (pets.Runs or 0) < 3 then
+			rookie = true
+		end
+	end
+	Workspace:SetAttribute("RunRookie", rookie)
+	local roll = if rookie then 2 else math.random()
 	local acc = 0
 	for _, e in Extras.Events do
 		acc += e.Chance

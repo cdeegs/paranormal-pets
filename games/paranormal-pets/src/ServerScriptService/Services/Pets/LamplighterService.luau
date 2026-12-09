@@ -455,6 +455,11 @@ function LamplighterService.setGlitch(on: boolean)
 end
 
 -- Removes him (the end of a run).
+-- Rookie nights: he stays blind a little longer (seconds added to the calm start).
+function LamplighterService.extendSafe(seconds: number)
+	safeUntil = math.max(safeUntil, os.clock() + seconds)
+end
+
 -- A revived dog gets a few seconds of peace: he cannot catch anyone until the catch cooldown has run again.
 function LamplighterService.grantGrace()
 	lastCatch = os.clock()

@@ -226,6 +226,9 @@ local function startRun()
 	end
 	nightNumber = ProgressionService.levelFor(going) + 1
 	runLevel = nightNumber - 1 + ExtrasService.startNight(going) -- push your luck adds quota levels
+	if Workspace:GetAttribute("RunRookie") == true then
+		LamplighterService.extendSafe(Lamp.RookieSafeSeconds)
+	end
 	Workspace:SetAttribute("RunMap", mapId)
 	Workspace:SetAttribute("RunLevel", runLevel)
 	Workspace:SetAttribute("RunQuota", ProgressionRules.starTarget(mapId, 1, runLevel) or 0)

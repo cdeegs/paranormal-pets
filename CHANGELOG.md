@@ -1,5 +1,9 @@
 # Changelog
 
+## Rookie nights + guide line (2026-12-09)
+- Anyone with fewer than 3 finished nights gets calm nights: no rare event (no Blood Moon) and the Lamplighter stays blind for 50 s (Config/Lamplighter.RookieSafeSeconds) instead of 20 s.
+- The first-night guide puts its words on a HUD line (not behind the top bar) and the marker shows the distance; after banking it points at more loot instead of the boat.
+
 ## Squad signs + full squads (2026-12-09)
 - PartyController: a sign over each lobby portal shows the map, "Squad 2/4", the countdown ("Night starts in 0:14, walk in to join!"), the dogs' names, a lock line for maps that need stars, and "The squad chose the other map" on the other portal.
 - LobbyService enforces Expedition.MaxSquadSize (4): a full squad pushes you back with a message.
