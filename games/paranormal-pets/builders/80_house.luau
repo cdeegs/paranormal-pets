@@ -257,7 +257,7 @@ startSpot.CanTouch = false
 
 -- The boat ("Van" is the name the server looks for): a drivable bank. It waits at the start dock. Sit at the helm (G), drive with W A S D; carry loot onto the deck
 -- and it banks. Its BankZone moves with it. BoatService drives it; everything is welded to the Hull and nothing is anchored.
-local BOAT_X, BOAT_Z = 14, START_Z + 2
+local BOAT_X, BOAT_Z = 12, START_Z + 2
 local boat: any = Instance.new("Model")
 boat.Name = "Van"
 boat.Parent = yard
@@ -271,43 +271,54 @@ local function boatPart(name: string, size: Vector3, x: number, y: number, z: nu
 	bp.Anchored = false
 	if collide == false then
 		bp.CanCollide = false
-		bp.CanQuery = false -- the camera can see through it (the wheelhouse must not block the view while you drive)
+		bp.CanQuery = false
 	end
 	return bp
 end
-local hull = boatPart("Hull", Vector3.new(12, 2.7, 26), 0, -1.15, 0, HULL_COLOR)
-local bow = boatPart("Bow", Vector3.new(8.5, 2.6, 8.5), 0, -1.2, -13, HULL_COLOR) -- a hair lower than the hull, so their tops never share a surface
+-- A small rowing boat: 8 wide and 18 long with a pointed bow, two benches, oars, a lantern on a post at the bow and a tiller at the stern.
+local WOOD = Color3.fromRGB(150, 110, 70)
+local hull = boatPart("Hull", Vector3.new(8, 2.7, 18), 0, -1.15, 0, HULL_COLOR)
+local bow = boatPart("Bow", Vector3.new(5.7, 2.6, 5.7), 0, -1.2, -9, HULL_COLOR) -- a hair lower than the hull, so their tops never share a surface
 bow.Orientation = Vector3.new(0, 45, 0)
-local bowDeck = boatPart("BowDeck", Vector3.new(8.5, 0.1, 8.5), 0, 0.21, -13, Color3.fromRGB(150, 110, 70))
+local bowDeck = boatPart("BowDeck", Vector3.new(5.7, 0.1, 5.7), 0, 0.21, -9, WOOD)
 bowDeck.Orientation = Vector3.new(0, 45, 0)
-boatPart("Stripe", Vector3.new(12.2, 0.8, 26.2), 0, -0.4, 0, WHITE, false)
-local deckBoards = boatPart("Deck", Vector3.new(11, 0.2, 25), 0, 0.12, 0, Color3.fromRGB(150, 110, 70))
+boatPart("Stripe", Vector3.new(8.2, 0.7, 18.2), 0, -0.4, 0, WHITE, false)
+local deckBoards = boatPart("Deck", Vector3.new(7, 0.2, 17), 0, 0.12, 0, WOOD)
 deckBoards.Material = Enum.Material.WoodPlanks
--- Solid rails on the sides and the stern (the pier side has a gap midships so dogs can hop on).
-for _, side in { -5.7, 5.7 } do
-	boatPart(`RailA_{side}`, Vector3.new(0.5, 1.0, 9), side, 0.72, 8, WHITE)
-	boatPart(`RailB_{side}`, Vector3.new(0.5, 1.0, 9), side, 0.72, -8, WHITE)
+-- Low rails on the sides and the stern (the pier side has a wide gap midships so dogs can hop on).
+for _, side in { -3.8, 3.8 } do
+	boatPart(`RailA_{side}`, Vector3.new(0.5, 0.9, 5.5), side, 0.67, 6.25, WHITE)
+	boatPart(`RailB_{side}`, Vector3.new(0.5, 0.9, 5.5), side, 0.67, -6.25, WHITE)
 end
-boatPart("RailStern", Vector3.new(12, 1.0, 0.5), 0, 0.72, 12.7, WHITE, false)
-boatPart("Cabin", Vector3.new(8, 6, 5), 0, 3.2, 9.5, WHITE, false)
-boatPart("CabinRoof", Vector3.new(9.6, 0.8, 6.6), 0, 6.5, 9.5, RED, false)
-boatPart("CabinWindow", Vector3.new(5, 2, 0.3), 0, 4, 6.9, Color3.fromRGB(255, 205, 110), false).Material = Enum.Material.Neon
-boatPart("Mast", Vector3.new(0.5, 9, 0.5), 0, 9.5, -2, Color3.fromRGB(100, 70, 45), false)
-local lampBoat = boatPart("BoatLamp", Vector3.new(1.4, 1.4, 1.4), 0, 14, -2, LAMP_GLOW, false)
+boatPart("RailStern", Vector3.new(8, 0.9, 0.5), 0, 0.67, 8.75, WHITE, false)
+-- Two benches, a pair of oars resting in oarlocks, and a lantern post at the bow.
+for i, z in { 5.2, -3.2 } do
+	boatPart(`Bench_{i}`, Vector3.new(6.6, 0.4, 1.4), 0, 0.9, z, Color3.fromRGB(110, 78, 48), false)
+end
+for _, side in { -1, 1 } do
+	boatPart(`Oarlock_{side}`, Vector3.new(0.5, 0.7, 0.5), side * 4.0, 1.1, 0.8, Color3.fromRGB(60, 60, 66), false)
+	local oar = boatPart(`Oar_{side}`, Vector3.new(0.3, 0.3, 7.5), side * 5.4, 1.3, 0.8, Color3.fromRGB(190, 150, 95), false)
+	oar.CFrame = oar.CFrame * CFrame.Angles(0, math.rad(side * 60), math.rad(side * 10))
+	boatPart(`OarBlade_{side}`, Vector3.new(1.0, 0.15, 1.6), side * 8.4, 0.9, 2.8, Color3.fromRGB(190, 150, 95), false)
+end
+boatPart("Mast", Vector3.new(0.4, 4, 0.4), 0, 2.7, -7, Color3.fromRGB(100, 70, 45), false)
+local lampBoat = boatPart("BoatLamp", Vector3.new(1.1, 1.1, 1.1), 0, 5, -7, LAMP_GLOW, false)
 lampBoat.Material = Enum.Material.Neon
-light(lampBoat, 30, 1.2, LAMP_GLOW)
--- The helm: a seat in front of the cabin and a wheel with the "Drive" prompt.
+light(lampBoat, 26, 1.0, LAMP_GLOW)
+local cabinWindow = boatPart("CabinWindow", Vector3.new(0.6, 0.6, 0.3), 0, 0.9, 8.4, Color3.fromRGB(255, 205, 110), false) -- a small stern lantern
+cabinWindow.Material = Enum.Material.Neon
+-- The helm: a seat on the rear bench and a tiller with the "Drive" prompt.
 local seat: any = Instance.new("VehicleSeat")
 seat.Name = "HelmSeat"
 seat.Size = Vector3.new(3, 0.6, 3)
-seat.CFrame = CFrame.new(BOAT_X, 0.6, BOAT_Z - 4) * CFrame.Angles(0, math.pi, 0)
+seat.CFrame = CFrame.new(BOAT_X, 0.6, BOAT_Z - 5.2) * CFrame.Angles(0, math.pi, 0)
 seat.Anchored = false
 seat.Disabled = true -- BoatService seats you when you use the prompt (no accidental sitting)
 seat.Transparency = 0.4
 seat.Color = Color3.fromRGB(70, 50, 34)
 seat.Parent = boat
 created += 1
-local wheel = boatPart("Wheel", Vector3.new(0.4, 2.2, 2.2), 0, 2.4, 6.2, Color3.fromRGB(110, 70, 40), false)
+local wheel = boatPart("Wheel", Vector3.new(0.4, 1.6, 1.6), 0, 1.9, 7.4, Color3.fromRGB(110, 70, 40), false)
 wheel.Shape = Enum.PartType.Cylinder
 wheel.Orientation = Vector3.new(0, 90, 0)
 local prompt: any = Instance.new("ProximityPrompt")
@@ -331,7 +342,7 @@ for _, d in boat:GetChildren() do
 	end
 end
 boat.PrimaryPart = hull
-local zone = boatPart("BankZone", Vector3.new(0.3, 12, 12), 0, 0.35, -2, Color3.fromRGB(91, 203, 91), false)
+local zone = boatPart("BankZone", Vector3.new(0.3, 10, 10), 0, 0.35, -2, Color3.fromRGB(91, 203, 91), false)
 zone.Shape = Enum.PartType.Cylinder
 zone.CFrame = CFrame.new(BOAT_X, 0.35, BOAT_Z + 2) * CFrame.Angles(0, 0, math.pi / 2) -- a Cylinder's axis is X: stand it on end, lying flat
 zone.Transparency = 0.6

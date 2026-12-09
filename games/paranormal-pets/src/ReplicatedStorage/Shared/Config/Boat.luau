@@ -7,7 +7,7 @@ export type BoatConfig = {
 	Accel: number, -- how fast it speeds up and slows down (bigger = quicker)
 	TurnRate: number, -- radians per second at full steering
 	TurnNeedsSpeed: number, -- studs/s below which steering has less effect (no spinning on the spot)
-	BumperDistance: number, -- studs from the hull centre at which a dock or stairs dead ahead stops the boat (the bow tip is about 19: a smaller number leaves a smaller gap)
+	BumperDistance: number, -- studs from the hull centre at which a dock or stairs dead ahead stops the boat (the bow tip is about 13: a smaller number leaves a smaller gap)
 	InputTimeout: number, -- seconds without a key message before the boat coasts
 	PromptKey: string, -- shown on the prompt only; the key is set on the helm prompt by builder 80_house
 }
@@ -18,7 +18,7 @@ local Boat: BoatConfig = {
 	Accel = 1.6,
 	TurnRate = 1.5,
 	TurnNeedsSpeed = 4,
-	BumperDistance = 20.2, -- the bow stops about 1 stud from a dock: close enough to hop across from the front
+	BumperDistance = 14.2, -- the bow stops about 1 stud from a dock: close enough to hop across from the front
 	InputTimeout = 0.5,
 	PromptKey = "G",
 }

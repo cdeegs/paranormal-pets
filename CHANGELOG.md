@@ -1,5 +1,10 @@
 # Changelog
 
+## Rowboat (2026-12-09)
+- The boat is now a small rowing boat: hull 8 x 18 (was 12 x 26) with a pointed bow, low rails, two benches, oars in oarlocks, a lantern post at the bow, a small stern lantern and the tiller (Wheel) at the stern. The helm seat sits on the rear bench. Berth x 14 -> 12 so the gap to the dock stays 1 stud.
+- Bank disc 10 studs across (BankZoneRadius 5, ThrownBankRadius 8), bow bumper 14.2, bumper rays at +-3.
+- Needs the boat art regenerated in Blender (voxel style) after 80_house runs.
+
 ## Story 2 light leak (2026-12-09)
 - The lantern Bulb light had no shadows and range 50, so it shone through the floors and washed out story 2. Now range 18 with shadows; the Lamplighter's lantern light is range 18, brightness 1.4, with shadows.
 

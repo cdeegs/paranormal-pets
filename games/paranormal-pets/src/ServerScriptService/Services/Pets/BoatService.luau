@@ -206,7 +206,7 @@ local function blockedAhead(h: any, forward: Vector3): boolean
 	params.FilterDescendantsInstances = dockParts
 	local right = Vector3.new(forward.Z, 0, -forward.X)
 	local pos: Vector3 = h.Position
-	for _, side in { -5, 0, 5 } do
+	for _, side in { -3, 0, 3 } do
 		local origin = Vector3.new(pos.X, 0, pos.Z) + right * side
 		local hit = workspace:Raycast(origin, forward * BoatConfig.BumperDistance, params)
 		if hit then

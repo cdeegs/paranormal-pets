@@ -21,13 +21,13 @@ local Expedition: ExpeditionConfig = {
 	DawnSeconds = 600, -- 10 minutes until dawn ends the run
 	CountdownSeconds = 5, -- in the yard before the house opens
 	ResultsSeconds = 15, -- results screen, then back to the yard
-	BankZoneRadius = 6, -- studs around the boat's bank disc (the disc is 12 studs across and moves with the boat)
+	BankZoneRadius = 5, -- studs around the boat's bank disc (the disc is 10 studs across and moves with the boat)
 	Bank = {
 		-- "Auto": carrying an item into the zone banks it (default). "Drop": it banks only when it is let go and rests in the zone
 		-- (so you can toss it in). One word to switch.
 		Mode = "Auto",
 		DropSettleSeconds = 0.5, -- "Drop" mode: how long a loose item must sit in the zone
-		ThrownBankRadius = 9, -- "Auto" mode: a loose or flying item that touches this flat radius around the bank disc banks at once (no bounce away)
+		ThrownBankRadius = 8, -- "Auto" mode: a loose or flying item that touches this flat radius around the bank disc banks at once (no bounce away)
 		RemoteBankRange = 10, -- studs past the edge of the bank disc you can be and still press R to send your mouthful to the boat
 		VerticalReach = 12, -- studs above or below the disc that still count (a throw from the dock deck, a hop on the bow)
 	},
