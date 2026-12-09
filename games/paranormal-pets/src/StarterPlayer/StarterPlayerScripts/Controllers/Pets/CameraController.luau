@@ -5,6 +5,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local RunService: any = game:GetService("RunService")
 
 local DogConfig = require(ReplicatedStorage.Shared.Config.Dog)
 
@@ -33,9 +34,54 @@ function CameraController:Init()
 	end)
 end
 
+-- Walls are art meshes with collision off, so Roblox's camera flies through them. Every frame we look from the dog's head to the
+-- camera; if a wall mesh is in between, the camera moves in front of it. Only the lighthouse and carnival art count.
+local function wallRoots(): { any }
+	local roots: { any } = {}
+	local map: any = workspace:FindFirstChild("Map")
+	local house: any = if map then map:FindFirstChild("House") else nil
+	local tower: any = if house then house:FindFirstChild("Lighthouse") else nil
+	local art: any = if tower then tower:FindFirstChild("Art") else nil
+	if art then
+		table.insert(roots, art)
+	end
+	local map2: any = workspace:FindFirstChild("Map2")
+	if map2 then
+		table.insert(roots, map2)
+	end
+	return roots
+end
+
+local function clipCamera()
+	local cam: any = workspace.CurrentCamera
+	local character = player.Character
+	local head: any = if character then character:FindFirstChild("Head") else nil
+	if cam == nil or head == nil then
+		return
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = wallRoots()
+	if #params.FilterDescendantsInstances == 0 then
+		return
+	end
+	local from: Vector3 = head.Position
+	local camPos: Vector3 = cam.CFrame.Position
+	local offset = camPos - from
+	if offset.Magnitude < 0.5 then
+		return
+	end
+	local hit = (workspace :: any):Raycast(from, offset, params)
+	if hit then
+		local pos = hit.Position - offset.Unit * 0.6
+		cam.CFrame = CFrame.new(pos.X, pos.Y, pos.Z) * cam.CFrame.Rotation
+	end
+end
+
 -- Start: applies it once for the character that already exists.
 function CameraController:Start()
 	apply()
+	RunService:BindToRenderStep("PetsCameraClip", (Enum :: any).RenderPriority.Camera.Value + 1, clipCamera)
 	-- Going through the portal (or coming home) teleports the dog: swing the camera behind it so you see where you are going.
 	player:GetAttributeChangedSignal("InMap"):Connect(function()
 		task.delay(0.3, function()
