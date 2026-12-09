@@ -17,7 +17,8 @@ local StarterGui = game:GetService("StarterGui")
 
 local FREDOKA = "rbxasset://fonts/families/FredokaOne.json"
 local INK = Color3.fromHex("0C0C0C")
-local NIGHT = Color3.fromHex("1C1D33")
+local NIGHT = Color3.fromHex("2A1B47") -- spooky purple (house theme: purple panels, teal glow borders, square pixel corners)
+local GLOW = Color3.fromHex("3CFFD0")
 local SUN = Color3.fromHex("FFD84A")
 local SKY = Color3.fromHex("3CBEFF")
 local LEAF = Color3.fromHex("5BCB5B")
@@ -36,8 +37,8 @@ end
 
 -- Adds a rounded corner and an Ink outline to a frame or button.
 local function rounded(parent: any, radius: number, thickness: number)
-	make("UICorner", { CornerRadius = UDim.new(0, radius) }, parent)
-	make("UIStroke", { Color = INK, Thickness = thickness, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, parent)
+	make("UICorner", { CornerRadius = UDim.new(0, math.min(radius, 6)) }, parent)
+	make("UIStroke", { Color = GLOW, Thickness = thickness, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, parent)
 end
 
 -- Makes a big phone button with a Title Case label inside.
@@ -93,7 +94,7 @@ local function bar(name: string, y: number, fillColor: Color3): any
 	rounded(frame, 12, 3)
 	make("UIScale", { Name = "AutoScale" }, frame)
 	local fill = make("Frame", { Name = "Fill", Size = UDim2.fromScale(1, 1), BackgroundColor3 = fillColor, BorderSizePixel = 0 }, frame)
-	make("UICorner", { CornerRadius = UDim.new(0, 12) }, fill)
+	make("UICorner", { CornerRadius = UDim.new(0, 4) }, fill)
 	return frame
 end
 

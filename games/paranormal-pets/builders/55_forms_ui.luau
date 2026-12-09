@@ -12,7 +12,8 @@ local StarterGui = game:GetService("StarterGui")
 
 local FREDOKA = "rbxasset://fonts/families/FredokaOne.json"
 local INK = Color3.fromHex("0C0C0C")
-local NIGHT = Color3.fromHex("1C1D33")
+local NIGHT = Color3.fromHex("2A1B47") -- spooky purple (house theme: purple panels, teal glow borders, square pixel corners)
+local GLOW = Color3.fromHex("3CFFD0")
 local SUN = Color3.fromHex("FFD84A")
 local SKY = Color3.fromHex("3CBEFF")
 local LEAF = Color3.fromHex("5BCB5B")
@@ -59,8 +60,8 @@ local function button(parent: any, name: string, text: string, pos: UDim2, size:
 		FontFace = Font.new(FREDOKA, Enum.FontWeight.Bold),
 		AutoButtonColor = true,
 	}, parent)
-	make("UICorner", { CornerRadius = UDim.new(0, 12) }, b)
-	make("UIStroke", { Color = INK, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+	make("UICorner", { CornerRadius = UDim.new(0, 4) }, b)
+	make("UIStroke", { Color = GLOW, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 	return b
 end
 
@@ -81,8 +82,8 @@ local book = make("Frame", {
 	BackgroundColor3 = NIGHT,
 	Visible = false,
 }, gui)
-make("UICorner", { CornerRadius = UDim.new(0, 16) }, book)
-make("UIStroke", { Color = INK, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, book)
+make("UICorner", { CornerRadius = UDim.new(0, 4) }, book)
+make("UIStroke", { Color = GLOW, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, book)
 label(book, "Title", UDim2.fromOffset(20, 10), UDim2.fromOffset(300, 44), "Collection Book", 32, SUN)
 label(book, "Progress", UDim2.fromOffset(20, 56), UDim2.fromOffset(300, 30), "", 22, Color3.new(1, 1, 1))
 label(book, "Coins", UDim2.fromOffset(320, 56), UDim2.fromOffset(220, 30), "", 22, LEAF)
@@ -102,11 +103,11 @@ make("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.Lay
 local card = make("Frame", {
 	Name = "CardTemplate",
 	Size = UDim2.new(1, -10, 0, 88),
-	BackgroundColor3 = Color3.fromHex("2A2C4D"),
+	BackgroundColor3 = Color3.fromHex("3B2763"),
 	Visible = false,
 }, list)
-make("UICorner", { CornerRadius = UDim.new(0, 12) }, card)
-make("UIStroke", { Color = INK, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, card)
+make("UICorner", { CornerRadius = UDim.new(0, 4) }, card)
+make("UIStroke", { Color = GLOW, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, card)
 label(card, "CreatureName", UDim2.fromOffset(14, 8), UDim2.fromOffset(300, 36), "Name", 28, Color3.new(1, 1, 1))
 label(card, "Status", UDim2.fromOffset(14, 46), UDim2.fromOffset(300, 30), "Locked", 20, Color3.fromHex("BFBFD0"))
 button(card, "Equip", "Equip", UDim2.new(1, -150, 0.5, -28), UDim2.fromOffset(130, 56), LEAF)
