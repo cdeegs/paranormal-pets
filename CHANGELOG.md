@@ -1,5 +1,9 @@
 # Changelog
 
+## Lobby v2: large spooky pet cemetery (2026-12-09, replaces the shelter)
+- 75_lobby now builds the gameplay layer of a big cemetery island (radius 120): spawn gate (south), plaza with a ghost-dog statue, Doghouse crypt and Wardrobe crypt, collection book obelisk, the portal gate (north) with party pads, 8 fenced show-off plots (Map.Lobby.Plots.Plot_1..8, Pedestal_1..6, NameSign). The Blender voxel art (art\blender\lobby.blend on the PC) goes over it.
+- New ShowcaseService: each dog gets a plot; its banked creatures and relics (collection book) stand on the pedestals, with the name on the sign.
+
 ## Lobby: haunted pet shelter (2026-12-09)
 - Builder 75_lobby now builds a brick shelter on the lobby island: front door, kennel row, party rug with benches, Doghouse counter ("THE DOGHOUSE (H)"), portrait wall ("COLLECTION BOOK (H)") and the spooky portal arch on the back wall (PortalTrigger kept). Stepped voxel roof, glowing windows, yard lamps and gravestones.
 
