@@ -715,8 +715,8 @@ local antenna = cylinder(tower, "Antenna", 0.6, 10, TX, Y3 + 20, TZ, BLACK, Enum
 antenna.CanCollide = false
 
 -- The lamp: a pedestal, then a rotor (bulb, cage and two long light beams) that the client spins (Controllers/Pets/LampController).
-local LAMP_Z = 11.2 -- south of the ramp opening so the lamp stands on solid floor
-local pedestal = cylinder(tower, "LampPedestal", 4, 3, TX, Y3 + 1.5, TZ + LAMP_Z, BLACK, Enum.Material.Metal)
+local LAMP_Z = 12 -- south of the ramp opening so the lamp stands on solid floor
+local pedestal = cylinder(tower, "LampPedestal", 3.6, 3, TX, Y3 + 1.5, TZ + LAMP_Z, BLACK, Enum.Material.Metal)
 local rotor: any = Instance.new("Model")
 rotor.Name = "LampRotor"
 rotor.Parent = tower
@@ -728,7 +728,7 @@ local bulb = cylinder(rotor, "Bulb", 3.6, 4.2, TX, Y3 + 5.5, TZ + LAMP_Z, LAMP_G
 bulb.CanCollide = false
 light(bulb, 50, 1.1, LAMP_GLOW)
 for _, dy in { -2.4, 2.4 } do
-	local cage = cylinder(rotor, `Cage_{dy}`, 5.2, 0.5, TX, Y3 + 5.5 + dy, TZ + LAMP_Z, BLACK, Enum.Material.Metal)
+	local cage = cylinder(rotor, `Cage_{dy}`, 4.6, 0.5, TX, Y3 + 5.5 + dy, TZ + LAMP_Z, BLACK, Enum.Material.Metal)
 	cage.CanCollide = false
 end
 for _, dir in { 1, -1 } do

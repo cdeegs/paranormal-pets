@@ -1,5 +1,8 @@
 # Changelog
 
+## Lamp on solid floor, take 2 (2026-12-09)
+- Floor under the lamp only starts 10 studs south of the tower center, so LAMP_Z is 12, the pedestal is 3.6 wide and the cage 4.6 wide (fits inside the glass).
+
 ## Lamp fully on the floor, dimmer hanging lamps (2026-12-09, from the v60 playtest)
 - LAMP_Z 10 -> 11.2 so the pedestal's north edge no longer overhangs the ramp opening. Hanging lamps dimmer (0.28, range 20) because story 2 washed out.
 
