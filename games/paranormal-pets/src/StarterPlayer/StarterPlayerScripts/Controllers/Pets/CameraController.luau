@@ -35,15 +35,14 @@ function CameraController:Init()
 end
 
 -- Walls are art meshes with collision off, so Roblox's camera flies through them. Every frame we look from the dog's head to the
--- camera; if a wall mesh is in between, the camera moves in front of it. Only the lighthouse and carnival art count.
+-- camera; if a wall's invisible collision part is in between, the camera moves in front of it. Only the lighthouse and carnival count.
 local function wallRoots(): { any }
 	local roots: { any } = {}
 	local map: any = workspace:FindFirstChild("Map")
 	local house: any = if map then map:FindFirstChild("House") else nil
 	local tower: any = if house then house:FindFirstChild("Lighthouse") else nil
-	local art: any = if tower then tower:FindFirstChild("Art") else nil
-	if art then
-		table.insert(roots, art)
+	if tower then
+		table.insert(roots, tower) -- the art meshes ignore rays (CanQuery off); the invisible collision walls beside them do not
 	end
 	local map2: any = workspace:FindFirstChild("Map2")
 	if map2 then
