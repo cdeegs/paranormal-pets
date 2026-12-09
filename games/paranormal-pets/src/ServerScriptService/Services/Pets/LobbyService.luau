@@ -82,7 +82,7 @@ local function placeAtCarnival(player: Player, slot: number)
 	local spot = MapPlaces.carnivalArrival()
 	local character: any = player.Character
 	if spot == nil or character == nil then
-		warn("[LobbyService] no carnival SpawnPoint: run require(game.ServerStorage.CarnivalArt).apply()")
+		warn("[LobbyService] no carnival SpawnPoint: apply the carnival art (CarnivalArt module in ServerStorage)")
 		return
 	end
 	local humanoid: any = character:FindFirstChildOfClass("Humanoid")
