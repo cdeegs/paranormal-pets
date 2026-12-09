@@ -23,8 +23,12 @@ local DoghouseController = {}
 local player = Players.LocalPlayer
 local FONT = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
 local GOLD = Color3.fromRGB(255, 214, 90)
-local PANEL = Color3.fromRGB(24, 28, 44)
-local ROW = Color3.fromRGB(38, 44, 66)
+local PANEL = Color3.fromRGB(42, 27, 71) -- spooky purple
+local ROW = Color3.fromRGB(59, 39, 99)
+local GLOW = Color3.fromRGB(60, 255, 208) -- teal glow border
+local TABS = { "Upgrades", "Today", "Book", "Wardrobe", "Shop" }
+local tab = "Upgrades"
+local tabButtons: { [string]: any } = {}
 
 local openButton: any = nil
 local panel: any = nil
@@ -47,8 +51,15 @@ end
 
 local function round(inst: any, radius: number)
 	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, radius)
+	c.CornerRadius = UDim.new(0, math.min(radius, 6)) -- chunky, nearly square like the voxel art
 	c.Parent = inst
+	if inst:IsA("Frame") or inst:IsA("TextButton") then
+		local s: any = Instance.new("UIStroke")
+		s.Color = if radius >= 10 then GLOW else Color3.fromRGB(20, 12, 36)
+		s.Thickness = if radius >= 10 then 3 else 2
+		s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		s.Parent = inst
+	end
 end
 
 local function inLobby(): boolean
@@ -110,8 +121,12 @@ local function refresh()
 		return order
 	end
 
-	local head: any = label(content, `Coins: {money}     Stars: {total}`, 24, GOLD, UDim2.new(), UDim2.new(1, 0, 0, 34))
+	local head: any = label(content, `Coins: {money}     Stars: {total}     Nights in a row: {pets.Streak or 0}`, 22, GOLD, UDim2.new(), UDim2.new(1, 0, 0, 30))
 	head.LayoutOrder = nextOrder()
+	for name, b in tabButtons do
+		b.BackgroundColor3 = if name == tab then Color3.fromRGB(255, 138, 43) else ROW
+	end
+	if tab == "Upgrades" then
 	local perkTitle: any = label(content, "Dog perks (permanent)", 20, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, 26))
 	perkTitle.LayoutOrder = nextOrder()
 	for _, perk in Progression.Perks do
@@ -167,7 +182,9 @@ local function refresh()
 		label(row, map.Name, 20, if open then Color3.new(1, 1, 1) else Color3.fromRGB(150, 150, 165), UDim2.fromOffset(12, 4), UDim2.new(1, -24, 0, 24))
 		label(row, status, 14, Color3.fromRGB(190, 196, 215), UDim2.fromOffset(12, 28), UDim2.new(1, -24, 0, 22))
 	end
+	end
 
+	if tab == "Today" then
 	-- Today: login streak and three daily contracts.
 	local daily: any = pets.Daily
 	if daily ~= nil then
@@ -207,6 +224,8 @@ local function refresh()
 		label(wrow, if done then `Done  +{goal.Coins} + medal` else `{have}/{goal.Target}   +{goal.Coins} + medal`, 17, GOLD, UDim2.new(1, -170, 0, 0), UDim2.fromOffset(160, 40), Enum.TextXAlignment.Right)
 	end
 
+	end
+	if tab == "Book" then
 	-- Collection book: every creature and relic you bank is a page.
 	local book: { [string]: number } = pets.Book or {}
 	local found, totalPages = 0, #Creatures.List + #Relics.List
@@ -233,6 +252,8 @@ local function refresh()
 	local bookList: any = label(content, table.concat(names, "  |  "), 14, Color3.fromRGB(190, 196, 215), UDim2.new(), UDim2.new(1, -8, 0, 70))
 	bookList.LayoutOrder = nextOrder()
 
+	end
+	if tab == "Wardrobe" then
 	-- Wardrobe: collars, hats and trails. Owned ones can be worn; sold ones show a price; earned ones show how.
 	local wardTitle: any = label(content, "Wardrobe", 20, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, 30))
 	wardTitle.LayoutOrder = nextOrder()
@@ -264,6 +285,8 @@ local function refresh()
 		end
 	end
 
+	end
+	if tab == "Shop" then
 	-- Shop: boost, VIP and Forms. Revive is offered in the run itself.
 	local shopTitle: any = label(content, "Shop", 20, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, 30))
 	shopTitle.LayoutOrder = nextOrder()
@@ -302,8 +325,11 @@ local function refresh()
 			end
 		end
 	end
+	end
+	if tab == "Upgrades" then
 	local hint: any = label(content, "Bank coins in a run to earn stars: your squad pool reaching the quota is 1 star, 1.5x is 2 stars, 2x is 3 stars.", 14, Color3.fromRGB(150, 156, 175), UDim2.new(), UDim2.new(1, -8, 0, 40))
 	hint.LayoutOrder = nextOrder()
+	end
 end
 
 local function setOpen(open: boolean)
@@ -351,13 +377,38 @@ function DoghouseController:Start()
 	p.Name = "Panel"
 	p.AnchorPoint = Vector2.new(0.5, 0.5)
 	p.Position = UDim2.fromScale(0.5, 0.5)
-	p.Size = UDim2.fromOffset(560, 520)
+	p.Size = UDim2.fromOffset(600, 540)
 	p.BackgroundColor3 = PANEL
 	p.Visible = false
-	round(p, 14)
 	p.Parent = gui
 	panel = p
-	label(p, "The Doghouse", 28, GOLD, UDim2.fromOffset(18, 10), UDim2.new(1, -80, 0, 36))
+	round(p, 14)
+	label(p, "THE DOGHOUSE", 30, GOLD, UDim2.fromOffset(18, 8), UDim2.new(1, -80, 0, 36))
+	local tabBar: any = Instance.new("Frame")
+	tabBar.BackgroundTransparency = 1
+	tabBar.Position = UDim2.fromOffset(14, 50)
+	tabBar.Size = UDim2.new(1, -28, 0, 36)
+	tabBar.Parent = p
+	local tl: any = Instance.new("UIListLayout")
+	tl.FillDirection = Enum.FillDirection.Horizontal
+	tl.Padding = UDim.new(0, 6)
+	tl.Parent = tabBar
+	for _, name in TABS do
+		local tb: any = Instance.new("TextButton")
+		tb.Size = UDim2.fromOffset(100, 36)
+		tb.FontFace = FONT
+		tb.TextSize = 17
+		tb.Text = name
+		tb.TextColor3 = Color3.new(1, 1, 1)
+		tb.BackgroundColor3 = ROW
+		round(tb, 6)
+		tb.Parent = tabBar
+		tabButtons[name] = tb
+		tb.Activated:Connect(function()
+			tab = name
+			refresh()
+		end)
+	end
 	local close: any = Instance.new("TextButton")
 	close.Text = "X"
 	close.FontFace = FONT
@@ -372,8 +423,8 @@ function DoghouseController:Start()
 	local scroll: any = Instance.new("ScrollingFrame")
 	scroll.BackgroundTransparency = 1
 	scroll.BorderSizePixel = 0
-	scroll.Position = UDim2.fromOffset(14, 56)
-	scroll.Size = UDim2.new(1, -28, 1, -70)
+	scroll.Position = UDim2.fromOffset(14, 94)
+	scroll.Size = UDim2.new(1, -28, 1, -108)
 	scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	scroll.CanvasSize = UDim2.new()
 	scroll.ScrollBarThickness = 6

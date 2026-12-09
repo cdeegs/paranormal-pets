@@ -1,5 +1,9 @@
 # Changelog
 
+## UI overhaul: spooky-but-fun theme (2026-12-09)
+- One look for every screen: spooky purple panels (2A1B47), teal glow borders, near-square pixel corners, Fredoka with ink strokes, gold/orange accents. Builders 40_dog_hud, 45_run_hud, 55_forms_ui, 56_settings_ui restyled (re-run them); the Doghouse and the lobby buttons use the same look.
+- The Doghouse is now tabbed (Upgrades, Today, Book, Wardrobe, Shop) instead of one long scroll, with the coins, stars and nights-in-a-row header always visible.
+
 ## Lobby v2: large spooky pet cemetery (2026-12-09, replaces the shelter)
 - 75_lobby now builds the gameplay layer of a big cemetery island (radius 120): spawn gate (south), plaza with a ghost-dog statue, Doghouse crypt and Wardrobe crypt, collection book obelisk, the portal gate (north) with party pads, 8 fenced show-off plots (Map.Lobby.Plots.Plot_1..8, Pedestal_1..6, NameSign). The Blender voxel art (art\blender\lobby.blend on the PC) goes over it.
 - New ShowcaseService: each dog gets a plot; its banked creatures and relics (collection book) stand on the pedestals, with the name on the sign.
