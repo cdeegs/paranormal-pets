@@ -14,17 +14,27 @@ local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local BankRules = require(ReplicatedStorage.Shared.Pets.BankRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
+local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local CarryService = require(script.Parent.CarryService)
 local CreatureService = require(script.Parent.CreatureService)
 local LamplighterService = require(script.Parent.LamplighterService)
 local GhostService = require(script.Parent.GhostService)
+local PurchaseService = require(script.Parent.Parent.PurchaseService)
 local FormService = require(script.Parent.FormService)
+local ProgressionService = require(script.Parent.ProgressionService)
+local ExtrasService = require(script.Parent.ExtrasService)
+local Progression = require(ReplicatedStorage.Shared.Config.Progression)
+local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
 local GlitchService = require(script.Parent.GlitchService)
 local SquadPoolService = require(script.Parent.SquadPoolService)
+local BoatService = require(script.Parent.BoatService)
+local LobbyService = require(script.Parent.LobbyService)
 
 local ExpeditionService = {}
 
 local state = "Lobby"
+local nightNumber = 1 -- the squad streak + 1 (shown in the results)
+local runLevel = 0 -- the squad's streak level for the current night (0 = a fresh night)
 local endsAt = 0
 local restingSince: { [Instance]: number } = {} -- "Drop" mode: when a loose item first sat in the zone
 
@@ -54,10 +64,51 @@ local function setState(new: string, seconds: number)
 	Net.Server.fireAll("ExpeditionStateChanged", state, endsAt)
 end
 
+-- A little burst of sparkles over the bank disc when something banks (made on the server so everyone sees it).
+local function bankSparkle()
+	local center = zoneCenter()
+	if center == nil then
+		return
+	end
+	local part = Instance.new("Part")
+	part.Name = "BankSparkle"
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.Transparency = 1
+	part.Size = Vector3.new(1, 1, 1)
+	part.Position = center + Vector3.new(0, 3, 0)
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Enabled = false
+	emitter.Rate = 0
+	emitter.Lifetime = NumberRange.new(0.6, 1.1)
+	emitter.Speed = NumberRange.new(10, 18)
+	emitter.SpreadAngle = Vector2.new(60, 60)
+	emitter.Acceleration = Vector3.new(0, -14, 0)
+	emitter.Size = NumberSequence.new(0.7, 0)
+	emitter.LightEmission = 1
+	emitter.Color = ColorSequence.new(Color3.fromRGB(255, 226, 120), Color3.fromRGB(255, 255, 255))
+	emitter.Parent = part
+	part.Parent = Workspace
+	emitter:Emit(26)
+	task.delay(2, function()
+		part:Destroy()
+	end)
+end
+
 -- Banks one item: the coins go into the pool.
 local function bankItem(itemId: string)
 	local value = BankRules.valueOf(itemId)
 	if value then
+		bankSparkle()
+		local inRun: { Player } = {}
+		for _, player in Players:GetPlayers() do
+			if LobbyService.isInMap(player) then
+				table.insert(inRun, player)
+			end
+		end
+		ProgressionService.onBanked(inRun, itemId, value)
 		SquadPoolService.add(value, itemId)
 		FormService.onBanked(itemId)
 	end
@@ -83,6 +134,19 @@ local function checkBanking(center: Vector3)
 					if id then
 						bankItem(id)
 					end
+				end
+			end
+		end
+		-- A throw that hits the boat (or lands on it) is collected on the spot instead of bouncing away.
+		for _, item in CollectionService:GetTagged(CarryConfig.Tag) do
+			local root = (item :: Model).PrimaryPart
+			local id = item:GetAttribute(CarryConfig.ItemIdAttribute)
+			if root and type(id) == "string" then
+				local carried = item:GetAttribute(CarryConfig.CarriedByAttribute) ~= nil
+				local flat = flatDistance(root.Position, center)
+				if BankRules.looseItemBanks(running, carried, flat, root.Position.Y - center.Y) then
+					item:Destroy()
+					bankItem(id)
 				end
 			end
 		end
@@ -121,6 +185,7 @@ end
 -- Starts a run: empty pool, fresh creatures and relics.
 local function startRun()
 	SquadPoolService.reset()
+	-- (The boat is NOT reset here: players are already on the dock or driving by the time the countdown ends. It goes back to its berth when everyone returns to the lobby.)
 	restingSince = {}
 	local placed = CreatureService.spawnRun()
 	if placed == 0 then
@@ -128,6 +193,17 @@ local function startRun()
 	end
 	LamplighterService.spawn()
 	GlitchService.onRunStart()
+	local going: { Player } = {}
+	for _, player in Players:GetPlayers() do
+		if LobbyService.isInMap(player) then
+			table.insert(going, player)
+		end
+	end
+	nightNumber = ProgressionService.levelFor(going) + 1
+	runLevel = nightNumber - 1 + ExtrasService.startNight(going) -- push your luck adds quota levels
+	Workspace:SetAttribute("RunMap", Progression.CurrentMap)
+	Workspace:SetAttribute("RunLevel", runLevel)
+	Workspace:SetAttribute("RunQuota", ProgressionRules.starTarget(Progression.CurrentMap, 1, runLevel) or 0)
 	setState("Running", Expedition.DawnSeconds)
 end
 
@@ -137,20 +213,44 @@ local function endRun(reason: string)
 	LamplighterService.despawn()
 	GlitchService.onRunEnd()
 	local total = SquadPoolService.total()
-	local share = BankRules.share(total, #Players:GetPlayers())
+	local share = BankRules.share(total, LobbyService.inMapCount())
 	local banked = SquadPoolService.bankedList()
+	local inRun: { Player } = {}
 	for _, player in Players:GetPlayers() do
-		FormService.onRunFinished(player, share)
+		if LobbyService.isInMap(player) then
+			table.insert(inRun, player)
+		end
+	end
+	local mapId = Progression.CurrentMap
+	local stars = ProgressionService.recordRun(inRun, mapId, total, runLevel) -- 0..3 stars from the squad pool; moves each streak
+	local paid: { [string]: number } = {}
+	for _, player in inRun do
+		local amount = math.floor(ProgressionService.boostedShare(player, share, runLevel) * ExtrasService.nightMultiplier(#inRun))
+		paid[tostring(player.UserId)] = amount
+		FormService.onRunFinished(player, amount)
 	end
 	CreatureService.clearRun()
 	setState("Results", Expedition.ResultsSeconds)
-	Net.Server.fireAll("ResultsShown", { total = total, share = share, banked = banked, reason = reason })
+	Net.Server.fireAll("ResultsShown", {
+		total = total,
+		share = share,
+		banked = banked,
+		reason = reason,
+		stars = stars,
+		quota = ProgressionRules.starTarget(mapId, 1, runLevel) or 0,
+		night = nightNumber,
+		event = Workspace:GetAttribute("RunEvent"),
+		pushed = Workspace:GetAttribute("RunPush") == true,
+		friends = math.max(0, #inRun - 1),
+		paid = paid,
+	})
+	ExtrasService.endNight()
 end
 
 -- Advances the run clock once a frame: the lobby waits for players, the others wait for their timer.
 local function onFrame()
 	local now = Workspace:GetServerTimeNow()
-	local count = #Players:GetPlayers()
+	local count = LobbyService.inMapCount() -- only dogs that went through the lobby portal
 	if state == "Lobby" then
 		if count >= Expedition.MinPlayersToStart then
 			setState("Countdown", Expedition.CountdownSeconds)
@@ -170,6 +270,8 @@ local function onFrame()
 	elseif state == "Results" then
 		if now >= endsAt then
 			GhostService.reviveAll()
+			LobbyService.returnAll() -- everyone back to the lobby
+			BoatService.reset() -- the boat goes back to its berth at the start dock (nobody is in the map now)
 			setState("Lobby", 0)
 		end
 	end
@@ -179,8 +281,37 @@ local function onFrame()
 	end
 end
 
+-- The R button: sends what is in your mouth to the boat from up to Bank.RemoteBankRange studs past the bank disc.
+local function onRequestBank(player: Player)
+	local center = zoneCenter()
+	local character = player.Character
+	local root = if character then character.PrimaryPart else nil
+	if center == nil or root == nil or not CarryService.isCarrying(player) then
+		return
+	end
+	local distance = flatDistance(root.Position, center)
+	if not BankRules.canSendFromRange(state == "Running", true, distance) then
+		return
+	end
+	if math.abs(root.Position.Y - center.Y) > Expedition.Bank.VerticalReach + 10 then
+		return
+	end
+	local id = CarryService.consume(player)
+	if id then
+		bankItem(id)
+	end
+end
+
 -- Init: publish the starting state. Must not yield.
 function ExpeditionService:Init()
+	PurchaseService.RegisterGrant("Revive", function(player: Player, _data: any, _def: any, _purchaseId: string): boolean
+		local revived = GhostService.reviveOne(player) -- false (nothing to apply) if you are not a ghost in a running night
+		if revived then
+			LamplighterService.grantGrace() -- a few seconds before he can catch anyone again
+		end
+		return revived
+	end)
+	Net.Server.on("RequestBank", Remotes.RequestBank, onRequestBank)
 	Workspace:SetAttribute("RunState", "Lobby")
 	Workspace:SetAttribute("RunEndsAt", 0)
 end

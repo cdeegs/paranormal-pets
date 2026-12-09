@@ -16,6 +16,8 @@ local DogConfig = require(ReplicatedStorage.Shared.Config.Dog)
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local Stamina = require(ReplicatedStorage.Shared.Pets.Stamina)
 local CarryRules = require(ReplicatedStorage.Shared.Pets.CarryRules)
+local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
+local DataController = require(script.Parent.Parent.DataController)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 
 local DogController = {}
@@ -97,7 +99,10 @@ local function onFrame(dt: number)
 		wants = heldSprint
 	end
 	local carrySpeed = CarryRules.multipliers(player:GetAttribute(CarryConfig.WeightAttribute) :: string?) -- same slowdown the server uses
-	h.WalkSpeed = Stamina.speed(state, DogConfig.WalkSpeed, DogConfig.SprintSpeed) * carrySpeed
+	local petsData: any = DataController.Get("Pets")
+	local perks: { [string]: number } = if petsData and petsData.Perks then petsData.Perks else {} -- Doghouse perks, same math as the server
+	carrySpeed = ProgressionRules.jaw(perks, carrySpeed)
+	h.WalkSpeed = Stamina.speed(state, DogConfig.WalkSpeed, DogConfig.SprintSpeed) * carrySpeed * ProgressionRules.speed(perks)
 	if wants ~= lastSentWants then
 		lastSentWants = wants
 		Net.Client.fire("RequestSprint", wants)

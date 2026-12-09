@@ -39,7 +39,7 @@ return function(): string
 
 	check(CarryRules.weightOf("SheetPup") == "Light", "Sheet Pup is Light")
 	check(CarryRules.weightOf("PumpkinHound") == "Heavy", "Pumpkin Hound is Heavy")
-	check(CarryRules.weightOf("MusicBox") == "Medium", "relics have weights too")
+	check(CarryRules.weightOf("Sneaker") == "Medium", "relics have weights too")
 	check(CarryRules.weightOf("Nope") == nil, "unknown id has no weight")
 
 	local s0, j0 = CarryRules.multipliers(nil)

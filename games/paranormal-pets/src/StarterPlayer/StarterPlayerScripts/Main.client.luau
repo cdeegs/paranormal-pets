@@ -38,6 +38,12 @@ local ORDER = {
 	"Pets/GlitchController", -- the GL1TCH event: screen flicker, portal glow, countdown
 	"Pets/AudioController", -- music and sound effects (ids in Config/Audio)
 	"Pets/SettingsController", -- the Settings panel (Reduce Flashing)
+	"Pets/BoatController", -- steering the bank boat
+	"Pets/LampController", -- spins the lighthouse lamp
+	"Pets/DoghouseController", -- the lobby Doghouse: perks and map stars
+	"Pets/FxController", -- loot sparkle, Golden Bone glow, the "Hop!" arrow
+	"Pets/AnimController", -- dog, creature and Lamplighter animation
+	"Pets/AdminController", -- Studio-only skin bar for testing
 }
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")

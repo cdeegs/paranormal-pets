@@ -24,6 +24,8 @@ local DogConfig = require(ReplicatedStorage.Shared.Config.Dog)
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local CarryRules = require(ReplicatedStorage.Shared.Pets.CarryRules)
 local NoiseService = require(script.Parent.NoiseService)
+local ProgressionService = require(script.Parent.ProgressionService)
+local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 
@@ -251,6 +253,11 @@ local function onToss(player: Player, charge: number)
 	local dir = if flat.Magnitude > 0.01 then flat.Unit else look
 	local mouth = mouthOf(player)
 	local launch = if mouth then mouth.WorldPosition else dogRoot.Position
+	-- Walking: the server sees the dog a little behind where its screen is, and a walking dog outruns a slow lob. So the throw starts a
+	-- little ahead and keeps the dog's own forward speed (never less than standing still).
+	local dogVelocity: Vector3 = dogRoot.AssemblyLinearVelocity
+	local carried = math.max(0, dogVelocity.X * dir.X + dogVelocity.Z * dir.Z)
+	launch = launch + dir * math.min(carried, 30) * CarryConfig.Toss.WalkLead
 	drop(player) -- lets go of the item (restores its physics); we then fling it
 	-- Throw from the mouth: lift the item so its grab point sits just ahead of the mouth, still. A big item hangs low and swinging,
 	-- so without this a Heavy toss started from below the dog's chin, mid-swing, and the aim arc didn't match.
@@ -270,7 +277,7 @@ local function onToss(player: Player, charge: number)
 			(d :: BasePart).CustomPhysicalProperties = PhysicalProperties.new(0.7, 1.5, 0.05)
 		end
 	end
-	local velocity = dir * flatSpeed + Vector3.new(0, upSpeed, 0)
+	local velocity = dir * (flatSpeed + carried) + Vector3.new(0, upSpeed, 0)
 	root.AssemblyLinearVelocity = velocity
 	root:SetNetworkOwner(nil) -- the server runs the flight, so nobody can steer or cheat it
 	item:SetAttribute("Thrown", true)
@@ -344,7 +351,7 @@ local function onFrame(dt: number)
 			local character = player.Character
 			local dogRoot = if character then character.PrimaryPart else nil
 			if dogRoot then
-				NoiseService.Emit(dogRoot.Position, loudnessOf(h.item), tostring(h.item:GetAttribute(CarryConfig.ItemIdAttribute)))
+				NoiseService.Emit(dogRoot.Position, loudnessOf(h.item) * ProgressionRules.noise(ProgressionService.perksOf(player)), tostring(h.item:GetAttribute(CarryConfig.ItemIdAttribute)))
 			end
 		end
 	end

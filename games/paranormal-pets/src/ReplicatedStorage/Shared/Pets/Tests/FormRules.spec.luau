@@ -15,7 +15,7 @@ return function(): string
 
 	check(FormRules.unlocksOnBank({}, "SheetPup"), "banking a new creature unlocks its Form")
 	check(not FormRules.unlocksOnBank({ SheetPup = true }, "SheetPup"), "a Form you have unlocks nothing")
-	check(not FormRules.unlocksOnBank({}, "Candlestick"), "relics have no Form")
+	check(not FormRules.unlocksOnBank({}, "DogTreat"), "relics have no Form")
 	check(not FormRules.unlocksOnBank({}, "Nope"), "unknown ids unlock nothing")
 	for _, c in Creatures.List do
 		check(FormRules.unlocksOnBank({}, c.Id), `{c.Id} has a Form`)
@@ -23,7 +23,7 @@ return function(): string
 
 	check(FormRules.canEquip({ MothBunny = true }, "MothBunny"), "you can wear a Form you unlocked")
 	check(not FormRules.canEquip({ MothBunny = true }, "SheetPup"), "you can't wear a locked Form")
-	check(not FormRules.canEquip({ Candlestick = true }, "Candlestick"), "you can't wear a relic")
+	check(not FormRules.canEquip({ Candlestick = true }, "DogTreat"), "you can't wear a relic")
 	check(not FormRules.canEquip({ MothBunny = false }, "MothBunny"), "a false entry is locked")
 
 	check(FormRules.nextEquipped("", "SheetPup") == "SheetPup", "equipping puts it on")

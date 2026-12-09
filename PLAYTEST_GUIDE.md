@@ -82,7 +82,50 @@ The phone buttons only appear on touch devices (use Studio's phone emulator).
 **Tune:** change room numbers in builder `80_house`.
 **Builders:** just `80_house`, then save.
 
+## Lighthouse Tower map
+**Built:** the whole map is one tall Lighthouse. Loot gets better floor by floor, the best at the top. Hide in closets and behind crates to lose the Lamplighter.
+**Try:** (1) Press Play: walk up the path and into the tower door. (2) Take the ramps up (west lane, then east lane, and so on). (3) Ground floor has cheap loot (Sheet Pup, candlestick), the top floors have Pumpkin Hounds and the clock. (4) Hide in a closet (open to the south) when the Lamplighter comes. (5) Carry loot back down the ramps to the boat. (6) Throw while walking forward: the item flies ahead of you and lands where the arc shows. (7) The Kitten is on floor 3, the portal on the ground floor back room.
+**Builders:** just `80_house`, then save.
+
+## Stilt Lighthouse, boat bank, dark mood
+**Built:** the level is over water. You spawn on a pier; the Lighthouse is on stilts at the end of it. The bank is a boat you drive.
+**Try:** (1) Press Play: it is night, the inside of the tower is dark with warm lamps. (2) Walk onto the boat's deck. (3) Go to the wheel (back of the boat) and hold G to take the helm. W/S move, A/D steer. Space gets off. (4) Park the boat anywhere, carry loot onto the deck (inside the green disc): it banks. Try driving to the tower dock and loading there. (5) F2 shows the Admin bar (Studio only): press a creature name to wear its color. (6) Climb all 5 floors: roofs, red eaves and windows outside.
+**Tune:** `Config/Boat` (MaxSpeed, TurnRate, Accel).
+**Builders:** run `build_remotes` once, then `80_house` and `85_lighting`, save.
+
 ## Coming next (from the build prompt)
 - **Feel Gate** (no code): you and 3 or more friends playtest carrying and tossing on phones. If most don't say it's fun, we redo Batches 2 and 3 before anything else.
 
 For every batch I will post a short "what to test" message like the ones above, and add it here.
+
+## Lighthouse, lobby and boat (latest)
+**Built:** a 3-story screwpile lighthouse like the reference photo with a spinning lamp; a lobby with one portal; a far start dock; a boat that drives the right way.
+**Try:** spawn in the lobby and walk into the glowing portal. You arrive on the start dock; the boat is next to it. Walk to the wheel and hold G, then drive with W A S D (W goes toward the bow, the way the boat points). Sail north to the lighthouse dock and climb the stairs. Look up: the lamp and its two beams should turn. Climb the ramps (3 stories), grab loot, carry it back down onto the boat deck to bank it.
+**Builders:** copy the scripts, then run `75_lobby`, `80_house`, `85_lighting`. Save and publish.
+
+## Lighthouse round 2
+**Built:** the lamp spins in the top lantern room; the Lamplighter is an old man with a lantern; z-fighting fixes; a furnished interior; two vents.
+**Try:** look up from the boat: the lamp and beams should turn in the black lantern room. Inside story 1, walk to the north-west corner (behind the bookshelves): a dark vent opening leads up a duct to the terrace outside story 2. In story 2, the vent near the north-west corner leads up to the gallery beside the lantern room. Check the boat deck, stairs and floors for flickering surfaces.
+**Builders:** copy scripts, then run `75_lobby` (unchanged), `80_house`, `90_lamplighter`, `85_lighting`. Save and publish.
+
+## Boat and docks
+**Try:** drive the boat into both docks: it should slide through them without sticking. Near the lighthouse dock, press X at the dock post to climb onto the dock from the boat, C to hop back; at the start dock press C to hop on the boat. Builder: re-run `80_house`.
+
+## Round 3 fixes
+**Try:** the vents are gone; the inside of the lighthouse is dimmer; park the boat beside the lighthouse dock and just jump onto the dock (and back); drive straight at the dock or the stairs: the boat should stop short. Watch the Lamplighter: he should not stay stuck on furniture. Builders: `80_house` (the Lamplighter and loot art stay).
+
+## Throws, R, sparkle and hiding
+**Try:** carry loot toward the boat and hold Q to throw it at the boat: it should bank the moment it touches the boat area (sparkle burst, coins go up) and never bounce away. Carry something and stand about 10 studs from the boat: "R: send it to the boat" shows; press R and it banks. Loose loot should twinkle, the Golden Bone glows gold. A "Hop!" arrow bobs over the bow when you are near the boat on foot. Stand inside a closet (story 1 near the east side, story 2 east side) while the Lamplighter walks by: he should not see you unless he is right next to it. When he does spot you his lantern flares red.
+**Builders:** copy scripts, then run `80_house` only. Save and publish.
+
+## Quota stars and the Doghouse
+**Try:** in the lobby, press H (or the Doghouse button): your coins, stars, 4 perks and the maps list. Buy a perk if you have coins. Start a run: the top bar shows "Pool X / 200 [stars]". Bank loot; at 200 you have 1 star, 300 = 2, 400 = 3. After the run the results screen shows the stars and your coins; the Doghouse shows your best stars per map. Try Fast Paws (a little faster), Strong Jaw (heavy loot slows you less), Golden Collar (more coins next run). New remote: run build_remotes. No 80_house needed.
+
+## Party, streak, contracts, shop
+**Try:** in the lobby the top bar says "Night starting! Enter the portal" during the 20 s countdown; with a friend, both enter before it ends; entering mid-run is refused. Clear a night (200 coins) then start another: the quota is higher and the results say "Night 2". Fail a night: the streak resets but stars, perks and coins stay. Open the Doghouse (H): Today shows 3 contracts and your login streak; finish one and get its coins. Shop: 2x Coins, VIP, Forms (free "Test" purchases in Studio). Get caught in a run: a "Revive me" button shows; buying it stands you back up and the Lamplighter pauses a few seconds. Closets are gone: check he never gets stuck in story 1/2. Builders: 80_house (then re-apply the Blender art).
+
+## Replay round (rare nights, book, push luck, friends, cosmetics, weekly)
+**Try:** in the lobby toggle "Push your luck" (only counts if most of the squad votes yes); on the night the bar shows the higher quota and a banner. Play several nights: sometimes a Blood Moon (red tint, faster Lamplighter), Fog Night (fog) or Golden Night banner appears; the results line names it. Bank things: the Doghouse Collection book fills (rewards at 25/50/100%). The Weekly line shows its progress. Wardrobe: buy (free test in Studio) or wear a collar, hat or trail, check it shows on the dog and survives respawn. With a friend the results say "Squad bonus +10%". New remotes: run build_remotes. No 80_house needed.
+
+## Lobby: haunted pet shelter
+**Try:** spawn in front of the shelter, walk through the front door (dog must fit easily), look at the kennels, rug and benches, the Doghouse counter and portrait wall (press H opens the shop/book), then walk into the glowing arch at the back to start the night. Builder: run `75_lobby` only (not 80_house).

@@ -39,6 +39,20 @@ function BankRules.shouldBank(c: BankCheck): boolean
 	return not c.carried and not c.thrown and c.restSeconds >= Expedition.Bank.DropSettleSeconds
 end
 
+-- Auto mode: a loose or flying item (not in a mouth) banks the moment it is this close to the bank disc, so a throw that hits
+-- the boat is collected instead of bouncing away. `vertical` is how far above or below the disc it is.
+function BankRules.looseItemBanks(running: boolean, carried: boolean, distance: number, vertical: number): boolean
+	if not running or carried or Expedition.Bank.Mode ~= "Auto" then
+		return false
+	end
+	return distance <= Expedition.Bank.ThrownBankRadius and math.abs(vertical) <= Expedition.Bank.VerticalReach
+end
+
+-- The "R" button: true if you can send your mouthful to the boat from this far (flat studs from the disc's center).
+function BankRules.canSendFromRange(running: boolean, carrying: boolean, distance: number): boolean
+	return running and carrying and distance <= Expedition.BankZoneRadius + Expedition.Bank.RemoteBankRange
+end
+
 -- Each player's even share of the pool (rounded down).
 function BankRules.share(total: number, squadSize: number): number
 	return math.floor(total / math.max(1, squadSize))

@@ -1,5 +1,5 @@
 --!strict
--- Config/Relics: things you carry back to the van and sell for coins (Batch 4).
+-- Config/Relics: dog loot you carry back to the boat and sell for coins: treats, chew toys, chewed-up sneakers, a golden bone.
 
 export type Relic = {
 	Id: string,
@@ -12,10 +12,10 @@ export type Relic = {
 export type RelicConfig = { List: { Relic }, ById: { [string]: Relic } }
 
 local List: { Relic } = {
-	{ Id = "Candlestick", DisplayName = "Candlestick", Weight = "Light", Value = 10, SpawnWeight = 40 },
-	{ Id = "TeaCup", DisplayName = "Haunted Teacup", Weight = "Light", Value = 15, SpawnWeight = 30 },
-	{ Id = "MusicBox", DisplayName = "Music Box", Weight = "Medium", Value = 40, SpawnWeight = 20 },
-	{ Id = "Grandfather", DisplayName = "Tiny Grandfather Clock", Weight = "Heavy", Value = 90, SpawnWeight = 10 },
+	{ Id = "DogTreat", DisplayName = "Bone Treat", Weight = "Light", Value = 10, SpawnWeight = 40 },
+	{ Id = "ChewToy", DisplayName = "Squeaky Chew Toy", Weight = "Light", Value = 15, SpawnWeight = 30 },
+	{ Id = "Sneaker", DisplayName = "Chewed-Up Sneaker", Weight = "Medium", Value = 40, SpawnWeight = 20 },
+	{ Id = "GoldenBone", DisplayName = "Golden Bone", Weight = "Heavy", Value = 90, SpawnWeight = 10 },
 }
 
 -- Builds the lookup table by Id.

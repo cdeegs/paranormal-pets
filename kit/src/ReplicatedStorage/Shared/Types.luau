@@ -50,6 +50,17 @@ export type PetsData = {
 	Equipped: string, -- the Form you wear ("" = the plain dog)
 	Banked: { [string]: number }, -- creature id -> how many your squad banked while you were in the run (the Collection Book)
 	Runs: number, -- runs you finished
+	Stars: { [string]: number }, -- map id -> your best stars (0..3) on that map (Config/Progression)
+	Perks: { [string]: number }, -- Doghouse perk id -> level you bought (0..MaxLevel)
+	Streak: number, -- nights cleared in a row (a night with no star resets only this)
+	BestStreak: number,
+	BoostUntil: number, -- os.time() until which the 2x coins boost runs (0 = none)
+	Daily: { Day: number, LoginStreak: number, Progress: { [string]: number }, Done: { [string]: boolean } }, -- today's contracts (Day = days since 1970, UTC)
+	Book: { [string]: number }, -- item id -> times you banked it (collection book pages)
+	BookClaimed: { [string]: boolean }, -- milestone percent (as text) -> reward claimed
+	Owned: { [string]: boolean }, -- cosmetic ids you own
+	Wear: { [string]: string }, -- slot -> cosmetic id worn ("" = none)
+	Weekly: { Week: number, Progress: number, Done: boolean },
 }
 
 export type PlayerData = {

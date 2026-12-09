@@ -8,7 +8,7 @@ export type ExpeditionConfig = {
 	CountdownSeconds: number,
 	ResultsSeconds: number,
 	BankZoneRadius: number,
-	Bank: { Mode: "Auto" | "Drop", DropSettleSeconds: number },
+	Bank: { Mode: "Auto" | "Drop", DropSettleSeconds: number, ThrownBankRadius: number, RemoteBankRange: number, VerticalReach: number },
 	MinPlayersToStart: number,
 	CreatureSpawnsPerRun: number,
 	RelicSpawnsPerRun: number,
@@ -19,19 +19,22 @@ export type ExpeditionConfig = {
 local Expedition: ExpeditionConfig = {
 	MaxSquadSize = 4, -- 1 server = 1 squad in the MVP
 	DawnSeconds = 600, -- 10 minutes until dawn ends the run
-	CountdownSeconds = 5, -- in the yard before the house opens
+	CountdownSeconds = 20, -- party lobby: after the first dog steps into the portal, friends have this long to join before the night starts (also the walk to the boat)
 	ResultsSeconds = 15, -- results screen, then back to the yard
-	BankZoneRadius = 10, -- studs around the van's bank zone
+	BankZoneRadius = 5, -- studs around the boat's bank disc (the disc is 10 studs across and moves with the boat)
 	Bank = {
 		-- "Auto": carrying an item into the zone banks it (default). "Drop": it banks only when it is let go and rests in the zone
 		-- (so you can toss it in). One word to switch.
 		Mode = "Auto",
 		DropSettleSeconds = 0.5, -- "Drop" mode: how long a loose item must sit in the zone
+		ThrownBankRadius = 8, -- "Auto" mode: a loose or flying item that touches this flat radius around the bank disc banks at once (no bounce away)
+		RemoteBankRange = 10, -- studs past the edge of the bank disc you can be and still press R to send your mouthful to the boat
+		VerticalReach = 12, -- studs above or below the disc that still count (a throw from the dock deck, a hop on the bow)
 	},
 	MinPlayersToStart = 1, -- players needed before the countdown starts
 
-	CreatureSpawnsPerRun = 6,
-	RelicSpawnsPerRun = 12,
+	CreatureSpawnsPerRun = 6, -- the Lighthouse has 2 creature markers per story (3 stories): every marker fills
+	RelicSpawnsPerRun = 9, -- 3 relic markers per story
 
 	Ghost = {
 		FloatSpeed = 20,

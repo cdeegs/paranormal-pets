@@ -5,6 +5,7 @@
 --   * Ghosts ping: RequestPing(position) shows a marker for the whole squad for PingLifetime seconds (a cooldown applies). Ghosts only.
 --   * ExpeditionService ends the run when every player is a ghost, and calls reviveAll() when the next run is about to start.
 local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local DogConfig = require(ReplicatedStorage.Shared.Config.Dog)
@@ -33,6 +34,9 @@ local function applyLook(player: Player)
 	humanoid.WalkSpeed = Expedition.Ghost.FloatSpeed
 	for _, d in character:GetDescendants() do
 		if d:IsA("BasePart") and (d :: BasePart).Transparency < 1 then
+			if d:GetAttribute("GhostOrigT") == nil then
+				d:SetAttribute("GhostOrigT", (d :: BasePart).Transparency)
+			end
 			(d :: BasePart).Transparency = Expedition.Ghost.Transparency
 		end
 	end
@@ -49,27 +53,48 @@ function GhostService.makeGhost(player: Player)
 	applyLook(player)
 end
 
--- True if there is at least one player and every one of them is a ghost.
-function GhostService.everyoneIsGhost(): boolean
-	local all = Players:GetPlayers()
-	if #all == 0 then
+-- A paid revive: a ghost in a running night becomes a dog again where it floats. Returns false if there was nothing to revive.
+function GhostService.reviveOne(player: Player): boolean
+	if not GhostService.isGhost(player) or player:GetAttribute("InMap") ~= true or Workspace:GetAttribute("RunState") ~= "Running" then
 		return false
 	end
-	for _, player in all do
-		if not GhostService.isGhost(player) then
-			return false
+	local character = player.Character
+	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
+	if character == nil or humanoid == nil then
+		return false
+	end
+	player:SetAttribute("Ghost", nil)
+	humanoid.HipHeight = DogConfig.HipHeight
+	for _, d in character:GetDescendants() do
+		local original = d:GetAttribute("GhostOrigT")
+		if d:IsA("BasePart") and type(original) == "number" then
+			(d :: BasePart).Transparency = original
+			d:SetAttribute("GhostOrigT", nil)
 		end
 	end
+	Net.Server.fire(player, "Notify", "Back on your paws!", "Good")
 	return true
 end
 
--- Brings everyone back as a normal dog: clears the ghost flag and respawns them (in the yard).
+-- True if at least one dog is in the map and every dog in the map is a ghost (dogs still in the lobby do not count).
+function GhostService.everyoneIsGhost(): boolean
+	local any = false
+	for _, player in Players:GetPlayers() do
+		if player:GetAttribute("InMap") == true then
+			any = true
+			if not GhostService.isGhost(player) then
+				return false
+			end
+		end
+	end
+	return any
+end
+
+-- Brings everyone back as a normal dog: clears the ghost flag. (LobbyService.returnAll then respawns everyone in the lobby.)
 function GhostService.reviveAll()
 	for _, player in Players:GetPlayers() do
 		if GhostService.isGhost(player) then
 			player:SetAttribute("Ghost", nil)
-			local p: any = player
-			p:LoadCharacter()
 		end
 	end
 end

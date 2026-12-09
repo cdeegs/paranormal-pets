@@ -29,10 +29,15 @@ local ORDER = {
 	"Pets/ExpeditionService", -- the run itself: Dawn timer, banking, end of run
 	"Pets/LamplighterService", -- the monster
 	"Pets/GhostService", -- caught players float and ping
+	"Pets/ExtrasService", -- rare nights, push your luck, book, weekly goal, cosmetics
+	"Pets/ProgressionService", -- stars, quota and the Doghouse perks
 	"Pets/FormService", -- Forms unlock and equip
 	"Pets/GlitchService", -- the GL1TCH Kitten event
 	"Pets/SettingsService", -- Reduce Flashing
 	"Pets/MoveGuardService", -- speed hacks and teleports (Batch 10)
+	"Pets/BoatService", -- the drivable bank boat
+	"Pets/ShowcaseService", -- lobby plots that show off your collection
+	"Pets/LobbyService", -- the lobby portal that starts the game
 	"AdminService", -- server-gated commands
 	"LiveGuard", -- boot audit last: sees every other service's state
 }

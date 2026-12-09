@@ -1,0 +1,74 @@
+--!strict
+-- Config/Extras: the replayability layer on top of Config/Progression. Change numbers here only.
+--   * Events: rare night modifiers (rolled when a night starts; at most one).
+--   * PushLuck: the squad can vote in the lobby for a harder, better paying night.
+--   * Friends: payout bonus per extra dog in the squad.
+--   * Book: the collection book (every creature and relic you bank is a page) with milestone rewards.
+--   * Weekly: one big goal per week.
+--   * Cosmetics: collars, hats and trails (some sold for Robux, some earned).
+export type EventDef = { Id: string, Name: string, Blurb: string, Chance: number, Payout: number, LampSpeed: number, Tint: Color3, Fog: number? }
+export type Milestone = { Percent: number, Coins: number, Cosmetic: string? }
+export type WeeklyGoal = { Id: string, Name: string, Event: string, Target: number, Coins: number }
+export type Cosmetic = { Id: string, Name: string, Slot: string, Color: Color3, Earn: string? } -- Earn set = not sold (milestone or weekly reward)
+
+export type ExtrasConfig = {
+	Events: { EventDef },
+	PushLuck: { ExtraLevels: number, Payout: number },
+	Friends: { PerExtraDog: number, MaxExtraDogs: number },
+	Milestones: { Milestone },
+	Weekly: { WeeklyGoal },
+	WeeklyCosmetic: string,
+	Cosmetics: { Cosmetic },
+	CosmeticById: { [string]: Cosmetic },
+	EventById: { [string]: EventDef },
+	Slots: { string },
+}
+
+local Events: { EventDef } = {
+	{ Id = "BloodMoon", Name = "Blood Moon", Blurb = "Everything pays 50% more, but the Lamplighter is faster.", Chance = 0.12, Payout = 1.5, LampSpeed = 1.15, Tint = Color3.fromRGB(255, 110, 110) },
+	{ Id = "FogNight", Name = "Fog Night", Blurb = "Thick fog. Payout +25%.", Chance = 0.1, Payout = 1.25, LampSpeed = 1, Tint = Color3.fromRGB(200, 215, 235), Fog = 60 },
+	{ Id = "GoldenNight", Name = "Golden Night", Blurb = "A lucky night. Payout +40%.", Chance = 0.06, Payout = 1.4, LampSpeed = 1, Tint = Color3.fromRGB(255, 225, 130) },
+}
+
+local Cosmetics: { Cosmetic } = {
+	{ Id = "RubyCollar", Name = "Ruby Collar", Slot = "Collar", Color = Color3.fromRGB(220, 40, 70) },
+	{ Id = "SkyCollar", Name = "Sky Collar", Slot = "Collar", Color = Color3.fromRGB(80, 170, 255) },
+	{ Id = "CollectorCollar", Name = "Collector Collar", Slot = "Collar", Color = Color3.fromRGB(255, 200, 60), Earn = "Fill the collection book" },
+	{ Id = "WeeklyMedal", Name = "Weekly Medal", Slot = "Collar", Color = Color3.fromRGB(190, 120, 255), Earn = "Finish a weekly goal" },
+	{ Id = "TopHat", Name = "Top Hat", Slot = "Hat", Color = Color3.fromRGB(35, 35, 45) },
+	{ Id = "Crown", Name = "Crown", Slot = "Hat", Color = Color3.fromRGB(255, 205, 50) },
+	{ Id = "StarTrail", Name = "Star Trail", Slot = "Trail", Color = Color3.fromRGB(255, 240, 120) },
+	{ Id = "GhostTrail", Name = "Ghost Trail", Slot = "Trail", Color = Color3.fromRGB(140, 255, 235) },
+}
+
+local EventById: { [string]: EventDef } = {}
+for _, e in Events do
+	EventById[e.Id] = e
+end
+local CosmeticById: { [string]: Cosmetic } = {}
+for _, c in Cosmetics do
+	CosmeticById[c.Id] = c
+end
+
+local Extras: ExtrasConfig = {
+	Events = Events,
+	EventById = EventById,
+	PushLuck = { ExtraLevels = 2, Payout = 1.25 }, -- +2 streak levels of quota, and +25% payout on top of the streak bonus
+	Friends = { PerExtraDog = 0.1, MaxExtraDogs = 3 },
+	Milestones = {
+		{ Percent = 25, Coins = 150 },
+		{ Percent = 50, Coins = 300 },
+		{ Percent = 100, Coins = 800, Cosmetic = "CollectorCollar" },
+	},
+	Weekly = {
+		{ Id = "Golden3", Name = "Bank 3 Golden Bones", Event = "golden", Target = 3, Coins = 500 },
+		{ Id = "Relics25", Name = "Bank 25 relics", Event = "relic", Target = 25, Coins = 500 },
+		{ Id = "Clear5", Name = "Clear 5 nights", Event = "clear", Target = 5, Coins = 500 },
+	},
+	WeeklyCosmetic = "WeeklyMedal",
+	Cosmetics = Cosmetics,
+	CosmeticById = CosmeticById,
+	Slots = { "Collar", "Hat", "Trail" },
+}
+
+return Extras

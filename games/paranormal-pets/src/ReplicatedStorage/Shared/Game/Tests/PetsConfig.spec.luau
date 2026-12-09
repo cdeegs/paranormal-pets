@@ -62,7 +62,7 @@ return function(): string
 	check(Safety.MaxFlashesPerSecond < 3, "under 3 flashes per second")
 
 	-- Remotes: the game fragment is merged; every client request is rate-limited
-	for _, name in { "RequestSprint", "RequestBark", "RequestGrab", "RequestDrop", "RequestToss", "RequestPing", "RequestEquipForm", "RequestSetReduceFlashing" } do
+	for _, name in { "RequestSprint", "RequestBark", "RequestGrab", "RequestDrop", "RequestToss", "RequestBank", "RequestBuyPerk", "RequestPing", "RequestEquipForm", "RequestSetReduceFlashing" } do
 		local def = Remotes[name]
 		check(def ~= nil and def.dir == "ToServer" and def.rate ~= nil, `remote {name} is ToServer and rate-limited`)
 	end
