@@ -23,6 +23,7 @@ local marker: any = nil
 local markerLabel: any = nil
 local comboChip: any = nil
 local highlight: any = nil
+local guideLine: any = nil
 
 local function rootPos(): Vector3?
 	local character = player.Character
@@ -92,11 +93,15 @@ local function objective(): (Vector3?, string?)
 	end
 	local character = player.Character
 	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
-	if humanoid and humanoid.SeatPart == nil and hullPos and (hullPos - from).Magnitude < 40 then
+	local boatFarFromLoot = loot ~= nil and hullPos ~= nil and (hullPos - loot).Magnitude > 70
+	if humanoid and humanoid.SeatPart == nil and hullPos and (hullPos - from).Magnitude < 40 and boatFarFromLoot then
 		return hullPos, "Hop on the boat, then hold G at the wheel"
 	end
-	if loot then
+	if loot and boatFarFromLoot then
 		return loot, "Row to the lighthouse and find loot!"
+	end
+	if loot then
+		return loot, "More loot is waiting inside!"
 	end
 	return nil, nil
 end
@@ -143,6 +148,7 @@ local function build()
 	bb.Size = UDim2.fromOffset(260, 50)
 	bb.StudsOffset = Vector3.new(0, 3.2, 0)
 	bb.AlwaysOnTop = true
+	bb.Size = UDim2.fromOffset(160, 36)
 	bb.Parent = part
 	local l: any = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
@@ -153,6 +159,19 @@ local function build()
 	l.TextStrokeTransparency = 0.2
 	l.Parent = bb
 	markerLabel = l
+	-- The words live on a HUD line (never hidden behind the top bar); the marker only shows the distance.
+	local line: any = Instance.new("TextLabel")
+	line.BackgroundTransparency = 1
+	line.AnchorPoint = Vector2.new(0.5, 0)
+	line.Position = UDim2.new(0.5, 0, 0, 216)
+	line.Size = UDim2.new(0.8, 0, 0, 30)
+	line.FontFace = FONT
+	line.TextSize = 24
+	line.TextColor3 = Color3.fromRGB(255, 240, 150)
+	line.TextStrokeTransparency = 0.2
+	line.Visible = false
+	line.Parent = gui
+	guideLine = line
 end
 
 local function ensureHighlight(): any
@@ -180,9 +199,12 @@ local function step()
 			marker.Parent = Workspace
 			local from = rootPos()
 			local dist = if from then math.floor((pos - from).Magnitude) else 0
-			markerLabel.Text = `{text}  {dist} studs`
+			markerLabel.Text = `{dist} studs`
+			guideLine.Text = text
+			guideLine.Visible = true
 		else
 			marker.Parent = nil
+			guideLine.Visible = false
 		end
 	end
 	-- Combo chip.
