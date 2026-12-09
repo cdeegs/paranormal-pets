@@ -34,6 +34,7 @@ local patrolIndex = 0
 local lastPath = -math.huge
 local probeAt = 0 -- stuck check: when we last compared his position
 local probePos = Vector3.zero
+local stuckCount = 0
 local pathing = false
 local waypoints: { Vector3 } = {}
 
@@ -135,7 +136,7 @@ local function walkTo(point: Vector3, force: boolean?)
 	pathing = true
 	local start = rootPart.Position
 	task.spawn(function()
-		local path: any = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 6, AgentCanJump = false })
+		local path: any = PathfindingService:CreatePath({ AgentRadius = 3.5, AgentHeight = 6, AgentCanJump = false, WaypointSpacing = 5 })
 		local ok = pcall(function()
 			path:ComputeAsync(start, point)
 		end)
@@ -199,24 +200,41 @@ local function onFrame()
 		return
 	end
 	local now = os.clock()
-	-- Stuck check (every 3 s): if he is meant to be walking but has barely moved, he skips to the next patrol point (so he always
-	-- visits every story, even where pathfinding fails).
-	if now - probeAt >= 3 then
+	-- Stuck check (every second): if he is meant to be walking but has barely moved, first try again (jump and a fresh path from where
+	-- he is); after 4 tries in a row skip him to the next patrol point, so he always keeps moving and visits every story.
+	if now - probeAt >= 1 then
 		local moved = flat(rootPart.Position, probePos)
 		probeAt = now
 		probePos = rootPart.Position
-		if moved < 1 and (state == "Patrol" or state == "Investigate") then
-			local points = patrolPoints()
-			if #points > 0 then
-				patrolIndex = patrolIndex % #points + 1
-				local model2: any = model
-				if model2 then
-					model2:PivotTo(CFrame.new(points[patrolIndex] + Vector3.new(0, 4, 0)))
-				end
-				destination = nil
+		local walking = (state == "Patrol" or state == "Investigate" or state == "Chase") and destination ~= nil
+		if walking and moved < 0.8 then
+			stuckCount += 1
+			humanoid.Jump = true
+			if stuckCount % 2 == 0 then
 				waypoints = {}
 				pathing = false
+				lastPath = -math.huge
+				local dest = destination
+				if dest then
+					walkTo(dest, true)
+				end
 			end
+			if stuckCount >= 4 and state ~= "Chase" then
+				stuckCount = 0
+				local points = patrolPoints()
+				if #points > 0 then
+					patrolIndex = patrolIndex % #points + 1
+					local model2: any = model
+					if model2 then
+						model2:PivotTo(CFrame.new(points[patrolIndex] + Vector3.new(0, 4, 0)))
+					end
+					destination = nil
+					waypoints = {}
+					pathing = false
+				end
+			end
+		else
+			stuckCount = 0
 		end
 	end
 	local seen, seenDistance = look(rootPart)

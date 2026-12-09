@@ -63,8 +63,9 @@ local function ring(parent: any, name: string, cx: number, cz: number, radius: n
 		if not table.find(skip, i) then
 			local theta = (i + 0.5) * 2 * math.pi / count
 			local px, pz = cx + radius * math.sin(theta), cz + radius * math.cos(theta)
-			local py = if baseY then baseY + height / 2 else GROUND + height / 2
-			local p = part(parent, `{name}_{i}`, Vector3.new(length, height, thick), Vector3.new(px, py, pz), color)
+			local h = height - (i % 2) * 0.03 -- neighbours overlap at the corners: stagger their tops so they never share a surface
+			local py = (if baseY then baseY else GROUND) + h / 2
+			local p = part(parent, `{name}_{i}`, Vector3.new(length, h, thick), Vector3.new(px, py, pz), color)
 			p.CFrame = CFrame.new(px, py, pz) * CFrame.Angles(0, theta, 0)
 			if noCollide then
 				p.CanCollide = false
@@ -170,7 +171,7 @@ local run = (STAIR_Z1 - STAIR_Z0) / STEPS
 for i = 1, STEPS do
 	local top = 0.2 + rise * i
 	local h = top + 1
-	local step = part(yard, `Step_{i}`, Vector3.new(12, h, run + 0.05), Vector3.new(0, top - h / 2, STAIR_Z0 + run * (i - 0.5)), Color3.fromRGB(235, 232, 225))
+	local step = part(yard, `Step_{i}`, Vector3.new(12, h, run), Vector3.new(0, top - h / 2, STAIR_Z0 + run * (i - 0.5)), Color3.fromRGB(235, 232, 225))
 	step.Material = Enum.Material.Concrete
 	step.CanCollide = false
 	if i % 2 == 0 then
@@ -254,32 +255,6 @@ startSpot.CanCollide = false
 startSpot.CanQuery = false
 startSpot.CanTouch = false
 
--- Step-on / step-off posts, so getting between the boat and the docks never depends on the boat sitting just right.
--- BoatService wires the prompts: "StepOff" puts you on the lighthouse dock, "StepOn" puts you on the boat's deck.
-local dockSpot = part(yard, "DockSpot", Vector3.new(4, 0.2, 4), Vector3.new(-2, 0.3, DOCK_Z), Color3.fromRGB(255, 216, 74))
-dockSpot.Transparency = 1
-dockSpot.CanCollide = false
-dockSpot.CanQuery = false
-dockSpot.CanTouch = false
-local function postWithPrompt(name: string, x: number, z: number, promptName: string, action: string, key: any)
-	local post = part(yard, name, Vector3.new(0.6, 4, 0.6), Vector3.new(x, 2.2, z), Color3.fromRGB(40, 40, 46))
-	local knob = part(yard, `{name}_Light`, Vector3.new(1.2, 1.2, 1.2), Vector3.new(x, 4.6, z), LAMP_GLOW)
-	knob.Material = Enum.Material.Neon
-	knob.CanCollide = false
-	local pr: any = Instance.new("ProximityPrompt")
-	pr.Name = promptName
-	pr.ActionText = action
-	pr.ObjectText = "Dock"
-	pr.KeyboardKeyCode = key
-	pr.HoldDuration = 0.2
-	pr.MaxActivationDistance = 14
-	pr.RequiresLineOfSight = false
-	pr.Parent = post
-	created += 1
-end
-postWithPrompt("DockPost_Off", -5.8, DOCK_Z + 6, "StepOff", "Climb onto the dock", Enum.KeyCode.X)
-postWithPrompt("DockPost_On", -5.8, DOCK_Z - 6, "StepOn", "Back on the boat", Enum.KeyCode.C)
-postWithPrompt("StartPost_On", -5.8, START_Z + 6, "StepOn", "Hop on the boat", Enum.KeyCode.C)
 
 -- The boat ("Van" is the name the server looks for): a drivable bank. It waits at the start dock. Sit at the helm (G), drive with W A S D; carry loot onto the deck
 -- and it banks. Its BankZone moves with it. BoatService drives it; everything is welded to the Hull and nothing is anchored.
@@ -311,10 +286,10 @@ local deckBoards = boatPart("Deck", Vector3.new(11, 0.2, 25), 0, 0.12, 0, Color3
 deckBoards.Material = Enum.Material.WoodPlanks
 -- Solid rails on the sides and the stern (the pier side has a gap midships so dogs can hop on).
 for _, side in { -5.7, 5.7 } do
-	boatPart(`RailA_{side}`, Vector3.new(0.5, 1.6, 9), side, 1.0, 8, WHITE)
-	boatPart(`RailB_{side}`, Vector3.new(0.5, 1.6, 9), side, 1.0, -8, WHITE)
+	boatPart(`RailA_{side}`, Vector3.new(0.5, 1.0, 9), side, 0.72, 8, WHITE)
+	boatPart(`RailB_{side}`, Vector3.new(0.5, 1.0, 9), side, 0.72, -8, WHITE)
 end
-boatPart("RailStern", Vector3.new(12, 1.6, 0.5), 0, 1.0, 12.7, WHITE, false)
+boatPart("RailStern", Vector3.new(12, 1.0, 0.5), 0, 0.72, 12.7, WHITE, false)
 boatPart("Cabin", Vector3.new(8, 6, 5), 0, 3.2, 9.5, WHITE, false)
 boatPart("CabinRoof", Vector3.new(9.6, 0.8, 6.6), 0, 6.5, 9.5, RED, false)
 boatPart("CabinWindow", Vector3.new(5, 2, 0.3), 0, 4, 6.9, Color3.fromRGB(255, 205, 110), false).Material = Enum.Material.Neon
@@ -407,9 +382,9 @@ local Y2 = Y1 + H1
 local Y3 = Y2 + H2
 local DOOR_W = 8
 local BLACK = Color3.fromRGB(34, 34, 40)
-local AMBER = Color3.fromRGB(255, 190, 100)
+local AMBER = Color3.fromRGB(150, 110, 60)
 local PROP_BROWN = Color3.fromRGB(139, 94, 60)
-local floorColor = Color3.fromRGB(150, 128, 104)
+local floorColor = Color3.fromRGB(112, 94, 76)
 local ROOF_RED = Color3.fromRGB(176, 52, 48)
 local CORNER = 1.1547 -- a hexagon's corner distance divided by its apothem
 
@@ -437,17 +412,18 @@ local function hexWall(parent: any, name: string, a: number, height: number, thi
 	for i = 0, 5 do
 		local theta = i * math.pi / 3
 		local px, pz = TX + a * math.sin(theta), TZ + a * math.cos(theta)
-		local py = baseY + height / 2
+		local h = height - (i % 2) * 0.03 -- stagger the tops of neighbouring segments (they overlap at the corners)
+		local py = baseY + h / 2
 		if door and i == 3 then
 			local piece = (length - DOOR_W) / 2
 			for _, side in { -1, 1 } do
 				local off = side * (DOOR_W / 2 + piece / 2)
-				local p = part(parent, `{name}_{i}_{side}`, Vector3.new(piece, height, thick), Vector3.new(px + off, py, pz), color)
+				local p = part(parent, `{name}_{i}_{side}`, Vector3.new(piece, h, thick), Vector3.new(px + off, py, pz), color)
 				p.CFrame = CFrame.new(px + off, py, pz) * CFrame.Angles(0, theta, 0)
 				finish(p, noCollide, material, transparency)
 			end
 		else
-			local p = part(parent, `{name}_{i}`, Vector3.new(length, height, thick), Vector3.new(px, py, pz), color)
+			local p = part(parent, `{name}_{i}`, Vector3.new(length, h, thick), Vector3.new(px, py, pz), color)
 			p.CFrame = CFrame.new(px, py, pz) * CFrame.Angles(0, theta, 0)
 			finish(p, noCollide, material, transparency)
 		end
@@ -464,7 +440,7 @@ local function windows(parent: any, name: string, a: number, y: number, offsets:
 				local wz = TZ + (a + 0.7) * math.cos(theta) - off * math.sin(theta)
 				local win = part(parent, `{name}Window_{i}_{j}`, Vector3.new(4.4, 6, 0.4), Vector3.new(wx, y, wz), AMBER)
 				win.CFrame = CFrame.new(wx, y, wz) * CFrame.Angles(0, theta, 0)
-				finish(win, true, Enum.Material.Neon, 0.35)
+				finish(win, true, Enum.Material.SmoothPlastic, 0.3)
 				win.CanQuery = false
 				win.CanTouch = false
 				local frame = part(parent, `{name}Frame_{i}_{j}`, Vector3.new(5.4, 7, 0.3), Vector3.new(wx, y, wz), Color3.fromRGB(245, 245, 240))
@@ -544,7 +520,7 @@ created += 1
 cylinder(tower, "Foundation", 74, 0.5, TX, DECK_Y - 0.6, TZ, Color3.fromRGB(110, 110, 118), Enum.Material.Slate)
 
 -- Story 1: the white cottage, a railed balcony all around (the platform is its floor), a wide red hip roof ------------------------
-hexWall(tower, "Wall1", A1, H1 - 0.1, 1.5, WHITE, Y1, true)
+hexWall(tower, "Wall1", A1, H1 - 0.1, 1.5, Color3.fromRGB(205, 200, 190), Y1, true)
 hexWall(tower, "Balcony", 33, 3, 0.4, WHITE, Y1, true) -- railing around the cottage; the staircase arrives at the gap in the south
 windows(tower, "S1", A1, Y1 + 8, { -8, 8 }, true)
 hexWall(tower, "Roof1A", 34, 1.6, 4, ROOF_RED, Y2 - 4.8, false, true) -- the hip roof steps up toward the cottage walls
@@ -566,7 +542,7 @@ local function hangingLamp(parent: any, name: string, lx: number, lz: number, y:
 	local lamp = part(parent, name, Vector3.new(2, 2, 2), Vector3.new(TX + lx, y, TZ + lz), LAMP_GLOW)
 	lamp.Material = Enum.Material.Neon
 	lamp.CanCollide = false
-	light(lamp, 28, 0.8, Color3.fromRGB(255, 165, 85))
+	light(lamp, 24, 0.4, Color3.fromRGB(255, 160, 80))
 end
 -- Props (small ones don't collide) ---------------------------------------------------------------------------------------------------
 local WOOD_DARK = Color3.fromRGB(96, 64, 40)
@@ -603,23 +579,23 @@ local function table_(parent: any, name: string, lx: number, lz: number, y: numb
 	end
 end
 local function chair(parent: any, name: string, lx: number, lz: number, y: number, backDir: number)
-	box(parent, `{name}_Seat`, lx, y + 1.6, lz, 1.8, 0.3, 1.8, PROP_BROWN)
-	box(parent, `{name}_Legs`, lx, y + 0.75, lz, 1.2, 1.4, 1.2, WOOD_DARK)
-	box(parent, `{name}_Back`, lx, y + 2.9, lz + backDir * 0.8, 1.8, 2.2, 0.3, PROP_BROWN)
+	deco(box(parent, `{name}_Seat`, lx, y + 1.6, lz, 1.8, 0.3, 1.8, PROP_BROWN))
+	deco(box(parent, `{name}_Legs`, lx, y + 0.75, lz, 1.2, 1.4, 1.2, WOOD_DARK))
+	deco(box(parent, `{name}_Back`, lx, y + 2.9, lz + backDir * 0.8, 1.8, 2.2, 0.3, PROP_BROWN))
 end
 local function rug(parent: any, name: string, lx: number, lz: number, y: number, d: number, c1: Color3, c2: Color3)
 	deco(cylinder(parent, name, d, 0.15, TX + lx, y + 0.1, TZ + lz, c1, Enum.Material.Fabric))
 	deco(cylinder(parent, `{name}_Inner`, d * 0.6, 0.15, TX + lx, y + 0.13, TZ + lz, c2, Enum.Material.Fabric))
 end
 local function chest(parent: any, name: string, lx: number, lz: number, y: number)
-	box(parent, `{name}_Body`, lx, y + 0.9, lz, 3.2, 1.8, 2, PROP_BROWN)
-	box(parent, `{name}_Lid`, lx, y + 2.05, lz, 3.3, 0.5, 2.1, WOOD_DARK)
+	deco(box(parent, `{name}_Body`, lx, y + 0.9, lz, 3.2, 1.8, 2, PROP_BROWN))
+	deco(box(parent, `{name}_Lid`, lx, y + 2.05, lz, 3.3, 0.5, 2.1, WOOD_DARK))
 	deco(box(parent, `{name}_Clasp`, lx, y + 1.7, lz - 1.05, 0.5, 0.7, 0.15, Color3.fromRGB(230, 180, 70)))
 end
 local function sconce(parent: any, name: string, lx: number, lz: number, y: number)
 	local sc = deco(box(parent, name, lx, y, lz, 0.8, 1.2, 0.6, LAMP_GLOW))
 	sc.Material = Enum.Material.Neon
-	light(sc, 16, 0.65, Color3.fromRGB(255, 165, 85))
+	light(sc, 12, 0.35, Color3.fromRGB(255, 160, 80))
 end
 local function painting(parent: any, name: string, lx: number, lz: number, y: number, w: number, h: number, color: Color3)
 	deco(box(parent, `{name}_Frame`, lx, y, lz, w + 0.6, h + 0.6, 0.2, Color3.fromRGB(150, 110, 60)))
@@ -629,48 +605,13 @@ local function stove(parent: any, name: string, lx: number, lz: number, y: numbe
 	box(parent, `{name}_Body`, lx, y + 2, lz, 3.6, 4, 3, Color3.fromRGB(70, 70, 78))
 	local fire = deco(box(parent, `{name}_Fire`, lx, y + 1.6, lz - 1.55, 2, 1.6, 0.15, Color3.fromRGB(255, 140, 50)))
 	fire.Material = Enum.Material.Neon
-	light(fire, 22, 1, Color3.fromRGB(255, 140, 60))
+	light(fire, 14, 0.6, Color3.fromRGB(255, 140, 60))
 	local height = topY - (y + 4)
 	cylinder(parent, `{name}_Chimney`, 1.6, height, TX + lx, y + 4 + height / 2, TZ + lz, Color3.fromRGB(50, 50, 58), Enum.Material.Metal)
 end
 local function coil(parent: any, name: string, lx: number, lz: number, y: number)
 	deco(cylinder(parent, name, 3, 0.5, TX + lx, y + 0.3, TZ + lz, Color3.fromRGB(190, 160, 110), Enum.Material.Fabric))
 	deco(cylinder(parent, `{name}_Core`, 1.2, 0.55, TX + lx, y + 0.3, TZ + lz, WOOD_DARK, Enum.Material.Wood))
-end
-
--- A crawl duct (a "vent"): a metal ramp along the X axis with side walls and ribs. Climb it to skip the main ramps.
-local DUCT = Color3.fromRGB(78, 84, 98)
-local function duct(parent: any, name: string, z: number, width: number, xBottom: number, xTop: number, yBottom: number, rise: number, ribs: { number })
-	local run = math.abs(xTop - xBottom)
-	local angle = math.atan2(rise, run)
-	local length = math.sqrt(rise * rise + run * run)
-	local toPlusX = xTop > xBottom
-	local midX = (xBottom + xTop) / 2
-	local midY = yBottom + rise / 2
-	local tilt = if toPlusX then angle else -angle
-	local nx = if toPlusX then -math.sin(angle) else math.sin(angle)
-	local ny = math.cos(angle)
-	local floorPart = part(parent, name, Vector3.new(length, 1, width), Vector3.new(TX + midX - nx * 0.5, midY - ny * 0.5, TZ + z), DUCT)
-	floorPart.CFrame = CFrame.new(TX + midX - nx * 0.5, midY - ny * 0.5, TZ + z) * CFrame.Angles(0, 0, tilt)
-	floorPart.Material = Enum.Material.DiamondPlate
-	for _, side in { -1, 1 } do
-		local wz = TZ + z + side * (width / 2 + 0.2)
-		local wall = part(parent, `{name}_Wall{side}`, Vector3.new(length, 3, 0.4), Vector3.new(TX + midX + nx * 1.5, midY + ny * 1.5, wz), DUCT)
-		wall.CFrame = CFrame.new(TX + midX + nx * 1.5, midY + ny * 1.5, wz) * CFrame.Angles(0, 0, tilt)
-		wall.Material = Enum.Material.Metal
-	end
-	for i, x in ribs do
-		local surfaceY = yBottom + rise * (x - xBottom) / (xTop - xBottom)
-		local rib = part(parent, `{name}_Rib{i}`, Vector3.new(0.5, 0.5, width + 0.8), Vector3.new(TX + x, surfaceY + 3.4, TZ + z), DUCT)
-		rib.Material = Enum.Material.Metal
-		rib.CanCollide = false
-	end
-	-- the opening at the bottom end: a dark frame and loose slats you can walk through
-	local frameX = TX + xBottom + (if toPlusX then -0.3 else 0.3)
-	deco(part(parent, `{name}_FrameTop`, Vector3.new(0.5, 0.5, width + 1.2), Vector3.new(frameX, yBottom + 3.6, TZ + z), Color3.fromRGB(30, 30, 36)))
-	for k = 0, 3 do
-		deco(part(parent, `{name}_Slat{k}`, Vector3.new(0.3, 3.2, 0.3), Vector3.new(frameX, yBottom + 1.9, TZ + z - width / 2 + 0.3 + k * ((width - 0.6) / 3)), Color3.fromRGB(30, 30, 36)))
-	end
 end
 
 -- Story 1 interior: a living room (rug, table and chairs, bookshelves, stove), a barrel corner, a chest, paintings and sconces.
@@ -695,16 +636,14 @@ sconce(tower, "Sconce1_A", -7, -24.9, Y1 + 8)
 sconce(tower, "Sconce1_B", 7, -24.9, Y1 + 8)
 hangingLamp(tower, "Lamp1_A", 14, 4, Y2 - 3.5)
 hangingLamp(tower, "Lamp1_B", -16, -10, Y2 - 3.5)
--- The north vent: a crawl duct along the north wall, from the corner by the bookshelves up to the terrace outside story 2.
-duct(tower, "Vent1", 21, 4, -15.5, 15.5, Y1, H1, { -12, -6, 0 })
 part(tower, "DoorHeader1", Vector3.new(DOOR_W, H1 - 12.7, 1.5), Vector3.new(TX, Y1 + 12.6 + (H1 - 12.7) / 2, TZ - A1), WHITE)
 
 -- Story 2: the smaller story on top of the cottage: a terrace around it, white walls, a red roof edge ---------------------------------
 local RAMP1_X, RAMP1_Z0, RAMP1_Z1 = -8, -14, 10
 local RAMP2_X, RAMP2_Z0, RAMP2_Z1 = 0, 14, -10
-hexSlab(tower, "Slab2", Y2, A1, { { RAMP1_X - 4.7, RAMP1_X + 4.7, RAMP1_Z0, RAMP1_Z1 - 0.3 }, { 5, 15.3, 18.6, 23.4 } }, floorColor)
+hexSlab(tower, "Slab2", Y2, A1, { { RAMP1_X - 4.7, RAMP1_X + 4.7, RAMP1_Z0, RAMP1_Z1 - 0.3 } }, floorColor)
 hexWall(tower, "TerraceRail", A1 - 0.8, 3, 0.4, WHITE, Y2, false)
-hexWall(tower, "Wall2", A2, H2 - 0.1, 1.5, WHITE, Y2, true)
+hexWall(tower, "Wall2", A2, H2 - 0.1, 1.5, Color3.fromRGB(205, 200, 190), Y2, true)
 windows(tower, "S2", A2, Y2 + 8, { 0 }, true)
 closet(tower, "Closet2_E", Y2, 10, 8)
 crate(tower, "Crate2_1", 11, -8, Y2)
@@ -729,7 +668,7 @@ chair(tower, "DeskChair2", -13, -5.4, Y2, 1)
 deco(box(tower, "Desk2_Book", -14, Y2 + 3.2, -8, 1.2, 0.4, 1.6, Color3.fromRGB(176, 52, 48)))
 local deskLamp = deco(box(tower, "Desk2_Lamp", -11.8, Y2 + 3.4, -8, 0.8, 0.8, 0.8, LAMP_GLOW))
 deskLamp.Material = Enum.Material.Neon
-light(deskLamp, 14, 0.75, Color3.fromRGB(255, 190, 110))
+light(deskLamp, 10, 0.4, Color3.fromRGB(255, 190, 110))
 barrel(tower, "Barrel2_A", -16, -3, Y2)
 barrel(tower, "Barrel2_B", -13.4, -1.6, Y2)
 -- a brass telescope on a stand by the door
@@ -742,18 +681,16 @@ painting(tower, "Painting2_B", 8, -17.1, Y2 + 7, 4, 3, Color3.fromRGB(150, 90, 1
 sconce(tower, "Sconce2_A", -3, -16.9, Y2 + 7)
 sconce(tower, "Sconce2_B", 3, -16.9, Y2 + 7)
 part(tower, "DoorHeader2", Vector3.new(DOOR_W, H2 - 10.1, 1.5), Vector3.new(TX, Y2 + 10 + (H2 - 10.1) / 2, TZ - A2), WHITE)
--- The inside vent: from the north-west corner of this story up to the gallery, beside the lantern room.
-duct(tower, "Vent2", 15.55, 3.1, -10.5, 10.5, Y2, H2, { -8, -3 })
 ramp(tower, "Ramp1", RAMP1_X, RAMP1_Z0, RAMP1_Z1, Y1, H1)
 
 -- Story 3: a black lantern room on a gallery, with the spinning lamp -------------------------------------------------------------------
-hexSlab(tower, "Slab3", Y3, 23, { { RAMP2_X - 4.7, RAMP2_X + 4.7, RAMP2_Z1, RAMP2_Z0 - 11.5 }, { 2.4, 10.9, 14.1, 17.2 } }, Color3.fromRGB(70, 70, 78))
+hexSlab(tower, "Slab3", Y3, 23, { { RAMP2_X - 4.7, RAMP2_X + 4.7, RAMP2_Z1, RAMP2_Z0 - 11.5 } }, Color3.fromRGB(70, 70, 78))
 hexWall(tower, "Fascia3A", 21.5, 2.4, 5, RED, Y3 - 4.4, false, true) -- the red edge under the gallery (the roof of story 2)
 hexWall(tower, "Fascia3B", 23.4, 1.6, 3, ROOF_RED, Y3 - 3.2, false, true)
 hexWall(tower, "GalleryRail", 22.4, 3.2, 0.4, BLACK, Y3, false)
 ramp(tower, "Ramp2", RAMP2_X, RAMP2_Z0, RAMP2_Z1, Y2, H2)
 hexWall(tower, "LanternBase", A3, 1.4, 1.4, BLACK, Y3, true)
-hexWall(tower, "LanternGlass", A3, 7.4, 0.5, AMBER, Y3 + 1.4, true, false, Enum.Material.Neon, 0.5)
+hexWall(tower, "LanternGlass", A3, 7.4, 0.5, Color3.fromRGB(255, 190, 100), Y3 + 1.4, true, false, Enum.Material.Neon, 0.75)
 hexWall(tower, "LanternBand", A3, 1.2, 1.4, BLACK, Y3 + 8.8, true)
 for i = 0, 5 do
 	local theta = i * math.pi / 3 + math.pi / 6
@@ -780,7 +717,7 @@ invisible(pivot)
 pivot.CanCollide = false
 local bulb = cylinder(rotor, "Bulb", 3.6, 4.2, TX, Y3 + 5.5, TZ + LAMP_Z, LAMP_GLOW, Enum.Material.Neon)
 bulb.CanCollide = false
-light(bulb, 90, 3, LAMP_GLOW)
+light(bulb, 60, 1.6, LAMP_GLOW)
 for _, dy in { -2.4, 2.4 } do
 	local cage = cylinder(rotor, `Cage_{dy}`, 5.2, 0.5, TX, Y3 + 5.5 + dy, TZ + LAMP_Z, BLACK, Enum.Material.Metal)
 	cage.CanCollide = false

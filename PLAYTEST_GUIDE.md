@@ -110,3 +110,6 @@ For every batch I will post a short "what to test" message like the ones above, 
 
 ## Boat and docks
 **Try:** drive the boat into both docks: it should slide through them without sticking. Near the lighthouse dock, press X at the dock post to climb onto the dock from the boat, C to hop back; at the start dock press C to hop on the boat. Builder: re-run `80_house`.
+
+## Round 3 fixes
+**Try:** the vents are gone; the inside of the lighthouse is dimmer; park the boat beside the lighthouse dock and just jump onto the dock (and back); drive straight at the dock or the stairs: the boat should stop short. Watch the Lamplighter: he should not stay stuck on furniture. Builders: `80_house` (the Lamplighter and loot art stay).

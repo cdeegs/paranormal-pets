@@ -1,5 +1,13 @@
 # Changelog
 
+## Round 3 fixes (2026-12-09)
+- Vents removed (both ducts and their floor holes).
+- Lighthouse interior is dimmer: windows are plain tinted glass (no longer neon), calmer wall and floor colors, weaker hanging lamps, sconces, desk lamp, stove glow and lamp-room light.
+- More z-fighting fixes: neighbouring wall and roof segments overlap at the corners, so their tops are now staggered by 0.03; the stair steps no longer overlap each other.
+- The docks and stairs are solid for the boat again. The boat stops 3 studs short of a dock or the stairs when driven straight at them (`Config/Boat.BumperDistance`, three rays in BoatService); reverse and turning still work. Only the invisible dog rails are ghosts to the boat.
+- The X / C dock prompts are gone. The boat rails are lower (1 stud) and the deck is level with the docks, so you just jump or walk between the boat and a dock.
+- Lamplighter: wider path clearance (AgentRadius 3.5), chairs and the chest no longer collide, and a stuck check every second (jump, then a fresh path, then after 4 tries a hop to the next patrol point).
+
 ## Boat kicked off / stuck at start (2026-12-09)
 - Cause: when the 5 second countdown ended, ExpeditionService reset the boat to its berth and put everyone back on the dock, which unseated a driver who had already started driving and snapped the boat back into the dock. The boat is no longer reset at run start; it returns to its berth (nobody aboard) when everyone goes back to the lobby after the results.
 - The dock prompts can no longer pull a seated driver off the helm, work from 14 studs, and use X (climb onto the dock) and C (back on the boat) so they don't clash with E (grab). Re-run builder `80_house`.

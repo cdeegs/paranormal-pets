@@ -29,6 +29,7 @@ local seat: any? = nil
 local prompt: any? = nil
 local berth: CFrame? = nil
 local speed = 0 -- forward speed along the hull's look direction (studs/s)
+local dockParts: { any } = {} -- the solid dock and stair parts the boat must stop in front of
 local startSpot: any? = nil -- Map.Yard.StartSpot: where dogs arrive from the lobby
 
 -- Finds the boat parts once. Returns false if the map has no boat yet (builder 80_house not run).
@@ -48,25 +49,32 @@ local function findBoat(): boolean
 	seat = model:FindFirstChild("HelmSeat")
 	prompt = model:FindFirstChildWhichIsA("ProximityPrompt", true)
 	berth = h.CFrame
-	-- The boat never collides with the docks, the stairs or their invisible rails (it used to fuse with them and jam). Dogs still stand on both.
+	-- The docks and the stairs are solid for the boat (it cannot be driven into them: see blockedAhead). Only their invisible dog rails
+	-- are ghosts to the boat, so the hull never snags on a wall you cannot see.
 	local physics: any = game:GetService("PhysicsService")
 	pcall(function()
 		physics:RegisterCollisionGroup("Boat")
-		physics:RegisterCollisionGroup("Dock")
+		physics:RegisterCollisionGroup("DockWall")
 	end)
 	pcall(function()
-		physics:CollisionGroupSetCollidable("Boat", "Dock", false)
+		physics:CollisionGroupSetCollidable("Boat", "DockWall", false)
 	end)
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
 			(d :: any).CollisionGroup = "Boat"
 		end
 	end
+	dockParts = {}
 	if yard then
 		for _, d in yard:GetChildren() do
 			local n = d.Name
-			if d:IsA("BasePart") and (string.sub(n, 1, 4) == "Dock" or string.sub(n, 1, 5) == "Start" or string.sub(n, 1, 5) == "Stair") and n ~= "StartSpot" then
-				(d :: any).CollisionGroup = "Dock"
+			if d:IsA("BasePart") then
+				local isWall = string.sub(n, 1, 8) == "DockWall" or string.sub(n, 1, 9) == "StartWall"
+				if isWall then
+					(d :: any).CollisionGroup = "DockWall"
+				elseif n == "Dock" or n == "StartDock" or string.sub(n, 1, 9) == "StairWall" or n == "StairRamp" then
+					table.insert(dockParts, d)
+				end
 			end
 		end
 	end
@@ -187,6 +195,27 @@ function BoatService.reset()
 	end
 end
 
+-- True if a dock or the stairs is right in front of the bow (three rays along the hull's look direction). Then the boat stops short
+-- instead of pushing into it.
+local function blockedAhead(h: any, forward: Vector3): boolean
+	if #dockParts == 0 then
+		return false
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = dockParts
+	local right = Vector3.new(forward.Z, 0, -forward.X)
+	local pos: Vector3 = h.Position
+	for _, side in { -5, 0, 5 } do
+		local origin = Vector3.new(pos.X, 0, pos.Z) + right * side
+		local hit = workspace:Raycast(origin, forward * BoatConfig.BumperDistance, params)
+		if hit then
+			return true
+		end
+	end
+	return false
+end
+
 -- One physics step: speed up or slow down along the look direction, turn, and stay flat on the water.
 local function step(dt: number)
 	if not findBoat() then
@@ -206,6 +235,9 @@ local function step(dt: number)
 	local look: Vector3 = h.CFrame.LookVector
 	local flat = Vector3.new(look.X, 0, look.Z)
 	local forward = if flat.Magnitude > 0.01 then flat.Unit else Vector3.new(0, 0, 1)
+	if speed > 0 and blockedAhead(h, forward) then
+		speed = 0 -- the bow is at a dock: stop (reverse and turning still work)
+	end
 	local current: Vector3 = h.AssemblyLinearVelocity
 	h.AssemblyLinearVelocity = Vector3.new(forward.X * speed, current.Y, forward.Z * speed)
 	-- Only turn around the up axis (positive steer = right = clockwise seen from above = negative Y rotation).
@@ -265,31 +297,6 @@ function BoatService:Start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		inputs[player] = nil
 	end)
-	-- Step-on / step-off prompts on the dock posts (builder 80_house): reliable ways between the boat and the docks.
-	local map = Workspace:FindFirstChild("Map")
-	local yardFolder = if map then map:FindFirstChild("Yard") else nil
-	if yardFolder then
-		for _, d in yardFolder:GetDescendants() do
-			if d:IsA("ProximityPrompt") and (d.Name == "StepOff" or d.Name == "StepOn") then
-				local pr: any = d
-				pr.Triggered:Connect(function(player: Player)
-					local character = player.Character
-					local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
-					if player:GetAttribute("InMap") ~= true or player:GetAttribute("Ghost") == true or humanoid == nil or humanoid.SeatPart ~= nil then
-						return -- never pull a driver off the helm
-					end
-					if pr.Name == "StepOn" then
-						BoatService.placeAboard(player, 0)
-					else
-						local spot: any = yardFolder:FindFirstChild("DockSpot")
-						if spot then
-							BoatService.placeAt(player, spot.Position + Vector3.new(0, 3.5, 0))
-						end
-					end
-				end)
-			end
-		end
-	end
 	-- A dog that respawns while it is in the map (a ghost coming back, say) starts on the start dock again. Lobby dogs spawn at the lobby spawn point.
 	local function onCharacter(player: Player)
 		player.CharacterAdded:Connect(function()
