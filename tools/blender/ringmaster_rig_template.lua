@@ -46,7 +46,7 @@ if lampHum then
 else
 	hum = Instance.new("Humanoid")
 end
-hum.HipHeight = 0.2 -- root bottom (y 0.2) to the ground
+hum.HipHeight = 0 -- matches the Lamplighter (root at y 3.2, HipHeight 0)
 hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 hum.Parent = model
 local parts = {}
