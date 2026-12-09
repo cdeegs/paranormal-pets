@@ -1,5 +1,8 @@
 # Changelog
 
+## Lamp fully on the floor, dimmer hanging lamps (2026-12-09, from the v60 playtest)
+- LAMP_Z 10 -> 11.2 so the pedestal's north edge no longer overhangs the ramp opening. Hanging lamps dimmer (0.28, range 20) because story 2 washed out.
+
 ## Furniture layout and lamp position (2026-12-09)
 - Props moved so they make sense: story 1 = entrance hall (chest, crate by the door), living area east (rug, table, two chairs), kitchen on the south wall (stove between the windows, a bookshelf each side), supplies NE; story 2 = bunk bed on the east wall with a rug, desk and chair under a painting by the door wall, barrels by the door, telescope at the west window, nothing over the Ramp1 gap or under Ramp2; story 3 = desk and coil moved clear of the ramp opening.
 - The lamp (LAMP_Z 6 -> 10) and its pedestal now stand on solid floor south of the longer Ramp2 opening (it was floating over the opening). Opening ends 7.8 from the foot.

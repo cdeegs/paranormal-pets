@@ -546,7 +546,7 @@ local function hangingLamp(parent: any, name: string, lx: number, lz: number, y:
 	local lamp = part(parent, name, Vector3.new(2, 2, 2), Vector3.new(TX + lx, y, TZ + lz), LAMP_GLOW)
 	lamp.Material = Enum.Material.Neon
 	lamp.CanCollide = false
-	light(lamp, 24, 0.4, Color3.fromRGB(255, 160, 80))
+	light(lamp, 20, 0.28, Color3.fromRGB(255, 160, 80))
 end
 -- Props (small ones don't collide) ---------------------------------------------------------------------------------------------------
 local WOOD_DARK = Color3.fromRGB(96, 64, 40)
@@ -715,7 +715,7 @@ local antenna = cylinder(tower, "Antenna", 0.6, 10, TX, Y3 + 20, TZ, BLACK, Enum
 antenna.CanCollide = false
 
 -- The lamp: a pedestal, then a rotor (bulb, cage and two long light beams) that the client spins (Controllers/Pets/LampController).
-local LAMP_Z = 10 -- south of the ramp opening so the lamp stands on solid floor
+local LAMP_Z = 11.2 -- south of the ramp opening so the lamp stands on solid floor
 local pedestal = cylinder(tower, "LampPedestal", 4, 3, TX, Y3 + 1.5, TZ + LAMP_Z, BLACK, Enum.Material.Metal)
 local rotor: any = Instance.new("Model")
 rotor.Name = "LampRotor"
