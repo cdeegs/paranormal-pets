@@ -1,0 +1,11298 @@
+[
+{
+"name": "Foundation",
+"shape": "Cylinder",
+"size": [
+0.5,
+74.0,
+74.0
+],
+"cf": [
+0.0,
+13.4,
+215.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+110,
+110,
+118
+],
+"material": "Slate",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Wall1_0",
+"shape": "Block",
+"size": [
+31.2231,
+15.9,
+1.5
+],
+"cf": [
+0.0,
+22.15,
+241.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+205,
+200,
+190
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Wall1_1",
+"shape": "Block",
+"size": [
+31.2231,
+15.87,
+1.5
+],
+"cf": [
+22.5167,
+22.135,
+228.0,
+0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+0.5
+],
+"rgb": [
+205,
+200,
+190
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Wall1_2",
+"shape": "Block",
+"size": [
+31.2231,
+15.9,
+1.5
+],
+"cf": [
+22.5167,
+22.15,
+202.0,
+-0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+-0.5
+],
+"rgb": [
+205,
+200,
+190
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Wall1_3_-1",
+"shape": "Block",
+"size": [
+11.6116,
+15.87,
+1.5
+],
+"cf": [
+-9.8058,
+22.135,
+189.0,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+205,
+200,
+190
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Wall1_3_1",
+"shape": "Block",
+"size": [
+11.6116,
+15.87,
+1.5
+],
+"cf": [
+9.8058,
+22.135,
+189.0,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+205,
+200,
+190
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Wall1_4",
+"shape": "Block",
+"size": [
+31.2231,
+15.9,
+1.5
+],
+"cf": [
+-22.5167,
+22.15,
+202.0,
+-0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+-0.5
+],
+"rgb": [
+205,
+200,
+190
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Wall1_5",
+"shape": "Block",
+"size": [
+31.2231,
+15.87,
+1.5
+],
+"cf": [
+-22.5167,
+22.135,
+228.0,
+0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+0.5
+],
+"rgb": [
+205,
+200,
+190
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Balcony_0",
+"shape": "Block",
+"size": [
+39.6293,
+3.0,
+0.4
+],
+"cf": [
+0.0,
+15.7,
+248.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+240,
+238,
+230
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Balcony_1",
+"shape": "Block",
+"size": [
+39.6293,
+2.97,
+0.4
+],
+"cf": [
+28.5788,
+15.685,
+231.5,
+0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+0.5
+],
+"rgb": [
+240,
+238,
+230
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Balcony_2",
+"shape": "Block",
+"size": [
+39.6293,
+3.0,
+0.4
+],
+"cf": [
+28.5788,
+15.7,
+198.5,
+-0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+-0.5
+],
+"rgb": [
+240,
+238,
+230
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Balcony_3_-1",
+"shape": "Block",
+"size": [
+15.8147,
+2.97,
+0.4
+],
+"cf": [
+-11.9073,
+15.685,
+182.0,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+240,
+238,
+230
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Balcony_3_1",
+"shape": "Block",
+"size": [
+15.8147,
+2.97,
+0.4
+],
+"cf": [
+11.9073,
+15.685,
+182.0,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+240,
+238,
+230
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Balcony_4",
+"shape": "Block",
+"size": [
+39.6293,
+3.0,
+0.4
+],
+"cf": [
+-28.5788,
+15.7,
+198.5,
+-0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+-0.5
+],
+"rgb": [
+240,
+238,
+230
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Balcony_5",
+"shape": "Block",
+"size": [
+39.6293,
+2.97,
+0.4
+],
+"cf": [
+-28.5788,
+15.685,
+231.5,
+0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+0.5
+],
+"rgb": [
+240,
+238,
+230
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "S1Window_0_1",
+"shape": "Block",
+"size": [
+4.4,
+6.0,
+0.4
+],
+"cf": [
+-8.0,
+22.2,
+241.7,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+150,
+110,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.3,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S1Frame_0_1",
+"shape": "Block",
+"size": [
+5.4,
+7.0,
+0.3
+],
+"cf": [
+-8.0,
+22.2,
+241.7,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+245,
+245,
+240
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S1Window_0_2",
+"shape": "Block",
+"size": [
+4.4,
+6.0,
+0.4
+],
+"cf": [
+8.0,
+22.2,
+241.7,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+150,
+110,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.3,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S1Frame_0_2",
+"shape": "Block",
+"size": [
+5.4,
+7.0,
+0.3
+],
+"cf": [
+8.0,
+22.2,
+241.7,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+245,
+245,
+240
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S1Window_1_1",
+"shape": "Block",
+"size": [
+4.4,
+6.0,
+0.4
+],
+"cf": [
+19.1229,
+22.2,
+235.2782,
+0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+0.5
+],
+"rgb": [
+150,
+110,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.3,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S1Frame_1_1",
+"shape": "Block",
+"size": [
+5.4,
+7.0,
+0.3
+],
+"cf": [
+19.1229,
+22.2,
+235.2782,
+0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+0.5
+],
+"rgb": [
+245,
+245,
+240
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S1Window_1_2",
+"shape": "Block",
+"size": [
+4.4,
+6.0,
+0.4
+],
+"cf": [
+27.1229,
+22.2,
+221.4218,
+0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+0.5
+],
+"rgb": [
+150,
+110,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.3,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S1Frame_1_2",
+"shape": "Block",
+"size": [
+5.4,
+7.0,
+0.3
+],
+"cf": [
+27.1229,
+22.2,
+221.4218,
+0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+0.5
+],
+"rgb": [
+245,
+245,
+240
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S1Window_2_1",
+"shape": "Block",
+"size": [
+4.4,
+6.0,
+0.4
+],
+"cf": [
+27.1229,
+22.2,
+208.5782,
+-0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+-0.5
+],
+"rgb": [
+150,
+110,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.3,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S1Frame_2_1",
+"shape": "Block",
+"size": [
+5.4,
+7.0,
+0.3
+],
+"cf": [
+27.1229,
+22.2,
+208.5782,
+-0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+-0.5
+],
+"rgb": [
+245,
+245,
+240
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S1Window_2_2",
+"shape": "Block",
+"size": [
+4.4,
+6.0,
+0.4
+],
+"cf": [
+19.1229,
+22.2,
+194.7218,
+-0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+-0.5
+],
+"rgb": [
+150,
+110,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.3,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S1Frame_2_2",
+"shape": "Block",
+"size": [
+5.4,
+7.0,
+0.3
+],
+"cf": [
+19.1229,
+22.2,
+194.7218,
+-0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+-0.5
+],
+"rgb": [
+245,
+245,
+240
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S1Window_4_1",
+"shape": "Block",
+"size": [
+4.4,
+6.0,
+0.4
+],
+"cf": [
+-19.1229,
+22.2,
+194.7218,
+-0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+-0.5
+],
+"rgb": [
+150,
+110,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.3,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S1Frame_4_1",
+"shape": "Block",
+"size": [
+5.4,
+7.0,
+0.3
+],
+"cf": [
+-19.1229,
+22.2,
+194.7218,
+-0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+-0.5
+],
+"rgb": [
+245,
+245,
+240
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S1Window_4_2",
+"shape": "Block",
+"size": [
+4.4,
+6.0,
+0.4
+],
+"cf": [
+-27.1229,
+22.2,
+208.5782,
+-0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+-0.5
+],
+"rgb": [
+150,
+110,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.3,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S1Frame_4_2",
+"shape": "Block",
+"size": [
+5.4,
+7.0,
+0.3
+],
+"cf": [
+-27.1229,
+22.2,
+208.5782,
+-0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+-0.5
+],
+"rgb": [
+245,
+245,
+240
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S1Window_5_1",
+"shape": "Block",
+"size": [
+4.4,
+6.0,
+0.4
+],
+"cf": [
+-27.1229,
+22.2,
+221.4218,
+0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+0.5
+],
+"rgb": [
+150,
+110,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.3,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S1Frame_5_1",
+"shape": "Block",
+"size": [
+5.4,
+7.0,
+0.3
+],
+"cf": [
+-27.1229,
+22.2,
+221.4218,
+0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+0.5
+],
+"rgb": [
+245,
+245,
+240
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S1Window_5_2",
+"shape": "Block",
+"size": [
+4.4,
+6.0,
+0.4
+],
+"cf": [
+-19.1229,
+22.2,
+235.2782,
+0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+0.5
+],
+"rgb": [
+150,
+110,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.3,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S1Frame_5_2",
+"shape": "Block",
+"size": [
+5.4,
+7.0,
+0.3
+],
+"cf": [
+-19.1229,
+22.2,
+235.2782,
+0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+0.5
+],
+"rgb": [
+245,
+245,
+240
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Roof1A_0",
+"shape": "Block",
+"size": [
+40.8302,
+1.6,
+4.0
+],
+"cf": [
+0.0,
+26.2,
+249.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Roof1A_1",
+"shape": "Block",
+"size": [
+40.8302,
+1.57,
+4.0
+],
+"cf": [
+29.4449,
+26.185,
+232.0,
+0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+0.5
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Roof1A_2",
+"shape": "Block",
+"size": [
+40.8302,
+1.6,
+4.0
+],
+"cf": [
+29.4449,
+26.2,
+198.0,
+-0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+-0.5
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Roof1A_3",
+"shape": "Block",
+"size": [
+40.8302,
+1.57,
+4.0
+],
+"cf": [
+0.0,
+26.185,
+181.0,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Roof1A_4",
+"shape": "Block",
+"size": [
+40.8302,
+1.6,
+4.0
+],
+"cf": [
+-29.4449,
+26.2,
+198.0,
+-0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+-0.5
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Roof1A_5",
+"shape": "Block",
+"size": [
+40.8302,
+1.57,
+4.0
+],
+"cf": [
+-29.4449,
+26.185,
+232.0,
+0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+0.5
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Roof1B_0",
+"shape": "Block",
+"size": [
+37.828,
+1.6,
+5.0
+],
+"cf": [
+0.0,
+27.8,
+246.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+200,
+60,
+56
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Roof1B_1",
+"shape": "Block",
+"size": [
+37.828,
+1.57,
+5.0
+],
+"cf": [
+27.2798,
+27.785,
+230.75,
+0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+0.5
+],
+"rgb": [
+200,
+60,
+56
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Roof1B_2",
+"shape": "Block",
+"size": [
+37.828,
+1.6,
+5.0
+],
+"cf": [
+27.2798,
+27.8,
+199.25,
+-0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+-0.5
+],
+"rgb": [
+200,
+60,
+56
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Roof1B_3",
+"shape": "Block",
+"size": [
+37.828,
+1.57,
+5.0
+],
+"cf": [
+0.0,
+27.785,
+183.5,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+200,
+60,
+56
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Roof1B_4",
+"shape": "Block",
+"size": [
+37.828,
+1.6,
+5.0
+],
+"cf": [
+-27.2798,
+27.8,
+199.25,
+-0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+-0.5
+],
+"rgb": [
+200,
+60,
+56
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Roof1B_5",
+"shape": "Block",
+"size": [
+37.828,
+1.57,
+5.0
+],
+"cf": [
+-27.2798,
+27.785,
+230.75,
+0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+0.5
+],
+"rgb": [
+200,
+60,
+56
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Roof1C_0",
+"shape": "Block",
+"size": [
+34.2253,
+1.6,
+5.0
+],
+"cf": [
+0.0,
+29.2,
+243.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Roof1C_1",
+"shape": "Block",
+"size": [
+34.2253,
+1.57,
+5.0
+],
+"cf": [
+24.6817,
+29.185,
+229.25,
+0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+0.5
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Roof1C_2",
+"shape": "Block",
+"size": [
+34.2253,
+1.6,
+5.0
+],
+"cf": [
+24.6817,
+29.2,
+200.75,
+-0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+-0.5
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Roof1C_3",
+"shape": "Block",
+"size": [
+34.2253,
+1.57,
+5.0
+],
+"cf": [
+0.0,
+29.185,
+186.5,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Roof1C_4",
+"shape": "Block",
+"size": [
+34.2253,
+1.6,
+5.0
+],
+"cf": [
+-24.6817,
+29.2,
+200.75,
+-0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+-0.5
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Roof1C_5",
+"shape": "Block",
+"size": [
+34.2253,
+1.57,
+5.0
+],
+"cf": [
+-24.6817,
+29.185,
+229.25,
+0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+0.5
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "DoorLintel",
+"shape": "Block",
+"size": [
+11.0,
+1.2,
+2.4
+],
+"cf": [
+0.0,
+26.2,
+189.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+200,
+60,
+56
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Crate1_1",
+"shape": "Block",
+"size": [
+3.2,
+3.2,
+3.2
+],
+"cf": [
+-16.0,
+15.8,
+199.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+160,
+120,
+70
+],
+"material": "Wood",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Crate1_3",
+"shape": "Block",
+"size": [
+3.2,
+3.2,
+3.2
+],
+"cf": [
+-8.0,
+15.8,
+194.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+160,
+120,
+70
+],
+"material": "Wood",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Crate1_4",
+"shape": "Block",
+"size": [
+3.2,
+3.2,
+3.2
+],
+"cf": [
+20.0,
+15.8,
+225.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+160,
+120,
+70
+],
+"material": "Wood",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Rug1",
+"shape": "Cylinder",
+"size": [
+0.15,
+14.0,
+14.0
+],
+"cf": [
+10.0,
+14.3,
+219.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+150,
+50,
+50
+],
+"material": "Fabric",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Rug1_Inner",
+"shape": "Cylinder",
+"size": [
+0.15,
+8.4,
+8.4
+],
+"cf": [
+10.0,
+14.33,
+219.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+220,
+190,
+110
+],
+"material": "Fabric",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Table1_Top",
+"shape": "Block",
+"size": [
+6.0,
+0.4,
+4.0
+],
+"cf": [
+10.0,
+17.0,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+96,
+64,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Table1_Leg-1-1",
+"shape": "Block",
+"size": [
+0.5,
+2.6,
+0.5
+],
+"cf": [
+7.4,
+15.5,
+217.4,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Table1_Leg-11",
+"shape": "Block",
+"size": [
+0.5,
+2.6,
+0.5
+],
+"cf": [
+7.4,
+15.5,
+220.6,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Table1_Leg1-1",
+"shape": "Block",
+"size": [
+0.5,
+2.6,
+0.5
+],
+"cf": [
+12.6,
+15.5,
+217.4,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Table1_Leg11",
+"shape": "Block",
+"size": [
+0.5,
+2.6,
+0.5
+],
+"cf": [
+12.6,
+15.5,
+220.6,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Chair1_A_Seat",
+"shape": "Block",
+"size": [
+1.8,
+0.3,
+1.8
+],
+"cf": [
+10.0,
+15.8,
+215.6,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Chair1_A_Legs",
+"shape": "Block",
+"size": [
+1.2,
+1.4,
+1.2
+],
+"cf": [
+10.0,
+14.95,
+215.6,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+96,
+64,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Chair1_A_Back",
+"shape": "Block",
+"size": [
+1.8,
+2.2,
+0.3
+],
+"cf": [
+10.0,
+17.1,
+214.8,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Chair1_B_Seat",
+"shape": "Block",
+"size": [
+1.8,
+0.3,
+1.8
+],
+"cf": [
+10.0,
+15.8,
+222.4,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Chair1_B_Legs",
+"shape": "Block",
+"size": [
+1.2,
+1.4,
+1.2
+],
+"cf": [
+10.0,
+14.95,
+222.4,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+96,
+64,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Chair1_B_Back",
+"shape": "Block",
+"size": [
+1.8,
+2.2,
+0.3
+],
+"cf": [
+10.0,
+17.1,
+223.2,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_A_Back",
+"shape": "Block",
+"size": [
+6.0,
+6.9,
+0.3
+],
+"cf": [
+-24.0,
+17.7,
+219.7,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+96,
+64,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Shelf1_A_L",
+"shape": "Block",
+"size": [
+0.4,
+7.0,
+1.6
+],
+"cf": [
+-26.8,
+17.7,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Shelf1_A_R",
+"shape": "Block",
+"size": [
+0.4,
+7.0,
+1.6
+],
+"cf": [
+-21.2,
+17.7,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Shelf1_A_Shelf0",
+"shape": "Block",
+"size": [
+5.2,
+0.3,
+1.5
+],
+"cf": [
+-24.0,
+14.5,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Shelf1_A_Book0_0",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-25.8,
+15.4,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_A_Book0_1",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-24.6,
+15.4,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+100,
+160
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_A_Book0_2",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-23.4,
+15.4,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+130,
+80
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_A_Book0_3",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-22.2,
+15.4,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+200,
+160,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_A_Shelf1",
+"shape": "Block",
+"size": [
+5.2,
+0.3,
+1.5
+],
+"cf": [
+-24.0,
+16.7,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Shelf1_A_Book1_0",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-25.8,
+17.6,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+100,
+160
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_A_Book1_1",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-24.6,
+17.6,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+130,
+80
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_A_Book1_2",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-23.4,
+17.6,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+200,
+160,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_A_Book1_3",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-22.2,
+17.6,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+120,
+70,
+140
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_A_Shelf2",
+"shape": "Block",
+"size": [
+5.2,
+0.3,
+1.5
+],
+"cf": [
+-24.0,
+18.9,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Shelf1_A_Book2_0",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-25.8,
+19.8,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+130,
+80
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_A_Book2_1",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-24.6,
+19.8,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+200,
+160,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_A_Book2_2",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-23.4,
+19.8,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+120,
+70,
+140
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_A_Book2_3",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-22.2,
+19.8,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_A_Shelf3",
+"shape": "Block",
+"size": [
+5.2,
+0.3,
+1.5
+],
+"cf": [
+-24.0,
+21.1,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Shelf1_B_Back",
+"shape": "Block",
+"size": [
+6.0,
+6.9,
+0.3
+],
+"cf": [
+-19.0,
+17.7,
+227.7,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+96,
+64,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Shelf1_B_L",
+"shape": "Block",
+"size": [
+0.4,
+7.0,
+1.6
+],
+"cf": [
+-21.8,
+17.7,
+227.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Shelf1_B_R",
+"shape": "Block",
+"size": [
+0.4,
+7.0,
+1.6
+],
+"cf": [
+-16.2,
+17.7,
+227.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Shelf1_B_Shelf0",
+"shape": "Block",
+"size": [
+5.2,
+0.3,
+1.5
+],
+"cf": [
+-19.0,
+14.5,
+227.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Shelf1_B_Book0_0",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-20.8,
+15.4,
+227.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_B_Book0_1",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-19.6,
+15.4,
+227.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+100,
+160
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_B_Book0_2",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-18.4,
+15.4,
+227.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+130,
+80
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_B_Book0_3",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-17.2,
+15.4,
+227.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+200,
+160,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_B_Shelf1",
+"shape": "Block",
+"size": [
+5.2,
+0.3,
+1.5
+],
+"cf": [
+-19.0,
+16.7,
+227.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Shelf1_B_Book1_0",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-20.8,
+17.6,
+227.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+100,
+160
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_B_Book1_1",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-19.6,
+17.6,
+227.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+130,
+80
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_B_Book1_2",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-18.4,
+17.6,
+227.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+200,
+160,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_B_Book1_3",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-17.2,
+17.6,
+227.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+120,
+70,
+140
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_B_Shelf2",
+"shape": "Block",
+"size": [
+5.2,
+0.3,
+1.5
+],
+"cf": [
+-19.0,
+18.9,
+227.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Shelf1_B_Book2_0",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-20.8,
+19.8,
+227.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+130,
+80
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_B_Book2_1",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-19.6,
+19.8,
+227.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+200,
+160,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_B_Book2_2",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-18.4,
+19.8,
+227.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+120,
+70,
+140
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_B_Book2_3",
+"shape": "Block",
+"size": [
+0.6,
+1.4,
+1.0
+],
+"cf": [
+-17.2,
+19.8,
+227.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Shelf1_B_Shelf3",
+"shape": "Block",
+"size": [
+5.2,
+0.3,
+1.5
+],
+"cf": [
+-19.0,
+21.1,
+227.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Stove1_Body",
+"shape": "Block",
+"size": [
+3.6,
+4.0,
+3.0
+],
+"cf": [
+-22.0,
+16.2,
+207.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Stove1_Fire",
+"shape": "Block",
+"size": [
+2.0,
+1.6,
+0.15
+],
+"cf": [
+-22.0,
+15.8,
+205.45,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+255,
+140,
+50
+],
+"material": "Neon",
+"transparency": 0.0,
+"collide": false,
+"light": "PointLight"
+},
+{
+"name": "Stove1_Chimney",
+"shape": "Cylinder",
+"size": [
+9.8,
+1.6,
+1.6
+],
+"cf": [
+-22.0,
+23.1,
+207.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+50,
+50,
+58
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Closet1_E_Back",
+"shape": "Block",
+"size": [
+6.4,
+8.0,
+1.0
+],
+"cf": [
+16.0,
+18.2,
+230.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Closet1_E_W",
+"shape": "Block",
+"size": [
+1.0,
+8.0,
+5.8
+],
+"cf": [
+13.0,
+18.2,
+227.9,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Closet1_E_E",
+"shape": "Block",
+"size": [
+1.0,
+8.0,
+5.8
+],
+"cf": [
+19.0,
+18.2,
+227.9,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Closet1_E_Roof",
+"shape": "Block",
+"size": [
+7.0,
+0.4,
+6.4
+],
+"cf": [
+16.0,
+22.4,
+228.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+110,
+70,
+45
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "HideZone",
+"shape": "Block",
+"size": [
+4.4,
+6.5,
+4.6
+],
+"cf": [
+16.0,
+17.7,
+227.9,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 1.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Barrel1_A",
+"shape": "Cylinder",
+"size": [
+3.2,
+2.6,
+2.6
+],
+"cf": [
+25.0,
+15.8,
+215.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "Wood",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Barrel1_A_BandA",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.75,
+2.75
+],
+"cf": [
+25.0,
+15.0,
+215.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Barrel1_A_BandB",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.75,
+2.75
+],
+"cf": [
+25.0,
+16.6,
+215.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Barrel1_B",
+"shape": "Cylinder",
+"size": [
+3.2,
+2.6,
+2.6
+],
+"cf": [
+22.6,
+15.8,
+217.6,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "Wood",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Barrel1_B_BandA",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.75,
+2.75
+],
+"cf": [
+22.6,
+15.0,
+217.6,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Barrel1_B_BandB",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.75,
+2.75
+],
+"cf": [
+22.6,
+16.6,
+217.6,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Barrel1_C",
+"shape": "Cylinder",
+"size": [
+3.2,
+2.6,
+2.6
+],
+"cf": [
+25.0,
+15.8,
+218.4,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "Wood",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Barrel1_C_BandA",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.75,
+2.75
+],
+"cf": [
+25.0,
+15.0,
+218.4,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Barrel1_C_BandB",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.75,
+2.75
+],
+"cf": [
+25.0,
+16.6,
+218.4,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Coil1",
+"shape": "Cylinder",
+"size": [
+0.5,
+3.0,
+3.0
+],
+"cf": [
+22.0,
+14.5,
+213.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+190,
+160,
+110
+],
+"material": "Fabric",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Coil1_Core",
+"shape": "Cylinder",
+"size": [
+0.55,
+1.2,
+1.2
+],
+"cf": [
+22.0,
+14.5,
+213.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+96,
+64,
+40
+],
+"material": "Wood",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Chest1_Body",
+"shape": "Block",
+"size": [
+3.2,
+1.8,
+2.0
+],
+"cf": [
+7.0,
+15.1,
+194.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Chest1_Lid",
+"shape": "Block",
+"size": [
+3.3,
+0.5,
+2.1
+],
+"cf": [
+7.0,
+16.25,
+194.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+96,
+64,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Chest1_Clasp",
+"shape": "Block",
+"size": [
+0.5,
+0.7,
+0.15
+],
+"cf": [
+7.0,
+15.9,
+192.95,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+230,
+180,
+70
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Painting1_A_Frame",
+"shape": "Block",
+"size": [
+6.6,
+4.6,
+0.2
+],
+"cf": [
+-12.0,
+22.2,
+189.9,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+150,
+110,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Painting1_A_Canvas",
+"shape": "Block",
+"size": [
+6.0,
+4.0,
+0.15
+],
+"cf": [
+-12.0,
+22.2,
+190.05,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+110,
+150
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Painting1_B_Frame",
+"shape": "Block",
+"size": [
+6.6,
+4.6,
+0.2
+],
+"cf": [
+12.0,
+22.2,
+189.9,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+150,
+110,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Painting1_B_Canvas",
+"shape": "Block",
+"size": [
+6.0,
+4.0,
+0.15
+],
+"cf": [
+12.0,
+22.2,
+190.05,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+150,
+110,
+70
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Sconce1_A",
+"shape": "Block",
+"size": [
+0.8,
+1.2,
+0.6
+],
+"cf": [
+-7.0,
+22.2,
+190.1,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+214,
+160,
+84
+],
+"material": "Neon",
+"transparency": 0.0,
+"collide": false,
+"light": "PointLight"
+},
+{
+"name": "Sconce1_B",
+"shape": "Block",
+"size": [
+0.8,
+1.2,
+0.6
+],
+"cf": [
+7.0,
+22.2,
+190.1,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+214,
+160,
+84
+],
+"material": "Neon",
+"transparency": 0.0,
+"collide": false,
+"light": "PointLight"
+},
+{
+"name": "Lamp1_A",
+"shape": "Block",
+"size": [
+2.0,
+2.0,
+2.0
+],
+"cf": [
+14.0,
+26.7,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+214,
+160,
+84
+],
+"material": "Neon",
+"transparency": 0.0,
+"collide": false,
+"light": "PointLight"
+},
+{
+"name": "Lamp1_B",
+"shape": "Block",
+"size": [
+2.0,
+2.0,
+2.0
+],
+"cf": [
+-16.0,
+26.7,
+205.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+214,
+160,
+84
+],
+"material": "Neon",
+"transparency": 0.0,
+"collide": false,
+"light": "PointLight"
+},
+{
+"name": "DoorHeader1",
+"shape": "Block",
+"size": [
+8.0,
+3.3,
+1.5
+],
+"cf": [
+0.0,
+28.45,
+189.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+240,
+238,
+230
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_0_1",
+"shape": "Block",
+"size": [
+29.8222,
+2.0,
+3.0
+],
+"cf": [
+0.0,
+29.2,
+190.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_1_1",
+"shape": "Block",
+"size": [
+33.2863,
+2.0,
+3.0
+],
+"cf": [
+0.0,
+29.2,
+193.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_2_1",
+"shape": "Block",
+"size": [
+36.7504,
+2.0,
+3.0
+],
+"cf": [
+0.0,
+29.2,
+196.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_3_1",
+"shape": "Block",
+"size": [
+40.2145,
+2.0,
+3.0
+],
+"cf": [
+0.0,
+29.2,
+199.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_4_1",
+"shape": "Block",
+"size": [
+9.1393,
+2.0,
+3.0
+],
+"cf": [
+-17.2696,
+29.2,
+202.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_4_2",
+"shape": "Block",
+"size": [
+25.1393,
+2.0,
+3.0
+],
+"cf": [
+9.2697,
+29.2,
+202.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_5_1",
+"shape": "Block",
+"size": [
+10.8714,
+2.0,
+3.0
+],
+"cf": [
+-18.1357,
+29.2,
+205.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_5_2",
+"shape": "Block",
+"size": [
+26.8713,
+2.0,
+3.0
+],
+"cf": [
+10.1357,
+29.2,
+205.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_6_1",
+"shape": "Block",
+"size": [
+12.6034,
+2.0,
+3.0
+],
+"cf": [
+-19.0017,
+29.2,
+208.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_6_2",
+"shape": "Block",
+"size": [
+28.6034,
+2.0,
+3.0
+],
+"cf": [
+11.0017,
+29.2,
+208.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_7_1",
+"shape": "Block",
+"size": [
+14.3355,
+2.0,
+3.0
+],
+"cf": [
+-19.8677,
+29.2,
+211.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_7_2",
+"shape": "Block",
+"size": [
+30.3354,
+2.0,
+3.0
+],
+"cf": [
+11.8677,
+29.2,
+211.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_8_1",
+"shape": "Block",
+"size": [
+16.0675,
+2.0,
+3.0
+],
+"cf": [
+-20.7337,
+29.2,
+214.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_8_2",
+"shape": "Block",
+"size": [
+32.0675,
+2.0,
+3.0
+],
+"cf": [
+12.7338,
+29.2,
+214.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_9_1",
+"shape": "Block",
+"size": [
+14.9128,
+2.0,
+3.0
+],
+"cf": [
+-20.1564,
+29.2,
+217.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_9_2",
+"shape": "Block",
+"size": [
+30.9128,
+2.0,
+3.0
+],
+"cf": [
+12.1564,
+29.2,
+217.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_10_1",
+"shape": "Block",
+"size": [
+13.1807,
+2.0,
+3.0
+],
+"cf": [
+-19.2904,
+29.2,
+220.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_10_2",
+"shape": "Block",
+"size": [
+29.1807,
+2.0,
+3.0
+],
+"cf": [
+11.2904,
+29.2,
+220.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_11_1",
+"shape": "Block",
+"size": [
+11.4487,
+2.0,
+3.0
+],
+"cf": [
+-18.4244,
+29.2,
+223.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_11_2",
+"shape": "Block",
+"size": [
+27.4487,
+2.0,
+3.0
+],
+"cf": [
+10.4243,
+29.2,
+223.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_12_1",
+"shape": "Block",
+"size": [
+44.8333,
+2.0,
+3.0
+],
+"cf": [
+0.0,
+29.2,
+226.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_13_1",
+"shape": "Block",
+"size": [
+41.3692,
+2.0,
+3.0
+],
+"cf": [
+0.0,
+29.2,
+229.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_14_1",
+"shape": "Block",
+"size": [
+37.9051,
+2.0,
+3.0
+],
+"cf": [
+0.0,
+29.2,
+232.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_15_1",
+"shape": "Block",
+"size": [
+34.441,
+2.0,
+3.0
+],
+"cf": [
+0.0,
+29.2,
+235.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_16_1",
+"shape": "Block",
+"size": [
+30.9769,
+2.0,
+3.0
+],
+"cf": [
+0.0,
+29.2,
+238.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab2_17_1",
+"shape": "Block",
+"size": [
+29.8222,
+2.0,
+1.0
+],
+"cf": [
+0.0,
+29.2,
+240.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+112,
+94,
+76
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "TerraceRail_0",
+"shape": "Block",
+"size": [
+30.2624,
+3.0,
+0.4
+],
+"cf": [
+0.0,
+31.7,
+240.2,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+240,
+238,
+230
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "TerraceRail_1",
+"shape": "Block",
+"size": [
+30.2624,
+2.97,
+0.4
+],
+"cf": [
+21.8238,
+31.685,
+227.6,
+0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+0.5
+],
+"rgb": [
+240,
+238,
+230
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "TerraceRail_2",
+"shape": "Block",
+"size": [
+30.2624,
+3.0,
+0.4
+],
+"cf": [
+21.8238,
+31.7,
+202.4,
+-0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+-0.5
+],
+"rgb": [
+240,
+238,
+230
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "TerraceRail_3",
+"shape": "Block",
+"size": [
+30.2624,
+2.97,
+0.4
+],
+"cf": [
+0.0,
+31.685,
+189.8,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+240,
+238,
+230
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "TerraceRail_4",
+"shape": "Block",
+"size": [
+30.2624,
+3.0,
+0.4
+],
+"cf": [
+-21.8238,
+31.7,
+202.4,
+-0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+-0.5
+],
+"rgb": [
+240,
+238,
+230
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "TerraceRail_5",
+"shape": "Block",
+"size": [
+30.2624,
+2.97,
+0.4
+],
+"cf": [
+-21.8238,
+31.685,
+227.6,
+0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+0.5
+],
+"rgb": [
+240,
+238,
+230
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Wall2_0",
+"shape": "Block",
+"size": [
+21.616,
+13.9,
+1.5
+],
+"cf": [
+0.0,
+37.15,
+233.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+205,
+200,
+190
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Wall2_1",
+"shape": "Block",
+"size": [
+21.616,
+13.87,
+1.5
+],
+"cf": [
+15.5885,
+37.135,
+224.0,
+0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+0.5
+],
+"rgb": [
+205,
+200,
+190
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Wall2_2",
+"shape": "Block",
+"size": [
+21.616,
+13.9,
+1.5
+],
+"cf": [
+15.5885,
+37.15,
+206.0,
+-0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+-0.5
+],
+"rgb": [
+205,
+200,
+190
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Wall2_3_-1",
+"shape": "Block",
+"size": [
+6.808,
+13.87,
+1.5
+],
+"cf": [
+-7.404,
+37.135,
+197.0,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+205,
+200,
+190
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Wall2_3_1",
+"shape": "Block",
+"size": [
+6.808,
+13.87,
+1.5
+],
+"cf": [
+7.404,
+37.135,
+197.0,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+205,
+200,
+190
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Wall2_4",
+"shape": "Block",
+"size": [
+21.616,
+13.9,
+1.5
+],
+"cf": [
+-15.5885,
+37.15,
+206.0,
+-0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+-0.5
+],
+"rgb": [
+205,
+200,
+190
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Wall2_5",
+"shape": "Block",
+"size": [
+21.616,
+13.87,
+1.5
+],
+"cf": [
+-15.5885,
+37.135,
+224.0,
+0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+0.5
+],
+"rgb": [
+205,
+200,
+190
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "S2Window_0_1",
+"shape": "Block",
+"size": [
+4.4,
+6.0,
+0.4
+],
+"cf": [
+0.0,
+38.2,
+233.7,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+150,
+110,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.3,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S2Frame_0_1",
+"shape": "Block",
+"size": [
+5.4,
+7.0,
+0.3
+],
+"cf": [
+0.0,
+38.2,
+233.7,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+245,
+245,
+240
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S2Window_1_1",
+"shape": "Block",
+"size": [
+4.4,
+6.0,
+0.4
+],
+"cf": [
+16.1947,
+38.2,
+224.35,
+0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+0.5
+],
+"rgb": [
+150,
+110,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.3,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S2Frame_1_1",
+"shape": "Block",
+"size": [
+5.4,
+7.0,
+0.3
+],
+"cf": [
+16.1947,
+38.2,
+224.35,
+0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+0.5
+],
+"rgb": [
+245,
+245,
+240
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S2Window_2_1",
+"shape": "Block",
+"size": [
+4.4,
+6.0,
+0.4
+],
+"cf": [
+16.1947,
+38.2,
+205.65,
+-0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+-0.5
+],
+"rgb": [
+150,
+110,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.3,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S2Frame_2_1",
+"shape": "Block",
+"size": [
+5.4,
+7.0,
+0.3
+],
+"cf": [
+16.1947,
+38.2,
+205.65,
+-0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+-0.5
+],
+"rgb": [
+245,
+245,
+240
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S2Window_4_1",
+"shape": "Block",
+"size": [
+4.4,
+6.0,
+0.4
+],
+"cf": [
+-16.1947,
+38.2,
+205.65,
+-0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+-0.5
+],
+"rgb": [
+150,
+110,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.3,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S2Frame_4_1",
+"shape": "Block",
+"size": [
+5.4,
+7.0,
+0.3
+],
+"cf": [
+-16.1947,
+38.2,
+205.65,
+-0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+-0.5
+],
+"rgb": [
+245,
+245,
+240
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S2Window_5_1",
+"shape": "Block",
+"size": [
+4.4,
+6.0,
+0.4
+],
+"cf": [
+-16.1947,
+38.2,
+224.35,
+0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+0.5
+],
+"rgb": [
+150,
+110,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.3,
+"collide": false,
+"light": "-"
+},
+{
+"name": "S2Frame_5_1",
+"shape": "Block",
+"size": [
+5.4,
+7.0,
+0.3
+],
+"cf": [
+-16.1947,
+38.2,
+224.35,
+0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+0.5
+],
+"rgb": [
+245,
+245,
+240
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Closet2_E_Back",
+"shape": "Block",
+"size": [
+6.4,
+8.0,
+1.0
+],
+"cf": [
+10.0,
+34.2,
+226.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Closet2_E_W",
+"shape": "Block",
+"size": [
+1.0,
+8.0,
+5.8
+],
+"cf": [
+7.0,
+34.2,
+223.9,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Closet2_E_E",
+"shape": "Block",
+"size": [
+1.0,
+8.0,
+5.8
+],
+"cf": [
+13.0,
+34.2,
+223.9,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Closet2_E_Roof",
+"shape": "Block",
+"size": [
+7.0,
+0.4,
+6.4
+],
+"cf": [
+10.0,
+38.4,
+224.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+110,
+70,
+45
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "HideZone",
+"shape": "Block",
+"size": [
+4.4,
+6.5,
+4.6
+],
+"cf": [
+10.0,
+33.7,
+223.9,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 1.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Crate2_1",
+"shape": "Block",
+"size": [
+3.2,
+3.2,
+3.2
+],
+"cf": [
+11.0,
+31.8,
+207.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+160,
+120,
+70
+],
+"material": "Wood",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Crate2_2",
+"shape": "Block",
+"size": [
+3.2,
+3.2,
+3.2
+],
+"cf": [
+-15.0,
+31.8,
+219.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+160,
+120,
+70
+],
+"material": "Wood",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Crate2_3",
+"shape": "Block",
+"size": [
+3.2,
+3.2,
+3.2
+],
+"cf": [
+-9.0,
+31.8,
+201.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+160,
+120,
+70
+],
+"material": "Wood",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Lamp2_A",
+"shape": "Block",
+"size": [
+2.0,
+2.0,
+2.0
+],
+"cf": [
+10.0,
+40.7,
+213.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+214,
+160,
+84
+],
+"material": "Neon",
+"transparency": 0.0,
+"collide": false,
+"light": "PointLight"
+},
+{
+"name": "Lamp2_B",
+"shape": "Block",
+"size": [
+2.0,
+2.0,
+2.0
+],
+"cf": [
+-10.0,
+40.7,
+221.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+214,
+160,
+84
+],
+"material": "Neon",
+"transparency": 0.0,
+"collide": false,
+"light": "PointLight"
+},
+{
+"name": "Rug2",
+"shape": "Cylinder",
+"size": [
+0.15,
+11.0,
+11.0
+],
+"cf": [
+0.0,
+30.3,
+209.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+100,
+150
+],
+"material": "Fabric",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Rug2_Inner",
+"shape": "Cylinder",
+"size": [
+0.15,
+6.6,
+6.6
+],
+"cf": [
+0.0,
+30.33,
+209.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+230,
+220,
+190
+],
+"material": "Fabric",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Bunk_Bed0",
+"shape": "Block",
+"size": [
+3.0,
+0.6,
+6.4
+],
+"cf": [
+15.0,
+31.4,
+216.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+110,
+170
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Bunk_Pillow0",
+"shape": "Block",
+"size": [
+2.0,
+0.5,
+1.2
+],
+"cf": [
+15.0,
+31.95,
+218.6,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+240,
+238,
+230
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Bunk_Bed1",
+"shape": "Block",
+"size": [
+3.0,
+0.6,
+6.4
+],
+"cf": [
+15.0,
+34.0,
+216.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+110,
+170
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Bunk_Pillow1",
+"shape": "Block",
+"size": [
+2.0,
+0.5,
+1.2
+],
+"cf": [
+15.0,
+34.55,
+218.6,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+240,
+238,
+230
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Bunk_Post-1-1",
+"shape": "Block",
+"size": [
+0.4,
+6.0,
+0.4
+],
+"cf": [
+13.4,
+33.2,
+212.7,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+96,
+64,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Bunk_Post-11",
+"shape": "Block",
+"size": [
+0.4,
+6.0,
+0.4
+],
+"cf": [
+13.4,
+33.2,
+219.3,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+96,
+64,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Bunk_Post1-1",
+"shape": "Block",
+"size": [
+0.4,
+6.0,
+0.4
+],
+"cf": [
+16.6,
+33.2,
+212.7,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+96,
+64,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Bunk_Post11",
+"shape": "Block",
+"size": [
+0.4,
+6.0,
+0.4
+],
+"cf": [
+16.6,
+33.2,
+219.3,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+96,
+64,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Desk2_Top",
+"shape": "Block",
+"size": [
+5.0,
+0.4,
+2.4
+],
+"cf": [
+-13.0,
+33.0,
+207.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+96,
+64,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Desk2_Leg-1-1",
+"shape": "Block",
+"size": [
+0.5,
+2.6,
+0.5
+],
+"cf": [
+-15.1,
+31.5,
+206.2,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Desk2_Leg-11",
+"shape": "Block",
+"size": [
+0.5,
+2.6,
+0.5
+],
+"cf": [
+-15.1,
+31.5,
+207.8,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Desk2_Leg1-1",
+"shape": "Block",
+"size": [
+0.5,
+2.6,
+0.5
+],
+"cf": [
+-10.9,
+31.5,
+206.2,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Desk2_Leg11",
+"shape": "Block",
+"size": [
+0.5,
+2.6,
+0.5
+],
+"cf": [
+-10.9,
+31.5,
+207.8,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "DeskChair2_Seat",
+"shape": "Block",
+"size": [
+1.8,
+0.3,
+1.8
+],
+"cf": [
+-13.0,
+31.8,
+209.6,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "DeskChair2_Legs",
+"shape": "Block",
+"size": [
+1.2,
+1.4,
+1.2
+],
+"cf": [
+-13.0,
+30.95,
+209.6,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+96,
+64,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "DeskChair2_Back",
+"shape": "Block",
+"size": [
+1.8,
+2.2,
+0.3
+],
+"cf": [
+-13.0,
+33.1,
+210.4,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Desk2_Book",
+"shape": "Block",
+"size": [
+1.2,
+0.4,
+1.6
+],
+"cf": [
+-14.0,
+33.4,
+207.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Desk2_Lamp",
+"shape": "Block",
+"size": [
+0.8,
+0.8,
+0.8
+],
+"cf": [
+-11.8,
+33.6,
+207.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+214,
+160,
+84
+],
+"material": "Neon",
+"transparency": 0.0,
+"collide": false,
+"light": "PointLight"
+},
+{
+"name": "Barrel2_A",
+"shape": "Cylinder",
+"size": [
+3.2,
+2.6,
+2.6
+],
+"cf": [
+-16.0,
+31.8,
+212.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "Wood",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Barrel2_A_BandA",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.75,
+2.75
+],
+"cf": [
+-16.0,
+31.0,
+212.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Barrel2_A_BandB",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.75,
+2.75
+],
+"cf": [
+-16.0,
+32.6,
+212.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Barrel2_B",
+"shape": "Cylinder",
+"size": [
+3.2,
+2.6,
+2.6
+],
+"cf": [
+-13.4,
+31.8,
+213.4,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "Wood",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Barrel2_B_BandA",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.75,
+2.75
+],
+"cf": [
+-13.4,
+31.0,
+213.4,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Barrel2_B_BandB",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.75,
+2.75
+],
+"cf": [
+-13.4,
+32.6,
+213.4,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Telescope_Stand",
+"shape": "Block",
+"size": [
+0.4,
+3.6,
+0.4
+],
+"cf": [
+7.0,
+32.0,
+200.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+96,
+64,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Telescope_Tube",
+"shape": "Block",
+"size": [
+0.9,
+0.9,
+3.6
+],
+"cf": [
+7.0,
+34.1,
+200.1,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+200,
+160,
+70
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Telescope_Lens",
+"shape": "Block",
+"size": [
+0.7,
+0.7,
+0.15
+],
+"cf": [
+7.0,
+34.1,
+198.25,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+150,
+220,
+255
+],
+"material": "Neon",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Painting2_A_Frame",
+"shape": "Block",
+"size": [
+4.6,
+3.6,
+0.2
+],
+"cf": [
+-8.0,
+37.2,
+197.9,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+150,
+110,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Painting2_A_Canvas",
+"shape": "Block",
+"size": [
+4.0,
+3.0,
+0.15
+],
+"cf": [
+-8.0,
+37.2,
+198.05,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+110,
+150,
+90
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Painting2_B_Frame",
+"shape": "Block",
+"size": [
+4.6,
+3.6,
+0.2
+],
+"cf": [
+8.0,
+37.2,
+197.9,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+150,
+110,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Painting2_B_Canvas",
+"shape": "Block",
+"size": [
+4.0,
+3.0,
+0.15
+],
+"cf": [
+8.0,
+37.2,
+198.05,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+150,
+90,
+110
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Sconce2_A",
+"shape": "Block",
+"size": [
+0.8,
+1.2,
+0.6
+],
+"cf": [
+-3.0,
+37.2,
+198.1,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+214,
+160,
+84
+],
+"material": "Neon",
+"transparency": 0.0,
+"collide": false,
+"light": "PointLight"
+},
+{
+"name": "Sconce2_B",
+"shape": "Block",
+"size": [
+0.8,
+1.2,
+0.6
+],
+"cf": [
+3.0,
+37.2,
+198.1,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+214,
+160,
+84
+],
+"material": "Neon",
+"transparency": 0.0,
+"collide": false,
+"light": "PointLight"
+},
+{
+"name": "DoorHeader2",
+"shape": "Block",
+"size": [
+8.0,
+3.9,
+1.5
+],
+"cf": [
+0.0,
+42.15,
+197.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+240,
+238,
+230
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Ramp1",
+"shape": "Block",
+"size": [
+8.0,
+1.0,
+28.8444
+],
+"cf": [
+-8.0,
+21.784,
+213.2773,
+1.0,
+0.0,
+0.0,
+0.0,
+0.8321,
+0.5547,
+0.0,
+-0.5547,
+0.8321
+],
+"rgb": [
+176,
+140,
+96
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Ramp1Rail_-4.4",
+"shape": "Block",
+"size": [
+0.4,
+1.2,
+28.8444
+],
+"cf": [
+-12.4,
+23.1,
+213.0,
+1.0,
+0.0,
+0.0,
+0.0,
+0.8321,
+0.5547,
+0.0,
+-0.5547,
+0.8321
+],
+"rgb": [
+100,
+70,
+45
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Ramp1Rail_4.4",
+"shape": "Block",
+"size": [
+0.4,
+1.2,
+28.8444
+],
+"cf": [
+-3.6,
+23.1,
+213.0,
+1.0,
+0.0,
+0.0,
+0.0,
+0.8321,
+0.5547,
+0.0,
+-0.5547,
+0.8321
+],
+"rgb": [
+100,
+70,
+45
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_0_1",
+"shape": "Block",
+"size": [
+26.3581,
+2.0,
+3.0
+],
+"cf": [
+0.0,
+43.2,
+193.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_1_1",
+"shape": "Block",
+"size": [
+29.8222,
+2.0,
+3.0
+],
+"cf": [
+0.0,
+43.2,
+196.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_2_1",
+"shape": "Block",
+"size": [
+33.2863,
+2.0,
+3.0
+],
+"cf": [
+0.0,
+43.2,
+199.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_3_1",
+"shape": "Block",
+"size": [
+36.7504,
+2.0,
+3.0
+],
+"cf": [
+0.0,
+43.2,
+202.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_4_1",
+"shape": "Block",
+"size": [
+15.4073,
+2.0,
+3.0
+],
+"cf": [
+-12.4036,
+43.2,
+205.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_4_2",
+"shape": "Block",
+"size": [
+15.4073,
+2.0,
+3.0
+],
+"cf": [
+12.4036,
+43.2,
+205.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_5_1",
+"shape": "Block",
+"size": [
+17.1393,
+2.0,
+3.0
+],
+"cf": [
+-13.2697,
+43.2,
+208.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_5_2",
+"shape": "Block",
+"size": [
+17.1393,
+2.0,
+3.0
+],
+"cf": [
+13.2697,
+43.2,
+208.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_6_1",
+"shape": "Block",
+"size": [
+18.8713,
+2.0,
+3.0
+],
+"cf": [
+-14.1357,
+43.2,
+211.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_6_2",
+"shape": "Block",
+"size": [
+18.8713,
+2.0,
+3.0
+],
+"cf": [
+14.1357,
+43.2,
+211.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_7_1",
+"shape": "Block",
+"size": [
+20.6034,
+2.0,
+3.0
+],
+"cf": [
+-15.0017,
+43.2,
+214.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_7_2",
+"shape": "Block",
+"size": [
+20.6034,
+2.0,
+3.0
+],
+"cf": [
+15.0017,
+43.2,
+214.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_8_1",
+"shape": "Block",
+"size": [
+19.4487,
+2.0,
+3.0
+],
+"cf": [
+-14.4243,
+43.2,
+217.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_8_2",
+"shape": "Block",
+"size": [
+19.4487,
+2.0,
+3.0
+],
+"cf": [
+14.4243,
+43.2,
+217.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_9_1",
+"shape": "Block",
+"size": [
+17.7167,
+2.0,
+3.0
+],
+"cf": [
+-13.5583,
+43.2,
+220.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_9_2",
+"shape": "Block",
+"size": [
+17.7167,
+2.0,
+3.0
+],
+"cf": [
+13.5583,
+43.2,
+220.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_10_1",
+"shape": "Block",
+"size": [
+15.9846,
+2.0,
+3.0
+],
+"cf": [
+-12.6923,
+43.2,
+223.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_10_2",
+"shape": "Block",
+"size": [
+15.9846,
+2.0,
+3.0
+],
+"cf": [
+12.6923,
+43.2,
+223.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_11_1",
+"shape": "Block",
+"size": [
+37.9051,
+2.0,
+3.0
+],
+"cf": [
+0.0,
+43.2,
+226.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_12_1",
+"shape": "Block",
+"size": [
+34.441,
+2.0,
+3.0
+],
+"cf": [
+0.0,
+43.2,
+229.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_13_1",
+"shape": "Block",
+"size": [
+30.9769,
+2.0,
+3.0
+],
+"cf": [
+0.0,
+43.2,
+232.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_14_1",
+"shape": "Block",
+"size": [
+27.5128,
+2.0,
+3.0
+],
+"cf": [
+0.0,
+43.2,
+235.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Slab3_15_1",
+"shape": "Block",
+"size": [
+26.3581,
+2.0,
+1.0
+],
+"cf": [
+0.0,
+43.2,
+237.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+70,
+78
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Fascia3A_0",
+"shape": "Block",
+"size": [
+25.8191,
+2.4,
+5.0
+],
+"cf": [
+0.0,
+41.0,
+236.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+200,
+60,
+56
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Fascia3A_1",
+"shape": "Block",
+"size": [
+25.8191,
+2.37,
+5.0
+],
+"cf": [
+18.6195,
+40.985,
+225.75,
+0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+0.5
+],
+"rgb": [
+200,
+60,
+56
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Fascia3A_2",
+"shape": "Block",
+"size": [
+25.8191,
+2.4,
+5.0
+],
+"cf": [
+18.6195,
+41.0,
+204.25,
+-0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+-0.5
+],
+"rgb": [
+200,
+60,
+56
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Fascia3A_3",
+"shape": "Block",
+"size": [
+25.8191,
+2.37,
+5.0
+],
+"cf": [
+0.0,
+40.985,
+193.5,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+200,
+60,
+56
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Fascia3A_4",
+"shape": "Block",
+"size": [
+25.8191,
+2.4,
+5.0
+],
+"cf": [
+-18.6195,
+41.0,
+204.25,
+-0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+-0.5
+],
+"rgb": [
+200,
+60,
+56
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Fascia3A_5",
+"shape": "Block",
+"size": [
+25.8191,
+2.37,
+5.0
+],
+"cf": [
+-18.6195,
+40.985,
+225.75,
+0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+0.5
+],
+"rgb": [
+200,
+60,
+56
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Fascia3B_0",
+"shape": "Block",
+"size": [
+28.1008,
+1.6,
+3.0
+],
+"cf": [
+0.0,
+41.8,
+238.4,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Fascia3B_1",
+"shape": "Block",
+"size": [
+28.1008,
+1.57,
+3.0
+],
+"cf": [
+20.265,
+41.785,
+226.7,
+0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+0.5
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Fascia3B_2",
+"shape": "Block",
+"size": [
+28.1008,
+1.6,
+3.0
+],
+"cf": [
+20.265,
+41.8,
+203.3,
+-0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+-0.5
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Fascia3B_3",
+"shape": "Block",
+"size": [
+28.1008,
+1.57,
+3.0
+],
+"cf": [
+0.0,
+41.785,
+191.6,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Fascia3B_4",
+"shape": "Block",
+"size": [
+28.1008,
+1.6,
+3.0
+],
+"cf": [
+-20.265,
+41.8,
+203.3,
+-0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+-0.5
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Fascia3B_5",
+"shape": "Block",
+"size": [
+28.1008,
+1.57,
+3.0
+],
+"cf": [
+-20.265,
+41.785,
+226.7,
+0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+0.5
+],
+"rgb": [
+176,
+52,
+48
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "GalleryRail_0",
+"shape": "Block",
+"size": [
+26.8999,
+3.2,
+0.4
+],
+"cf": [
+0.0,
+45.8,
+237.4,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "GalleryRail_1",
+"shape": "Block",
+"size": [
+26.8999,
+3.17,
+0.4
+],
+"cf": [
+19.399,
+45.785,
+226.2,
+0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+0.5
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "GalleryRail_2",
+"shape": "Block",
+"size": [
+26.8999,
+3.2,
+0.4
+],
+"cf": [
+19.399,
+45.8,
+203.8,
+-0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+-0.5
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "GalleryRail_3",
+"shape": "Block",
+"size": [
+26.8999,
+3.17,
+0.4
+],
+"cf": [
+0.0,
+45.785,
+192.6,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "GalleryRail_4",
+"shape": "Block",
+"size": [
+26.8999,
+3.2,
+0.4
+],
+"cf": [
+-19.399,
+45.8,
+203.8,
+-0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+-0.5
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "GalleryRail_5",
+"shape": "Block",
+"size": [
+26.8999,
+3.17,
+0.4
+],
+"cf": [
+-19.399,
+45.785,
+226.2,
+0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+0.5
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Ramp2",
+"shape": "Block",
+"size": [
+8.0,
+1.0,
+27.9373
+],
+"cf": [
+0.0,
+36.6205,
+216.7441,
+1.0,
+0.0,
+0.0,
+0.0,
+0.8591,
+-0.5119,
+0.0,
+0.5119,
+0.8591
+],
+"rgb": [
+176,
+140,
+96
+],
+"material": "WoodPlanks",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Ramp2Rail_-4.4",
+"shape": "Block",
+"size": [
+0.4,
+1.2,
+27.9373
+],
+"cf": [
+-4.4,
+37.95,
+217.0,
+1.0,
+0.0,
+0.0,
+0.0,
+0.8591,
+-0.5119,
+0.0,
+0.5119,
+0.8591
+],
+"rgb": [
+100,
+70,
+45
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Ramp2Rail_4.4",
+"shape": "Block",
+"size": [
+0.4,
+1.2,
+27.9373
+],
+"cf": [
+4.4,
+37.95,
+217.0,
+1.0,
+0.0,
+0.0,
+0.0,
+0.8591,
+-0.5119,
+0.0,
+0.5119,
+0.8591
+],
+"rgb": [
+100,
+70,
+45
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "LanternBase_0",
+"shape": "Block",
+"size": [
+17.4129,
+1.4,
+1.4
+],
+"cf": [
+0.0,
+44.9,
+229.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternBase_1",
+"shape": "Block",
+"size": [
+17.4129,
+1.37,
+1.4
+],
+"cf": [
+12.5574,
+44.885,
+222.25,
+0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+0.5
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternBase_2",
+"shape": "Block",
+"size": [
+17.4129,
+1.4,
+1.4
+],
+"cf": [
+12.5574,
+44.9,
+207.75,
+-0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+-0.5
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternBase_3_-1",
+"shape": "Block",
+"size": [
+4.7064,
+1.37,
+1.4
+],
+"cf": [
+-6.3532,
+44.885,
+200.5,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternBase_3_1",
+"shape": "Block",
+"size": [
+4.7064,
+1.37,
+1.4
+],
+"cf": [
+6.3532,
+44.885,
+200.5,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternBase_4",
+"shape": "Block",
+"size": [
+17.4129,
+1.4,
+1.4
+],
+"cf": [
+-12.5574,
+44.9,
+207.75,
+-0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+-0.5
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternBase_5",
+"shape": "Block",
+"size": [
+17.4129,
+1.37,
+1.4
+],
+"cf": [
+-12.5574,
+44.885,
+222.25,
+0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+0.5
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternGlass_0",
+"shape": "Block",
+"size": [
+17.4129,
+7.4,
+0.5
+],
+"cf": [
+0.0,
+49.3,
+229.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+255,
+190,
+100
+],
+"material": "Neon",
+"transparency": 0.75,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternGlass_1",
+"shape": "Block",
+"size": [
+17.4129,
+7.37,
+0.5
+],
+"cf": [
+12.5574,
+49.285,
+222.25,
+0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+0.5
+],
+"rgb": [
+255,
+190,
+100
+],
+"material": "Neon",
+"transparency": 0.75,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternGlass_2",
+"shape": "Block",
+"size": [
+17.4129,
+7.4,
+0.5
+],
+"cf": [
+12.5574,
+49.3,
+207.75,
+-0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+-0.5
+],
+"rgb": [
+255,
+190,
+100
+],
+"material": "Neon",
+"transparency": 0.75,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternGlass_3_-1",
+"shape": "Block",
+"size": [
+4.7064,
+7.37,
+0.5
+],
+"cf": [
+-6.3532,
+49.285,
+200.5,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+255,
+190,
+100
+],
+"material": "Neon",
+"transparency": 0.75,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternGlass_3_1",
+"shape": "Block",
+"size": [
+4.7064,
+7.37,
+0.5
+],
+"cf": [
+6.3532,
+49.285,
+200.5,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+255,
+190,
+100
+],
+"material": "Neon",
+"transparency": 0.75,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternGlass_4",
+"shape": "Block",
+"size": [
+17.4129,
+7.4,
+0.5
+],
+"cf": [
+-12.5574,
+49.3,
+207.75,
+-0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+-0.5
+],
+"rgb": [
+255,
+190,
+100
+],
+"material": "Neon",
+"transparency": 0.75,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternGlass_5",
+"shape": "Block",
+"size": [
+17.4129,
+7.37,
+0.5
+],
+"cf": [
+-12.5574,
+49.285,
+222.25,
+0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+0.5
+],
+"rgb": [
+255,
+190,
+100
+],
+"material": "Neon",
+"transparency": 0.75,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternBand_0",
+"shape": "Block",
+"size": [
+17.4129,
+1.2,
+1.4
+],
+"cf": [
+0.0,
+53.6,
+229.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternBand_1",
+"shape": "Block",
+"size": [
+17.4129,
+1.17,
+1.4
+],
+"cf": [
+12.5574,
+53.585,
+222.25,
+0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+0.5
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternBand_2",
+"shape": "Block",
+"size": [
+17.4129,
+1.2,
+1.4
+],
+"cf": [
+12.5574,
+53.6,
+207.75,
+-0.5,
+0.0,
+0.866,
+0.0,
+1.0,
+0.0,
+-0.866,
+0.0,
+-0.5
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternBand_3_-1",
+"shape": "Block",
+"size": [
+4.7064,
+1.17,
+1.4
+],
+"cf": [
+-6.3532,
+53.585,
+200.5,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternBand_3_1",
+"shape": "Block",
+"size": [
+4.7064,
+1.17,
+1.4
+],
+"cf": [
+6.3532,
+53.585,
+200.5,
+-1.0,
+0.0,
+-0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternBand_4",
+"shape": "Block",
+"size": [
+17.4129,
+1.2,
+1.4
+],
+"cf": [
+-12.5574,
+53.6,
+207.75,
+-0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+-0.5
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternBand_5",
+"shape": "Block",
+"size": [
+17.4129,
+1.17,
+1.4
+],
+"cf": [
+-12.5574,
+53.585,
+222.25,
+0.5,
+0.0,
+-0.866,
+0.0,
+1.0,
+0.0,
+0.866,
+0.0,
+0.5
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternPost_0",
+"shape": "Block",
+"size": [
+1.2,
+10.0,
+1.2
+],
+"cf": [
+8.3716,
+49.2,
+229.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternPost_1",
+"shape": "Block",
+"size": [
+1.2,
+10.0,
+1.2
+],
+"cf": [
+16.7432,
+49.2,
+215.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternPost_2",
+"shape": "Block",
+"size": [
+1.2,
+10.0,
+1.2
+],
+"cf": [
+8.3716,
+49.2,
+200.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternPost_3",
+"shape": "Block",
+"size": [
+1.2,
+10.0,
+1.2
+],
+"cf": [
+-8.3716,
+49.2,
+200.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternPost_4",
+"shape": "Block",
+"size": [
+1.2,
+10.0,
+1.2
+],
+"cf": [
+-16.7432,
+49.2,
+215.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternPost_5",
+"shape": "Block",
+"size": [
+1.2,
+10.0,
+1.2
+],
+"cf": [
+-8.3716,
+49.2,
+229.5,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "LanternRoofA",
+"shape": "Cylinder",
+"size": [
+1.4,
+34.0,
+34.0
+],
+"cf": [
+0.0,
+54.9,
+215.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "LanternRoofB",
+"shape": "Cylinder",
+"size": [
+1.6,
+26.0,
+26.0
+],
+"cf": [
+0.0,
+56.4,
+215.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "LanternCap",
+"shape": "Cylinder",
+"size": [
+3.0,
+8.0,
+8.0
+],
+"cf": [
+0.0,
+58.7,
+215.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Antenna",
+"shape": "Cylinder",
+"size": [
+10.0,
+0.6,
+0.6
+],
+"cf": [
+0.0,
+64.2,
+215.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "LampPedestal",
+"shape": "Cylinder",
+"size": [
+3.0,
+4.0,
+4.0
+],
+"cf": [
+0.0,
+45.7,
+221.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Desk3_Top",
+"shape": "Block",
+"size": [
+4.5,
+0.4,
+2.4
+],
+"cf": [
+7.0,
+47.0,
+209.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+96,
+64,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Desk3_Leg-1-1",
+"shape": "Block",
+"size": [
+0.5,
+2.6,
+0.5
+],
+"cf": [
+5.15,
+45.5,
+208.2,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Desk3_Leg-11",
+"shape": "Block",
+"size": [
+0.5,
+2.6,
+0.5
+],
+"cf": [
+5.15,
+45.5,
+209.8,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Desk3_Leg1-1",
+"shape": "Block",
+"size": [
+0.5,
+2.6,
+0.5
+],
+"cf": [
+8.85,
+45.5,
+208.2,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Desk3_Leg11",
+"shape": "Block",
+"size": [
+0.5,
+2.6,
+0.5
+],
+"cf": [
+8.85,
+45.5,
+209.8,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "DeskChair3_Seat",
+"shape": "Block",
+"size": [
+1.8,
+0.3,
+1.8
+],
+"cf": [
+7.0,
+45.8,
+211.4,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "DeskChair3_Legs",
+"shape": "Block",
+"size": [
+1.2,
+1.4,
+1.2
+],
+"cf": [
+7.0,
+44.95,
+211.4,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+96,
+64,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "DeskChair3_Back",
+"shape": "Block",
+"size": [
+1.8,
+2.2,
+0.3
+],
+"cf": [
+7.0,
+47.1,
+212.2,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Desk3_Logbook",
+"shape": "Block",
+"size": [
+1.6,
+0.3,
+1.2
+],
+"cf": [
+7.0,
+47.4,
+209.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+70,
+60,
+120
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Oil3_A",
+"shape": "Cylinder",
+"size": [
+3.2,
+2.6,
+2.6
+],
+"cf": [
+-10.0,
+45.8,
+218.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "Wood",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Oil3_A_BandA",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.75,
+2.75
+],
+"cf": [
+-10.0,
+45.0,
+218.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Oil3_A_BandB",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.75,
+2.75
+],
+"cf": [
+-10.0,
+46.6,
+218.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Oil3_B",
+"shape": "Cylinder",
+"size": [
+3.2,
+2.6,
+2.6
+],
+"cf": [
+-10.0,
+45.8,
+220.6,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "Wood",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Oil3_B_BandA",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.75,
+2.75
+],
+"cf": [
+-10.0,
+45.0,
+220.6,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Oil3_B_BandB",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.75,
+2.75
+],
+"cf": [
+-10.0,
+46.6,
+220.6,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Oil3_C",
+"shape": "Cylinder",
+"size": [
+3.2,
+2.6,
+2.6
+],
+"cf": [
+10.0,
+45.8,
+218.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "Wood",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Oil3_C_BandA",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.75,
+2.75
+],
+"cf": [
+10.0,
+45.0,
+218.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Oil3_C_BandB",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.75,
+2.75
+],
+"cf": [
+10.0,
+46.6,
+218.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Coil3",
+"shape": "Cylinder",
+"size": [
+0.5,
+3.0,
+3.0
+],
+"cf": [
+6.0,
+44.5,
+224.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+190,
+160,
+110
+],
+"material": "Fabric",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Coil3_Core",
+"shape": "Cylinder",
+"size": [
+0.55,
+1.2,
+1.2
+],
+"cf": [
+6.0,
+44.5,
+224.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+96,
+64,
+40
+],
+"material": "Wood",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Telescope3_Stand",
+"shape": "Block",
+"size": [
+0.4,
+3.6,
+0.4
+],
+"cf": [
+17.0,
+46.0,
+205.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Telescope3_Tube",
+"shape": "Block",
+"size": [
+0.9,
+0.9,
+3.6
+],
+"cf": [
+17.0,
+48.1,
+204.6,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+200,
+160,
+70
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Oil3_G",
+"shape": "Cylinder",
+"size": [
+3.2,
+2.6,
+2.6
+],
+"cf": [
+-18.0,
+45.8,
+211.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "Wood",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Oil3_G_BandA",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.75,
+2.75
+],
+"cf": [
+-18.0,
+45.0,
+211.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Oil3_G_BandB",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.75,
+2.75
+],
+"cf": [
+-18.0,
+46.6,
+211.0,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Oil3_H",
+"shape": "Cylinder",
+"size": [
+3.2,
+2.6,
+2.6
+],
+"cf": [
+-19.8,
+45.8,
+213.4,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+139,
+94,
+60
+],
+"material": "Wood",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "Oil3_H_BandA",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.75,
+2.75
+],
+"cf": [
+-19.8,
+45.0,
+213.4,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "Oil3_H_BandB",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.75,
+2.75
+],
+"cf": [
+-19.8,
+46.6,
+213.4,
+-0.0,
+-1.0,
+0.0,
+1.0,
+-0.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+60,
+60,
+66
+],
+"material": "Metal",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "GalleryPost_0",
+"shape": "Block",
+"size": [
+0.4,
+5.0,
+0.4
+],
+"cf": [
+10.5,
+46.7,
+233.1865,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "GalleryBulb_0",
+"shape": "Block",
+"size": [
+1.2,
+1.2,
+1.2
+],
+"cf": [
+10.5,
+49.6,
+233.1865,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+214,
+160,
+84
+],
+"material": "Neon",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "GalleryPost_1",
+"shape": "Block",
+"size": [
+0.4,
+5.0,
+0.4
+],
+"cf": [
+21.0,
+46.7,
+215.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "GalleryBulb_1",
+"shape": "Block",
+"size": [
+1.2,
+1.2,
+1.2
+],
+"cf": [
+21.0,
+49.6,
+215.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+214,
+160,
+84
+],
+"material": "Neon",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "GalleryPost_2",
+"shape": "Block",
+"size": [
+0.4,
+5.0,
+0.4
+],
+"cf": [
+10.5,
+46.7,
+196.8135,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "GalleryBulb_2",
+"shape": "Block",
+"size": [
+1.2,
+1.2,
+1.2
+],
+"cf": [
+10.5,
+49.6,
+196.8135,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+214,
+160,
+84
+],
+"material": "Neon",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "GalleryPost_3",
+"shape": "Block",
+"size": [
+0.4,
+5.0,
+0.4
+],
+"cf": [
+-10.5,
+46.7,
+196.8135,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "GalleryBulb_3",
+"shape": "Block",
+"size": [
+1.2,
+1.2,
+1.2
+],
+"cf": [
+-10.5,
+49.6,
+196.8135,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+214,
+160,
+84
+],
+"material": "Neon",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "GalleryPost_4",
+"shape": "Block",
+"size": [
+0.4,
+5.0,
+0.4
+],
+"cf": [
+-21.0,
+46.7,
+215.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "GalleryBulb_4",
+"shape": "Block",
+"size": [
+1.2,
+1.2,
+1.2
+],
+"cf": [
+-21.0,
+49.6,
+215.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+214,
+160,
+84
+],
+"material": "Neon",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+},
+{
+"name": "GalleryPost_5",
+"shape": "Block",
+"size": [
+0.4,
+5.0,
+0.4
+],
+"cf": [
+-10.5,
+46.7,
+233.1865,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+34,
+34,
+40
+],
+"material": "SmoothPlastic",
+"transparency": 0.0,
+"collide": true,
+"light": "-"
+},
+{
+"name": "GalleryBulb_5",
+"shape": "Block",
+"size": [
+1.2,
+1.2,
+1.2
+],
+"cf": [
+-10.5,
+49.6,
+233.1865,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"rgb": [
+214,
+160,
+84
+],
+"material": "Neon",
+"transparency": 0.0,
+"collide": false,
+"light": "-"
+}
+]
