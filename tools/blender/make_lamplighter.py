@@ -113,68 +113,64 @@ def voxelize(prims, v, seed):
 
 # ---------------------------------------------------------------- model
 def lamplighter():
-    """Old night watchman, ground at y = 0, root box centre y = 3.2 (as builder 90_lamplighter). Front = -Z."""
+    """Old night watchman, ground at y = 0, root box centre y = 3.2 (as builder 90_lamplighter). Front = -Z.
+    Rigged version: one mesh per limb so Studio can join them with Motor6Ds (AnimController). Joint pivots are in PIVOTS
+    (Roblox coordinates, same frame as the voxels) and written to lamplighter.json."""
     P = []
     HZ = -0.25  # head pushed forward: a little stoop
-    for sx in (-1, 1):
-        P += [rbox("Body", (sx * 0.8, 1.4, 0), (1.1, 2.4, 1.2), 0.15, "TROUSERS"),
-              rbox("Body", (sx * 0.8, 0.35, -0.3), (1.3, 0.7, 1.9), 0.2, "BOOT")]
-    P += [rbox("Body", (0, 2.3, 0), (3.4, 1.2, 2.2), 0.25, "COATDK"),
-          rbox("Body", (0, 4.1, 0), (3.2, 3.0, 2.0), 0.3, "COAT"),
-          box("Body", (0, 3.2, 0), (3.3, 0.4, 2.1), "BELT", "flat"),
-          box("Body", (0, 3.2, -1.1), (0.6, 0.5, 0.2), "BRASS", "flat")]
+    for sx, leg in ((-1, "LegL"), (1, "LegR")):
+        P += [rbox(leg, (sx * 0.8, 1.4, 0), (1.1, 2.4, 1.2), 0.15, "TROUSERS"),
+              rbox(leg, (sx * 0.8, 0.35, -0.3), (1.3, 0.7, 1.9), 0.2, "BOOT")]
+    P += [rbox("Torso", (0, 2.3, 0), (3.4, 1.2, 2.2), 0.25, "COATDK"),
+          rbox("Torso", (0, 4.1, 0), (3.2, 3.0, 2.0), 0.3, "COAT"),
+          box("Torso", (0, 3.2, 0), (3.3, 0.4, 2.1), "BELT", "flat"),
+          box("Torso", (0, 3.2, -1.1), (0.6, 0.5, 0.2), "BRASS", "flat")]
     for y in (3.85, 4.45, 5.05):
-        P.append(box("Body", (0, y, -1.05), (0.3, 0.3, 0.15), "BRASS", "flat"))
-    P += [rbox("Body", (0, 5.7, 0.05), (3.6, 0.8, 2.3), 0.25, "COATDK")]
-    # left arm hangs, right arm held out in front
-    P += [rbox("Body", (-2.05, 4.3, 0), (0.9, 2.6, 1.0), 0.15, "COAT"),
-          rbox("Body", (-2.05, 3.0, 0), (1.0, 0.4, 1.1), 0.1, "COATDK", "flat"),
-          rbox("Body", (-2.05, 2.6, 0), (0.8, 0.7, 0.9), 0.15, "SKIN"),
-          rbox("Body", (2.05, 4.8, 0), (0.9, 1.6, 1.0), 0.15, "COAT"),
-          rbox("Body", (2.05, 5.15, -1.3), (0.9, 0.9, 2.0), 0.15, "COAT"),
-          rbox("Body", (2.05, 5.15, -2.35), (1.0, 1.0, 0.3), 0.1, "COATDK", "flat"),
-          rbox("Body", (2.05, 5.1, -2.75), (0.8, 0.8, 0.7), 0.15, "SKIN")]
+        P.append(box("Torso", (0, y, -1.05), (0.3, 0.3, 0.15), "BRASS", "flat"))
+    P += [rbox("Torso", (0, 5.7, 0.05), (3.6, 0.8, 2.3), 0.25, "COATDK")]
+    # both arms hang at the sides; the right hand holds the lantern (the code swings the arm up when he spots you)
+    for sx, arm in ((-1, "ArmL"), (1, "ArmR")):
+        P += [rbox(arm, (sx * 2.05, 4.3, 0), (0.9, 2.6, 1.0), 0.15, "COAT"),
+              rbox(arm, (sx * 2.05, 5.45, 0), (1.0, 0.7, 1.1), 0.2, "COAT"),
+              rbox(arm, (sx * 2.05, 3.0, 0), (1.0, 0.4, 1.1), 0.1, "COATDK", "flat"),
+              rbox(arm, (sx * 2.05, 2.6, 0), (0.8, 0.7, 0.9), 0.15, "SKIN")]
     # head, nose, white hair, big beard, mustache, brows
-    P += [rbox("Body", (0, 6.9, HZ), (2.2, 2.2, 2.2), 0.25, "SKIN"),
-          rbox("Body", (0, 6.75, HZ - 1.2), (0.5, 0.6, 0.45), 0.1, "NOSE"),
-          rbox("Body", (-1.15, 7.0, HZ + 0.15), (0.4, 1.3, 1.8), 0.12, "HAIR"),
-          rbox("Body", (1.15, 7.0, HZ + 0.15), (0.4, 1.3, 1.8), 0.12, "HAIR"),
-          rbox("Body", (0, 7.2, HZ + 1.05), (2.25, 1.2, 0.3), 0.1, "HAIR"),
-          rbox("Body", (0, 6.05, HZ - 1.0), (2.1, 1.6, 0.7), 0.25, "HAIR"),
-          rbox("Body", (0, 5.05, HZ - 0.95), (1.3, 0.9, 0.6), 0.2, "HAIR"),
-          rbox("Body", (0, 4.5, HZ - 0.9), (0.6, 0.4, 0.45), 0.12, "HAIR"),
-          rbox("Body", (0, 6.5, HZ - 1.3), (1.8, 0.4, 0.4), 0.12, "HAIR", "flat")]
+    P += [rbox("Head", (0, 6.9, HZ), (2.2, 2.2, 2.2), 0.25, "SKIN"),
+          rbox("Head", (0, 6.75, HZ - 1.2), (0.5, 0.6, 0.45), 0.1, "NOSE"),
+          rbox("Head", (-1.15, 7.0, HZ + 0.15), (0.4, 1.3, 1.8), 0.12, "HAIR"),
+          rbox("Head", (1.15, 7.0, HZ + 0.15), (0.4, 1.3, 1.8), 0.12, "HAIR"),
+          rbox("Head", (0, 7.2, HZ + 1.05), (2.25, 1.2, 0.3), 0.1, "HAIR"),
+          rbox("Head", (0, 6.05, HZ - 1.0), (2.1, 1.6, 0.7), 0.25, "HAIR"),
+          rbox("Head", (0, 5.05, HZ - 0.95), (1.3, 0.9, 0.6), 0.2, "HAIR"),
+          rbox("Head", (0, 4.5, HZ - 0.9), (0.6, 0.4, 0.45), 0.12, "HAIR"),
+          rbox("Head", (0, 6.5, HZ - 1.3), (1.8, 0.4, 0.4), 0.12, "HAIR", "flat")]
     for sx in (-1, 1):
-        P += [box("Body", (sx * 0.55, 7.58, HZ - 1.15), (0.8, 0.25, 0.2), "HAIR", "flat"),
+        P += [box("Head", (sx * 0.55, 7.58, HZ - 1.15), (0.8, 0.25, 0.2), "HAIR", "flat"),
               box("Glow_ffe65a", (sx * 0.55, 7.15, HZ - 1.12), (0.45, 0.5, 0.15), "EYE", "flat")]
-    # tall hat with a red band
-    P += [box("Body", (0, 8.15, HZ + 0.1), (3.8, 0.3, 3.8), "COATDK"),
-          box("Body", (0, 9.15, HZ + 0.1), (2.5, 1.9, 2.5), "COATDK"),
-          box("Body", (0, 8.55, HZ + 0.1), (2.6, 0.4, 2.6), "HATRED", "flat")]
-    # lantern below the right hand: bail handle, iron caps, corner posts, glowing core
-    LX, LZ = 2.05, -2.75
-    P += [box("Body", (LX, 4.45, LZ), (0.2, 0.6, 0.2), "IRON", "flat"),
-          box("Body", (LX, 4.15, LZ), (0.7, 0.2, 0.7), "IRON", "flat"),
-          box("Body", (LX, 3.95, LZ), (1.5, 0.3, 1.5), "IRON", "flat"),
-          box("Body", (LX, 2.55, LZ), (1.5, 0.3, 1.5), "IRON", "flat")]
-    for ox in (-0.65, 0.65):
-        for oz in (-0.65, 0.65):
-            P.append(box("Body", (LX + ox, 3.25, LZ + oz), (0.2, 1.2, 0.2), "IRON", "flat"))
-    P.append(box("Glow_ffc850", (LX, 3.25, LZ), (1.1, 1.2, 1.1), "LAMP", "flat"))
+    # tall hat with a red band (part of the head mesh)
+    P += [box("Head", (0, 8.15, HZ + 0.1), (3.8, 0.3, 3.8), "COATDK"),
+          box("Head", (0, 9.15, HZ + 0.1), (2.5, 1.9, 2.5), "COATDK"),
+          box("Head", (0, 8.55, HZ + 0.1), (2.6, 0.4, 2.6), "HATRED", "flat")]
+    # lantern hanging from the right hand: bail handle, iron caps, corner posts, glowing core
+    LX, LZ = 2.2, 0.0
+    P += [box("Lantern", (LX, 2.1, LZ), (0.2, 0.5, 0.2), "IRON", "flat"),
+          box("Lantern", (LX, 1.85, LZ), (0.6, 0.2, 0.6), "IRON", "flat"),
+          box("Lantern", (LX, 1.65, LZ), (1.3, 0.3, 1.3), "IRON", "flat"),
+          box("Lantern", (LX, 0.35, LZ), (1.3, 0.3, 1.3), "IRON", "flat")]
+    for ox in (-0.55, 0.55):
+        for oz in (-0.55, 0.55):
+            P.append(box("Lantern", (LX + ox, 1.0, LZ + oz), (0.2, 1.0, 0.2), "IRON", "flat"))
+    P.append(box("Glow_ffc850", (LX, 1.0, LZ), (0.9, 1.0, 0.9), "LAMP", "flat"))
+    return P, 0.1
 
-    # split into meshes (Roblox caps a mesh at 20k triangles): Legs, Coat, Head, Hat, Lantern
-    def group(c, color):
-        x, y, z = c
-        if y >= 7.9:
-            return "Hat"
-        if abs(x - LX) < 0.8 and z < -1.9 and y < 4.6:
-            return "Lantern"
-        if y >= 6.2 or color == "HAIR" or color == "NOSE":
-            return "Head"
-        if y < 1.75:
-            return "Legs"
-        return "Coat"
-    return [(k, part if part.startswith("Glow") else group(c, color), c, s, color, sh) for k, part, c, s, color, sh in P], 0.1
+
+# Joint pivots (Roblox coordinates, ground y = 0, front = -Z). Part0 of each joint in Studio:
+# Torso/LegL/LegR -> HumanoidRootPart, ArmL/ArmR/Head -> Torso, Lantern/Glow_ffc850 -> ArmR, Glow_ffe65a -> Head.
+PIVOTS = {
+    "Torso": (0.0, 2.3, 0.0), "LegL": (-0.8, 2.3, 0.0), "LegR": (0.8, 2.3, 0.0),
+    "ArmL": (-2.05, 5.4, 0.0), "ArmR": (2.05, 5.4, 0.0), "Head": (0.0, 5.9, -0.25),
+    "Lantern": (2.2, 2.3, 0.0), "Glow_ffc850": (2.2, 2.3, 0.0), "Glow_ffe65a": (0.0, 5.9, -0.25),
+}
 
 
 MODELS = [("lamplighter", "Lamplighter", lamplighter)]
@@ -279,6 +275,8 @@ def main():
         allinfo.update(info)
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ART, "blender", fname + ".blend"))
         bpy.ops.export_scene.gltf(filepath=os.path.join(ART, "glb", fname + ".glb"), export_format="GLB", export_yup=True)
+    for x in allinfo.values():
+        x["pivot"] = list(PIVOTS.get(x["part"], (0, 0, 0)))
     with open(os.path.join(ART, "glb", "lamplighter.json"), "w") as fh:
         json.dump(allinfo, fh, indent=1)
     for k, x in allinfo.items():
