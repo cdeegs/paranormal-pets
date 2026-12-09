@@ -1,5 +1,9 @@
 # Changelog
 
+## Squad signs + full squads (2026-12-09)
+- PartyController: a sign over each lobby portal shows the map, "Squad 2/4", the countdown ("Night starts in 0:14, walk in to join!"), the dogs' names, a lock line for maps that need stars, and "The squad chose the other map" on the other portal.
+- LobbyService enforces Expedition.MaxSquadSize (4): a full squad pushes you back with a message.
+
 ## Core loop round: guide, combo, pets, roles, next night (2026-12-09)
 - First grab faster: GuideController shows a glowing marker with the distance for your first 3 nights (portal, boat, nearest creature, bring it back).
 - Combo: banking again within 45 s with no chase in between pays +10% more each time, up to x1.5 (Config/Extras.Combo); a chase resets it; "Combo xN" chip on the HUD.

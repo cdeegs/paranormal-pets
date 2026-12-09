@@ -41,6 +41,7 @@ local ORDER = {
 	"Pets/SettingsController", -- the Settings panel (Reduce Flashing)
 	"Pets/BoatController", -- steering the bank boat
 	"Pets/LampController", -- spins the lighthouse lamp
+	"Pets/PartyController", -- squad signs over the portals
 	"Pets/GuideController", -- first-night arrow, combo chip, Scout vision
 	"Pets/DoghouseController", -- the lobby Doghouse: perks and map stars
 	"Pets/FxController", -- loot sparkle, Golden Bone glow, the "Hop!" arrow
