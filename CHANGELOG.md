@@ -1,5 +1,10 @@
 # Changelog
 
+## Doghouse fixes (2026-12-09, from the v69 playtest)
+- Doghouse button moved to the bottom-left (it was hidden under the Studio admin list); the panel header (coins, stars) now refreshes while it is open.
+- In the lobby the top bar shows the quota instead of the last run's pool.
+- Lamplighter stuck mid-chase (3 s without moving): within 9 studs of the dog he lunges and catches it, otherwise he gives up and searches, so a chase never freezes.
+
 ## Core loop: quota stars + the Doghouse (2026-12-09, Charlie's pick A+B)
 - Config/Progression + Pets/ProgressionRules (spec'd) + ProgressionService. Every map has a coin quota (Lighthouse 200): the squad pool reaching 1x / 1.5x / 2x earns 1 / 2 / 3 stars; your best stars per map are saved (Pets.Stars). Total stars gate the next maps (Graveyard 6, Mill 15; both marked "coming soon" in the Doghouse).
 - The run bar shows "Pool X / next target [stars]"; the results screen shows the stars earned.

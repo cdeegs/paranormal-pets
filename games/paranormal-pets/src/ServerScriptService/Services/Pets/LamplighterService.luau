@@ -304,6 +304,21 @@ local function onFrame()
 					walkTo(dest, true)
 				end
 			end
+			if stuckCount >= 3 and state == "Chase" then
+				-- Stuck mid-chase (a ramp or slab edge between him and the dog): if the dog is close he lunges and catches it,
+				-- otherwise he gives up and searches, so a chase never freezes.
+				stuckCount = 0
+				local chased = target
+				local chasedRoot = if chased then dogRoot(chased) else nil
+				if chased and chasedRoot and flat(chasedRoot.Position, rootPart.Position) <= 9 and now - lastCatch >= Config.CatchCooldown then
+					catchDog(chased)
+				else
+					lastSeen = now - Config.Vision.LoseSightAfter - 0.1
+					destination = nil
+					waypoints = {}
+					pathing = false
+				end
+			end
 			if stuckCount >= 3 and state ~= "Chase" then
 				stuckCount = 0
 				local points = patrolPoints()

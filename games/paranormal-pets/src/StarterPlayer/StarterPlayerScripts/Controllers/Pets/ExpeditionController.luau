@@ -61,7 +61,11 @@ local function refresh()
 		local stars = ProgressionRules.starsFor(mapId, pool)
 		local nextTarget = ProgressionRules.nextTarget(mapId, pool)
 		local starText = string.rep("*", stars) .. string.rep("-", 3 - stars)
-		poolLabel.Text = if nextTarget then `Pool {pool} / {nextTarget}  [{starText}]` else `Pool {pool}  [***] Max stars!`
+		if state == "Lobby" then
+			poolLabel.Text = `Quota {ProgressionRules.starTarget(mapId, 1) or 0} coins for a star`
+		else
+			poolLabel.Text = if nextTarget then `Pool {pool} / {nextTarget}  [{starText}]` else `Pool {pool}  [***] Max stars!`
+		end
 	end
 	if alert then
 		local lamp = Workspace:GetAttribute("LamplighterState")

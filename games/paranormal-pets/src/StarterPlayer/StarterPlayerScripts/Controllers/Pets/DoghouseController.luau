@@ -160,8 +160,8 @@ function DoghouseController:Start()
 
 	local button: any = Instance.new("TextButton")
 	button.Name = "OpenDoghouse"
-	button.AnchorPoint = Vector2.new(0, 0.5)
-	button.Position = UDim2.new(0, 12, 0.5, 0)
+	button.AnchorPoint = Vector2.new(0, 1)
+	button.Position = UDim2.new(0, 12, 1, -80)
 	button.Size = UDim2.fromOffset(130, 44)
 	button.BackgroundColor3 = PANEL
 	button.FontFace = FONT
@@ -220,16 +220,16 @@ function DoghouseController:Start()
 			setOpen(not p.Visible)
 		end
 	end)
-	DataController.OnChanged("Pets", function()
-		if p.Visible then
-			refresh()
-		end
-	end)
-	DataController.OnChanged("Money", function()
-		if p.Visible then
-			refresh()
-		end
-	end)
+	local function later()
+		task.defer(function() -- after the data mirror has the new value
+			if p.Visible then
+				refresh()
+			end
+		end)
+	end
+	DataController.OnChanged("Pets", later)
+	DataController.OnChanged("Money", later)
+	DataController.OnChanged("Settings", later)
 	player:GetAttributeChangedSignal("InMap"):Connect(updateButton)
 	updateButton()
 end
