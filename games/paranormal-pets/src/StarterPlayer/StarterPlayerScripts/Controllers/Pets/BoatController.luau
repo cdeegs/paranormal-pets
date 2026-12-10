@@ -55,10 +55,63 @@ local function readInput(): (number, number)
 end
 
 -- Init: nothing to connect yet. Must not yield.
+-- Oars: the jon boat's two oars are Motor6Ds named "OarMotor_L" / "OarMotor_R" under the Hull (joint at the oarlock). While the boat moves
+-- they row (sweep back and forth, blade lifts on the way back); when it stops they ease back to rest. Purely visual, every client.
+local ROW_SWEEP = 0.5 -- radians each way
+local ROW_LIFT = 0.3 -- radians the blade rises on the return
+local ROW_RATE = 0.28 -- stroke cycles per stud travelled
+local oarPhase = 0
+local oarAmount = 0 -- 0 rest .. 1 full rowing
+local oarMotors: { any }? = nil
+
+local function findOars(): { any }?
+	local map: any = workspace:FindFirstChild("Map")
+	local yard: any = if map then map:FindFirstChild("Yard") else nil
+	local van: any = if yard then yard:FindFirstChild("Van") else nil
+	local hull: any = if van then van:FindFirstChild("Hull") else nil
+	if hull == nil then
+		return nil
+	end
+	local list: { any } = {}
+	for _, name in { "OarMotor_L", "OarMotor_R" } do
+		local m: any = hull:FindFirstChild(name)
+		if m then
+			table.insert(list, m)
+		end
+	end
+	return if #list > 0 then list else nil
+end
+
+local function rowOars(dt: number)
+	if oarMotors == nil or oarMotors[1].Parent == nil then
+		oarMotors = findOars()
+	end
+	local motors = oarMotors
+	if motors == nil then
+		return
+	end
+	local hull: any = motors[1].Part0
+	if hull == nil then
+		return
+	end
+	local forward: number = hull.AssemblyLinearVelocity:Dot(hull.CFrame.LookVector)
+	local speed = math.abs(forward)
+	local target = math.clamp(speed / 6, 0, 1)
+	oarAmount += (target - oarAmount) * math.min(1, dt * 4)
+	oarPhase += dt * speed * ROW_RATE * 2 * math.pi * (if forward >= 0 then 1 else -1)
+	for _, m in motors do
+		local side = if m.Name == "OarMotor_L" then -1 else 1
+		local sweep = math.sin(oarPhase) * ROW_SWEEP * oarAmount
+		local lift = math.max(0, math.cos(oarPhase)) * ROW_LIFT * oarAmount * side
+		m.Transform = CFrame.Angles(0, sweep * side, lift)
+	end
+end
+
 function BoatController:Init() end
 
 -- Start: each frame while seated, sends the input when it changes (and a few times a second so the server knows you are still holding it).
 function BoatController:Start()
+	RunService.RenderStepped:Connect(rowOars)
 	RunService.Heartbeat:Connect(function()
 		if not seated() then
 			if lastThrottle ~= 0 or lastSteer ~= 0 then
