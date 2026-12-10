@@ -1966,7 +1966,7 @@ def billboard(o, x, z, facing, art):
         lo, hi = (x - d, 7, z - 8), (x + d, 15, z + 8)
     o.box(lo, hi, CREAM, "speck")
     sgn = 1 if facing[0] == "+" else -1
-    f0, f1 = (d, d + 0.15) if sgn > 0 else (-d - 0.15, -d)
+    f0, f1 = (d, d + 0.5) if sgn > 0 else (-d - 0.5, -d)  # 0.5 deep so the 0.5 voxel grid keeps it
 
     def face_box(u0, v0, u1, v1, col, shade="speck"):
         if along_x:
