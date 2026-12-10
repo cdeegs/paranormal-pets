@@ -22,9 +22,9 @@ end
 
 Lighting.ClockTime = 0
 Lighting.Brightness = 0.55 -- moody but clearly readable: floors, stairs, loot and the Lamplighter can be seen
-Lighting.Ambient = Color3.fromRGB(48, 56, 90)
-Lighting.OutdoorAmbient = Color3.fromRGB(64, 74, 112)
-Lighting.ExposureCompensation = -0.1
+Lighting.Ambient = Color3.fromRGB(72, 80, 118) -- v102: brighter so the boat, dock and water read at night
+Lighting.OutdoorAmbient = Color3.fromRGB(96, 106, 150)
+Lighting.ExposureCompensation = 0.15
 Lighting.ColorShift_Top = Color3.fromRGB(0, 0, 0)
 Lighting.EnvironmentDiffuseScale = 0.15
 Lighting.EnvironmentSpecularScale = 0.1
@@ -42,7 +42,7 @@ for _, child in Lighting:GetChildren() do
 end
 
 local atmo = effect("Atmosphere", "PetsAtmosphere")
-atmo.Density = 0.26
+atmo.Density = 0.22
 atmo.Offset = 0.1
 atmo.Color = Color3.fromRGB(40, 52, 90)
 atmo.Decay = Color3.fromRGB(20, 24, 44)
@@ -55,7 +55,7 @@ bloom.Size = 28
 bloom.Threshold = 1.4
 
 local grade = effect("ColorCorrectionEffect", "PetsGrade")
-grade.Brightness = -0.03
+grade.Brightness = 0.02
 grade.Contrast = 0.14
 grade.Saturation = 0.05
 grade.TintColor = Color3.fromRGB(225, 232, 255)
