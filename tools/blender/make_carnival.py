@@ -1261,6 +1261,914 @@ def build_props():
 
 
 
+# ---------------------------------------------------------------- fill pass (2026-12-10): something in every corner
+# New areas, each its own Blender collection so it can be imported on its own (art/glb/carnival/carnival_fill.glb):
+#   Lamps      lamp posts along the loop path and cross paths, flood light towers on the edges
+#   Swings     swing ride, west of the midway (-50, 28)
+#   BumperCars bumper car pavilion, east field (88, 36)
+#   GhostTrain ghost train dark ride, west strip (-84..-46, 64..82): walk in through the skull mouth, U-shaped tunnel, out the side door
+#   FoodCourt  two food trucks + picnic tables, east strip
+#   Coaster    wooden roller coaster "RATTLER", north-west; ramp up to the station platform (loot up there)
+#   Camp       circus camp north-east: cage wagons (one broken open), caravans, campfire, washing line
+#   Fortune    fortune teller tent (-30, -58) and the dunk tank (42, -92)
+#   Outskirts  water tower, generator shed, trailers, old truck, billboards, pumpkin patches, tyre piles, light towers
+# Colliders / lights / loot markers for these go to FILL_COLLIDERS / FILL_LIGHTS / FILL_MARKERS (also merged into the full lists).
+# Keep clear of the old loot + patrol markers (tools/blender/make_carnival_portal_studio.py) and the paths.
+FILL_SECTIONS = ("Stage", "Lamps", "Swings", "BumperCars", "GhostTrain", "FoodCourt", "Coaster", "Camp", "Fortune", "Outskirts")
+FILL_COLLIDERS = []
+FILL_LIGHTS = []
+FILL_MARKERS = []  # (name, kind, x, z, fromY, tier), same shape as make_carnival_portal_studio.MARKERS
+
+FONT.update({
+    "B": ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
+    "U": ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
+    "P": ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
+    "D": ["11100", "10010", "10001", "10001", "10001", "10010", "11100"],
+    "F": ["11111", "10000", "10000", "11110", "10000", "10000", "10000"],
+    "W": ["10001", "10001", "10001", "10101", "10101", "11011", "10001"],
+    "Y": ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
+    "Z": ["11111", "00001", "00010", "00100", "01000", "10000", "11111"],
+    "!": ["00100", "00100", "00100", "00100", "00100", "00000", "00100"],
+})
+
+
+def fbox(name, lo, hi, yaw=0):
+    c = [(lo[a] + hi[a]) / 2 for a in range(3)]
+    sz = [abs(hi[a] - lo[a]) for a in range(3)]
+    FILL_COLLIDERS.append(["box", name, [round(v, 3) for v in c], [round(v, 3) for v in sz], yaw])
+
+
+def fobox(name, c, size, yaw_deg):
+    FILL_COLLIDERS.append(["box", name, [round(v, 3) for v in c], [round(v, 3) for v in size], round(yaw_deg, 3)])
+
+
+def fcyl(name, x, y0, z, h, d):
+    FILL_COLLIDERS.append(["cyl", name, [round(x, 3), round(y0, 3), round(z, 3)], round(h, 3), round(d, 3)])
+
+
+def fslab(name, lo, hi, w):
+    FILL_COLLIDERS.append(["slab", name, [round(v, 3) for v in lo], [round(v, 3) for v in hi], w])
+
+
+def fring(name, cx, cz, rin, rout, y0, y1, n, skip=None):
+    r = (rin + rout) / 2
+    seg = 2 * math.pi * r / n * 1.08
+    for k in range(n):
+        a = 360 * (k + 0.5) / n
+        if skip and skip(a):
+            continue
+        ra = math.radians(a)
+        fobox(name, (cx + r * math.cos(ra), (y0 + y1) / 2, cz + r * math.sin(ra)), (seg, y1 - y0, rout - rin), -(a + 90))
+
+
+def flight(pos, rgb, rng, bright):
+    FILL_LIGHTS.append([[round(v, 2) for v in pos], list(rgb), rng, bright])
+
+
+def sign_text(o, s, cx, cy, cz, px, col, facing, depth=0.5, shade="glow"):
+    """px must be a multiple of the object's cell size (use a 0.25 object for small text)."""
+    """Line of pixel text centred on (cx, cy, cz), readable from the `facing` side ('+z', '-z', '+x', '-x')."""
+    adv = 6 * px
+    width = len(s) * adv - px
+    u0 = -width / 2
+    ytop = cy + 3.5 * px
+    for n, ch in enumerate(s):
+        if ch == " ":
+            continue
+        for row, bits in enumerate(FONT[ch]):
+            for col_, b in enumerate(bits):
+                if b != "1":
+                    continue
+                u = u0 + n * adv + col_ * px
+                y = ytop - (row + 1) * px
+                if facing == "+z":
+                    o.box((cx + u, y, cz), (cx + u + px, y + px, cz + depth), col, shade)
+                elif facing == "-z":
+                    o.box((cx - u - px, y, cz - depth), (cx - u, y + px, cz), col, shade)
+                elif facing == "+x":
+                    o.box((cx, y, cz - u - px), (cx + depth, y + px, cz - u), col, shade)
+                else:
+                    o.box((cx - depth, y, cz + u), (cx, y + px, cz + u + px), col, shade)
+
+
+def bulb(o, p, seed, cols=(G_WARM, G_RED, G_TEAL), s=0.35, dead_p=0.2):
+    dead = hsh(*[int(v * 10) for v in p], seed) < dead_p
+    c = DEADBULB if dead else cols[int(hsh(seed, int(p[0] * 7), int(p[2] * 7)) * len(cols)) % len(cols)]
+    o.box((p[0] - s, p[1] - s, p[2] - s), (p[0] + s, p[1] + s, p[2] + s), c, "flat" if dead else "glow")
+
+
+# ----- lamp posts + flood light towers
+def lamp_post(o, x, z, seed, out=(0, 1)):
+    o.box((x - 0.8, 0, z - 0.8), (x + 0.8, 0.8, z + 0.8), STONE, "speck")
+    o.cyl((x, 0, z), 0.35, 0.8, 11, IRON, "flat")
+    o.cyl((x, 0, z), 0.55, 0.8, 2.5, IRON, "flat")
+    ax, az = x + out[0] * 1.6, z + out[1] * 1.6
+    o.seg((x, 10.6, z), (ax, 10.6, az), 0.25, IRON, "flat")
+    o.box((ax - 0.6, 8.6, az - 0.6), (ax + 0.6, 10.2, az + 0.6), BLACK, "flat")
+    dead = hsh(seed, 77) < 0.2
+    o.box((ax - 0.45, 8.8, az - 0.45), (ax + 0.45, 10.0, az + 0.45), DEADBULB if dead else G_LAMP, "flat" if dead else "glow")
+    o.cone(ax, az, 10.2, 10.9, 0.9, 0.2, BLACK, "flat")
+    fcyl("LampPost", x, 0, z, 11, 0.8)
+    if not dead and hsh(seed, 3) < 0.6:
+        flight((ax, 9.5, az), (255, 200, 120), 24, 1.2)
+
+
+def flood_tower(o, x, z, face):
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            o.seg((x + sx * 1.8, 0, z + sz * 1.8), (x + sx * 0.9, 26, z + sz * 0.9), 0.3, (70, 72, 92), S_rust((70, 72, 92)))
+    for y in (6, 12, 18, 24):
+        w = 1.8 - 0.9 * y / 26
+        for a, b in (((-w, -w), (w, -w)), ((w, -w), (w, w)), ((w, w), (-w, w)), ((-w, w), (-w, -w))):
+            o.seg((x + a[0], y, z + a[1]), (x + b[0], y, z + b[1]), 0.2, (70, 72, 92), "flat")
+    o.box((x - 2.5, 26, z - 2.5), (x + 2.5, 26.5, z + 2.5), IRON, "flat")
+    o.box((x - 2.5, 26.5, z - 2.5), (x + 2.5, 30, z - 2.2), IRON, "flat")
+    fx, fz = face
+    for n, (u, v) in enumerate(((-1.4, 28.6), (1.4, 28.6), (-1.4, 26.8), (1.4, 26.8))):
+        cx_ = x + (u if fz else fx * 2.2)
+        cz_ = z + (fz * 2.2 if fz else u)
+        o.box((cx_ - 0.8, v - 0.8, cz_ - 0.8), (cx_ + 0.8, v + 0.8, cz_ + 0.8), BLACK, "flat")
+        lx, lz = cx_ + fx * 0.85, cz_ + fz * 0.85
+        if n == 3:
+            o.box((lx - 0.55, v - 0.55, lz - 0.55), (lx + 0.55, v + 0.55, lz + 0.55), DEADBULB, "flat")
+        else:
+            o.box((lx - 0.55, v - 0.55, lz - 0.55), (lx + 0.55, v + 0.55, lz + 0.55), G_MOON, "glow")
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            fcyl("FloodLeg", x + sx * 1.6, 0, z + sz * 1.6, 12, 0.8)
+    flight((x + fx * 6, 26, z + fz * 6), (200, 225, 255), 60, 1.3)
+
+
+LAMP_SPOTS = [((-131.5, z), (1, 0)) for z in (50, 10, -30, -70, -110)] + [((131.5, z), (-1, 0)) for z in (45, 0, -45, -110)] + \
+    [((x, -136), (0, 1)) for x in (-95, -45, 45, 95)] + [((x, 58.5), (0, -1)) for x in (-50, -90, 50, 105)] + \
+    [((-131.5, -125), (1, 0)), ((131.5, -125), (-1, 0))]
+
+
+def build_lamps():
+    o = new("Lamps_Posts", "Lamps", 0.5)
+    for n, ((x, z), out) in enumerate(LAMP_SPOTS):
+        lamp_post(o, x, z, n + 11, out)
+    t = new("Lamps_FloodTowers", "Lamps", 0.5)
+    for (x, z), face in (((-141, 0), (1, 0)), ((141, -25), (-1, 0)), ((0, -142), (0, 1)), ((-141, -100), (1, 0)), ((141, 90), (-1, 0))):
+        flood_tower(t, x, z, face)
+
+
+# ----- swing ride ("chair-o-plane")
+SWX, SWZ = -50.0, 28.0
+
+
+def build_swings():
+    b = new("Swings_Base", "Swings", 0.5)
+    b.cyl((SWX, 0, SWZ), 4.5, 0, 1.0, DECK, S_plank(DECK, "x"))
+    b.cyl((SWX, 0, SWZ), 4.7, 0.8, 1.2, GOLD, "speck", rin=4.2)
+    b.cyl((SWX, 0, SWZ), 1.6, 1.0, 19, PURPLE, S_stripe(PURPLE, GOLD, 1.5, "y"))
+    b.box((SWX + 3, 1, SWZ - 2), (SWX + 4.4, 4.5, SWZ + 2), IRON, S_rust(IRON))  # motor box
+    # low fence ring with a gate toward the path (south, +z)
+    for a in range(0, 360, 10):
+        if 75 <= a <= 105:
+            continue
+        ra = math.radians(a)
+        x, z = SWX + 13.5 * math.cos(ra), SWZ + 13.5 * math.sin(ra)
+        b.box((x - 0.25, 0, z - 0.25), (x + 0.25, 2.6, z + 0.25), IRON, "flat")
+    b.cyl((SWX, 2.0, SWZ), 13.75, 2.0, 2.4, RED, "flat", rin=13.25, ang=(105, 75))
+    b.cyl((SWX, 2.0, SWZ), 13.75, 1.0, 1.3, IRON, "flat", rin=13.25, ang=(105, 75))
+    # control booth at the gate
+    b.box((SWX + 6, 0, SWZ + 14.5), (SWX + 10, 6, SWZ + 18), TEAL, S_stripe(TEAL, CREAM, 1, "x"))
+    b.carve((SWX + 6.5, 3, SWZ + 17.9), (SWX + 9.5, 5, SWZ + 18.2))
+    b.box((SWX + 5.6, 6, SWZ + 14.1), (SWX + 10.4, 6.5, SWZ + 18.4), DKRED, "speck")
+    b.box((SWX + 7.5, 3.6, SWZ + 17.6), (SWX + 8.2, 4.2, SWZ + 17.9), G_RED, "glow")
+    fcyl("SwingTower", SWX, 0, SWZ, 19, 3.4)
+    fcyl("SwingBase", SWX, 0, SWZ, 1, 9)
+    fring("SwingFence", SWX, SWZ, 13.1, 13.9, 0, 3, 36, skip=lambda a: 72 <= a <= 108)
+    fbox("SwingBooth", (SWX + 6, 0, SWZ + 14.5), (SWX + 10, 6.5, SWZ + 18))
+    fbox("SwingMotor", (SWX + 3, 0, SWZ - 2), (SWX + 4.4, 4.5, SWZ + 2))
+
+    r = new("Swings_Rotor", "Swings", 0.5, meta={"rotate": {"axis": "y", "pivot": [SWX, 0, SWZ]}})
+    r.cone(SWX, SWZ, 19, 24, 11, 1.2, PURPLE, S_ang(PURPLE, MUSTARD, SWX, SWZ, 16), thick=1.0)
+    r.cyl((SWX, 0, SWZ), 11.2, 18.2, 19.4, GOLD, S_ang(GOLD, MUSTARD, SWX, SWZ, 48), rin=10.2)
+    r.cyl((SWX, 0, SWZ), 0.9, 24, 26, GOLD, "speck")
+    r.ell((SWX, 26.8, SWZ), (0.9, 0.9, 0.9), G_RED, "glow")
+    for a in range(0, 360, 12):
+        ra = math.radians(a)
+        bulb(r, (SWX + 11.5 * math.cos(ra), 18.0, SWZ + 11.5 * math.sin(ra)), 900 + a, (G_WARM, G_PURPLE))
+    for n in range(12):
+        ra = math.radians(n * 30 + 15)
+        top = (SWX + 9.0 * math.cos(ra), 18.2, SWZ + 9.0 * math.sin(ra))
+        dropped = n == 7
+        bot = (SWX + 10.0 * math.cos(ra), 7.5 if not dropped else 0.6, SWZ + 10.0 * math.sin(ra))
+        for side in (-1, 1):
+            tx, tz = -math.sin(ra) * 0.7 * side, math.cos(ra) * 0.7 * side
+            if dropped and side > 0:
+                r.seg((top[0] + tx, top[1], top[2] + tz), (top[0] + tx * 1.2, 12, top[2] + tz * 1.2), 0.12, IRON, "flat")
+                continue
+            r.seg((top[0] + tx, top[1], top[2] + tz), (bot[0] + tx, bot[1] + 1.2, bot[2] + tz), 0.12, IRON, "flat")
+        sc = (RED, TEAL, MUSTARD, PINK)[n % 4]
+        r.obox((bot[0], bot[1] + 0.3, bot[2]), (0.8, 0.25, 0.8), -ra, sc, "speck")
+        r.obox((bot[0] + math.cos(ra) * 0.75, bot[1] + 1.0, bot[2] + math.sin(ra) * 0.75), (0.15, 0.8, 0.8), -ra, sc, "speck")
+    FILL_MARKERS.append(("F01", "Creature", SWX, SWZ - 8, 6, 1))
+    flight((SWX, 16, SWZ), (190, 140, 255), 26, 1.2)
+
+
+# ----- bumper cars pavilion
+BCX0, BCX1, BCZ0, BCZ1 = 74.0, 102.0, 27.0, 45.0
+
+
+def bumper_car(o, x, z, yaw, col, seed):
+    o.obox((x, 0.9, z), (1.6, 0.4, 2.2), yaw, IRON, "flat")
+    o.obox((x, 1.6, z), (1.4, 0.5, 2.0), yaw, col, "speck")
+    ca, sa = math.cos(yaw), math.sin(yaw)
+
+    def P(u, w):  # local (u across, w along) -> world
+        return x + ca * u + sa * w, z - sa * u + ca * w
+    bx, bz = P(0, -1.2)
+    o.obox((bx, 2.5, bz), (1.4, 0.6, 0.35), yaw, col, "speck")
+    sx_, sz_ = P(0, -0.5)
+    o.obox((sx_, 2.2, sz_), (0.9, 0.2, 0.6), yaw, BLACK, "flat")
+    wx, wz = P(0, 0.9)
+    o.seg((wx, 2.0, wz), (wx, 2.8, wz), 0.12, IRON, "flat")
+    o.obox((wx, 2.85, wz), (0.5, 0.08, 0.15), yaw + 0.4, BLACK, "flat")
+    px_, pz_ = P(0, -1.5)
+    o.seg((px_, 2.4, pz_), (px_, 13.3, pz_), 0.1, IRON, "flat")
+    if hsh(seed, 5) < 0.4:
+        o.box((px_ - 0.3, 13.0, pz_ - 0.3), (px_ + 0.3, 13.4, pz_ + 0.3), G_TEAL, "glow")
+
+
+def build_bumper_cars():
+    o = new("BumperCars_Hall", "BumperCars", 0.5)
+    o.box((BCX0, 0, BCZ0), (BCX1, 0.5, BCZ1), (52, 52, 60), S_checker((52, 52, 60), (40, 40, 48), 2))
+    for x0, x1, z0, z1 in ((BCX0, BCX1, BCZ0, BCZ0 + 0.6), (BCX0, BCX0 + 0.6, BCZ0, BCZ1), (BCX1 - 0.6, BCX1, BCZ0, BCZ1),
+                           (BCX0, 85.0, BCZ1 - 0.6, BCZ1), (91.0, BCX1, BCZ1 - 0.6, BCZ1)):
+        o.box((x0, 0.5, z0), (x1, 1.8, z1), MUSTARD, S_stripe(MUSTARD, BLACK, 1, "xz"))
+    for x in (BCX0 + 0.5, 88.0, BCX1 - 0.5):
+        for z in (BCZ0 + 0.5, BCZ1 - 0.5):
+            o.box((x - 0.5, 0, z - 0.5), (x + 0.5, 14, z + 0.5), RED, S_stripe(RED, CREAM, 1.5, "y"))
+            fbox("BumperPost", (x - 0.5, 0, z - 0.5), (x + 0.5, 14, z + 0.5))
+    o.box((BCX0 - 0.5, 14, BCZ0 - 0.5), (BCX1 + 0.5, 15, BCZ1 + 0.5), DKPURPLE, "speck")
+    o.box((BCX0 + 1, 13.5, BCZ0 + 1), (BCX1 - 1, 14, BCZ1 - 1), (40, 40, 48), S_checker((40, 40, 48), (64, 64, 72), 1))
+    for z0, z1 in ((BCZ0 - 0.7, BCZ0 - 0.2), (BCZ1 + 0.2, BCZ1 + 0.7)):
+        o.box((BCX0 - 0.7, 12.0, z0), (BCX1 + 0.7, 15.5, z1), RED, S_stripe(RED, CREAM, 1.5, "x"))
+    for x0, x1 in ((BCX0 - 0.7, BCX0 - 0.2), (BCX1 + 0.2, BCX1 + 0.7)):
+        o.box((x0, 12.0, BCZ0 - 0.7), (x1, 15.5, BCZ1 + 0.7), RED, S_stripe(RED, CREAM, 1.5, "z"))
+    for x in range(int(BCX0), int(BCX1), 2):  # scallops
+        o.carve((x + 1, 11.9, BCZ1 + 0.1), (x + 2, 12.5, BCZ1 + 0.8))
+        o.carve((x + 1, 11.9, BCZ0 - 0.8), (x + 2, 12.5, BCZ0 - 0.1))
+    # sign over the entrance (faces the cross path, +z)
+    o.box((79, 15.5, BCZ1 - 0.2), (97, 19.5, BCZ1 + 0.3), BLACK, "flat")
+    sign_text(o, "BUMPER CARS", 88, 17.5, BCZ1 + 0.3, 0.5, G_TEAL, "+z")
+    for x in range(80, 97, 2):
+        bulb(o, (x + 0.5, 19.9, BCZ1), 400 + x, (G_WARM, G_RED))
+    cars = [(80, 32, 0.4, RED), (86, 38, 2.2, TEAL), (95, 31, -1.0, MUSTARD), (97, 40, 3.5, PINK), (81, 41, -2.4, LAV), (91, 35.5, 1.2, MINT)]
+    for n, (x, z, yaw, col) in enumerate(cars):
+        bumper_car(o, x, z, yaw, col, n)
+        fobox("BumperCar", (x, 1.4, z), (3.3, 2.8, 4.6), -math.degrees(yaw))
+    for x0, x1, z0, z1 in ((BCX0, BCX1, BCZ0, BCZ0 + 0.6), (BCX0, BCX0 + 0.6, BCZ0, BCZ1), (BCX1 - 0.6, BCX1, BCZ0, BCZ1),
+                           (BCX0, 85.0, BCZ1 - 0.6, BCZ1), (91.0, BCX1, BCZ1 - 0.6, BCZ1)):
+        fbox("BumperRail", (x0, 0, z0), (x1, 1.8, z1))
+    fbox("BumperFloor", (BCX0, 0, BCZ0), (BCX1, 0.5, BCZ1))
+    fbox("BumperRoof", (BCX0 - 0.5, 14, BCZ0 - 0.5), (BCX1 + 0.5, 15, BCZ1 + 0.5))
+    FILL_MARKERS.append(("F02", "Relic", 88, 30, 6, 1))
+    flight((88, 11, 36), (90, 255, 210), 24, 1.3)
+
+
+# ----- ghost train dark ride
+GX0, GX1, GZ0, GZ1, GH = -84.0, -46.0, 64.0, 82.0, 15.0
+
+
+def build_ghost_train():
+    o = new("GhostTrain_House", "GhostTrain", 0.5)
+    wall = (60, 44, 74)
+    sh = S_plank(wall, "x")
+    o.box((GX0, 0, GZ0), (GX1, 0.5, GZ1), (40, 34, 44), "speck")
+    o.box((GX0, 0, GZ1 - 1), (GX1, GH, GZ1), wall, sh)
+    o.box((GX0, 0, GZ0), (GX0 + 1, GH, GZ1), wall, S_plank(wall, "z"))
+    o.box((GX1 - 1, 0, GZ0), (GX1, GH, GZ1), wall, S_plank(wall, "z"))
+    o.box((GX0 - 0.5, GH, GZ0 - 0.5), (GX1 + 0.5, GH + 1, GZ1 + 0.5), BLACK, "speck")
+    # facade (north, faces the cross path): jagged top, big skull with the entrance in its mouth, exit door east
+    o.box((GX0 - 1, 0, GZ0 - 1), (GX1 + 1, GH + 6, GZ0), DKPURPLE, S_plank(DKPURPLE, "x"))
+    for x in range(int(GX0) - 1, int(GX1) + 1, 3):
+        o.carve((x, GH + 3 + hsh(x, 2) * 3, GZ0 - 1.2), (x + 1.5, GH + 7, GZ0 + 0.2))
+    sx, sz = -65.0, GZ0 - 1
+    o.ell((sx, 13, sz), (9, 7.5, 1.5), GHOST, "speck")
+    o.ell((sx - 3.5, 14, sz - 0.6), (2.2, 2.4, 1.2), BLACK, "flat")
+    o.ell((sx + 3.5, 14, sz - 0.6), (2.2, 2.4, 1.2), BLACK, "flat")
+    o.ell((sx - 3.5, 14, sz - 1.4), (0.8, 0.8, 0.5), G_GREEN, "glow")
+    o.ell((sx + 3.5, 14, sz - 1.4), (0.8, 0.8, 0.5), G_GREEN, "glow")
+    o.box((sx - 0.8, 10, sz - 1.6), (sx + 0.8, 11.5, sz - 0.4), BLACK, "flat")
+    o.box((sx - 6, 0, sz - 1.6), (sx + 6, 8.5, sz + 1.2), GHOST, "speck")  # jaw
+    for k in range(-5, 6, 2):
+        o.box((sx + k - 0.4, 6.6, sz - 1.8), (sx + k + 0.4, 8.6, sz - 1.4), CREAM, "flat")
+    o.carve((-74, 0.5, GZ0 - 3), (-56, 12.5, GZ0 + 0.5))  # entrance: the mouth, 18 wide x 12 high
+    for k in range(-8, 9, 2):  # top teeth hang over the gap
+        o.box((sx + k - 0.4, 11.2, sz - 1.4), (sx + k + 0.4, 12.5, sz - 0.9), CREAM, "flat")
+    o.carve((-82.5, 0.5, GZ0 - 1.2), (-77.5, 12.5, GZ0 + 0.2))  # side door west (exit)
+    o.box((-83, 12.5, GZ0 - 1.6), (-77, 13.2, GZ0 - 1.0), G_RED, "glow")
+    sign_text(o, "GHOST TRAIN", -65, GH + 3.2, GZ0 - 1.0, 0.5, G_GREEN, "-z")
+    o.box((-80, GH + 1.0, GZ0 - 1.1), (-50, GH + 5.4, GZ0 - 1.0), BLACK, "flat")
+    # rails out front + two little cars (one stuck half inside)
+    o.box((-82, 0, GZ0 - 4.2), (-48, 0.3, GZ0 - 3.8), IRON, "flat")
+    o.box((-82, 0, GZ0 - 2.2), (-48, 0.3, GZ0 - 1.8), IRON, "flat")
+    for x in range(-82, -48, 2):
+        o.box((x, 0, GZ0 - 4.6), (x + 0.6, 0.2, GZ0 - 1.4), WOOD_DK, "flat")
+    for cx_, col in ((-52, RED), (-67, PURPLE)):
+        o.box((cx_ - 2.5, 0.3, GZ0 - 4.8), (cx_ + 2.5, 2.4, GZ0 - 1.2), col, "speck")
+        o.box((cx_ - 2.5, 2.4, GZ0 - 4.8), (cx_ - 1.6, 4.0, GZ0 - 1.2), col, "speck")
+        o.ell((cx_ - 2.8, 4.4, GZ0 - 3.0), (0.8, 0.9, 1.4), GHOST, "speck")
+        o.box((cx_ - 3.4, 4.4, GZ0 - 3.6), (cx_ - 3.0, 4.8, GZ0 - 3.2), BLACK, "flat")
+        o.box((cx_ - 3.4, 4.4, GZ0 - 2.8), (cx_ - 3.0, 4.8, GZ0 - 2.4), BLACK, "flat")
+        fbox("GhostCar", (cx_ - 3.2, 0, GZ0 - 4.8), (cx_ + 2.5, 4.0, GZ0 - 1.2))
+    # inside: a partition makes a U tunnel (in through the mouth, round the back, out the west door), spooky bits in the dark
+    o.box((-73, 0.5, GZ0), (-72, GH, GZ1 - 7), wall, S_plank(wall, "z"))
+    o.box((-58, 0.5, GZ0 + 6), (-57, GH, GZ1 - 1), wall, S_plank(wall, "z"))
+    for x, z in ((-80, 74), (-52, 72), (-64, 79)):
+        o.ell((x, 9, z), (0.5, 0.5, 0.5), G_GREEN, "glow")
+        o.ell((x + 1.4, 9, z), (0.5, 0.5, 0.5), G_GREEN, "glow")
+    o.box((-66, 0.5, 74.5), (-62, 2.0, 76.5), WOOD_DK, "wood")  # coffin, lid ajar
+    o.obox((-63.5, 2.4, 75.5), (2.2, 0.25, 1.1), 0.3, WOOD, "wood")
+    o.seg((-52, 0.5, 66), (-52, 7, 66), 0.3, GHOST, "flat")  # skeleton on a spring
+    o.ell((-52, 8, 66), (1.1, 1.2, 1.1), GHOST, "speck")
+    for k in range(4):
+        o.box((-53.3, 4 + k * 0.8, 65.7), (-50.7, 4.3 + k * 0.8, 66.3), GHOST, "flat")
+    o.box((-84 + 1, 0.5, 77), (-81, 6, 81), BLACK, "flat")
+    o.ell((-82, 7, 79), (1.2, 2, 1.2), (90, 255, 160), "glow")  # a ghost hanging in the corner
+    fbox("GhostWall", (GX0, 0, GZ1 - 1), (GX1, GH, GZ1))
+    fbox("GhostWall", (GX0, 0, GZ0), (GX0 + 1, GH, GZ1))
+    fbox("GhostWall", (GX1 - 1, 0, GZ0), (GX1, GH, GZ1))
+    fbox("GhostRoof", (GX0 - 0.5, GH, GZ0 - 0.5), (GX1 + 0.5, GH + 1, GZ1 + 0.5))
+    fbox("GhostFacade", (GX0 - 1, 0, GZ0 - 1), (-82.5, GH + 6, GZ0))
+    fbox("GhostFacade", (-77.5, 0, GZ0 - 1), (-74, GH + 6, GZ0))
+    fbox("GhostFacade", (-56, 0, GZ0 - 1), (GX1 + 1, GH + 6, GZ0))
+    fbox("GhostFacade", (-82.5, 12.5, GZ0 - 1), (-77.5, GH + 6, GZ0))
+    fbox("GhostFacade", (-74, 12.5, GZ0 - 1), (-56, GH + 6, GZ0))
+    fbox("GhostPartition", (-73, 0, GZ0), (-72, GH, GZ1 - 7))
+    fbox("GhostPartition", (-58, 0, GZ0 + 6), (-57, GH, GZ1 - 1))
+    fbox("Coffin", (-66, 0, 74.5), (-62, 2.6, 76.5))
+    FILL_MARKERS.append(("F03", "Creature", -65, 79, 6, 2))
+    FILL_MARKERS.append(("F04", "Relic", -78, 72, 6, 2))
+    flight((-65, 10, 73), (120, 255, 140), 20, 1.2)
+    flight((-65, 14, GZ0 - 4), (120, 255, 140), 22, 1.4)
+
+
+# ----- food court
+def food_truck(o, sg, x, z, col, label, prop):
+    """Truck along x, serving hatch on -z (toward the cross path)."""
+    o.box((x - 7, 1.2, z - 3), (x + 4, 8.5, z + 3), col, S_stripe(col, CREAM, 1.5, "y"))
+    o.box((x + 4, 1.2, z - 3), (x + 8, 6, z + 3), col, "speck")
+    o.box((x + 4.3, 4, z - 3.1), (x + 7.6, 5.7, z - 2.9), GLASS, "flat")
+    o.box((x + 7.9, 4, z - 2.6), (x + 8.1, 5.7, z + 2.6), GLASS, "flat")
+    o.box((x + 7.8, 1.6, z - 2.6), (x + 8.3, 2.4, z + 2.6), IRON, "flat")
+    for wx in (x - 5, x + 5.5):
+        for wz in (z - 3, z + 2.4):
+            o.cyl((wx, 1.2, 0), 1.2, wz - 0.3, wz + 0.6, BLACK, "flat", axis="z")
+    o.carve((x - 5.5, 3.8, z - 3.2), (x + 2.5, 7.0, z - 2.6))
+    o.box((x - 5.5, 3.8, z - 2.6), (x + 2.5, 7.0, z - 2.4), (230, 200, 120), "glow")
+    o.box((x - 6, 3.4, z - 4.2), (x + 3, 3.8, z - 2.8), WOOD, "wood")
+    o.ramp((x - 6.5, 7.2, z - 5.5), (x + 3.5, 7.2, z - 2.8), "z", 7.4, 8.6, RED, S_stripe(RED, CREAM, 1.5, "x"), thick=0.4)
+    o.box((x - 9, 8.5, z - 0.4), (x + 6, 11.5, z + 0.4), BLACK, "flat")
+    sign_text(sg, label, x - 1.5, 10, z - 0.4, 0.25, G_WARM, "-z", depth=0.25)
+    if prop == "corndog":
+        o.seg((x - 1.5, 11.5, z), (x - 1.5, 13.5, z), 0.3, TAN, "flat")
+        o.cyl((x - 1.5, 0, z), 1.0, 13.5, 18.5, ORANGE, "speck")
+        o.ell((x - 1.5, 18.5, z), (1.0, 0.8, 1.0), ORANGE, "speck")
+    else:
+        o.cyl((x - 1.5, 13.5, 0), 1.6, z - 3.5, z + 3.5, TAN, "speck", axis="z")
+        o.cyl((x - 1.5, 14.2, 0), 1.0, z - 4, z + 4, DKRED, "speck", axis="z")
+        o.box((x - 1.9, 15.1, z - 3), (x - 1.1, 15.4, z + 3), YELLOW, "flat")
+        o.seg((x - 1.5, 11.5, z), (x - 1.5, 12.2, z), 0.3, IRON, "flat")
+    fbox("FoodTruck", (x - 7, 0, z - 3), (x + 8, 8.5, z + 3))
+
+
+def picnic_table(o, x, z, yaw, umbrella):
+    o.obox((x, 2.4, z), (2.5, 0.2, 1.1), yaw, WOOD, "wood")
+    for s in (-1.6, 1.6):
+        ox, oz = math.sin(yaw) * s, math.cos(yaw) * s
+        o.obox((x + ox, 1.4, z + oz), (2.5, 0.15, 0.4), yaw, WOOD, "wood")
+    for s in (-2, 2):
+        ox, oz = math.cos(yaw) * s, -math.sin(yaw) * s
+        o.obox((x + ox, 1.2, z + oz), (0.2, 1.2, 1.6), yaw, WOOD_DK, "flat")
+    fobox("PicnicTable", (x, 1.3, z), (5.2, 2.6, 4.2), -math.degrees(yaw))
+    if umbrella:
+        o.seg((x, 2.6, z), (x, 7.5, z), 0.15, IRON, "flat")
+        o.cone(x, z, 6.4, 8.2, 3.6, 0.3, umbrella, S_ang(umbrella, CREAM, x, z, 8), thick=0.5)
+
+
+def build_food_court():
+    o = new("FoodCourt_Trucks", "FoodCourt", 0.5)
+    sg = new("FoodCourt_Signs", "FoodCourt", 0.25)
+    food_truck(o, sg, 52, 74, TEAL, "CORN DOGS", "corndog")
+    food_truck(o, sg, 80, 76, MUSTARD, "HOT DOGS", "hotdog")
+    t = new("FoodCourt_Tables", "FoodCourt", 0.5)
+    for x, z, yaw, um in ((52, 64.5, 0.0, RED), (64, 66, 0.5, None), (72, 64, -0.2, PURPLE), (88, 66, 0.3, None), (99, 70, 1.2, TEAL)):
+        picnic_table(t, x, z, yaw, um)
+    t.obox((61.5, 0.6, 69), (2.5, 0.6, 1.1), 1.0, WOOD, "wood")  # a table knocked over
+    fobox("PicnicTable", (61.5, 0.6, 69), (5.2, 1.2, 2.4), -math.degrees(1.0))
+    for x, z in ((44, 66), (93, 62)):
+        t.cyl((x, 0, z), 1.3, 0, 3.4, (70, 80, 86), S_stripe((70, 80, 86), (56, 64, 70), 0.5, "y"))
+        fcyl("Bin", x, 0, z, 3.4, 2.6)
+    for s in range(7):  # spilled popcorn boxes + cups
+        x, z = 58 + s * 4.3, 70 + hsh(s, 1) * 4
+        t.box((x, 0, z), (x + 0.7, 0.9, z + 0.7), RED if s % 2 else CREAM, "flat")
+    lights = new("FoodCourt_Lights", "FoodCourt", 0.5)
+    for a, b in (((44, 9, 70), (60, 9, 71)), ((60, 9, 71), (74, 9, 72)), ((74, 9, 72), (88, 9, 73))):
+        string_lights(lights, a, b, 1.5, int(a[0]))
+    for x, z in ((44, 70), (88, 73)):
+        lights.cyl((x, 0, z), 0.3, 0, 9.2, WOOD_DK, "flat")
+        fcyl("LightPole", x, 0, z, 9, 0.6)
+    FILL_MARKERS.append(("F05", "Relic", 66, 70, 6, 1))
+    flight((52, 6, 69), (255, 210, 140), 18, 1.2)
+    flight((80, 6, 71), (255, 210, 140), 18, 1.2)
+
+
+# ----- wooden roller coaster
+CCX, CCZ, CRX, CRZ = -75.0, -103.0, 28.0, 14.0
+
+
+def coaster_h(a):
+    """Track height at oval angle a (degrees, 0 = east, 90 = south toward the station)."""
+    a %= 360
+    keys = [(0, 11), (60, 10), (120, 10), (195, 28), (240, 13), (285, 20), (330, 12), (360, 11)]
+    for (a0, h0), (a1, h1) in zip(keys, keys[1:]):
+        if a0 <= a <= a1:
+            t = (a - a0) / (a1 - a0)
+            t = t * t * (3 - 2 * t)
+            return h0 + (h1 - h0) * t
+    return 11
+
+
+def coaster_pt(a):
+    ra = math.radians(a)
+    return CCX + CRX * math.cos(ra), coaster_h(a), CCZ + CRZ * math.sin(ra)
+
+
+def build_coaster():
+    tr = new("Coaster_Track", "Coaster", 0.5)
+    sup = new("Coaster_Supports", "Coaster", 0.5)
+    step = 4
+    for a in range(0, 360, step):
+        p, q = coaster_pt(a), coaster_pt(a + step)
+        dx, dz = q[0] - p[0], q[2] - p[2]
+        L = math.hypot(dx, dz)
+        nx, nz = -dz / L, dx / L
+        for s in (-1.4, 1.4):
+            tr.seg((p[0] + nx * s, p[1] + 0.5, p[2] + nz * s), (q[0] + nx * s, q[1] + 0.5, q[2] + nz * s), 0.25, IRON, "flat")
+        yaw = math.atan2(dx, dz)
+        tr.obox((p[0], p[1], p[2]), (1.9, 0.25, 0.5), yaw, WOOD_DK, "flat")
+        mid = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2)
+        tr.obox(mid, (1.9, 0.25, 0.5), yaw, WOOD_DK, "flat")
+        if a % 12 == 0:
+            for s in (-1.6, 1.6):
+                bx, bz = p[0] + nx * s, p[2] + nz * s
+                sup.box((bx - 0.4, 0, bz - 0.4), (bx + 0.4, p[1] - 0.2, bz + 0.4), WOOD, "wood")
+                fcyl("CoasterPost", bx, 0, bz, p[1] - 0.2, 0.9)
+            for y in range(4, int(p[1]) - 1, 6):
+                sup.seg((p[0] - nx * 1.6, y, p[2] - nz * 1.6), (p[0] + nx * 1.6, y + 5, p[2] + nz * 1.6), 0.25, WOOD_DK, "flat")
+                sup.seg((p[0] + nx * 1.6, y, p[2] + nz * 1.6), (p[0] - nx * 1.6, y + 5, p[2] - nz * 1.6), 0.25, WOOD_DK, "flat")
+        if a % 24 == 12 and 0 <= a <= 50 or 140 <= a <= 340 and a % 24 == 12:
+            bulb(tr, (p[0] + nx * 2.2, p[1] + 1.0, p[2] + nz * 2.2), 500 + a, (G_WARM, G_RED))
+    # chain on the lift hill
+    for a in range(122, 194, 2):
+        p = coaster_pt(a)
+        tr.box((p[0] - 0.2, p[1] + 0.25, p[2] - 0.2), (p[0] + 0.2, p[1] + 0.5, p[2] + 0.2), BLACK, "flat")
+    # station platform (south side) + a ramp down toward the diagonal path
+    st = new("Coaster_Station", "Coaster", 0.5)
+    st.box((-87, 8.5, -88.6), (-63, 9.5, -84), DECK, S_plank(DECK, "x"))
+    for x in (-86.5, -75, -63.5):
+        for z in (-88, -84.5):
+            st.box((x - 0.5, 0, z - 0.5), (x + 0.5, 8.5, z + 0.5), WOOD, "wood")
+            fbox("StationPost", (x - 0.5, 0, z - 0.5), (x + 0.5, 8.5, z + 0.5))
+    st.box((-87, 9.5, -84.5), (-79, 11, -84), WOOD, "wood")
+    st.box((-71, 9.5, -84.5), (-63, 11, -84), WOOD, "wood")
+    st.ramp((-77, 0, -84), (-73, 0, -64), "z", 9.5, 0.0, DECK, S_plank(DECK, "x"))
+    for x in (-77.3, -72.7):
+        for z in range(-84, -64, 4):
+            yy = 9.5 * (1 - (z + 84) / 20)
+            st.box((x - 0.2, 0, z), (x + 0.2, yy + 2.2, z + 0.4), WOOD_DK, "flat")
+        st.seg((x, 11.7, -84), (x, 2.2, -64), 0.2, WOOD, "flat")
+    st.box((-86, 9.5, -88.4), (-84.8, 13.5, -84.2), WOOD, "wood")
+    st.box((-65.2, 9.5, -88.4), (-64, 13.5, -84.2), WOOD, "wood")
+    st.box((-87, 13.5, -89.5), (-63, 14.2, -83.5), RED, S_stripe(RED, CREAM, 1.5, "x"))
+    st.box((-84, 14.2, -86.6), (-66, 18.4, -86.0), BLACK, "flat")
+    sign_text(st, "RATTLER", -75, 16.3, -86.0, 0.5, G_RED, "+z")
+    # cars: three at the station, one stuck at the top of the lift hill
+    for n, a in enumerate((80, 90, 100, 195)):
+        p, q = coaster_pt(a - 1.5), coaster_pt(a + 1.5)
+        yaw = math.atan2(q[0] - p[0], q[2] - p[2])
+        c = coaster_pt(a)
+        col = (RED, RED, RED, TEAL)[n]
+        tr.obox((c[0], c[1] + 1.4, c[2]), (1.3, 0.9, 1.7), yaw, col, "speck")
+        tr.obox((c[0], c[1] + 2.0, c[2]), (1.1, 0.4, 0.5), yaw, BLACK, "flat")
+    # a ticket hut under the ramp end
+    st.box((-70, 0, -70), (-66, 6, -66), PURPLE, S_stripe(PURPLE, GOLD, 1, "x"))
+    st.box((-70.4, 6, -70.4), (-65.6, 6.5, -65.6), GOLD, "speck")
+    fbox("CoasterHut", (-70, 0, -70), (-66, 6.5, -66))
+    fbox("StationDeck", (-87, 8.5, -88.6), (-63, 9.5, -84))
+    fbox("StationRail", (-87, 9.5, -84.5), (-79, 11, -84))
+    fbox("StationRail", (-71, 9.5, -84.5), (-63, 11, -84))
+    fbox("StationRail", (-87, 9.5, -89), (-63, 11, -88.6))
+    fslab("StationRamp", (-75, 0, -64), (-75, 9.5, -84.2), 4)
+    fbox("StationRampRail", (-77.6, 0, -84), (-77.0, 11.7, -64))
+    fbox("StationRampRail", (-73.0, 0, -84), (-72.4, 11.7, -64))
+    FILL_MARKERS.append(("F06", "Creature", -75, -86.3, 14, 2))
+    FILL_MARKERS.append(("F07", "Relic", -75, -103, 6, 2))
+    flight((-75, 13, -86), (255, 120, 100), 20, 1.3)
+    flight((-103, 31, -103), (255, 120, 100), 30, 1.2)
+
+
+# ----- circus camp: cage wagons, caravans, campfire
+def wheel(o, x, y, z, r, axis="z"):
+    o.cyl((x, y, 0) if axis == "z" else (0, y, z), r, (z - 0.35) if axis == "z" else (x - 0.35), (z + 0.35) if axis == "z" else (x + 0.35),
+          RED, S_ang(RED, GOLD, x, z, 8), axis=axis, rin=r - 0.4)
+    o.cyl((x, y, 0) if axis == "z" else (0, y, z), r * 0.3, (z - 0.4) if axis == "z" else (x - 0.4), (z + 0.4) if axis == "z" else (x + 0.4),
+          GOLD, "flat", axis=axis)
+    for k in range(6):
+        a = k * math.pi / 3
+        if axis == "z":
+            o.seg((x, y, z), (x + math.cos(a) * r, y + math.sin(a) * r, z), 0.15, GOLD, "flat")
+        else:
+            o.seg((x, y, z), (x, y + math.sin(a) * r, z + math.cos(a) * r), 0.15, GOLD, "flat")
+
+
+def cage_wagon(o, x, z, col, broken, seed):
+    """Wagon along x, barred side faces +z."""
+    o.box((x - 6, 2, z - 2.8), (x + 6, 2.8, z + 2.8), WOOD_DK, "wood")
+    o.box((x - 6, 2.8, z - 2.8), (x + 6, 9, z - 2.2), col, S_stripe(col, GOLD, 2, "x"))
+    o.box((x - 6, 2.8, z - 2.8), (x - 5.4, 9, z + 2.8), col, "speck")
+    o.box((x + 5.4, 2.8, z - 2.8), (x + 6, 9, z + 2.8), col, "speck")
+    o.box((x - 6.4, 9, z - 3.2), (x + 6.4, 9.8, z + 3.2), col, "speck")
+    o.box((x - 6.6, 9.8, z - 3.4), (x + 6.6, 10.3, z + 3.4), GOLD, "speck")
+    for k in range(-5, 6, 2):
+        o.ell((x + k, 10.6, z + 3.2), (0.6, 0.6, 0.3), GOLD, "flat")
+    for k in range(12):
+        bx = x - 5.2 + k * 0.95
+        if broken and 3 <= k <= 6:
+            if k in (3, 6):
+                o.seg((bx, 2.8, z + 2.6), (bx + (1.2 if k == 3 else -1.2), 7, z + 4.2), 0.2, IRON, "flat")
+            continue
+        o.box((bx - 0.12, 2.8, z + 2.5), (bx + 0.12, 9, z + 2.75), IRON, "flat")
+    if broken:
+        o.obox((x + 2.5, 0.3, z + 5.5), (1.8, 0.2, 2.8), 0.6, IRON, "flat")  # torn cage door on the ground
+        for k in range(4):
+            o.ell((x - 1 + k * 1.5, 0.1, z + 6 + k * 1.8), (0.35, 0.1, 0.5), (90, 70, 60), "flat")  # paw prints leading away
+    else:
+        o.ell((x + 1, 3.6, z - 0.5), (1.4, 0.8, 1.0), (90, 76, 64), "speck")  # a sleeping heap of straw
+    for wx in (x - 4, x + 4):
+        for wz in (z - 3.1, z + 3.1):
+            wheel(o, wx, 1.6, wz, 1.6)
+    o.seg((x + 6, 2.2, z), (x + 10, 0.4, z), 0.2, WOOD, "flat")  # tongue
+    fbox("CageWagon", (x - 6, 0, z - 3.2), (x + 6, 10.3, z + 3.2))
+    if broken:
+        fobox("CageDoor", (x + 2.5, 0.25, z + 5.5), (3.6, 0.5, 5.6), -math.degrees(0.6))
+
+
+def caravan(o, x, z, col, yaw_x=True, lit=True):
+    """Rounded caravan along x, door on +z."""
+    o.box((x - 6, 1.6, z - 3), (x + 6, 7.5, z + 3), col, "speck")
+    o.box((x - 6.05, 3.2, z - 3.05), (x + 6.05, 3.7, z + 3.05), CREAM, "flat")
+    for k in range(5):  # rounded roof: stepped boxes
+        w_ = 6.2 - k * k * 0.25
+        d_ = 3.2 - k * k * 0.12
+        o.box((x - w_, 7.5 + k * 0.5, z - d_), (x + w_, 8.0 + k * 0.5, z + d_), darker(col, 0.7) if k else CREAM, "speck")
+    o.box((x + 1, 1.6, z + 2.9), (x + 3.2, 7, z + 3.1), WOOD_DK, "wood")
+    o.box((x + 0.8, 0.0, z + 3.0), (x + 3.4, 0.8, z + 4.4), WOOD, "wood")
+    o.box((x - 4, 4.2, z + 2.9), (x - 1, 6.2, z + 3.1), (240, 190, 90) if lit else GLASS, "glow" if lit else "flat")
+    o.box((x - 4.3, 3.9, z + 3.0), (x - 0.7, 4.2, z + 3.3), CREAM, "flat")
+    for wx in (x - 3,):
+        for wz in (z - 3.1, z + 3.1):
+            o.cyl((wx, 1.3, 0), 1.3, wz - 0.3, wz + 0.3, BLACK, "flat", axis="z")
+    o.box((x + 5.5, 0, z - 2), (x + 6.0, 1.6, z + 2), STONE, "flat")  # block under the hitch
+    fbox("Caravan", (x - 6, 0, z - 3), (x + 6, 10, z + 3))
+    fbox("CaravanStep", (x + 0.8, 0, z + 3.0), (x + 3.4, 0.8, z + 4.4))
+
+
+def build_camp():
+    o = new("Camp_Wagons", "Camp", 0.5)
+    cage_wagon(o, 60, -94, RED, False, 1)
+    cage_wagon(o, 80, -90, TEAL, True, 2)
+    cage_wagon(o, 99, -94, PURPLE, False, 3)
+    c = new("Camp_Caravans", "Camp", 0.5)
+    caravan(c, 63, -116, MINT, lit=True)
+    caravan(c, 96, -114, PINK, lit=False)
+    # washing line between the caravans: clown suit, socks, a cape
+    c.seg((72, 0, -118), (72, 8, -118), 0.2, WOOD_DK, "flat")
+    c.seg((87, 0, -118), (87, 8, -118), 0.2, WOOD_DK, "flat")
+    for p, q in zip(catenary((72, 8, -118), (87, 8, -118), 1.0, 6), catenary((72, 8, -118), (87, 8, -118), 1.0, 6)[1:]):
+        c.seg(p, q, 0.1, CREAM, "flat")
+    for k, (col, h) in enumerate(((RED, 2.6), (YELLOW, 1.4), (TEAL, 2.0), (PURPLE, 3.0), (CREAM, 1.2))):
+        x = 74.5 + k * 2.6
+        y = 8 - 1.0 * 4 * ((x - 72) / 15) * (1 - (x - 72) / 15)
+        c.box((x - 0.9, y - h, -118.15), (x + 0.9, y, -117.85), col, S_checker(col, CREAM, 0.5) if k == 0 else "speck")
+    fcyl("WashPole", 72, 0, -118, 8, 0.5)
+    fcyl("WashPole", 87, 0, -118, 8, 0.5)
+    # campfire: stone ring, logs, embers, a pot on a tripod, logs to sit on
+    f = new("Camp_Fire", "Camp", 0.5)
+    FX, FZ = 80.0, -104.0
+    for k in range(10):
+        a = k * 2 * math.pi / 10
+        f.ell((FX + 2.2 * math.cos(a), 0.4, FZ + 2.2 * math.sin(a)), (0.7, 0.5, 0.6), STONE, "speck")
+    f.seg((FX - 1.4, 0.5, FZ - 0.6), (FX + 1.4, 0.5, FZ + 0.6), 0.4, WOOD_DK, "flat")
+    f.seg((FX - 0.6, 0.5, FZ + 1.4), (FX + 0.6, 0.5, FZ - 1.4), 0.4, WOOD_DK, "flat")
+    f.ell((FX, 0.9, FZ), (0.9, 0.5, 0.9), (255, 120, 40), "glow")
+    f.ell((FX, 1.8, FZ), (0.5, 0.7, 0.5), (255, 200, 80), "glow")
+    for a in (0, 2.1, 4.2):
+        f.seg((FX + 2.4 * math.cos(a), 0, FZ + 2.4 * math.sin(a)), (FX, 4.6, FZ), 0.15, IRON, "flat")
+    f.seg((FX, 4.6, FZ), (FX, 3.2, FZ), 0.08, IRON, "flat")
+    f.cyl((FX, 0, FZ), 0.9, 2.2, 3.2, BLACK, "flat")
+    for a, yaw in ((0.5, 1.0), (2.4, -0.4), (4.0, 0.9)):
+        lx, lz = FX + 5 * math.cos(a), FZ + 5 * math.sin(a)
+        f.obox((lx, 0.6, lz), (1.8, 0.6, 0.6), yaw, WOOD, "wood")
+        fobox("SitLog", (lx, 0.6, lz), (3.8, 1.2, 1.4), -math.degrees(yaw))
+    fcyl("FirePit", FX, 0, FZ, 1.0, 5.6)
+    # generator + cables
+    f.box((106, 0, -104), (111, 4, -100), MUSTARD, S_rust(MUSTARD))
+    f.cyl((108.5, 0, -102), 0.5, 4, 6, IRON, "flat")
+    f.seg((106, 1, -102), (90, 0.2, -110), 0.2, BLACK, "flat")
+    f.seg((106, 1, -102), (68, 0.2, -110), 0.2, BLACK, "flat")
+    fbox("Generator", (106, 0, -104), (111, 4, -100))
+    # a "DANGER" style sign: KEEP AWAY
+    f.box((53, 0, -84), (53.5, 6.5, -83.5), WOOD_DK, "flat")
+    ks = new("Camp_Sign", "Camp", 0.25)
+    ks.box((46.5, 4.2, -84.25), (60, 6.75, -84.0), CREAM, "speck")
+    sign_text(ks, "KEEP AWAY", 53.25, 5.5, -84.0, 0.25, DKRED, "+z", depth=0.25, shade="flat")
+    fcyl("SignPost", 53.25, 0, -83.75, 6.5, 0.6)
+    FILL_MARKERS.append(("F08", "Creature", 82, -84, 6, 3))
+    FILL_MARKERS.append(("F09", "Relic", 72, -104, 6, 3))
+    flight((FX, 4, FZ), (255, 140, 60), 26, 1.8)
+    flight((80, 12, -92), (255, 200, 120), 20, 1.0)
+
+
+# ----- fortune teller tent + dunk tank
+def build_fortune():
+    o = new("Fortune_Tent", "Fortune", 0.5)
+    X, Z = -30.0, -58.0
+    o.cyl((X, 0, Z), 6.5, 0, 8, PURPLE, S_ang(PURPLE, GOLD, X, Z, 16), rin=6.0)
+    o.cone(X, Z, 8, 14, 7.2, 0.6, PURPLE, S_ang(PURPLE, GOLD, X, Z, 16), thick=0.8)
+    o.cyl((X, 0, Z), 7.3, 7.6, 8.4, GOLD, "speck", rin=6.6)
+    o.carve((X + 4, 0.1, Z - 2.2), (X + 7.5, 6.5, Z + 2.2))  # door facing the path (+x)
+    o.ell((X, 14.6, Z), (0.7, 0.7, 0.7), G_PURPLE, "glow")
+    o.cyl((X, 0, Z), 5.9, 0, 0.3, DKRED, "speck")  # rug
+    o.cyl((X, 0, Z), 1.4, 0.3, 2.6, WOOD_DK, "wood")
+    o.cyl((X, 0, Z), 1.8, 2.6, 2.9, DKPURPLE, "speck")
+    o.ell((X, 3.6, Z), (0.8, 0.8, 0.8), (190, 140, 255), "glow")
+    o.box((X - 4, 0.3, Z - 1), (X - 2.6, 3.8, Z + 1), DKRED, "speck")  # her chair (empty)
+    for k, a in enumerate((0.8, 2.0, 3.6, 5.0)):
+        o.cyl((X + 5.2 * math.cos(a), 0, Z + 5.2 * math.sin(a)), 0.25, 0.3, 1.6, CREAM, "flat")
+        o.box((X + 5.2 * math.cos(a) - 0.15, 1.6, Z + 5.2 * math.sin(a) - 0.15), (X + 5.2 * math.cos(a) + 0.15, 2.0, Z + 5.2 * math.sin(a) + 0.15),
+              G_WARM, "glow")
+    # sign on a post by the door
+    o.box((X + 9, 0, Z + 3.5), (X + 9.5, 7, Z + 4)  , WOOD_DK, "flat")
+    fs = new("Fortune_Sign", "Fortune", 0.25)
+    fs.box((X + 9.5, 5, Z - 2.25), (X + 9.75, 7.5, Z + 10.25), BLACK, "flat")
+    sign_text(fs, "FORTUNES", X + 9.75, 6.25, Z + 4.0, 0.25, G_PURPLE, "+x", depth=0.25)
+    fring("FortuneWall", X, Z, 6.0, 6.6, 0, 8, 24, skip=lambda a: a <= 22 or a >= 338)
+    fcyl("FortuneTable", X, 0, Z, 2.9, 3.6)
+    fbox("FortuneChair", (X - 4, 0, Z - 1), (X - 2.6, 3.8, Z + 1))
+    fbox("FortuneRoof", (X - 5, 8, Z - 5), (X + 5, 9, Z + 5))
+    fcyl("SignPost", X + 9.25, 0, Z + 3.75, 7, 0.6)
+    FILL_MARKERS.append(("F10", "Relic", X + 2, Z + 3.4, 6, 3))
+    flight((X, 6, Z), (190, 140, 255), 16, 1.4)
+
+    d = new("Fortune_DunkTank", "Fortune", 0.5)
+    X, Z = 42.0, -92.0
+    d.box((X - 4.5, 0, Z - 3.5), (X + 4.5, 1, Z + 3.5), WOOD_DK, "wood")
+    d.box((X - 3.5, 1, Z - 3), (X + 3.5, 7, Z + 3), IRON, "flat")
+    d.carve((X - 3, 2, Z + 2.5), (X + 3, 6.5, Z + 3.1))
+    d.box((X - 3, 2, Z + 2.6), (X + 3, 6.5, Z + 2.8), (70, 120, 130), "flat")
+    d.box((X - 3, 1, Z - 2.5), (X + 3, 5.5, Z + 2.5), (40, 110, 110), "speck")
+    d.box((X - 2.5, 8.5, Z - 1), (X + 2.5, 9, Z + 1), WOOD, "wood")
+    d.box((X - 3.5, 7, Z - 3), (X - 3, 14, Z - 2.5), IRON, "flat")
+    d.box((X + 3, 7, Z - 3), (X + 3.5, 14, Z - 2.5), IRON, "flat")
+    d.box((X - 3.5, 14, Z - 3.2), (X + 3.5, 16.5, Z - 2.6), RED, S_stripe(RED, CREAM, 1, "x"))
+    ds = new("Fortune_DunkSign", "Fortune", 0.25)
+    sign_text(ds, "DUNK", X, 15.25, Z - 2.5, 0.25, G_WARM, "+z", depth=0.25)
+    d.seg((X + 3.5, 6, Z + 1), (X + 7, 6, Z + 1), 0.2, IRON, "flat")  # target arm
+    d.cyl((X + 7.6, 6, 0), 1.3, Z + 0.8, Z + 1.2, RED, "flat", axis="z")
+    d.cyl((X + 7.6, 6, 0), 0.9, Z + 0.7, Z + 1.3, CREAM, "flat", axis="z")
+    d.cyl((X + 7.6, 6, 0), 0.45, Z + 0.6, Z + 1.4, RED, "flat", axis="z")
+    d.ell((X + 1.2, 3.2, Z + 0.8), (0.6, 0.6, 0.6), RED, "flat")  # clown nose floating in the water
+    for k in range(3):
+        d.ell((X + 9 + k, 0.5, Z + 4 + (k % 2)), (0.5, 0.5, 0.5), (230, 220, 190), "flat")
+    fbox("DunkTank", (X - 4.5, 0, Z - 3.5), (X + 4.5, 9, Z + 3.5))
+    fbox("DunkFrame", (X - 3.5, 7, Z - 3.2), (X + 3.5, 16.5, Z - 2.5))
+    FILL_MARKERS.append(("F13", "Relic", X, Z + 6.5, 6, 3))
+
+
+# ----- outskirts: water tower, shed, trailers, truck, billboards, pumpkins, tyres
+def billboard(o, x, z, facing, art):
+    """Board 16 wide x 8 high on two posts; facing '+x', '-x', '+z' or '-z'."""
+    along_x = facing in ("+z", "-z")
+    for s in (-5, 5):
+        px_, pz_ = (x + s, z) if along_x else (x, z + s)
+        o.box((px_ - 0.4, 0, pz_ - 0.4), (px_ + 0.4, 15, pz_ + 0.4), WOOD_DK, "wood")
+        fcyl("BillboardPost", px_, 0, pz_, 15, 0.9)
+    d = 0.3
+    if along_x:
+        lo, hi = (x - 8, 7, z - d), (x + 8, 15, z + d)
+    else:
+        lo, hi = (x - d, 7, z - 8), (x + d, 15, z + 8)
+    o.box(lo, hi, CREAM, "speck")
+    sgn = 1 if facing[0] == "+" else -1
+    f0, f1 = (d, d + 0.15) if sgn > 0 else (-d - 0.15, -d)
+
+    def face_box(u0, v0, u1, v1, col, shade="speck"):
+        if along_x:
+            o.box((x + u0 * sgn, v0, z + f0), (x + u1 * sgn, v1, z + f1), col, shade)
+        else:
+            o.box((x + f0, v0, z - u0 * sgn), (x + f1, v1, z - u1 * sgn), col, shade)
+
+    if art == "clown":
+        face_box(-7.5, 7.5, 7.5, 14.5, PURPLE)
+        face_box(-3, 8.5, 3, 13.5, GHOST)
+        face_box(-2, 11.5, -1, 12.5, BLACK, "flat")
+        face_box(1, 11.5, 2, 12.5, BLACK, "flat")
+        face_box(-0.6, 10.2, 0.6, 11.2, RED, "flat")
+        face_box(-2, 9.0, 2, 9.6, RED, "flat")
+        face_box(-5, 11, -3, 14, ORANGE)
+        face_box(3, 11, 5, 14, ORANGE)
+    elif art == "wheel":
+        face_box(-7.5, 7.5, 7.5, 14.5, TEAL)
+        for k in range(8):
+            a = k * math.pi / 4
+            face_box(-0.3 + 3 * math.cos(a), 10.7 + 3 * math.sin(a), 0.3 + 3 * math.cos(a), 11.3 + 3 * math.sin(a), GOLD, "flat")
+        face_box(-0.5, 10.5, 0.5, 11.5, GOLD, "flat")
+    else:
+        face_box(-7.5, 7.5, 7.5, 14.5, DKRED)
+        face_box(-6, 9, 6, 13, CREAM)
+        face_box(-1, 9.5, 1, 12.5, DKRED, "flat")
+    if hsh(int(x), int(z)) < 0.6:  # a torn corner
+        if along_x:
+            o.carve((x + 5, 13, z - 1), (x + 8.1, 15.1, z + 1))
+        else:
+            o.carve((x - 1, 13, z + 5), (x + 1, 15.1, z + 8.1))
+
+
+def pumpkin_patch(o, cx, cz, n, seed):
+    rng = random.Random(seed)
+    for k in range(n):
+        x, z = cx + rng.uniform(-6, 6), cz + rng.uniform(-6, 6)
+        s = rng.uniform(0.7, 1.4)
+        jack = rng.random() < 0.3
+        o.ell((x, 0.6 * s, z), (1.0 * s, 0.7 * s, 1.0 * s), ORANGE, S_ang(ORANGE, darker(ORANGE, 0.8), x, z, 8))
+        o.seg((x, 1.3 * s, z), (x + 0.2, 1.7 * s, z), 0.15, (70, 90, 40), "flat")
+        if jack:
+            o.box((x - 0.5 * s, 0.6 * s, z + 0.85 * s), (x - 0.15 * s, 0.9 * s, z + 1.1 * s), (255, 200, 80), "glow")
+            o.box((x + 0.15 * s, 0.6 * s, z + 0.85 * s), (x + 0.5 * s, 0.9 * s, z + 1.1 * s), (255, 200, 80), "glow")
+    for k in range(6):  # vines
+        a = rng.uniform(0, 6.28)
+        o.seg((cx, 0.1, cz), (cx + 7 * math.cos(a), 0.1, cz + 7 * math.sin(a)), 0.15, (60, 80, 40), "flat")
+    fcyl("Pumpkins", cx, 0, cz, 1.4, 8)
+
+
+def tyre_pile(o, x, z, n):
+    for k in range(n):
+        ox, oz = (k % 2) * 1.2 - 0.6, 0
+        o.cyl((x + ox, 0, z + oz), 1.4, k * 0.8, k * 0.8 + 0.8, BLACK, "flat", rin=0.7)
+    fcyl("Tyres", x, 0, z, n * 0.8, 3.2)
+
+
+def build_outskirts():
+    w = new("Outskirts_WaterTower", "Outskirts", 0.5)
+    X, Z = -105.0, 139.0
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            w.seg((X + sx * 4, 0, Z + sz * 4), (X + sx * 3, 22, Z + sz * 3), 0.4, (70, 72, 92), S_rust((70, 72, 92)))
+            fcyl("TowerLeg", X + sx * 3.7, 0, Z + sz * 3.7, 18, 1.0)
+        w.seg((X + sx * 3.8, 6, Z - 3.8), (X - sx * 3.6, 14, Z - 3.6), 0.2, (70, 72, 92), "flat")
+        w.seg((X - 3.8, 6, Z + sx * 3.8), (X - 3.6, 14, Z - sx * 3.6), 0.2, (70, 72, 92), "flat")
+    w.cyl((X, 0, Z), 5.5, 22, 31, CREAM, S_stripe(CREAM, (200, 190, 160), 2, "y"))
+    w.cyl((X, 0, Z), 5.7, 25.5, 27.5, RED, "speck")
+    w.cone(X, Z, 31, 34.5, 6.0, 0.6, DKRED, "speck")
+    w.cyl((X, 0, Z), 6.4, 21.5, 22.0, IRON, "flat", rin=5.6)
+    for y in range(1, 22, 1):
+        w.box((X - 4.9, y, Z - 1), (X - 4.7, y + 0.2, Z + 1), IRON, "flat")
+    w.box((X - 5, 0, Z - 1.1), (X - 4.8, 22, Z - 0.9), IRON, "flat")
+    w.box((X - 5, 0, Z + 0.9), (X - 4.8, 22, Z + 1.1), IRON, "flat")
+    w.cyl((X, 0, Z), 0.6, 0, 22, (70, 72, 92), "flat")
+    w.box((X + 2, 28, Z - 5.8), (X + 3, 30, Z - 5.5), (40, 110, 110), "flat")  # a leak stain
+
+    s = new("Outskirts_Shed", "Outskirts", 0.5)
+    X, Z = 100.0, 140.0
+    s.box((X - 6, 0, Z - 4), (X + 6, 8, Z + 4), WOOD, S_plank(WOOD, "x"))
+    s.ramp((X - 6.5, 8, Z - 4.8), (X + 6.5, 8, Z + 4.8), "z", 8.0, 10.0, IRON, S_rust_block(IRON), thick=0.6)
+    s.carve((X - 2, 0.1, Z - 4.2), (X + 2, 7, Z - 3.5))
+    s.box((X - 2, 0, Z - 3.6), (X + 2, 7, Z - 3.4), BLACK, "flat")
+    s.box((X - 1.5, 4, Z - 3.8), (X + 1.5, 5.5, Z - 3.6), MUSTARD, "flat")  # warning plate
+    s.box((X + 7, 0, Z - 3), (X + 12, 4.5, Z + 1), MUSTARD, S_rust(MUSTARD))  # big generator
+    s.cyl((X + 10, 0, Z - 1), 0.6, 4.5, 8, IRON, "flat")
+    s.ell((X + 10, 8.8, Z - 1), (0.9, 0.6, 0.9), (60, 60, 70), "flat")
+    s.box((X + 7.6, 3, Z - 3.1), (X + 8.4, 3.6, Z - 3.0), G_GREEN, "glow")
+    s.seg((X + 7, 1, Z - 1), (X - 40, 0.2, Z - 8), 0.25, BLACK, "flat")
+    fbox("Shed", (X - 6, 0, Z - 4), (X + 6, 10, Z + 4))
+    fbox("Generator", (X + 7, 0, Z - 3), (X + 12, 4.5, Z + 1))
+    flight((X + 8, 5, Z - 4), (160, 255, 100), 14, 1.0)
+
+    t = new("Outskirts_Trailers", "Outskirts", 0.5)
+    caravan(t, -122, 104, TAN, lit=True)
+    caravan(t, -126, 122, LAV, lit=False)
+    t.box((-114, 0, 112), (-111, 2.4, 115), WOOD, S_crate(WOOD))
+    fbox("Crate", (-114, 0, 112), (-111, 2.4, 115))
+    for k in range(3):  # little fence of lawn flamingos (ghostly white)
+        x = -112 + k * 1.6
+        t.seg((x, 0, 108), (x, 1.6, 108), 0.08, GHOST, "flat")
+        t.ell((x, 2.1, 108), (0.35, 0.5, 0.6), GHOST, "flat")
+    # old pickup truck + a broken prize wheel in the bed
+    X, Z = 103.0, 108.0
+    t.box((X - 6, 1.2, Z - 2.6), (X + 6, 3.2, Z + 2.6), (96, 120, 110), S_rust((96, 120, 110)))
+    t.box((X + 1, 3.2, Z - 2.4), (X + 5, 6.2, Z + 2.4), (96, 120, 110), S_rust((96, 120, 110)))
+    t.box((X + 1.5, 4.2, Z - 2.5), (X + 4.5, 5.8, Z + 2.5), GLASS, "flat")
+    t.box((X + 5.0, 4.2, Z - 2.0), (X + 5.1, 5.8, Z + 2.0), GLASS, "flat")
+    t.carve((X - 5.6, 2.2, Z - 2.2), (X + 0.6, 3.3, Z + 2.2))
+    for wx in (X - 3.8, X + 3.8):
+        for wz in (Z - 2.6, Z + 2.3):
+            t.cyl((wx, 1.2, 0), 1.2, wz - 0.1, wz + 0.4, BLACK, "flat", axis="z")
+    t.cyl((X - 2.5, 5.2, 0), 3.0, Z - 0.3, Z + 0.3, CREAM, S_ang(RED, CREAM, X - 2.5, 0, 10, axis="z", cy=5.2), axis="z")
+    t.box((X + 5.8, 1.6, Z - 1.6), (X + 6.2, 2.4, Z - 0.8), (255, 230, 150), "glow")
+    fbox("Pickup", (X - 6, 0, Z - 2.6), (X + 6, 6.2, Z + 2.6))
+
+    b = new("Outskirts_Billboards", "Outskirts", 0.5)
+    billboard(b, -141, -68, "+x", "clown")
+    billboard(b, 141, 62, "-x", "wheel")
+    billboard(b, -95, -142, "+z", "ticket")
+    billboard(b, 95, -142, "+z", "clown")
+    billboard(b, -141, 30, "+x", "ticket")
+
+    p = new("Outskirts_Pumpkins", "Outskirts", 0.5)
+    for (x, z), seed in (((-140, 55), 1), ((140, -65), 2), ((45, -141), 3), ((-40, -142), 4), ((140, 15), 5)):
+        pumpkin_patch(p, x, z, 9, seed)
+    for x, z, n in ((-142, -142, 4), (-138, -140, 3), (142, 142, 4), (138, 143, 2), (-141, -15, 3), (60, 141, 3)):
+        tyre_pile(p, x, z, n)
+    # broken carousel horse lying in the north-west corner
+    p.obox((-134, 1.2, -137), (2.6, 1.0, 0.9), 0.5, CREAM, S_stripe(CREAM, GOLD, 0.8, "xz"))
+    p.seg((-136, 1, -135.6), (-138.5, 0.4, -134.2), 0.3, CREAM, "flat")
+    p.seg((-132, 1, -138.2), (-130.5, 0.4, -140.5), 0.3, CREAM, "flat")
+    p.ell((-131.4, 1.4, -139.0), (1.0, 1.1, 0.7), CREAM, "speck")
+    p.seg((-134, 1.2, -137), (-134, 6, -136), 0.25, GOLD, "flat")
+    fobox("Horse", (-134, 1.2, -137), (6.0, 2.4, 2.4), -math.degrees(0.5))
+    # lost & found heap of plush toys in the south-east corner
+    rng = random.Random(9)
+    for k in range(14):
+        x, z = 136 + rng.uniform(-3, 3), 132 + rng.uniform(-3, 3)
+        col = darker((LAV, MINT, PINK, TAN, GHOST)[k % 5], 0.8)
+        y = rng.uniform(0.6, 2.2)
+        p.ell((x, y, z), (0.8, 0.8, 0.8), col, "speck")
+        p.ell((x, y + 1.0, z), (0.6, 0.55, 0.55), col, "speck")
+    fcyl("PlushHeap", 136, 0, 132, 2.6, 7)
+    FILL_MARKERS.append(("F11", "Creature", -115, 118, 6, 1))
+    FILL_MARKERS.append(("F12", "Relic", 103, 117, 6, 1))
+    FILL_MARKERS.append(("F14", "Creature", -128, -134, 6, 3))
+    flight((-122, 6, 108), (255, 200, 120), 16, 1.0)
+
+
+# ----- puppet show stage (west field)
+def build_stage():
+    o = new("Stage_Puppets", "Stage", 0.5)
+    X, Z = -100.0, 40.0
+    o.box((X - 8, 0, Z - 5), (X + 8, 3, Z + 3), WOOD_DK, S_plank(WOOD_DK, "x"))
+    o.box((X - 8, 3, Z - 5), (X + 8, 3.3, Z + 3), DECK, S_plank(DECK, "x"))
+    for sx in (-1, 1):
+        o.box((X + sx * 7.5 - 0.6, 3, Z - 5), (X + sx * 7.5 + 0.6, 15, Z - 3.8), RED, S_stripe(RED, GOLD, 1.5, "y"))
+        o.box((X + sx * 7.5 - 0.6, 3, Z + 1.8), (X + sx * 7.5 + 0.6, 15, Z + 3), RED, S_stripe(RED, GOLD, 1.5, "y"))
+        o.box((X + sx * 4.5 - 2.4, 4, Z + 2.0), (X + sx * 4.5 + 2.4, 13.5, Z + 2.6), DKRED, S_stripe(DKRED, RED, 0.5, "x"))  # curtains, half open
+    o.box((X - 8.5, 13.5, Z - 5.5), (X + 8.5, 16, Z + 3.5), DKPURPLE, "speck")
+    o.box((X - 8.5, 16, Z + 2.5), (X + 8.5, 19, Z + 3.0), GOLD, "speck")
+    o.ell((X, 18.5, Z + 3.1), (1.5, 1.5, 0.3), G_MOON, "glow")
+    o.box((X - 2, 3.3, Z + 1), (X + 2, 7, Z + 2), WOOD, "wood")  # puppet booth
+    for k, col in ((-1, PINK), (1, TEAL)):  # two puppets slumped over the booth edge
+        o.ell((X + k * 1.0, 7.6, Z + 1.5), (0.6, 0.6, 0.6), col, "speck")
+        o.seg((X + k * 1.0, 8.2, Z + 1.5), (X + k * 1.0, 13.5, Z + 1.5), 0.05, CREAM, "flat")
+    for k in range(6):
+        o.box((X - 7.5 + k * 3, 3.3, Z - 5.2), (X - 6.9 + k * 3, 3.9, Z - 4.8), DEADBULB if k == 2 else G_WARM, "flat" if k == 2 else "glow")
+    o.ramp((X - 3, 0, Z - 11), (X + 3, 0, Z - 5), "z", 0.0, 3.0, DECK, S_plank(DECK, "x"))
+    for r_, n in ((-13, 4), (-16, 5)):  # benches for the audience (facing south toward the stage)
+        for k in range(n):
+            x = X - (n - 1) * 3.5 + k * 7
+            o.box((x - 2.6, 1.2, Z + r_ - 0.6), (x + 2.6, 1.6, Z + r_ + 0.6), WOOD, "wood")
+            fbox("StageBench", (x - 2.6, 0, Z + r_ - 0.6), (x + 2.6, 1.6, Z + r_ + 0.6))
+            for sx in (-2, 2):
+                o.box((x + sx - 0.2, 0, Z + r_ - 0.4), (x + sx + 0.2, 1.2, Z + r_ + 0.4), WOOD_DK, "flat")
+    fbox("Stage", (X - 8, 0, Z - 5), (X + 8, 3.3, Z + 3))
+    fbox("StageBack", (X - 8.5, 3.3, Z + 1.8), (X + 8.5, 19, Z + 3.0))
+    for sx in (-1, 1):
+        fbox("StagePillar", (X + sx * 7.5 - 0.6, 3.3, Z - 5), (X + sx * 7.5 + 0.6, 15, Z - 3.8))
+    fbox("StageRoof", (X - 8.5, 13.5, Z - 5.5), (X + 8.5, 16, Z + 3.5))
+    fbox("PuppetBooth", (X - 2, 3.3, Z + 1), (X + 2, 7, Z + 2))
+    fslab("StageRamp", (X, 0, Z - 11), (X, 3.3, Z - 5), 6)
+    FILL_MARKERS.append(("F15", "Relic", X + 4, Z - 1.5, 8, 2))
+    flight((X, 11, Z - 3), (200, 225, 255), 20, 1.2)
+
+
+def build_fill():
+    build_stage()
+    build_lamps()
+    build_swings()
+    build_bumper_cars()
+    build_ghost_train()
+    build_food_court()
+    build_coaster()
+    build_camp()
+    build_fortune()
+    build_outskirts()
+
+
+
 # ---------------------------------------------------------------- Studio data: invisible collision, lights, spawn, anchors
 # Colliders (Roblox local studs, map origin = 0,0,0; the place script adds the map offset). Kinds:
 #   ["box", name, center, size, yawDeg]          ["cyl", name, base center, height, diameter] (upright)
@@ -1498,7 +2406,10 @@ def main():
     build_bigtop()
     build_funhouse()
     build_props()
+    build_fill()
     build_colliders()
+    COLLIDERS.extend(FILL_COLLIDERS)
+    LIGHTS.extend(FILL_LIGHTS)
     for nm, (x, z) in (("Anchor_A", (-145, -145)), ("Anchor_B", (145, 145))):
         a = new(nm, "Anchors", 1.0)
         a.box((x, 0, z), (x + 1, 1, z + 1), (255, 0, 255), "flat")
@@ -1624,6 +2535,15 @@ def main():
             ob.select_set(ob.name in c.objects)
         bpy.ops.export_scene.gltf(filepath=os.path.join(outg, sec.lower() + ".glb"), export_format="GLB", export_yup=True,
                                   use_selection=True)
+    # fill pass only (art/glb/carnival/carnival_fill.glb + carnival_fill.json): the new areas + the two anchors, so Studio can import
+    # just these on top of the map that is already placed (tools/blender/make_carnival_fill_studio.py)
+    keep = set(FILL_SECTIONS) | {"Anchors"}
+    for ob in bpy.data.objects:
+        ob.select_set(info.get(ob.name, {}).get("section") in keep)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(outg, "carnival_fill.glb"), export_format="GLB", export_yup=True, use_selection=True)
+    with open(os.path.join(outg, "carnival_fill.json"), "w") as fh:
+        json.dump({"meshes": {k: v for k, v in info.items() if v["section"] in keep}, "colliders": FILL_COLLIDERS, "lights": FILL_LIGHTS,
+                   "markers": [list(m) for m in FILL_MARKERS], "sections": list(FILL_SECTIONS)}, fh, indent=1)
     with open(os.path.join(outg, "carnival.json"), "w") as fh:
         json.dump({"meshes": info, "funhouse_maze": FUN_MAZE, "colliders": COLLIDERS, "lights": LIGHTS,
                    "spawn": [0, 1.5, 117], "origin_hint": "map local origin; place script adds the Map2 offset",
