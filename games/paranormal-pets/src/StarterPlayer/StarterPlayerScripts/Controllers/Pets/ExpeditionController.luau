@@ -5,6 +5,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local Lighting: any = game:GetService("Lighting")
 local Workspace = game:GetService("Workspace")
 
@@ -32,6 +33,7 @@ local bannerUntil = 0
 local eventLabel: any? = nil
 local hintLabel: any? = nil
 local eventTint: any? = nil
+local popGui: any? = nil
 local lastEvent = ""
 local baseFogEnd: number? = nil
 local baseFogColor: Color3? = nil
@@ -156,6 +158,9 @@ local function refresh()
 				elseif sitting then "WASD to row boat"
 				else "Hold G to row!"
 		end
+		if inMap and state == "Running" and (Workspace:GetAttribute("RushMult") or 1) > 1 then
+			text = "Last minute! Get to the boat!"
+		end
 		hintLabel.Text = text
 		hintLabel.Visible = text ~= ""
 	end
@@ -231,6 +236,7 @@ function ExpeditionController:Start()
 	evText.Visible = false
 	evText.Parent = evGui
 	eventLabel = evText
+	popGui = evGui
 	local hint: any = Instance.new("TextLabel")
 	hint.BackgroundTransparency = 1
 	hint.AnchorPoint = Vector2.new(0.5, 0)
@@ -253,6 +259,36 @@ function ExpeditionController:Start()
 			banner.Text = `+{delta} {nameOf(itemId)}`
 			banner.Visible = true
 			bannerUntil = os.clock() + BANNER_SECONDS
+		end
+		if delta > 0 and popGui then
+			-- Juice: a big gold "+N" rises from the middle of the screen and the pool label bumps.
+			local pop: any = Instance.new("TextLabel")
+			pop.BackgroundTransparency = 1
+			pop.AnchorPoint = Vector2.new(0.5, 0.5)
+			pop.Position = UDim2.fromScale(0.5, 0.55)
+			pop.Size = UDim2.fromOffset(300, 60)
+			pop.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+			pop.Text = `+{delta}`
+			pop.TextSize = 54
+			pop.TextColor3 = Color3.fromRGB(255, 220, 90)
+			pop.TextStrokeTransparency = 0
+			pop.Parent = popGui
+			local info = TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			TweenService:Create(pop, info, { Position = UDim2.fromScale(0.5, 0.4), TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+			task.delay(1, function()
+				pop:Destroy()
+			end)
+			local pl: any = poolLabel
+			if pl then
+				local scale: any = pl:FindFirstChild("BumpScale")
+				if scale == nil then
+					scale = Instance.new("UIScale")
+					scale.Name = "BumpScale"
+					scale.Parent = pl
+				end
+				scale.Scale = 1.35
+				TweenService:Create(scale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+			end
 		end
 	end)
 	RunService.RenderStepped:Connect(refresh)

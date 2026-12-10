@@ -93,6 +93,7 @@ function AdminController:Start()
 		Net.Client.fire("RequestStudioTeleport", "Lobby")
 	end)
 
+	panel.Visible = false -- F2 opens it: it was covering the HUD
 	UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
 		if not processed and input.KeyCode == Enum.KeyCode.F2 then
 			panel.Visible = not panel.Visible

@@ -374,7 +374,7 @@ local function onFrame()
 		heardAt = nil
 	end
 	setState(nextState :: Rules.State)
-	humanoid.WalkSpeed = Rules.speedFor(state, glitch) * (Workspace:GetAttribute("RunSpeedMult") or 1)
+	humanoid.WalkSpeed = Rules.speedFor(state, glitch) * (Workspace:GetAttribute("RunSpeedMult") or 1) * (Workspace:GetAttribute("RushMult") or 1)
 
 	if state == "Patrol" then
 		local points = patrolPoints()

@@ -237,6 +237,7 @@ end
 
 -- Ends a run: everyone lets go, items are cleared, and the squad's payout is announced (the results screen is Batch 6).
 local function endRun(reason: string)
+	Workspace:SetAttribute("RushMult", 1)
 	CarryService.dropEveryone()
 	LamplighterService.despawn()
 	GlitchService.onRunEnd()
@@ -291,6 +292,8 @@ local function onFrame()
 			startRun()
 		end
 	elseif state == "Running" then
+		-- The last minute: he speeds up, so the final trips are a rush.
+		Workspace:SetAttribute("RushMult", if endsAt - now < Expedition.RushSeconds then Expedition.RushSpeed else 1)
 		if Workspace:GetAttribute("LamplighterState") == "Chase" then
 			comboCount = 0 -- a chase breaks the combo
 			Workspace:SetAttribute("Combo", 1)

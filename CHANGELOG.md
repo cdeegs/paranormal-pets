@@ -571,3 +571,4 @@ Found by a real Studio playtest: v30 looked unchanged because the template Basep
 - Every on-screen instruction, blurb, toast and tip rewritten to 3-5 plain Roblox-style words ("Press E to grab!", "Hold G to row.", "Hop on the boat!"). Boat prompt now reads "Row boat / Hold G".
 - Camera wall check: the camera no longer flies through lighthouse/carnival walls (CameraController raycasts head to camera against the Art meshes). Window panes from v95 removed; windows are as before.
 - Fun pass 1: night 4 min (was 10), lighthouse quota 120 / carnival 180, perks cheaper (first level 60-100), red screen edges during a chase, guide marker points at the helm ("Hold G to row!"), "Press E to grab!" only when close, results title honest about quota, "1 more page" grammar.
+- Fun pass 2: "+N" pop and pool-label bump on every bank, last-minute rush (Lamplighter x1.15 in the final 60 s, hint "Last minute! Get to the boat!"), Golden Bone worth 180, F2 admin panel starts hidden.
