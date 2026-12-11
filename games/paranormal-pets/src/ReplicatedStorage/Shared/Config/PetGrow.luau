@@ -2,8 +2,8 @@
 -- Config/PetGrow: more pet depth and more to spend coins on between nights (Charlie, 2026-12-11). Change numbers here only.
 --   * Grow: a pet you have rescued can grow 3 times (Big, Glowing, Mega) for coins + treats, once it is a high enough pet level
 --     (pet level = how many you have rescued, Config/Extras.PetLevels). Each stage adds one level of that pet's perk while it
---     follows you (Config/Extras.PetBonus; pets with none add DefaultPerk), and the pet that follows you and the ones in your
---     Pawprint Hollow get bigger (Scale), and sparkle from Glowing.
+--     follows you (Config/Extras.PetBonus; pets with none add DefaultPerk), and the pet that follows you gets bigger (Scale),
+--     and sparkles from Glowing.
 --   * Snacks (Doghouse): a Lucky Bone (+Bonus coins on your next night, up to Max saved) and a Treat Bag (treats for coins).
 --   * Coin cosmetics live in Config/Extras.Cosmetics (the ones with Coins).
 export type Stage = { Name: string, Coins: number, Treats: number, NeedLevel: number, Scale: number, Sparkle: boolean }

@@ -132,6 +132,9 @@ local function show(results: Results)
 	if type(pals) == "number" and pals > 0 then
 		tags ..= `  Pack +{math.floor(math.min(pals, Extras.Friends.MaxPals) * Extras.Friends.PerPal * 100 + 0.5)}%`
 	end
+	if Players.LocalPlayer:GetAttribute("LuckyNight") == true then
+		tags ..= "  Lucky Bone!"
+	end
 	f.Share.Text = `You earned {(results.paid and results.paid[tostring(Players.LocalPlayer.UserId)]) or results.share} coins{tags}`
 	f.Banked.Text = summary(results.banked) .. escapeLine(results)
 	if f.Banked:FindFirstChild("FitText") == nil then

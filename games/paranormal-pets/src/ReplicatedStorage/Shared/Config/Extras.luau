@@ -9,7 +9,7 @@
 export type EventDef = { Id: string, Name: string, Blurb: string, Chance: number, Payout: number, LampSpeed: number, Tint: Color3, Fog: number? }
 export type Milestone = { Percent: number, Coins: number, Cosmetic: string? }
 export type WeeklyGoal = { Id: string, Name: string, Event: string, Target: number, Coins: number }
-export type Cosmetic = { Id: string, Name: string, Slot: string, Color: Color3, Earn: string? } -- Earn set = not sold (milestone or weekly reward)
+export type Cosmetic = { Id: string, Name: string, Slot: string, Color: Color3, Earn: string?, Coins: number? } -- Earn set = not sold (milestone or weekly reward); Coins set = bought with coins in the Wardrobe
 
 export type PetBonus = { Perk: string, Blurb: string }
 export type RoleDef = { Id: string, Name: string, Perk: string, Levels: number, Blurb: string }
@@ -47,6 +47,12 @@ local Cosmetics: { Cosmetic } = {
 	{ Id = "Crown", Name = "Crown", Slot = "Hat", Color = Color3.fromRGB(255, 205, 50) },
 	{ Id = "StarTrail", Name = "Star Trail", Slot = "Trail", Color = Color3.fromRGB(255, 240, 120) },
 	{ Id = "GhostTrail", Name = "Ghost Trail", Slot = "Trail", Color = Color3.fromRGB(140, 255, 235) },
+	-- bought with coins (Wardrobe), more to save up for between nights
+	{ Id = "MintCollar", Name = "Mint Collar", Slot = "Collar", Color = Color3.fromRGB(120, 240, 180), Coins = 600 },
+	{ Id = "PumpkinCollar", Name = "Pumpkin Collar", Slot = "Collar", Color = Color3.fromRGB(255, 140, 40), Coins = 900 },
+	{ Id = "PurpleTopHat", Name = "Purple Top Hat", Slot = "Hat", Color = Color3.fromRGB(120, 70, 190), Coins = 1500 },
+	{ Id = "MoonTrail", Name = "Moon Trail", Slot = "Trail", Color = Color3.fromRGB(200, 210, 255), Coins = 2000 },
+	{ Id = "CandyTrail", Name = "Candy Trail", Slot = "Trail", Color = Color3.fromRGB(255, 130, 200), Coins = 3000 },
 }
 
 local EventById: { [string]: EventDef } = {}

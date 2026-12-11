@@ -107,7 +107,7 @@ local function onFrame(dt: number)
 	local perks: { [string]: number } = {}
 	if petsData and petsData.Perks then
 		-- Doghouse perks + equipped pet + squad role: the same merge the server does
-		perks = ProgressionRules.merge(petsData.Perks, ProgressionRules.bonusLevels(petsData.Book or {}, petsData.Pet or "", petsData.Role or ""))
+		perks = ProgressionRules.merge(petsData.Perks, ProgressionRules.bonusLevels(petsData.Book or {}, petsData.Pet or "", petsData.Role or "", petsData.Grow))
 	end
 	carrySpeed = ProgressionRules.jaw(perks, carrySpeed)
 	h.WalkSpeed = Stamina.speed(state, DogConfig.WalkSpeed, DogConfig.SprintSpeed) * carrySpeed * ProgressionRules.speed(perks)

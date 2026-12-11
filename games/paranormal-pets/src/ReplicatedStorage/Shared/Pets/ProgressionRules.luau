@@ -2,6 +2,7 @@
 -- Pets/ProgressionRules: stars, perks and map unlocks as plain math (no Instances), so the spec can test every rule.
 local Extras = require(script.Parent.Parent.Config.Extras)
 local Progression = require(script.Parent.Parent.Config.Progression)
+local PetGrow = require(script.Parent.Parent.Config.PetGrow)
 
 local ProgressionRules = {}
 
@@ -123,12 +124,33 @@ function ProgressionRules.petLevel(book: { [string]: number }, petId: string): n
 	return level
 end
 
--- The extra perk levels your equipped pet and your squad role give (perk id -> levels).
-function ProgressionRules.bonusLevels(book: { [string]: number }, petId: string, role: string): { [string]: number }
+-- How many times a pet has grown (0 = not yet, up to #Config/PetGrow.Stages).
+function ProgressionRules.growStage(grow: { [string]: number }?, petId: string): number
+	local n = if grow then grow[petId] or 0 else 0
+	return math.clamp(math.floor(n), 0, #PetGrow.Stages)
+end
+
+-- A pet's next grow stage and whether it is a high enough pet level for it now: (nil, false) once it is fully grown.
+function ProgressionRules.nextGrow(book: { [string]: number }, grow: { [string]: number }?, petId: string): (PetGrow.Stage?, boolean)
+	local stage = PetGrow.Stages[ProgressionRules.growStage(grow, petId) + 1]
+	if stage == nil then
+		return nil, false
+	end
+	return stage, ProgressionRules.petLevel(book, petId) >= stage.NeedLevel
+end
+
+-- The extra perk levels your equipped pet and your squad role give (perk id -> levels). Each grow stage of the pet adds one
+-- more level of its perk (Config/PetGrow; pets with no perk add DefaultPerk).
+function ProgressionRules.bonusLevels(book: { [string]: number }, petId: string, role: string, grow: { [string]: number }?): { [string]: number }
 	local out: { [string]: number } = {}
 	local bonus = Extras.PetBonus[petId]
 	if bonus then
 		out[bonus.Perk] = (out[bonus.Perk] or 0) + ProgressionRules.petLevel(book, petId)
+	end
+	local stage = ProgressionRules.growStage(grow, petId)
+	if stage > 0 and (book[petId] or 0) > 0 then
+		local perk = if bonus then bonus.Perk else PetGrow.DefaultPerk
+		out[perk] = (out[perk] or 0) + stage
 	end
 	local r = Extras.RoleById[role]
 	if r then

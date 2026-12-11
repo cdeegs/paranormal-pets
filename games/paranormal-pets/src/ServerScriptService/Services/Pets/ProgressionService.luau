@@ -34,7 +34,7 @@ function ProgressionService.perksOf(player: Player): { [string]: number }
 		return {}
 	end
 	-- shop levels + the equipped pet's levels + your squad role
-	return Rules.merge(pets.Perks, Rules.bonusLevels(pets.Book or {}, pets.Pet or "", pets.Role or ""))
+	return Rules.merge(pets.Perks, Rules.bonusLevels(pets.Book or {}, pets.Pet or "", pets.Role or "", pets.Grow))
 end
 
 -- The squad role this player chose in the lobby ("Carrier", "Scout" or "Decoy").

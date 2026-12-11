@@ -8,6 +8,8 @@ local Workspace = game:GetService("Workspace")
 
 local CollectionService = game:GetService("CollectionService")
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
+local PetGrow = require(ReplicatedStorage.Shared.Config.PetGrow)
+local DataService = require(script.Parent.Parent.DataService)
 
 local PetFollowService = {}
 
@@ -43,11 +45,34 @@ local function spawnFor(player: Player)
 		end
 	end
 	copy.Name = `Pet_{player.UserId}`
+	-- a grown pet (Config/PetGrow) is bigger, and sparkles from Glowing
+	local data: any = DataService.Get(player)
+	local grow = if data and data.Pets and data.Pets.Grow then data.Pets.Grow[id] or 0 else 0
+	local stage = PetGrow.Stages[math.clamp(math.floor(grow), 0, #PetGrow.Stages)]
 	pcall(function()
-		copy:ScaleTo(SCALE)
+		copy:ScaleTo(SCALE * (if stage then stage.Scale else 1))
 	end)
+	local core: any = copy.PrimaryPart or copy:FindFirstChildWhichIsA("BasePart", true)
+	if stage and stage.Sparkle and core then
+		local sparkle: any = Instance.new("ParticleEmitter")
+		sparkle.Name = "GrowSparkle"
+		sparkle.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		sparkle.Color = ColorSequence.new(PetGrow.SparkleColor)
+		sparkle.LightEmission = 1
+		sparkle.Size = NumberSequence.new(0.35, 0)
+		sparkle.Lifetime = NumberRange.new(0.6, 1)
+		sparkle.Rate = 6
+		sparkle.Speed = NumberRange.new(0.5, 1.5)
+		sparkle.SpreadAngle = Vector2.new(180, 180)
+		sparkle.Parent = core
+	end
 	copy.Parent = Workspace
 	followers[player] = copy
+end
+
+-- Rebuilds a player's follower (after it grows).
+function PetFollowService.refresh(player: Player)
+	spawnFor(player)
 end
 
 -- Init: nothing to set up. Must not yield.

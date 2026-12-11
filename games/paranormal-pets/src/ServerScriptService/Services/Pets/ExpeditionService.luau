@@ -38,6 +38,7 @@ local Onboarding = require(ReplicatedStorage.Shared.Config.Onboarding)
 local Comeback = require(ReplicatedStorage.Shared.Config.Comeback)
 local ComebackService = require(script.Parent.ComebackService)
 local PackService = require(script.Parent.PackService)
+local GrowService = require(script.Parent.GrowService)
 
 local ExpeditionService = {}
 
@@ -404,6 +405,7 @@ local function endRun(reason: string)
 			amount = math.floor(amount * Fun.Pay.NewPlayerMultiplier)
 		end
 		amount = math.floor(amount * PackService.multiplier(player)) -- the Pack bonus (Config/Extras.Friends)
+		amount = math.floor(amount * GrowService.useLucky(player)) -- a Lucky Bone bought in the Doghouse (Config/PetGrow)
 		amount += chainBonus -- the Moon Week: a bigger bonus every starred night, a big one on the Full Moon
 		if reason == "Dawn" and homeSet[player.UserId] then
 			amount += Expedition.Escape.HomeBonus -- made it to the boat before it left

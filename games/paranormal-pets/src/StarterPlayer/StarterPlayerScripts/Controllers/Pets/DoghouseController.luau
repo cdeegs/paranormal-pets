@@ -15,6 +15,7 @@ local Products = require(ReplicatedStorage.Shared.Config.Products)
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local Relics = require(ReplicatedStorage.Shared.Config.Relics)
 local Extras = require(ReplicatedStorage.Shared.Config.Extras)
+local PetGrow = require(ReplicatedStorage.Shared.Config.PetGrow)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local DataController = require(script.Parent.Parent.DataController)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
@@ -293,6 +294,26 @@ local function refresh()
 
 	end
 	if tab == "Pets" then
+	-- Snacks (Config/PetGrow): a Lucky Bone for your next night, and treats to grow pets.
+	local snackTitle: any = label(content, `Snacks     Treats: {pets.Treats or 0}     Lucky Bones: {pets.Lucky or 0}/{PetGrow.Lucky.Max}`, 20, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, 28))
+	snackTitle.LayoutOrder = nextOrder()
+	for _, snack in PetGrow.Snacks do
+		local row: any = Instance.new("Frame")
+		row.BackgroundColor3 = ROW
+		row.Size = UDim2.new(1, -8, 0, 56)
+		row.LayoutOrder = nextOrder()
+		round(row, 8)
+		row.Parent = content
+		local pad = rowIcon(row, snack.Icon, nil, 44)
+		label(row, snack.Name, 19, Color3.new(1, 1, 1), UDim2.fromOffset(pad, 4), UDim2.new(1, -150 - pad, 0, 24))
+		label(row, snack.Blurb, 14, Color3.fromRGB(210, 214, 232), UDim2.fromOffset(pad, 28), UDim2.new(1, -150 - pad, 0, 22))
+		local full = snack.Id == "LuckyBone" and (pets.Lucky or 0) >= PetGrow.Lucky.Max
+		smallButton(row, if full then "Full" else `{snack.Coins} coins`, if full then Color3.fromRGB(70, 74, 90) else Color3.fromRGB(190, 140, 40), function()
+			if inLobby() and not full then
+				Net.Client.fire("RequestBuySnack", snack.Id)
+			end
+		end)
+	end
 	-- Squad role: pick one before a night (lobby only). An outer-ring extra: hidden until the "Role" unlock (Config/Onboarding).
 	local showRoles = isOpen("Role")
 	if showRoles then
@@ -339,14 +360,32 @@ local function refresh()
 			pic.ImageColor3 = Color3.fromRGB(20, 12, 34) -- not found yet: a dark silhouette with a lock
 			VoxelUI.icon("lock", pic, 34, UDim2.fromScale(0.5, 0.55), Vector2.new(0.5, 0.5))
 		end
-		label(row, if n > 0 then `{c.DisplayName}  Lv {lv}/{#Extras.PetLevels}` else "???", 19, if n > 0 then Color3.new(1, 1, 1) else Color3.fromRGB(110, 100, 140), UDim2.fromOffset(pad, 8), UDim2.new(1, -150 - pad, 0, 24))
+		local grown = ProgressionRules.growStage(pets.Grow, c.Id)
+		local grownName = if grown > 0 then `{PetGrow.Stages[grown].Name}!  ` else "" -- shown first on the second line
+		local textW = if n > 0 then 290 else 150
+		label(row, if n > 0 then `{c.DisplayName}  Lv {lv}/{#Extras.PetLevels}` else "???", 19, if n > 0 then Color3.new(1, 1, 1) else Color3.fromRGB(110, 100, 140), UDim2.fromOffset(pad, 8), UDim2.new(1, -textW - pad, 0, 24))
 		local nextNeed = Extras.PetLevels[lv + 1]
-		label(row, if n == 0 then "Rescue one to unlock!" elseif bonus then `{bonus.Blurb}{if nextNeed then `   Next: {nextNeed} rescued ({n})` else "   MAX"}` else "", 13, Color3.fromRGB(210, 214, 232), UDim2.fromOffset(pad, 34), UDim2.new(1, -150 - pad, 0, 40))
+		label(row, if n == 0 then "Rescue one to unlock!" elseif bonus then `{grownName}{bonus.Blurb}{if nextNeed then `   Next: {nextNeed} rescued ({n})` else "   MAX"}` else `{grownName}Grow it for more coins!`, 13, Color3.fromRGB(210, 214, 232), UDim2.fromOffset(pad, 34), UDim2.new(1, -textW - pad, 0, 40))
 		if n > 0 then
 			local on = pets.Pet == c.Id
 			smallButton(row, if on then "Equipped" else "Equip", if on then Color3.fromRGB(70, 150, 90) else Color3.fromRGB(70, 110, 170), function()
 				Net.Client.fire("RequestPet", c.Id)
 			end)
+			-- Grow (Config/PetGrow): coins + treats, once the pet level is high enough
+			local stage, ready = ProgressionRules.nextGrow(bookForPets, pets.Grow, c.Id)
+			local afford = stage ~= nil and ready and (pets.Treats or 0) >= stage.Treats
+			local growText = if stage == nil then "MEGA!"
+				elseif not ready then `Grow at Lv {stage.NeedLevel}`
+				else `Grow {stage.Name}\n{stage.Coins} coins, {stage.Treats} treat{if stage.Treats == 1 then "" else "s"}`
+			local grow = smallButton(row, growText, if afford then Color3.fromRGB(190, 140, 40) elseif stage == nil then Color3.fromRGB(150, 90, 190) else Color3.fromRGB(70, 74, 90), function()
+				if stage and ready and inLobby() then
+					Net.Client.fire("RequestGrowPet", c.Id)
+				end
+			end)
+			grow.Position = UDim2.new(1, -140, 0.5, 0)
+			grow.Size = UDim2.fromOffset(140, 48)
+			grow.TextSize = 14
+			grow.TextWrapped = true
 		end
 	end
 	-- Collection book: every creature and relic you bank is a page.
@@ -439,6 +478,13 @@ local function refresh()
 			end)
 		elseif cos.Earn then
 			label(row, cos.Earn, 13, Color3.fromRGB(190, 196, 215), UDim2.new(1, -230, 0, 0), UDim2.fromOffset(220, 44), Enum.TextXAlignment.Right)
+		elseif cos.Coins then
+			local coins: number = cos.Coins
+			smallButton(row, `{coins} coins`, Color3.fromRGB(190, 140, 40), function()
+				if inLobby() then
+					Net.Client.fire("RequestBuyCosmetic", cos.Id)
+				end
+			end)
 		else
 			for key, def in Products.Items do
 				if def.Kind == "Cosmetic" and def.Name == cos.Name then
