@@ -33,14 +33,15 @@ local Expedition: ExpeditionConfig = {
 	CountdownSeconds = 20, -- party lobby: after the first dog steps into the portal, friends have this long to join before the night starts (also the walk to the boat)
 	SoloCountdownSeconds = 5, -- a lone dog (nobody else on the server) only waits this long
 	ResultsSeconds = 15, -- results screen, then back to the yard
-	BankZoneRadius = 5, -- studs around the boat's bank disc (the disc is 10 studs across and moves with the boat)
+	BankZoneRadius = 8, -- studs around the boat's bank disc (it moves with the boat). 8 (v135 review cut 1): walk anywhere into the
+	-- boat (8 x 18) or onto the train and what you carry is home. No "send" button any more.
 	Bank = {
 		-- "Auto": carrying an item into the zone banks it (default). "Drop": it banks only when it is let go and rests in the zone
 		-- (so you can toss it in). One word to switch.
 		Mode = "Auto",
 		DropSettleSeconds = 0.5, -- "Drop" mode: how long a loose item must sit in the zone
-		ThrownBankRadius = 8, -- "Auto" mode: a loose or flying item that touches this flat radius around the bank disc banks at once (no bounce away)
-		RemoteBankRange = 10, -- studs past the edge of the bank disc you can be and still press R to send your mouthful to the boat
+		ThrownBankRadius = 10, -- "Auto" mode: a loose or flying item that touches this flat radius around the bank disc banks at once (no bounce away)
+		RemoteBankRange = 0, -- studs past the bank zone you could press R to send your mouthful. 0 = the send verb is off (walk in instead)
 		-- Pay: the share of the squad pool EVERY dog is paid. Loot per night is fixed, so splitting it N ways made friends earn less than
 		-- solo. 1 = every dog gets the whole pool (the friends bonus in Config/Extras then makes squads pay more, never less).
 		EachDogKeeps = 1,

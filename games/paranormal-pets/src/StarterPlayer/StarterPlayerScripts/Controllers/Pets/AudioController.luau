@@ -14,6 +14,7 @@ local Workspace = game:GetService("Workspace")
 local AudioConfig = require(ReplicatedStorage.Shared.Config.Audio)
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local Fun = require(ReplicatedStorage.Shared.Config.Fun)
+local LampConfig = require(ReplicatedStorage.Shared.Config.Lamplighter)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local DataController = require(script.Parent.Parent.DataController)
 
@@ -188,7 +189,11 @@ local function onFrame(dt: number)
 		end
 		if lampState ~= lastLampState then
 			if lampState == "Chase" and player:GetAttribute("InMap") == true then
-				sfx("Spotted")
+				if _lamp and _lamp:GetAttribute("Monster") == "Ringmaster" then
+					sfx("DawnBell", nil, 0.8, LampConfig.Ringmaster.BellPitch) -- the Ringmaster rings his bell when he spots you
+				else
+					sfx("Spotted")
+				end
 			elseif lampState == "Investigate" then
 				sfx("Huh", lampRoot)
 			end

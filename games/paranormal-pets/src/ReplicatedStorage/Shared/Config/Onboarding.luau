@@ -26,13 +26,14 @@ local Unlocks: { Unlock } = {
 	{ Id = "Book", Nights = 1, Title = "Pet Book", Line = "Wear the pets you rescue", Icon = "book" },
 	{ Id = "Doghouse", Nights = 2, Title = "Doghouse Open", Line = "Spend coins on dog perks", Icon = "house" },
 	{ Id = "Shop", Nights = 3, Title = "Shop Open", Line = "Boosts and Forms", Icon = "coin" },
-	{ Id = "Pets", Nights = 4, Title = "Pet Pals", Line = "A rescued pet follows you", Icon = "paw" },
+	{ Id = "Pets", Nights = 4, Title = "Pet Pals", Line = "Pick which pet follows you", Icon = "paw" },
 	{ Id = "Today", Nights = 5, Title = "Daily Jobs", Line = "Coins for jobs each day", Icon = "check" },
 	{ Id = "Wardrobe", Nights = 6, Title = "Wardrobe", Line = "Collars, hats and trails", Icon = "hat" },
-	{ Id = "Combo", Nights = 7, Title = "Combos", Line = "Rescue fast for more coins", Icon = "bolt" },
 	{ Id = "RareNights", Nights = 8, Title = "Rare Nights", Line = "Blood Moon, Fog, Gold", Icon = "moon" },
 	{ Id = "PushLuck", Nights = 9, Title = "Push Your Luck", Line = "Harder night, more coins", Icon = "pumpkin" },
-	{ Id = "Role", Nights = 9, Title = "", Line = "", Icon = "paw" }, -- the lobby Role button: outer-ring extra, no card of its own
+	-- Outer ring (v135 review cut 5): Combos and Roles are for older, sweatier players, so they wait until night 15.
+	{ Id = "Combo", Nights = 15, Title = "Combos", Line = "Rescue fast for more coins", Icon = "bolt" },
+	{ Id = "Role", Nights = 15, Title = "", Line = "", Icon = "paw" }, -- the lobby Role button: outer-ring extra, no card of its own
 }
 
 local ById: { [string]: Unlock } = {}

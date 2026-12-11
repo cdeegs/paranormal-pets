@@ -82,10 +82,10 @@ local Intro: IntroConfig = {
 		},
 		Lines = {
 			"Dogs can see ghosts. He can't.",
-			"Barking wakes him up!",
+			"Run! You're faster than he is.",
 			"The basement has the rarest pets.",
 			"Heavy? Press Q to throw it.",
-			"Press R near the boat to send it.",
+			"Walk into the boat to bring pets home.",
 			"Upgrades are in the Doghouse.",
 			"Caught? A friend can save you.",
 			"Every pet you rescue comes home.",

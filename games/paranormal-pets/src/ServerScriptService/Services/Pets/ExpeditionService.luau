@@ -55,13 +55,9 @@ local function zoneCenter(): Vector3?
 	return if zone then zone.Position else nil
 end
 
--- The map's monster. Lighthouse: the Lamplighter. Carnival: nobody yet.
--- RINGMASTER HOOK: his rig is ServerStorage.Monsters.Ringmaster (same joints as the Lamplighter) and his patrol markers are
--- Workspace.Map2.MoonlightCarnival.Spawns.Patrol (Patrol_01..). A RingmasterService with spawn()/despawn()/grantGrace() slots in here.
+-- The map's monster. Lighthouse: the Lamplighter. Carnival: the Ringmaster (the same brain, Config/Lamplighter.Ringmaster).
 local function spawnMonster(mapId: string)
-	if mapId == "Lighthouse" then
-		LamplighterService.spawn()
-	end
+	LamplighterService.spawn(mapId)
 end
 
 -- Flat (ground) distance between two points.

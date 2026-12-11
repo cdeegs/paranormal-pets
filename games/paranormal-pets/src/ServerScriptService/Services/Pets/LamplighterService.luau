@@ -6,6 +6,8 @@
 --   * Chase: pathfinds to the dog (repath every RepathEvery). If he loses sight for LoseSightAfter seconds he Searches the last spot.
 --   * Catch: within CatchDistance (and the cooldown is over) the dog drops what it carries, poofs, and becomes a ghost (Batch 6).
 -- The decisions are pure and tested in Pets/LamplighterRules. ExpeditionService calls spawn() and despawn() around each run.
+-- The carnival's Ringmaster (Config/Lamplighter.Ringmaster) is the same brain on another map: spawn("Carnival") uses his rig and
+-- patrol, and the ring around the train is safe. His live model is still named "Lamplighter" so every client effect finds him.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -16,12 +18,15 @@ local PathfindingService = (game :: any):GetService("PathfindingService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Lamplighter)
 local Rules = require(ReplicatedStorage.Shared.Pets.LamplighterRules)
+local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 local NoiseService = require(script.Parent.NoiseService)
 local GhostService = require(script.Parent.GhostService)
 
 local LamplighterService = {}
 
 local model: Model? = nil
+local mapId = "Lighthouse" -- the map he is out on (spawn)
+local safeCenter: Vector3? = nil -- the carnival's safe ring around the train (Config.Ringmaster.SafeRing)
 local state: Rules.State = "Patrol"
 local stateSince = 0
 local target: Player? = nil -- the dog he is chasing
@@ -54,10 +59,20 @@ local function parts(): (any, BasePart?)
 	return m:FindFirstChildOfClass("Humanoid"), m:FindFirstChild("HumanoidRootPart") :: BasePart?
 end
 
--- Returns a living dog's root part, or nil.
+-- True if this point is inside the safe ring around the carnival train.
+local function inSafeRing(position: Vector3): boolean
+	local c = safeCenter
+	return c ~= nil and Vector3.new(position.X - c.X, 0, position.Z - c.Z).Magnitude <= Config.Ringmaster.SafeRing
+end
+
+-- Returns a living dog's root part, or nil (a dog in the safe ring counts as out of reach).
 local function dogRoot(player: Player): BasePart?
 	local character = player.Character
 	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
+	local r = if character then character:FindFirstChild("HumanoidRootPart") else nil
+	if r and r:IsA("BasePart") and inSafeRing(r.Position) then
+		return nil
+	end
 	if character and humanoid and humanoid.Health > 0 and not GhostService.isGhost(player) then
 		return character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	end
@@ -125,8 +140,8 @@ end
 
 -- Returns the patrol marker positions, in name order.
 local function patrolPoints(): { Vector3 }
-	local spawns = Workspace:FindFirstChild("Spawns")
-	local folder = if spawns then spawns:FindFirstChild("Lamplighter") else nil
+	local spawns = MapPlaces.spawns(mapId)
+	local folder = if spawns then spawns:FindFirstChild(if mapId == "Carnival" then "Patrol" else "Lamplighter") else nil
 	local list: { BasePart } = {}
 	if folder then
 		for _, child in folder:GetChildren() do
@@ -487,23 +502,86 @@ local function onFrame()
 	end
 end
 
--- Puts him in the house at the first patrol marker. Returns false if his model or the markers are missing.
-function LamplighterService.spawn(): boolean
+-- The carnival's safe ring: a circle of small glowing voxel blocks on the ground around the train (Config.Ringmaster.SafeRing).
+local function buildSafeRing(center: Vector3, parent: Instance)
+	local folder = Instance.new("Folder")
+	folder.Name = "SafeRing"
+	local radius = Config.Ringmaster.SafeRing
+	local count = math.floor(radius * 2 * math.pi / 3)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { MapPlaces.carnival() :: any }
+	for i = 1, count do
+		local a = i / count * math.pi * 2
+		local at = center + Vector3.new(math.cos(a) * radius, 0, math.sin(a) * radius)
+		local hit = Workspace:Raycast(at + Vector3.new(0, 3, 0), Vector3.new(0, -12, 0), params) -- from just above the ground: not onto roofs
+		local block: any = Instance.new("Part")
+		block.Name = "Ring"
+		block.Size = Vector3.new(1, 0.4, 1)
+		block.CFrame = CFrame.new((if hit then hit.Position else Vector3.new(at.X, center.Y - 1.5, at.Z)) + Vector3.new(0, 0.2, 0)) * CFrame.Angles(0, -a, 0)
+		block.Color = Config.Ringmaster.RingColor
+		block.Material = Enum.Material.Neon
+		block.Transparency = 0.25
+		block.Anchored = true
+		block.CanCollide = false
+		block.CanQuery = false
+		block.CanTouch = false
+		block.CastShadow = false
+		block.Parent = folder
+	end
+	folder.Parent = parent
+end
+
+-- Puts him on the map (default the lighthouse) at his start marker. Returns false if his model or the markers are missing.
+function LamplighterService.spawn(onMap: string?): boolean
 	LamplighterService.despawn()
-	local storage = ServerStorage:FindFirstChild("Pets")
-	local template = if storage then storage:FindFirstChild("Lamplighter") else nil
+	mapId = onMap or "Lighthouse"
+	local carnival = mapId == "Carnival"
+	local storage = ServerStorage:FindFirstChild(if carnival then "Monsters" else "Pets")
+	local template = if storage then storage:FindFirstChild(if carnival then "Ringmaster" else "Lamplighter") else nil
 	local points = patrolPoints()
 	if template == nil or not template:IsA("Model") or #points == 0 then
-		warn("[LamplighterService] no Lamplighter model or patrol markers: run builders 80_house and 90_lamplighter")
+		warn(`[LamplighterService] no monster model or patrol markers for {mapId}`)
 		return false
 	end
 	local live = Workspace:FindFirstChild("Live")
 	local copy: any = template:Clone()
+	copy.Name = "Lamplighter" -- every client effect (cone, "!", steps, anim) finds him by this name
+	copy:SetAttribute("Monster", if carnival then "Ringmaster" else "Lamplighter")
+	safeCenter = nil
+	if carnival then
+		-- He has no lantern: an invisible "Lantern" at his eyes carries the red light that flares when he spots you (and the cone's tip).
+		local head = copy:FindFirstChild("Art_Head")
+		if head and head:IsA("BasePart") then
+			local eye: any = Instance.new("Part")
+			eye.Name = "Lantern"
+			eye.Size = Vector3.new(0.4, 0.4, 0.4)
+			eye.Transparency = 1
+			eye.CanCollide = false
+			eye.CanQuery = false
+			eye.CanTouch = false
+			eye.Massless = true
+			eye.CFrame = head.CFrame * CFrame.new(0, 0.4, -head.Size.Z / 2 - 0.3)
+			local light = Instance.new("PointLight")
+			light.Color = Config.Ringmaster.GlowColor
+			light.Parent = eye
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = head
+			weld.Part1 = eye
+			weld.Parent = eye
+			eye.Parent = copy
+		end
+		local zone = MapPlaces.bankZone("Carnival")
+		if zone then
+			safeCenter = zone.Position
+			buildSafeRing(zone.Position, live or Workspace)
+		end
+	end
 	if Config.ModelScale ~= 1 then
 		copy:ScaleTo(copy:GetScale() * Config.ModelScale)
 	end
 	-- He starts on story 1 near the door and nothing in him may be anchored, or he cannot walk.
-	local startIndex = math.clamp(Config.StartPoint, 1, #points) -- the top story, far from the door (Config/Lamplighter.StartPoint)
+	local startIndex = math.clamp(if carnival then Config.Ringmaster.StartPoint else Config.StartPoint, 1, #points) -- the top story, far from the door (Config/Lamplighter.StartPoint)
 	copy:PivotTo(CFrame.new(points[startIndex] + Vector3.new(0, 4, 0)))
 	for _, d in copy:GetDescendants() do
 		if d:IsA("BasePart") then
@@ -571,6 +649,12 @@ function LamplighterService.despawn()
 		model:Destroy()
 		model = nil
 	end
+	local live = Workspace:FindFirstChild("Live")
+	local ring = if live then live:FindFirstChild("SafeRing") else nil
+	if ring then
+		ring:Destroy()
+	end
+	safeCenter = nil
 	Workspace:SetAttribute("LamplighterState", "")
 	glitch = false
 end

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-11: v135 review, Batch 6: the Ringmaster and the cuts (published v147)
+- Carnival monster (add 3): the Ringmaster now hunts the Moonlight Carnival. He is the Lamplighter's brain with his own rig (ServerStorage.Monsters.Ringmaster) and patrol (Map2.MoonlightCarnival.Spawns.Patrol), starting at Patrol_07 far from the train. Same speeds and fair warning, so a sprinting dog always gets away. A red glow at his eyes flares when he spots you, and he rings a bell (Config/Lamplighter.Ringmaster).
+- Safe ring: a circle of glowing green voxel blocks 16 studs around the train. He can't see or catch a dog inside it; a chase into the ring becomes a search.
+- Cut the send verb (cut 1): R-send is off (Bank.RemoteBankRange 0). Instead the boat/train zone is bigger (BankZoneRadius 8, throws 10), so walking anywhere into the boat brings pets home.
+- Cut bark as a mechanic (cut 3): barking still plays its sound but makes no noise he can hear (Dog.Bark.Loudness 0). The bark tips are now "Run! You're faster than he is." and "Walk into the boat to bring pets home." The Decoy role blurb no longer promises a bark lure.
+- Outer ring later (cut 5): Combos and Roles unlock at night 15 (were 7 and 9). The Pet Pals card says "Pick which pet follows you".
+- Carnival blurb: "Rescue pets from the Ringmaster!"
+- Not done: the Sim*/Table* remotes live in the shared kit (no game work there), and the Shop preview Robux buttons are shop/launch work. Both are only log noise.
+
 ## 2026-12-11: v135 review, Batch 5: pets and wonder (published v145)
 - Your first pet follows you (add 2): the first creature you ever rescue follows you straight away, from night 1, with "<name> is following you!" (ExtrasService.onBanked). The Doghouse Pets tab still opens at night 4 to swap pets.
 - Paw trail (add 4): on your first 3 nights, 8 glowing paw prints on the ground lead from your dog toward the guide's next step (the boat, a cage, the bank), with a bright wave running along them. Hidden while seated or a ghost (GuideController).

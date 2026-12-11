@@ -51,7 +51,8 @@ local Dog: DogConfig = {
 
 	Bark = {
 		Cooldown = 1.5, -- seconds between barks (the server enforces it)
-		Loudness = 60, -- noise radius in studs the Lamplighter can hear (Batch 5)
+		Loudness = 0, -- noise radius in studs the Lamplighter can hear. 0 (v135 review cut 3): a bark is just for fun, it never wakes
+		-- him (phones have no Bark button, so it must not matter). The Decoy role's double bark is 0 too.
 		SoundId = "rbxassetid://124543554805520", -- a friendly bark (free Creator Store sound); "" = silent bark
 	},
 

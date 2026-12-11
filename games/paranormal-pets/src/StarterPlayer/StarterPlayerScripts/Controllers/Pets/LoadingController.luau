@@ -25,7 +25,7 @@ local MAX_WAIT = 20 -- never hold the screen longer than this at the start
 local TIPS = { -- Old Wick's tips (story-script.md)
 	"Dogs can see ghosts. He can't.",
 	"Bring pets to the boat.",
-	"Barking wakes the Lamplighter!",
+	"Run! You're faster than he is.",
 	"The basement has the rarest pets.",
 	"Press H for upgrades.",
 	"Heavy pets slow you down.",

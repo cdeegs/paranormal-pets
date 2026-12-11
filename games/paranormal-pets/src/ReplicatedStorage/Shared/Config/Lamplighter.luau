@@ -26,6 +26,7 @@ export type LamplighterConfig = {
 	Flare: { Hold: number, Seconds: number, Brightness: number, Range: number },
 	Roam: { Enabled: boolean, Every: { number }, Offset: number, NoiseMemory: number, MinNoise: number },
 	ModelScale: number,
+	Ringmaster: { StartPoint: number, SafeRing: number, RingColor: Color3, GlowColor: Color3, BellPitch: number },
 	Path: { AgentRadius: number, AgentHeight: number },
 	Cone: {
 		Rays: number,
@@ -49,6 +50,16 @@ local Lamplighter: LamplighterConfig = {
 	-- He starts each night on this patrol point (Spawns.Lamplighter.Patrol_NN): the top story, far from the dock stairs, so the first
 	-- meeting is him coming down toward you, not him standing at the door when you walk up (v135 review F10).
 	StartPoint = 11,
+	-- The carnival's monster (v135 review add 3): the Ringmaster. Same brain, speeds and fair-warning rules as the Lamplighter (so you
+	-- can always just outrun him), with his own rig (ServerStorage.Monsters.Ringmaster) and patrol (Map2.MoonlightCarnival.Spawns.Patrol).
+	-- He rings a bell when he spots you, and the glowing ring around the train is safe: he can't see or catch a dog inside it.
+	Ringmaster = {
+		StartPoint = 7, -- Patrol_07, the far end of the midway from the train
+		SafeRing = 16, -- studs around the train's bank disc
+		RingColor = Color3.fromRGB(120, 255, 170),
+		GlowColor = Color3.fromRGB(255, 70, 60), -- his eyes' light (his "lantern")
+		BellPitch = 1.5, -- his bell is the dawn bell sound, higher
+	},
 	GlitchSpeedMultiplier = 1.25, -- during the GL1TCH event (Batch 8)
 
 	Vision = {
