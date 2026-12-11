@@ -1,5 +1,13 @@
 # Changelog
 
+## Declaudify pass: quieter markers, shorter words (2026-12-11)
+- World: no more always-on "Bank Here" / "Bank on the Train" signs; a bobbing voxel coin shows over the boat or train only while you carry something. No "Name (Weight)" label over every loot item; the one you would grab shows its name in its rarity colour. The "Hop!" arrow over the boat is gone.
+- Guide (first 3 nights): a small voxel paw with "42m" instead of a glowing ball with "42 studs"; hidden when you are there or carrying. Lines are 2-4 words, no exclamation marks, and the carnival says "train", not "boat".
+- New carry chip at the bottom of the screen: portrait, name and value of what is in your mouth (Pets/MarkerController).
+- Portal chip: one line ("0:14   2/4") instead of four; hidden when nobody is in. Carnival sign: "Moonlight Carnival" or "3/6 Stars".
+- Words: boat prompt "Row / Boat", "Press R to send" on both maps, "Quota met!", "RUN!", "Dawn is coming!", book cards "Banked x3" / "Bank one to unlock". Hints after night 3 are gone (prompts already say it). Lobby signs Title Case without "(H)": Doghouse, Wardrobe, Pet Book, The Lighthouse. Relics: Squeaky Toy, Old Sneaker.
+- Install: run tools/declaudify_world.lua in the command bar (Edit mode) to fix the saved signs/labels in place; no builder re-run. Builders 60/75/80 and the Blender templates match for future runs.
+
 ## Voxel UI fixes from the v108 playtest (2026-12-11)
 - The skin now switches every skinned gui to sibling z-order (code-made ScreenGuis default to Global, so the panel texture covered the tabs, buttons and cards inside the Doghouse, Book and Settings). Windows also draw above the HUD and hint lines (DisplayOrder 15).
 - Button text: the pixel font only when each letter gets about 12 px, else Fredoka; bigger minimum text size. Labels switch to the pixel font from size 30 (the run timer keeps Fredoka).

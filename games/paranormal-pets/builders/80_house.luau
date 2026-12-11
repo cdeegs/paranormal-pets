@@ -323,8 +323,8 @@ wheel.Shape = Enum.PartType.Cylinder
 wheel.Orientation = Vector3.new(0, 90, 0)
 local prompt: any = Instance.new("ProximityPrompt")
 prompt.Name = "DrivePrompt"
-prompt.ActionText = "Drive the boat"
-prompt.ObjectText = "Hold G"
+prompt.ActionText = "Row"
+prompt.ObjectText = "Boat"
 prompt.KeyboardKeyCode = Enum.KeyCode.G
 prompt.HoldDuration = 0.3
 prompt.MaxActivationDistance = 14
@@ -360,24 +360,7 @@ end
 boat:SetAttribute("BerthX", BOAT_X)
 boat:SetAttribute("BerthZ", BOAT_Z)
 
-local board: any = Instance.new("BillboardGui")
-board.Name = "Label"
-board.Size = UDim2.fromOffset(180, 40)
-board.StudsOffset = Vector3.new(0, 6, 0)
-board.AlwaysOnTop = true
-board.MaxDistance = 250 -- only near the boat (map 2 is far away and must not see it)
-board.Parent = zone
-created += 1
-local text: any = Instance.new("TextLabel")
-text.BackgroundTransparency = 1
-text.Size = UDim2.fromScale(1, 1)
-text.Text = "Bank Here"
-text.TextScaled = true
-text.TextColor3 = Color3.new(1, 1, 1)
-text.TextStrokeTransparency = 0.3
-text.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
-text.Parent = board
-created += 1
+-- No "Bank Here" sign: a voxel coin shows over the boat while you carry something (MarkerController).
 -- The Lighthouse (the whole map) -------------------------------------------------------------------------------------------
 -- A screwpile lighthouse, 3 stories, like the reference photo: a white hexagonal cottage with a wraparound railed balcony and a wide red hip
 -- roof (story 1), a smaller white story with a red roof edge and a gallery rail (story 2), and a black lantern room on top with a spinning lamp

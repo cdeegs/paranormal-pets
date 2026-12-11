@@ -103,8 +103,7 @@ local function refreshPortalSign()
 	local stars = Players.LocalPlayer:GetAttribute("StarsTotal")
 	local have = if type(stars) == "number" then stars else 0
 	local open = have >= map.StarsToUnlock or (RunService:IsStudio() and Progression.Gate.SkipLockInStudio)
-	local text = if open then (if have >= map.StarsToUnlock then "MOONLIGHT CARNIVAL - OPEN" else "MOONLIGHT CARNIVAL - OPEN (Studio)")
-		else `LOCKED  {math.min(have, map.StarsToUnlock)} / {map.StarsToUnlock} STARS`
+	local text = if open then "Moonlight Carnival" else `{math.min(have, map.StarsToUnlock)}/{map.StarsToUnlock} Stars`
 	if text ~= lastSignText then
 		lastSignText = text
 		label.Text = text
@@ -123,9 +122,9 @@ local function refresh()
 			then "Dawn in"
 			elseif state == "Countdown" then (if Players.LocalPlayer:GetAttribute("InMap") == true
 				then (if MapPlaces.runMap() == "Carnival" then "Gates open in" else "Boat leaves in")
-				else "Enter the portal!")
+				else "Join at the portal")
 			elseif state == "Results" then "Night over"
-			else "Waiting for dogs..."
+			else "Waiting..."
 	end
 	if timerLabel then
 		timerLabel.Text = if (state == "Running" or state == "Countdown" or state == "Results") then clock(left) else ""
@@ -141,7 +140,7 @@ local function refresh()
 		if state == "Lobby" then
 			poolLabel.Text = `Star at {ProgressionRules.starTarget(mapId, 1, level) or 0} coins`
 		else
-			poolLabel.Text = if nextTarget then `Pool {pool} / {nextTarget}   {starText}` else `Pool {pool}   Max stars!`
+			poolLabel.Text = if nextTarget then `{pool} / {nextTarget}   {starText}` else `{pool}   3/3 stars`
 		end
 	end
 	if hintLabel then
@@ -154,13 +153,15 @@ local function refresh()
 		end
 		local text = ""
 		if inMap and (state == "Countdown" or (state == "Running" and (Workspace:GetServerTimeNow() - (Workspace:GetAttribute("RunEndsAt") or 0) + Expedition.DawnSeconds) < 90)) then
-			text = if MapPlaces.runMap() == "Carnival" then "Grab creatures and relics around the carnival and bring them back to the train!"
-				elseif sitting then "WASD to row boat"
-				elseif (((DataController.Get("Pets") or {}) :: any).Runs or 0) < 3 then "" -- the first-night guide line already says it
-				else "Hold G to row!"
+			-- first nights only, and never what a prompt on screen already says
+			local newbie = (((DataController.Get("Pets") or {}) :: any).Runs or 0) < 3
+			text = if not newbie then ""
+				elseif MapPlaces.runMap() == "Carnival" then "Bring loot to the train"
+				elseif sitting then "WASD to row"
+				else "" -- the guide line already says it
 		end
 		if inMap and state == "Running" and (Workspace:GetAttribute("RushMult") or 1) > 1 then
-			text = "Last minute! Get to the boat!"
+			text = "Dawn is coming!"
 		end
 		hintLabel.Text = text
 		hintLabel.Visible = text ~= ""
@@ -168,7 +169,7 @@ local function refresh()
 	if alert then
 		local lamp = Workspace:GetAttribute("LamplighterState")
 		local text = if lamp == "Investigate" then "He heard something..."
-			elseif lamp == "Chase" then "RUN! He sees you!"
+			elseif lamp == "Chase" then "RUN!"
 			elseif lamp == "Search" then "He's searching..."
 			else ""
 		alert.Text = text

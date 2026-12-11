@@ -146,8 +146,8 @@ local function crypt(name: string, text: string, x: number, z: number, color: Co
 	local s = sign(folder, "Sign", text, Vector3.new(16, 3, 0.5), at(x, 13.5, z - 10.3), color)
 	s.Name = "Sign"
 end
-crypt("DoghouseCrypt", "THE DOGHOUSE  (H)", -42, 4, Color3.fromRGB(255, 214, 120))
-crypt("WardrobeCrypt", "WARDROBE  (H)", 42, 4, Color3.fromRGB(190, 150, 255))
+crypt("DoghouseCrypt", "Doghouse", -42, 4, Color3.fromRGB(255, 214, 120))
+crypt("WardrobeCrypt", "Wardrobe", 42, 4, Color3.fromRGB(190, 150, 255))
 
 -- The collection book monument: a tall obelisk with glowing pages.
 part(lobby, "BookBase", Vector3.new(14, 2, 10), at(-26, 1, 40), STONE_DARK)
@@ -156,7 +156,7 @@ local bookGlow = part(lobby, "BookGlow", Vector3.new(4.4, 12, 0.4), at(-26, 12, 
 bookGlow.CanCollide = false
 bookGlow.Transparency = 0.3
 glow(bookGlow, Color3.fromRGB(190, 150, 255), 34, 1.2)
-sign(lobby, "BookSign", "COLLECTION BOOK  (H)", Vector3.new(14, 2.5, 0.5), at(-26, 23.5, 37.5), Color3.fromRGB(190, 150, 255))
+sign(lobby, "BookSign", "Pet Book", Vector3.new(14, 2.5, 0.5), at(-26, 23.5, 37.5), Color3.fromRGB(190, 150, 255))
 
 -- The portal gate at the north: an arch with the glowing PortalTrigger, and the party pads in front of it.
 local PZ = 96
@@ -169,7 +169,7 @@ portal.Transparency = 0.35
 portal.CanCollide = false
 portal.CanTouch = true
 glow(portal, Color3.fromRGB(60, 255, 208), 60, 2)
-sign(lobby, "PortalSign", "ENTER THE LIGHTHOUSE", Vector3.new(24, 4, 0.5), at(0, 31, PZ - 2.4), Color3.fromRGB(110, 255, 220))
+sign(lobby, "PortalSign", "The Lighthouse", Vector3.new(24, 4, 0.5), at(0, 31, PZ - 2.4), Color3.fromRGB(110, 255, 220))
 -- Party pads: a ring of glowing discs in front of the gate where the squad waits (decor; the portal is the gate itself).
 for i = 0, 4 do
 	local px = (i - 2) * 11

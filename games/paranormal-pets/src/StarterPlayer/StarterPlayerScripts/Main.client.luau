@@ -45,7 +45,8 @@ local ORDER = {
 	"Pets/PartyController", -- squad signs over the portals
 	"Pets/GuideController", -- first-night arrow, combo chip, Scout vision
 	"Pets/DoghouseController", -- the lobby Doghouse: perks and map stars
-	"Pets/FxController", -- loot sparkle, Golden Bone glow, the "Hop!" arrow
+	"Pets/FxController", -- loot sparkle, Golden Bone glow
+	"Pets/MarkerController", -- bank coin while carrying, loot name tag, carry chip
 	"Pets/AnimController", -- dog, creature and Lamplighter animation
 	"Pets/AdminController", -- Studio-only skin bar for testing
 }

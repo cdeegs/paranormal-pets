@@ -231,7 +231,7 @@ local function updateSendHint()
 		return
 	end
 	local distance = if carrying() then distanceToBank() else nil
-	local want = if MapPlaces.runMap() == "Carnival" then "R: send it to the train" else "Press R to send"
+	local want = "Press R to send"
 	if label.Text ~= want then
 		label.Text = want
 	end
@@ -336,7 +336,7 @@ function CarryController:Start()
 	label.TextColor3 = Color3.fromRGB(255, 226, 120)
 	label.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
 	label.TextSize = 20
-	label.Text = "R: send it to the boat"
+	label.Text = "Press R to send"
 	label.Visible = false
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 10)

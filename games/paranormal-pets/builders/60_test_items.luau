@@ -26,7 +26,6 @@ local SIZES = {
 	Heavy = Vector3.new(1.6, 1.2, 1.6),
 }
 local RELIC_COLOR = Color3.fromRGB(150, 110, 70)
-local FREDOKA = "rbxasset://fonts/families/FredokaOne.json"
 local created = 0
 
 -- Returns a child by name, or errors with a clear message if builder 10 has not run yet.
@@ -175,26 +174,11 @@ local function buildItem(id: string, displayName: string, weight: string, color:
 	grab.Position = Vector3.new(0, size.Y / 2, 0)
 	grab.Parent = root
 
-	-- A floating name so testers know which item is which (placeholder only; art replaces it).
-	local board = Instance.new("BillboardGui")
-	board.Name = "Label"
-	board.Size = UDim2.fromOffset(140, 30)
-	board.StudsOffset = Vector3.new(0, size.Y / 2 + 1, 0)
-	board.MaxDistance = 40
-	board.Parent = root
-	local text = Instance.new("TextLabel")
-	text.BackgroundTransparency = 1
-	text.Size = UDim2.fromScale(1, 1)
-	text.Text = `{displayName} ({weight})`
-	text.TextScaled = true
-	text.TextColor3 = Color3.new(1, 1, 1)
-	text.TextStrokeTransparency = 0.3
-	text.FontFace = Font.new(FREDOKA, Enum.FontWeight.Bold)
-	text.Parent = board
+	-- No floating name: the item you would grab shows its name on your screen (MarkerController).
 
 	model.PrimaryPart = root
 	decorate(model, root, id, size)
-	created += 5
+	created += 3
 	return model
 end
 

@@ -1,6 +1,6 @@
 --!strict
 -- GuideController: three small helpers that make the first minutes and the night easier to read.
---   * Guide arrow: for your first few nights a glowing marker with a distance shows the next thing to do (portal -> boat -> nearest creature -> bring it back).
+--   * Guide paw: for your first few nights a small voxel paw and a short line show the next thing to do (portal -> boat -> nearest loot -> bring it back).
 --   * Combo chip: "Combo x1.3" while banking quickly without being chased (the server owns the number).
 --   * Scout role: the Lamplighter glows through walls for a Scout.
 -- Client only reads.
@@ -11,6 +11,8 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
+local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
+local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
 local DataController = require(script.Parent.Parent.DataController)
 
 local GuideController = {}
@@ -73,7 +75,7 @@ local function objective(): (Vector3?, string?)
 		local lobby = if map then map:FindFirstChild("Lobby") else nil
 		local portal = if lobby then lobby:FindFirstChild("PortalTrigger") else nil
 		if portal and (state == "Lobby" or state == "Countdown") then
-			return pivotOf(portal), "Enter the glowing portal!"
+			return pivotOf(portal), "Go through the portal"
 		end
 		return nil, nil
 	end
@@ -86,24 +88,29 @@ local function objective(): (Vector3?, string?)
 	local hullPos: Vector3? = if hull then hull.Position else nil
 	local wheel: any = if van then van:FindFirstChild("Wheel") else nil
 	local helmPos: Vector3? = if wheel then wheel.Position else hullPos -- the Row prompt is at the back of the boat
+	local carnival = MapPlaces.runMap() == "Carnival"
 	if player:GetAttribute(CarryConfig.WeightAttribute) ~= nil then
-		return hullPos, "Bring it to the boat!"
+		local zone = MapPlaces.bankZone()
+		return (if zone then zone.Position else hullPos), (if carnival then "Bring it to the train" else "Bring it to the boat")
 	end
 	local loot, d = nearestLoot(from)
 	if loot and d < 70 then
-		return loot, (if d < 14 then "Press E to grab!" else "Go get it!")
+		return loot, (if d < 14 then "Press E to grab" else "Grab it")
+	end
+	if carnival then
+		return loot, (if loot then "Find more loot" else nil)
 	end
 	local character = player.Character
 	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
 	local boatFarFromLoot = loot ~= nil and hullPos ~= nil and (hullPos - loot).Magnitude > 150
 	if humanoid and humanoid.SeatPart == nil and hullPos and (hullPos - from).Magnitude < 40 and boatFarFromLoot then
-		return helmPos, "Hold G to row!"
+		return helmPos, "Hold G to row"
 	end
 	if loot and boatFarFromLoot then
-		return loot, "Row to the lighthouse!"
+		return loot, "Row to the lighthouse"
 	end
 	if loot then
-		return loot, "Find more loot inside!"
+		return loot, "Find more loot"
 	end
 	return nil, nil
 end
@@ -139,24 +146,33 @@ local function build()
 	part.CanCollide = false
 	part.CanQuery = false
 	part.CanTouch = false
-	part.Size = Vector3.new(1.4, 1.4, 1.4)
-	part.Shape = Enum.PartType.Ball
-	part.Material = Enum.Material.Neon
-	part.Color = Color3.fromRGB(255, 214, 90)
-	part.Transparency = 0.2
+	part.Transparency = 1
+	part.Size = Vector3.one
 	part.Parent = nil
 	marker = part
+	-- a small voxel paw with the distance under it (no glowing ball, no "studs")
 	local bb: any = Instance.new("BillboardGui")
-	bb.Size = UDim2.fromOffset(260, 50)
-	bb.StudsOffset = Vector3.new(0, 3.2, 0)
+	bb.Size = UDim2.fromOffset(60, 62)
 	bb.AlwaysOnTop = true
-	bb.Size = UDim2.fromOffset(160, 36)
+	bb.LightInfluence = 0
+	bb:SetAttribute("Vox", "none")
 	bb.Parent = part
+	if VoxelUI.icon("paw", bb, 40, UDim2.fromOffset(10, 0)) == nil then
+		local dot: any = Instance.new("Frame")
+		dot.BackgroundColor3 = Color3.fromRGB(255, 214, 90)
+		dot.Size = UDim2.fromOffset(20, 20)
+		dot.Position = UDim2.fromOffset(20, 10)
+		local dc: any = Instance.new("UICorner")
+		dc.CornerRadius = UDim.new(1, 0)
+		dc.Parent = dot
+		dot.Parent = bb
+	end
 	local l: any = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
-	l.Size = UDim2.fromScale(1, 1)
+	l.Position = UDim2.fromOffset(0, 40)
+	l.Size = UDim2.new(1, 0, 0, 20)
 	l.FontFace = FONT
-	l.TextSize = 22
+	l.TextSize = 16
 	l.TextColor3 = Color3.fromRGB(255, 240, 150)
 	l.TextStrokeTransparency = 0.2
 	l.Parent = bb
@@ -197,11 +213,13 @@ local function step()
 	end
 	if marker then
 		if pos then
-			marker.Position = pos + Vector3.new(0, 4 + math.sin(os.clock() * 4) * 0.6, 0)
-			marker.Parent = Workspace
+			marker.Position = pos + Vector3.new(0, 5 + math.sin(os.clock() * 4) * 0.4, 0)
 			local from = rootPos()
 			local dist = if from then math.floor((pos - from).Magnitude) else 0
-			markerLabel.Text = if dist == 1 then "1 stud" else `{dist} studs`
+			-- no paw when you are already there, or while carrying (the bank coin shows the way then)
+			local carrying = player:GetAttribute(CarryConfig.MouthAttribute) ~= nil
+			marker.Parent = if dist < 10 or carrying then nil else Workspace
+			markerLabel.Text = if dist < 15 then "" else `{dist}m`
 			guideLine.Text = text
 			guideLine.Visible = true
 		else

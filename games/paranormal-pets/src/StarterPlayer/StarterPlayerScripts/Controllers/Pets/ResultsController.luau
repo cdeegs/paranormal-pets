@@ -59,7 +59,7 @@ local function show(results: Results)
 	if f == nil then
 		return
 	end
-	f.Title.Text = if results.reason == "AllCaught" then "Everyone got caught!" elseif (results.stars or 0) > 0 then "Quota made! Nice!" elseif results.total > 0 then "Dawn! Missed quota." else "Dawn came!"
+	f.Title.Text = if results.reason == "AllCaught" then "Everyone got caught!" elseif (results.stars or 0) > 0 then "Quota met!" elseif results.total > 0 then "Dawn! Missed quota." else "Dawn came!"
 	local stars = results.stars or 0
 	local starRow: any = f:FindFirstChild("StarRow")
 	if starRow then

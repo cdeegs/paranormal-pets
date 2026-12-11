@@ -115,7 +115,7 @@ local label = Instance.new("TextLabel")
 label.Name = "Label"
 label.BackgroundTransparency = 1
 label.Size = UDim2.fromScale(1, 1)
-label.Text = "MOONLIGHT CARNIVAL - NEEDS 6 STARS"
+label.Text = "Moonlight Carnival"
 label.TextScaled = true
 label.TextColor3 = Color3.fromRGB(200, 150, 255)
 label.TextStrokeTransparency = 0.4
@@ -177,22 +177,7 @@ zone.CanCollide = false
 zone.CanQuery = false
 zone.CanTouch = false
 zone.CastShadow = false
-local board = Instance.new("BillboardGui")
-board.Name = "Label"
-board.Size = UDim2.fromOffset(220, 40)
-board.StudsOffset = Vector3.new(0, 7, 0)
-board.AlwaysOnTop = true
-board.MaxDistance = 250
-board.Parent = zone
-local t = Instance.new("TextLabel")
-t.BackgroundTransparency = 1
-t.Size = UDim2.fromScale(1, 1)
-t.Text = "Bank on the Train"
-t.TextScaled = true
-t.TextColor3 = Color3.new(1, 1, 1)
-t.TextStrokeTransparency = 0.3
-t.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
-t.Parent = board
+-- (no "Bank on the Train" sign: a voxel coin shows over the train while you carry something, MarkerController)
 
 -- 4. the lighthouse "Bank Here" label ---------------------------------------------------------------------------------------------------
 local lhLabel = workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("Yard") and workspace.Map.Yard:FindFirstChild("Van")

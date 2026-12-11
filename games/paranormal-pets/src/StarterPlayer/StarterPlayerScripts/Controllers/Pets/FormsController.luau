@@ -35,7 +35,7 @@ local function refresh()
 	for id, card in cards do
 		local unlocked = FormRules.canEquip(pets.Forms, id)
 		local banked = pets.Banked[id] or 0
-		card.Status.Text = if unlocked then `Unlocked. Banked {banked}` else "Locked. Bank one to unlock"
+		card.Status.Text = if unlocked then `Banked x{banked}` else "Bank one to unlock"
 		card.Equip.Visible = unlocked
 		local pic: any = card:FindFirstChild("VoxPortrait")
 		if pic then

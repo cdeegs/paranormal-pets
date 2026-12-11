@@ -13,8 +13,8 @@ export type RelicConfig = { List: { Relic }, ById: { [string]: Relic } }
 
 local List: { Relic } = {
 	{ Id = "DogTreat", DisplayName = "Bone Treat", Weight = "Light", Value = 10, SpawnWeight = 40 },
-	{ Id = "ChewToy", DisplayName = "Squeaky Chew Toy", Weight = "Light", Value = 15, SpawnWeight = 30 },
-	{ Id = "Sneaker", DisplayName = "Chewed-Up Sneaker", Weight = "Medium", Value = 40, SpawnWeight = 20 },
+	{ Id = "ChewToy", DisplayName = "Squeaky Toy", Weight = "Light", Value = 15, SpawnWeight = 30 },
+	{ Id = "Sneaker", DisplayName = "Old Sneaker", Weight = "Medium", Value = 40, SpawnWeight = 20 },
 	{ Id = "GoldenBone", DisplayName = "Golden Bone", Weight = "Heavy", Value = 180, SpawnWeight = 10 },
 }
 

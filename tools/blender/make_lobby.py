@@ -1167,8 +1167,8 @@ def main():
     build_ground()
     build_entrance()
     build_plaza()
-    build_crypt("Doghouse", -42.0, 4.0, 1, WARM, BONE_ICON, "THE DOGHOUSE  (H)")
-    build_crypt("Wardrobe", 42.0, 4.0, -1, PURPLE, HAT_ICON, "WARDROBE  (H)")
+    build_crypt("Doghouse", -42.0, 4.0, 1, WARM, BONE_ICON, "Doghouse")
+    build_crypt("Wardrobe", 42.0, 4.0, -1, PURPLE, HAT_ICON, "Wardrobe")
     build_book()
     build_portal()
     for n in range(1, 9):
