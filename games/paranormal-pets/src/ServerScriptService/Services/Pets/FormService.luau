@@ -161,6 +161,12 @@ function FormService.onBanked(itemId: string)
 end
 
 -- The run is over: pay this player's even share (coins) and count the run. Returns the coins actually added.
+-- How many nights this player has finished (0 before the first, or if the save is not loaded).
+function FormService.runsOf(player: Player): number
+	local pets = petsOf(player)
+	return if pets and type(pets.Runs) == "number" then pets.Runs else 0
+end
+
 function FormService.onRunFinished(player: Player, share: number): number
 	local pets = petsOf(player)
 	if pets == nil then

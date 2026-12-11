@@ -31,6 +31,7 @@ local SquadPoolService = require(script.Parent.SquadPoolService)
 local BoatService = require(script.Parent.BoatService)
 local LobbyService = require(script.Parent.LobbyService)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
+local Fun = require(ReplicatedStorage.Shared.Config.Fun)
 
 local ExpeditionService = {}
 
@@ -105,9 +106,22 @@ local function bankSparkle()
 	end)
 end
 
--- Banks one item: the coins go into the pool.
-local function bankItem(itemId: string)
+-- True if this item is the night's jackpot creature (Config/Fun.Jackpot).
+local function isJackpot(item: Instance?): boolean
+	return item ~= nil and item:GetAttribute(Fun.Jackpot.Attribute) == true
+end
+
+-- Banks one item: the coins go into the pool. A jackpot creature pays Fun.Jackpot.Multiplier times its value.
+local function bankItem(itemId: string, jackpot: boolean?)
 	local value = BankRules.valueOf(itemId)
+	if value and jackpot then
+		value *= Fun.Jackpot.Multiplier
+		for _, player in Players:GetPlayers() do
+			if LobbyService.isInMap(player) then
+				Net.Server.fire(player, "Notify", "Jackpot banked!", "Reward")
+			end
+		end
+	end
 	if value then
 		-- Combo: banking again soon, with no chase in between, pays a little more each time.
 		local nowc = os.clock()
@@ -149,9 +163,10 @@ local function checkBanking(center: Vector3)
 					restSeconds = 0,
 				})
 				if ok then
+					local jackpot = isJackpot(item)
 					local id = CarryService.consume(player)
 					if id then
-						bankItem(id)
+						bankItem(id, jackpot)
 					end
 				end
 			end
@@ -164,8 +179,9 @@ local function checkBanking(center: Vector3)
 				local carried = item:GetAttribute(CarryConfig.CarriedByAttribute) ~= nil
 				local flat = flatDistance(root.Position, center)
 				if BankRules.looseItemBanks(running, carried, flat, root.Position.Y - center.Y) then
+					local jackpot = isJackpot(item)
 					item:Destroy()
-					bankItem(id)
+					bankItem(id, jackpot)
 				end
 			end
 		end
@@ -194,8 +210,9 @@ local function checkBanking(center: Vector3)
 			})
 			if ok then
 				restingSince[item] = nil
+				local jackpot = isJackpot(item)
 				item:Destroy()
-				bankItem(id)
+				bankItem(id, jackpot)
 			end
 		end
 	end
@@ -204,6 +221,7 @@ end
 -- Starts a run: empty pool, fresh creatures and relics.
 local function startRun()
 	SquadPoolService.reset()
+	CarryService.resetNight()
 	comboCount = 0
 	lastBankAt = -math.huge
 	Workspace:SetAttribute("Combo", 1)
@@ -215,6 +233,11 @@ local function startRun()
 		warn(`[ExpeditionService] nothing spawned on {mapId}: run builders 80_house and 60_test_items (carnival: CarnivalArt.apply())`)
 	end
 	spawnMonster(mapId)
+	for _, player in Players:GetPlayers() do
+		if LobbyService.isInMap(player) then
+			Net.Server.fire(player, "Notify", "A gold jackpot pet is loose!", "Info")
+		end
+	end
 	if mapId == "Lighthouse" then
 		GlitchService.onRunStart() -- the GL1TCH Kitten event lives in the lighthouse (its exits and glitch portal)
 	end
@@ -253,8 +276,16 @@ local function endRun(reason: string)
 	local mapId = MapPlaces.runMap()
 	local stars = ProgressionService.recordRun(inRun, mapId, total, runLevel) -- 0..3 stars from the squad pool; moves each streak
 	local paid: { [string]: number } = {}
+	-- Config/Fun.Pay: coins for each star earned, and new players earn more on their first nights.
+	local starBonus = 0
+	for i = 1, math.min(stars, #Fun.Pay.StarBonus) do
+		starBonus += Fun.Pay.StarBonus[i]
+	end
 	for _, player in inRun do
-		local amount = math.floor(ProgressionService.boostedShare(player, share, runLevel) * ExtrasService.nightMultiplier(#inRun))
+		local amount = math.floor(ProgressionService.boostedShare(player, share, runLevel) * ExtrasService.nightMultiplier(#inRun)) + starBonus
+		if FormService.runsOf(player) < Fun.Pay.NewPlayerNights then
+			amount = math.floor(amount * Fun.Pay.NewPlayerMultiplier)
+		end
 		paid[tostring(player.UserId)] = amount
 		FormService.onRunFinished(player, amount)
 	end
@@ -362,9 +393,10 @@ local function onRequestBank(player: Player)
 	if math.abs(root.Position.Y - center.Y) > Expedition.Bank.VerticalReach + 10 then
 		return
 	end
+	local jackpot = isJackpot(CarryService.carriedItem(player))
 	local id = CarryService.consume(player)
 	if id then
-		bankItem(id)
+		bankItem(id, jackpot)
 	end
 end
 

@@ -135,3 +135,13 @@ For every batch I will post a short "what to test" message like the ones above, 
 **Built:** side systems unlock one night at a time, "NEW" cards, one-time tips, a big first catch, phone Send button, phone lobby layout.
 **Try:** best on a fresh account (see NEW_PLAYER_TEST.md). On your own account everything is unlocked, so to see night 1 set your Pets.Runs to 0 and Pets.Banked to {} in a Studio test save. Grab a heavy item (tip), get seen (tip), get caught (tip), bank once (FIRST CATCH!). Finish the night: Doghouse, Shop and Pet Book cards in the lobby. Phone emulator: Send button near the boat, lobby buttons on the left.
 **Builders:** none.
+
+
+## Fun pass (2026-12-11)
+**Built:** the gold jackpot creature, mid-air catch bonus, star bonus pay, flying coins on bank, "?" and "!" over the Lamplighter, hiding barrels, Lamplighter footsteps/hum (once sound ids are in).
+**Try:**
+1. Start a night: a note says a gold jackpot pet is loose. Find the gold creature, walk up: it runs. Sprint to catch it and bank it: "Jackpot banked!", x3 coins.
+2. Bank anything: coins fly from the boat to the pool at the top, the number pops, the screen shakes a little.
+3. Bark near the Lamplighter: a "?" over him. Let him see you: a red "!" and the red edges. Run into a barrel lying on its side: "Hidden" shows, and he loses you.
+4. With a friend: throw something to them, they catch it mid-air: both get "Nice catch! +15".
+5. End a night with a star: your coins include the star bonus (and x1.5 on your first 3 nights).

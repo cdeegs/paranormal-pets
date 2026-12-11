@@ -3,6 +3,9 @@
 --   * Bank coin: a bobbing voxel coin over the bank spot (boat or train), shown only while your mouth is full.
 --   * Name tag: the item you would grab shows its name (coloured by rarity). Other loot shows nothing.
 --   * Carry chip: a small chip at the bottom of the screen with the portrait, name and value of what you carry.
+--   * Jackpot: the night's gold jackpot creature says "Jackpot" in gold; its chip shows the bigger value (Config/Fun.Jackpot).
+--   * Lamplighter: a "?" over him while he checks a noise, a big red "!" for a moment when he spots someone (fair warning).
+--   * Hidden: a small chip while your dog is inside a hiding barrel (a HideZone part in Workspace.Map).
 -- It also switches off the old always-on labels ("Bank Here", "Bank on the Train", "Name (Weight)" over loot) in case a place
 -- still has them. Client only reads.
 local CollectionService = game:GetService("CollectionService")
@@ -15,6 +18,7 @@ local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local Relics = require(ReplicatedStorage.Shared.Config.Relics)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
+local Fun = require(ReplicatedStorage.Shared.Config.Fun)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
 
 local MarkerController = {}
@@ -40,8 +44,15 @@ local chipValue: any = nil
 local chipPortrait: any = nil
 local chipFor: string? = nil
 local bankZone: BasePart? = nil
+local lampGui: any = nil
+local lampLabel: any = nil
+local lastLampState = ""
+local alertUntil = 0
+local hiddenChip: any = nil
+local hideZones: { BasePart } = {}
+local GOLD = Color3.fromRGB(255, 214, 90)
 
-local function info(id: string): (string, number, Color3)
+local function baseInfo(id: string): (string, number, Color3)
 	local c = Creatures.ById[id]
 	if c then
 		return c.DisplayName, c.BankValue, RARITY_COLORS[c.Rarity] or RARITY_COLORS.Common
@@ -51,6 +62,14 @@ local function info(id: string): (string, number, Color3)
 		return r.DisplayName, r.Value, RELIC_COLOR
 	end
 	return id, 0, RELIC_COLOR
+end
+
+local function info(id: string, jackpot: boolean?): (string, number, Color3)
+	local name, value, color = baseInfo(id)
+	if jackpot then
+		return `Jackpot {name}`, value * Fun.Jackpot.Multiplier, GOLD
+	end
+	return name, value, color
 end
 
 -- Old builder labels: always-on text over loot and the bank spots. Switch them off.
@@ -117,6 +136,20 @@ local function build()
 	tagLabel = l
 	tagGui.Parent = Workspace.CurrentCamera
 
+	-- "?" / "!" over the Lamplighter
+	lampGui = makeBillboard("LampAlert", UDim2.fromOffset(60, 60), Vector3.new(0, 8, 0))
+	lampGui.MaxDistance = 160
+	local ll: any = Instance.new("TextLabel")
+	ll.BackgroundTransparency = 1
+	ll.Size = UDim2.fromScale(1, 1)
+	ll.FontFace = Font.new("rbxasset://fonts/families/PressStart2P.json")
+	ll.TextSize = 40
+	ll.TextStrokeTransparency = 0
+	ll.TextStrokeColor3 = Color3.fromRGB(13, 8, 24)
+	ll.Parent = lampGui
+	lampLabel = ll
+	lampGui.Parent = Workspace.CurrentCamera
+
 	-- carry chip
 	local gui: any = Instance.new("ScreenGui")
 	gui.Name = "CarryChip"
@@ -159,6 +192,21 @@ local function build()
 	value:SetAttribute("Vox", "none")
 	value.Parent = f
 	f.Parent = gui
+	local hid: any = Instance.new("TextLabel")
+	hid.Name = "Hidden"
+	hid.AnchorPoint = Vector2.new(0.5, 1)
+	hid.Position = UDim2.new(0.5, 0, 1, -74)
+	hid.Size = UDim2.fromOffset(120, 34)
+	hid.BackgroundColor3 = Color3.fromRGB(34, 22, 57)
+	hid.BackgroundTransparency = 0.15
+	hid.FontFace = FONT
+	hid.TextSize = 18
+	hid.TextColor3 = Color3.fromRGB(60, 255, 208)
+	hid.Text = "Hidden"
+	hid.Visible = false
+	hid:SetAttribute("Vox", "chip")
+	hid.Parent = gui
+	hiddenChip = hid
 	gui.Parent = player:WaitForChild("PlayerGui")
 	chip, chipName, chipValue = f, name, value
 end
@@ -196,7 +244,7 @@ local function step()
 	local from = rootPos()
 	local target = if running and carrying == nil and from then nearestLoose(from) else nil
 	if target then
-		local name, _, color = info(tostring(target:GetAttribute(CarryConfig.ItemIdAttribute)))
+		local name, _, color = info(tostring(target:GetAttribute(CarryConfig.ItemIdAttribute)), target:GetAttribute(Fun.Jackpot.Attribute) == true)
 		tagLabel.Text = name
 		tagLabel.TextColor3 = color
 		tagGui.Adornee = target.PrimaryPart or target
@@ -204,14 +252,24 @@ local function step()
 	tagGui.Enabled = target ~= nil
 	-- carry chip
 	local id = if running and type(carrying) == "string" then carrying else nil
-	if id ~= chipFor then
-		chipFor = id
+	local jackpot = false
+	if id then
+		for _, inst in CollectionService:GetTagged(CarryConfig.Tag) do
+			if inst:GetAttribute(CarryConfig.CarriedByAttribute) == player.UserId then
+				jackpot = inst:GetAttribute(Fun.Jackpot.Attribute) == true
+				break
+			end
+		end
+	end
+	local key = if id then `{id}|{jackpot}` else nil
+	if key ~= chipFor then
+		chipFor = key
 		if chipPortrait then
 			chipPortrait:Destroy()
 			chipPortrait = nil
 		end
 		if id then
-			local name, value, color = info(id)
+			local name, value, color = info(id, jackpot)
 			chipName.Text = name
 			chipName.TextColor3 = color
 			chipValue.Text = `{value} coins`
@@ -222,6 +280,37 @@ local function step()
 		end
 	end
 	chip.Visible = id ~= nil
+	-- Lamplighter "?" / "!"
+	local lampState = Workspace:GetAttribute("LamplighterState") or ""
+	if lampState ~= lastLampState then
+		if lampState == "Chase" then
+			alertUntil = os.clock() + Fun.Danger.AlertSeconds
+		end
+		lastLampState = lampState
+	end
+	local live = Workspace:FindFirstChild("Live")
+	local lamp: any = if live then live:FindFirstChild("Lamplighter") else nil
+	local mark = if not running or lamp == nil then ""
+		elseif os.clock() < alertUntil then "!"
+		elseif lampState == "Investigate" or lampState == "Search" then "?"
+		else ""
+	lampLabel.Text = mark
+	lampLabel.TextColor3 = if mark == "!" then Color3.fromRGB(255, 70, 70) else Color3.fromRGB(255, 226, 120)
+	lampGui.Adornee = if lamp then (lamp.PrimaryPart or lamp) else nil
+	lampGui.Enabled = mark ~= "" and lamp ~= nil
+	-- Hidden chip
+	local hidden = false
+	if running and from then
+		for _, zone in hideZones do
+			local p = zone.CFrame:PointToObjectSpace(from)
+			local half = zone.Size / 2
+			if math.abs(p.X) <= half.X and math.abs(p.Y) <= half.Y and math.abs(p.Z) <= half.Z then
+				hidden = true
+				break
+			end
+		end
+	end
+	hiddenChip.Visible = hidden
 end
 
 -- Init: nothing to set up. Must not yield.
@@ -238,6 +327,14 @@ function MarkerController:Start()
 		end
 	end)
 	build()
+	local map = Workspace:FindFirstChild("Map")
+	if map then
+		for _, d in map:GetDescendants() do
+			if d:IsA("BasePart") and d.Name == "HideZone" then
+				table.insert(hideZones, d :: BasePart)
+			end
+		end
+	end
 	local acc = 0
 	RunService.RenderStepped:Connect(function(dt: number)
 		local zone = bankZone
