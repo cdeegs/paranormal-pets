@@ -5,6 +5,8 @@ export type LamplighterConfig = {
 	PatrolSpeed: number,
 	InvestigateSpeed: number,
 	ChaseSpeed: number,
+	ChaseBurst: { Speed: number, Seconds: number },
+	StartPoint: number,
 	GlitchSpeedMultiplier: number,
 	Vision: { Range: number, HalfAngle: number, LoseSightAfter: number },
 	Hearing: { Multiplier: number },
@@ -41,6 +43,12 @@ local Lamplighter: LamplighterConfig = {
 	PatrolSpeed = 8,
 	InvestigateSpeed = 12,
 	ChaseSpeed = 17.5, -- slower than a sprinting dog (24), a little faster than a walking one (16)
+	-- The first seconds of a chase he lunges (v135 review, change 5): a walking dog gets closer, a sprinting dog (24) still gets away.
+	-- So the chase is a real "run!" moment and kids learn Sprint, and the "just outrun him" rule holds (no hiding spots).
+	ChaseBurst = { Speed = 19, Seconds = 2 },
+	-- He starts each night on this patrol point (Spawns.Lamplighter.Patrol_NN): the top story, far from the dock stairs, so the first
+	-- meeting is him coming down toward you, not him standing at the door when you walk up (v135 review F10).
+	StartPoint = 11,
 	GlitchSpeedMultiplier = 1.25, -- during the GL1TCH event (Batch 8)
 
 	Vision = {
@@ -66,7 +74,7 @@ local Lamplighter: LamplighterConfig = {
 	ReviveGrace = 6, -- seconds a revived dog is invisible to him (so you are not caught again on the spot)
 	RepathEvery = 0.5, -- seconds between path recomputes while chasing
 	HideNoticeDistance = 6, -- studs: a dog hiding in a closet is invisible to him unless he is this close
-	Flare = { Hold = 0.7, Seconds = 1.2, Brightness = 8, Range = 40 }, -- his lantern flares red the moment he spots you (a fair warning to run)
+	Flare = { Hold = 0.7, Seconds = 1.2, Brightness = 4, Range = 28 }, -- his lantern flares red the moment he spots you (a fair warning to run)
 	-- He roams the whole map (Charlie, 2026-12-11: "you can just go to the underside of the lighthouse or the shipwreck island and you
 	-- don't get chased"). Every Every[1]..Every[2] seconds on patrol he sets out to look: toward the last loud noise anywhere on the map
 	-- (one he was too far to hear properly, louder than MinNoise, in the last NoiseMemory seconds), else to a spot about Offset studs

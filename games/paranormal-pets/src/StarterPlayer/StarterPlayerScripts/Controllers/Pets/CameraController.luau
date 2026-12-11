@@ -46,6 +46,11 @@ local function wallRoots(): { any }
 			table.insert(roots, m)
 		end
 	end
+	local live = workspace:FindFirstChild("Live")
+	local cages = if live then live:FindFirstChild("Cages") else nil
+	if cages then
+		table.insert(roots, cages) -- the camera stops in front of a cage, never inside its bars (v135 review F7)
+	end
 	return roots
 end
 
@@ -53,6 +58,36 @@ local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Include
 local cache: { any } = {}
 local cacheAt = -10
+local indoor = false
+local indoorAt = 0
+
+-- Indoors: a solid ceiling above the dog's head. The camera comes in close (Config/Dog.Camera.IndoorDistance); outside it goes back.
+local function checkIndoor(from: Vector3)
+	if os.clock() - indoorAt < 0.25 then
+		return
+	end
+	indoorAt = os.clock()
+	local cam = DogConfig.Camera
+	local hit = (workspace :: any):Raycast(from, Vector3.new(0, cam.CeilingCheck, 0), params)
+	local now = hit ~= nil and hit.Instance.CanCollide
+	if now == indoor then
+		return
+	end
+	indoor = now
+	local p: any = player
+	local start = if UserInputService.TouchEnabled then cam.PhoneDistance else cam.Distance
+	if indoor then
+		p.CameraMaxZoomDistance = cam.IndoorDistance
+	else
+		p.CameraMaxZoomDistance = start + cam.MaxZoomExtra
+		p.CameraMinZoomDistance = start -- pushes the zoom back out to the normal distance...
+		task.delay(0.1, function()
+			if not indoor then
+				p.CameraMinZoomDistance = cam.MinZoom -- ...then lets you zoom in again
+			end
+		end)
+	end
+end
 
 local function clipCamera()
 	local cam: any = workspace.CurrentCamera
@@ -70,6 +105,7 @@ local function clipCamera()
 		return
 	end
 	local from: Vector3 = head.Position
+	checkIndoor(from)
 	local camPos: Vector3 = cam.CFrame.Position
 	local offset = camPos - from
 	if offset.Magnitude < 0.5 then
@@ -104,6 +140,9 @@ end
 -- Start: applies it once for the character that already exists.
 function CameraController:Start()
 	apply()
+	player.CharacterAdded:Connect(function()
+		indoor = false -- apply() puts the normal zoom back
+	end)
 	RunService:BindToRenderStep("PetsCameraClip", (Enum :: any).RenderPriority.Camera.Value + 1, clipCamera)
 	-- Going through the portal (or coming home) teleports the dog: swing the camera behind it so you see where you are going.
 	player:GetAttributeChangedSignal("InMap"):Connect(function()

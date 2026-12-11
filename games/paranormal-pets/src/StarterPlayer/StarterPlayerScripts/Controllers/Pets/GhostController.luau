@@ -6,6 +6,7 @@
 -- Markers clone ReplicatedStorage.Models.Effects.PingMarker (builder 70_effects).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
@@ -90,6 +91,62 @@ local function poof(userId: number)
 	end)
 end
 
+-- The "Caught!" beat on your own screen (v135 review F8): a soft white flash and a big word that pops in, so a catch is always
+-- clear, then it fades out before "Back on your paws!" or the friend-rescue note. No red, no scare: a 7-12 year old should read it
+-- as "oops", not a jumpscare.
+local function caughtBeat()
+	local gui: any = Instance.new("ScreenGui")
+	gui.Name = "CaughtBeat"
+	gui.IgnoreGuiInset = true
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 40
+	local flash: any = Instance.new("Frame")
+	flash:SetAttribute("Vox", "none")
+	flash.BackgroundColor3 = Color3.new(1, 1, 1)
+	flash.BackgroundTransparency = 0.45
+	flash.BorderSizePixel = 0
+	flash.Size = UDim2.fromScale(1, 1)
+	flash.Parent = gui
+	local word: any = Instance.new("TextLabel")
+	word:SetAttribute("Vox", "none")
+	word.BackgroundTransparency = 1
+	word.AnchorPoint = Vector2.new(0.5, 0.5)
+	word.Position = UDim2.fromScale(0.5, 0.4)
+	word.Size = UDim2.fromScale(0.6, 0.16)
+	word.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+	word.Text = "Caught!"
+	word.TextScaled = true
+	word.TextColor3 = Color3.fromRGB(235, 240, 255)
+	word.TextStrokeColor3 = Color3.fromRGB(40, 30, 70)
+	word.TextStrokeTransparency = 0
+	word.Parent = gui
+	local solo = true
+	for _, p in Players:GetPlayers() do
+		if p ~= player and p:GetAttribute("InMap") == true then
+			solo = false
+		end
+	end
+	local sub: any = word:Clone()
+	sub.Text = if solo then "You'll be back in a moment" else "A friend can carry you home"
+	sub.Position = UDim2.fromScale(0.5, 0.52)
+	sub.Size = UDim2.fromScale(0.6, 0.06)
+	sub.Parent = gui
+	local scale: any = Instance.new("UIScale")
+	scale.Scale = 0.5
+	scale.Parent = word
+	gui.Parent = player:WaitForChild("PlayerGui")
+	TweenService:Create(flash, TweenInfo.new(0.7), { BackgroundTransparency = 1 }):Play()
+	TweenService:Create(scale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	task.delay(1.6, function()
+		local out = TweenInfo.new(0.5)
+		for _, label in { word, sub } do
+			TweenService:Create(label, out, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+		end
+		task.wait(0.6)
+		gui:Destroy()
+	end)
+end
+
 -- Init: runs once when the client starts, before any Start. Must not yield.
 function GhostController:Init() end
 
@@ -110,6 +167,9 @@ function GhostController:Start()
 	end)
 	Net.Client.on("BecameGhost", function(userId: number)
 		poof(userId)
+		if userId == player.UserId and Workspace:GetAttribute("RunState") == "Running" then
+			caughtBeat()
+		end
 	end)
 end
 

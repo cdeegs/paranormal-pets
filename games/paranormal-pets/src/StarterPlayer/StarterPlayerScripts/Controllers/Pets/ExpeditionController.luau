@@ -198,10 +198,11 @@ local function refresh()
 			elseif lamp == "Search" then "He's searching..."
 			else ""
 		alert.Text = text
-		alert.Visible = text ~= "" and state == "Running"
+		local ghost = Players.LocalPlayer:GetAttribute("Ghost") == true -- caught: the "Caught!" beat says what happened, not "He's searching..."
+		alert.Visible = text ~= "" and state == "Running" and not ghost
 		local ce: any = chaseEdges
 		if ce then
-			ce.Visible = lamp == "Chase" and state == "Running"
+			ce.Visible = lamp == "Chase" and state == "Running" and not ghost
 		end
 	end
 	applyEvent()
@@ -269,7 +270,8 @@ function ExpeditionController:Start()
 	evGui.Name = "NightEvent"
 	evGui.ResetOnSpawn = false
 	evGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	-- Red screen edges while the Lamplighter chases you: the clear "RUN!" signal.
+	-- A thin pulsing red edge while the Lamplighter chases you, with the "RUN!" word (v135 review F9: the old thick wash hid where to
+	-- run and was too harsh for young players).
 	local vig: any = Instance.new("Frame")
 	vig.Name = "ChaseEdges"
 	vig.BackgroundTransparency = 1
@@ -278,7 +280,7 @@ function ExpeditionController:Start()
 	vig:SetAttribute("Vox", "none") -- the voxel skin must not turn these into solid panels
 	vig.Parent = evGui
 	local edges: { any } = {}
-	for _, e in { { 0, 0, 1, 0.18, 90 }, { 0, 0.82, 1, 0.18, 270 }, { 0, 0, 0.12, 1, 0 }, { 0.88, 0, 0.12, 1, 180 } } do
+	for _, e in { { 0, 0, 1, 0.07, 90 }, { 0, 0.93, 1, 0.07, 270 }, { 0, 0, 0.045, 1, 0 }, { 0.955, 0, 0.045, 1, 180 } } do
 		local f: any = Instance.new("Frame")
 		f:SetAttribute("Vox", "none")
 		f.BackgroundColor3 = Color3.fromRGB(220, 20, 20)
@@ -287,10 +289,13 @@ function ExpeditionController:Start()
 		f.Size = UDim2.fromScale(e[3], e[4])
 		local g: any = Instance.new("UIGradient")
 		g.Rotation = e[5]
-		g.Transparency = NumberSequence.new(0.2, 1)
+		g.Transparency = NumberSequence.new(0.35, 1)
 		g.Parent = f
+		f.BackgroundTransparency = 0.1
 		f.Parent = vig
 		table.insert(edges, f)
+		-- a slow heartbeat pulse
+		TweenService:Create(f, TweenInfo.new(0.45, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { BackgroundTransparency = 0.55 }):Play()
 	end
 	chaseEdges = vig
 	local evText: any = Instance.new("TextLabel")

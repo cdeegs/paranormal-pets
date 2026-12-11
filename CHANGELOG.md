@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-11: v135 review, Batch 3: monster feel (published v142)
+- Caught beat (F8): your screen flashes soft white and "Caught!" pops in with "You'll be back in a moment" (solo) or "A friend can carry you home" (squad), and his lantern flashes. "He's searching..." and the red edge hide while you are a ghost (GhostController, ExpeditionController).
+- Chase edge (F9): the thick red wash is now a thin pulsing red edge plus the "RUN!" word. His spotting flare is softer (Brightness 4, Range 28).
+- Start spot (F10): he starts each night on the top story (Config/Lamplighter.StartPoint = Patrol_11), far from the dock stairs, so you see him coming.
+- Chase lunge (change 5): the first 2 s of a chase he moves at 19 (Config/Lamplighter.ChaseBurst), then his normal 17.5. A walking dog (16) gets closer, a sprinting dog (24) gets away.
+- Camera (F7): indoors (a solid ceiling within 16 studs) the camera comes in to 9 studs, so it stays in the room; outside it goes back to normal. The camera also stops in front of cages, never inside their bars (Config/Dog.Camera.IndoorDistance / CeilingCheck, CameraController).
+
 ## 2026-12-11: v135 review, Batch 2: the first night feels like a win (published v141)
 - Row prompt: it hung on the wheel at the stern, behind a dog walking aboard, and a prompt only shows while its spot is on screen, so it never showed until you sat down. It now hangs over the middle of the boat (Hull.RowSpot attachment, builder 80_house, reach 22). SkinController draws prompts on attachments.
 - Guide: on the start dock, until you have rowed tonight, it says "Get in the boat!" and points at the Row prompt (then "Hold G to row" / "Tap and hold Row"). Seated at the start dock it says "WASD to row" instead of "hop out" (the free pup is ~130 studs away).

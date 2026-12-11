@@ -19,7 +19,15 @@ export type DogConfig = {
 		SendEvery: number,
 	},
 	Bark: { Cooldown: number, Loudness: number, SoundId: string },
-	Camera: { Distance: number, PhoneDistance: number, MinZoom: number, MaxZoomExtra: number, OffsetY: number },
+	Camera: {
+		Distance: number,
+		PhoneDistance: number,
+		MinZoom: number,
+		MaxZoomExtra: number,
+		OffsetY: number,
+		IndoorDistance: number,
+		CeilingCheck: number,
+	},
 }
 
 local Dog: DogConfig = {
@@ -53,6 +61,10 @@ local Dog: DogConfig = {
 		MinZoom = 6, -- closest zoom: never first person
 		MaxZoomExtra = 10, -- how much further than the starting distance you can zoom out
 		OffsetY = 1.5, -- raise the camera's aim point a little above the dog's body
+		-- Indoors (a solid ceiling within CeilingCheck studs above the dog's head) the camera comes in to IndoorDistance, so it stays in
+		-- the room instead of sitting inside the walls, the stairs or a cage (v135 review F7). Outside it goes back to the normal distance.
+		IndoorDistance = 9,
+		CeilingCheck = 16,
 	},
 }
 

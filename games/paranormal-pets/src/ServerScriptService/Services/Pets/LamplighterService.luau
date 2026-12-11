@@ -324,6 +324,7 @@ end
 -- Catches a dog: it becomes a ghost (GhostService drops what it carries and plays the poof, no gore).
 local function catchDog(player: Player)
 	lastCatch = os.clock()
+	flare() -- the lantern flashes as he catches you: the "Caught!" beat (v135 review F8)
 	GhostService.makeGhost(player)
 	target = nil
 end
@@ -446,7 +447,11 @@ local function onFrame()
 		heardAt = nil
 	end
 	setState(nextState :: Rules.State)
-	humanoid.WalkSpeed = Rules.speedFor(state, glitch) * (Workspace:GetAttribute("RunSpeedMult") or 1) * (Workspace:GetAttribute("RushMult") or 1)
+	local base = Rules.speedFor(state, glitch)
+	if state == "Chase" and now - stateSince < Config.ChaseBurst.Seconds then
+		base = math.max(base, Config.ChaseBurst.Speed * (if glitch then Config.GlitchSpeedMultiplier else 1)) -- the lunge
+	end
+	humanoid.WalkSpeed = base * (Workspace:GetAttribute("RunSpeedMult") or 1) * (Workspace:GetAttribute("RushMult") or 1)
 
 	if state == "Patrol" and Config.Roam.Enabled and now >= nextRoam and now >= safeUntil then
 		nextRoam = now + math.random(Config.Roam.Every[1], Config.Roam.Every[2])
@@ -498,7 +503,7 @@ function LamplighterService.spawn(): boolean
 		copy:ScaleTo(copy:GetScale() * Config.ModelScale)
 	end
 	-- He starts on story 1 near the door and nothing in him may be anchored, or he cannot walk.
-	local startIndex = 1 -- the first route point: story 1, near the door
+	local startIndex = math.clamp(Config.StartPoint, 1, #points) -- the top story, far from the door (Config/Lamplighter.StartPoint)
 	copy:PivotTo(CFrame.new(points[startIndex] + Vector3.new(0, 4, 0)))
 	for _, d in copy:GetDescendants() do
 		if d:IsA("BasePart") then
