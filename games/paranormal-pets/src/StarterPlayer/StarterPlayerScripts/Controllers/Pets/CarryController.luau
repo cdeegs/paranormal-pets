@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 local UserInputService = game:GetService("UserInputService")
+local ProximityPromptService: any = (game :: any):GetService("ProximityPromptService")
 
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local CarryRules = require(ReplicatedStorage.Shared.Pets.CarryRules)
@@ -35,7 +36,11 @@ local lastGrabAt = -math.huge -- when you last asked to grab: for a moment after
 local chargeBar: any? = nil
 local dots: { BasePart } = {} -- the aim arc shown while you charge
 local sendHint: TextLabel? = nil -- "R: send to boat" shown while you carry something within reach of the boat
-local sendButton: any? = nil -- phones: the big Send button (same as R)
+-- Phones have 3 buttons: Action, Toss, Sprint (core player = kids on phones, research/core-player.md). The Action button
+-- (DogHUD.Grab) does whatever fits: Send near the boat, Open a cage lock you're standing at, Drop, or Grab.
+local canSendNow = false -- carrying, within send range of the boat, outside the auto-bank zone
+local holdPrompt: any = nil -- a hold prompt (cage lock) shown to you on touch right now
+local heldPrompt: any = nil -- the prompt the Action button is holding down
 local chargeStart: number? = nil -- os.clock() when you began holding toss; nil when not charging
 
 -- Returns your dog's MouthAttachment, or nil while you have no dog.
@@ -247,10 +252,41 @@ local function updateSendHint()
 	end
 	local canSend = distance ~= nil and BankRules.canSendFromRange(Workspace:GetAttribute("RunState") == "Running", true, distance)
 		and distance > Expedition.BankZoneRadius
-	-- phones get a big Send button instead of the words
-	label.Visible = canSend and (dev ~= "Phone" or sendButton == nil)
-	if sendButton then
-		sendButton.Visible = canSend and UserInputService.TouchEnabled
+	canSendNow = canSend
+	-- phones: the Action button says "Send" instead of the words
+	label.Visible = canSend and dev ~= "Phone"
+end
+
+-- What the Action button does right now (nil = hidden).
+local function actionMode(): string?
+	if player:GetAttribute("Ghost") == true then
+		return nil
+	end
+	if carrying() then
+		return if canSendNow then "Send" else "Drop"
+	end
+	if holdPrompt and holdPrompt.Enabled then
+		return "Open"
+	end
+	return if target ~= nil then "Grab" else nil
+end
+
+local function actionBegan()
+	local mode = actionMode()
+	if mode == "Open" then
+		heldPrompt = holdPrompt
+		holdPrompt:InputHoldBegin()
+	elseif mode == "Send" then
+		sendToBoat()
+	elseif mode ~= nil then
+		grabOrDrop()
+	end
+end
+
+local function actionEnded()
+	if heldPrompt then
+		heldPrompt:InputHoldEnd()
+		heldPrompt = nil
 	end
 end
 
@@ -262,8 +298,11 @@ local function onFrame()
 		glow.Enabled = target ~= nil
 	end
 	if grabButton then
-		grabButton.Label.Text = if carrying() then "Drop" else "Grab"
-		grabButton.Visible = (carrying() or target ~= nil) and player:GetAttribute("Ghost") ~= true
+		local mode = actionMode()
+		if mode and grabButton.Label.Text ~= mode then
+			grabButton.Label.Text = mode
+		end
+		grabButton.Visible = mode ~= nil or heldPrompt ~= nil
 	end
 	if tossButton then
 		tossButton.Visible = carrying() and player:GetAttribute("Ghost") ~= true -- nothing to throw: no Toss button in the way
@@ -296,7 +335,16 @@ function CarryController:Start()
 	local button = if gui then gui:FindFirstChild("Grab") else nil
 	if button then
 		grabButton = button
-		button.Activated:Connect(grabOrDrop)
+		button.InputBegan:Connect(function(input: InputObject)
+			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+				actionBegan()
+			end
+		end)
+		button.InputEnded:Connect(function(input: InputObject)
+			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+				actionEnded()
+			end
+		end)
 	else
 		warn("[CarryController] no DogHUD.Grab button: run builders/40_dog_hud (phones can't grab without it)")
 	end
@@ -317,25 +365,24 @@ function CarryController:Start()
 		end)
 	end
 
-	-- Phones: a Send button above Grab (made here so no builder has to run for it). It does what R does.
-	if gui then
-		local send: any = Instance.new("TextButton")
-		send.Name = "Send"
-		send.AnchorPoint = Vector2.new(1, 1)
-		send.Position = UDim2.new(0.835, 0, 0.65, 0)
-		send.Size = UDim2.fromOffset(150, 88)
-		send.BackgroundColor3 = Color3.fromRGB(255, 200, 60)
-		send:SetAttribute("VoxColor", "gold")
-		send:SetAttribute("VoxIcon", "coin")
-		send.Text = "Send"
-		send.TextSize = 30
-		send.TextColor3 = Color3.new(1, 1, 1)
-		send.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
-		send.Visible = false
-		send.Parent = gui
-		send.Activated:Connect(sendToBoat)
-		sendButton = send
-	end
+	-- Phones: cage locks (hold prompts) are worked with the Action button too, so no extra button appears.
+	ProximityPromptService.PromptShown:Connect(function(prompt: any, inputType: any)
+		if inputType ~= (Enum :: any).ProximityPromptInputType.Touch or prompt.HoldDuration <= 0 then
+			return
+		end
+		holdPrompt = prompt
+		local hidden: any = nil
+		hidden = prompt.PromptHidden:Connect(function()
+			hidden:Disconnect()
+			if holdPrompt == prompt then
+				holdPrompt = nil
+			end
+			if heldPrompt == prompt then
+				prompt:InputHoldEnd()
+				heldPrompt = nil
+			end
+		end)
+	end)
 
 	ContextActionService:BindActionAtPriority("DogToss", function(_name: string, inputState: EnumItem): EnumItem?
 		if inputState == Enum.UserInputState.Begin then

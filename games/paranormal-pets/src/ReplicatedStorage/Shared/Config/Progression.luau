@@ -25,7 +25,7 @@ export type ProgressionConfig = {
 }
 
 local Maps: { MapDef } = {
-	{ Id = "Lighthouse", Name = "The Stilt Lighthouse", Blurb = "Sneak past the Lamplighter!", Quota = 120, StarsToUnlock = 0, Available = true },
+	{ Id = "Lighthouse", Name = "The Stilt Lighthouse", Blurb = "Rescue pets from the Lamplighter!", Quota = 120, StarsToUnlock = 0, Available = true },
 	{ Id = "Carnival", Name = "Moonlight Carnival", Blurb = "Bank loot on the train!", Quota = 180, StarsToUnlock = 3, Available = true },
 	{ Id = "Mill", Name = "The Midnight Mill", Blurb = "Coming soon!", Quota = 500, StarsToUnlock = 15, Available = false },
 }
@@ -34,7 +34,7 @@ local Perks: { PerkDef } = {
 	{ Id = "StrongJaw", Name = "Strong Jaw", Blurb = "Heavy loot slows you less.", MaxLevel = 5, Costs = { 60, 150, 300, 700, 1500 }, PerLevel = 0.2 },
 	{ Id = "SneakyPaws", Name = "Sneaky Paws", Blurb = "Make less noise.", MaxLevel = 5, Costs = { 60, 150, 300, 700, 1500 }, PerLevel = 0.08 },
 	{ Id = "FastPaws", Name = "Fast Paws", Blurb = "Run faster!", MaxLevel = 5, Costs = { 80, 200, 400, 900, 1800 }, PerLevel = 0.02 },
-	{ Id = "LongReach", Name = "Long Reach", Blurb = "Press R from farther away.", MaxLevel = 5, Costs = { 80, 200, 400, 900, 1800 }, PerLevel = 2.5 },
+	{ Id = "LongReach", Name = "Long Reach", Blurb = "Send to the boat from farther away.", MaxLevel = 5, Costs = { 80, 200, 400, 900, 1800 }, PerLevel = 2.5 },
 	{ Id = "QuickRevive", Name = "Quick Revive", Blurb = "Get revived faster.", MaxLevel = 4, Costs = { 100, 250, 500, 1000 }, PerLevel = 1.5 },
 	{ Id = "GoldenCollar", Name = "Golden Collar", Blurb = "Earn more coins!", MaxLevel = 5, Costs = { 100, 250, 500, 1000, 2000 }, PerLevel = 0.05 },
 }
@@ -48,7 +48,7 @@ local function index<T>(list: { T }, key: string): { [string]: T }
 end
 
 local Contracts: { Contract } = {
-	{ Id = "BankCreatures", Name = "Bank 3 creatures", Event = "creature", Target = 3, Reward = 80 },
+	{ Id = "BankCreatures", Name = "Rescue 3 pets", Event = "creature", Target = 3, Reward = 80 },
 	{ Id = "BankRelics", Name = "Bank 5 relics", Event = "relic", Target = 5, Reward = 80 },
 	{ Id = "BankCoins", Name = "Bank 400 coins", Event = "coins", Target = 400, Reward = 100 },
 	{ Id = "ClearNight", Name = "Clear a night (earn a star)", Event = "clear", Target = 1, Reward = 100 },

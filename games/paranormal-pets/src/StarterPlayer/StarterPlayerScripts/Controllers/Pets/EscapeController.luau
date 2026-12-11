@@ -124,7 +124,7 @@ local function onAlarm()
 	end
 	local itemId = Workspace:GetAttribute("AlarmItem")
 	local creature = if type(itemId) == "string" then Creatures.ById[itemId] else nil
-	local name = if creature then creature.DisplayName else "spook"
+	local name = if creature then creature.DisplayName else "pet"
 	if Workspace:GetAttribute("AlarmJackpot") == true then
 		name = "Jackpot " .. name
 	end

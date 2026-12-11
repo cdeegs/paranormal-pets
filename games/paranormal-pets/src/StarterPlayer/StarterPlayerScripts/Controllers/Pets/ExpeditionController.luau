@@ -26,6 +26,11 @@ local ExpeditionController = {}
 local stateLabel: any? = nil
 local timerLabel: any? = nil
 local poolLabel: any? = nil
+-- The goal at a glance: one bar under the run bar that fills toward the next star, with one short line on it
+-- ("Rescue pets to the boat!"). Core player = kids on phones (research/core-player.md): stars, not coin maths.
+local goalBar: any? = nil
+local goalFill: any? = nil
+local goalText: any? = nil
 local banner: any? = nil
 local alert: any? = nil
 local chaseEdges: any? = nil
@@ -119,7 +124,7 @@ local function refresh()
 	local left = endsAt - Workspace:GetServerTimeNow()
 	if stateLabel then
 		stateLabel.Text = if state == "Running"
-			then "Dawn in"
+			then "Sunrise in"
 			elseif state == "Countdown" then (if Players.LocalPlayer:GetAttribute("InMap") == true
 				then (if MapPlaces.runMap() == "Carnival" then "Gates open in" else "Boat leaves in")
 				else "Join at the portal")
@@ -136,11 +141,26 @@ local function refresh()
 		local level = if state == "Lobby" then math.min(petsData.Streak or 0, 99) else (Workspace:GetAttribute("RunLevel") or 0)
 		local stars = ProgressionRules.starsFor(mapId, pool, level)
 		local nextTarget = ProgressionRules.nextTarget(mapId, pool, level)
-		local starText = `{stars}/3 stars`
 		if state == "Lobby" then
-			poolLabel.Text = `Star at {ProgressionRules.starTarget(mapId, 1, level) or 0} coins`
+			poolLabel.Text = "Rescue pets for stars!"
 		else
-			poolLabel.Text = if nextTarget then `{pool} / {nextTarget}   {starText}` else `{pool}   3/3 stars`
+			poolLabel.Text = `\u{2B50} {stars}/3`
+		end
+		if goalBar then
+			local where = if mapId == "Carnival" then "the train" else "the boat"
+			local show = state == "Running" or state == "Countdown"
+			goalBar.Visible = show
+			if show and goalFill and goalText then
+				local prev = if stars > 0 then (ProgressionRules.starTarget(mapId, stars, level) or 0) else 0
+				local frac = if nextTarget and nextTarget > prev then math.clamp((pool - prev) / (nextTarget - prev), 0, 1) else 1
+				goalFill.Size = UDim2.fromScale(frac, 1)
+				local line = if state == "Countdown" then "Rescue pets before sunrise!"
+					elseif nextTarget == nil then "3 stars! Every pet is a bonus"
+					else `Rescue pets to {where}!`
+				if goalText.Text ~= line then
+					goalText.Text = line
+				end
+			end
 		end
 	end
 	if hintLabel then
@@ -202,6 +222,45 @@ function ExpeditionController:Start()
 	stateLabel = bar:FindFirstChild("State")
 	timerLabel = bar:FindFirstChild("Timer")
 	poolLabel = bar:FindFirstChild("Pool")
+	do
+		local g: any = Instance.new("Frame")
+		g.Name = "GoalBar"
+		g:SetAttribute("Vox", "none") -- a plain bar: the voxel skin must not turn it into a panel
+		g.AnchorPoint = Vector2.new(0.5, 0)
+		g.Position = UDim2.new(0.5, 0, 1, 4)
+		g.Size = UDim2.new(0.8, 0, 0, 24)
+		g.BackgroundColor3 = Color3.fromRGB(20, 12, 36)
+		g.BackgroundTransparency = 0.15
+		g.BorderSizePixel = 0
+		g.Visible = false
+		local gc = Instance.new("UICorner")
+		gc.CornerRadius = UDim.new(0, 8)
+		gc.Parent = g
+		local f: any = Instance.new("Frame")
+		f.Name = "Fill"
+		f:SetAttribute("Vox", "none")
+		f.Size = UDim2.fromScale(0, 1)
+		f.BackgroundColor3 = Color3.fromRGB(255, 214, 90)
+		f.BorderSizePixel = 0
+		local fc = Instance.new("UICorner")
+		fc.CornerRadius = UDim.new(0, 8)
+		fc.Parent = f
+		f.Parent = g
+		local t: any = Instance.new("TextLabel")
+		t.Name = "Goal"
+		t:SetAttribute("Vox", "none")
+		t.BackgroundTransparency = 1
+		t.Size = UDim2.fromScale(1, 1)
+		t.ZIndex = 2
+		t.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+		t.TextSize = 17
+		t.TextColor3 = Color3.new(1, 1, 1)
+		t.TextStrokeTransparency = 0.2
+		t.Text = ""
+		t.Parent = g
+		g.Parent = bar
+		goalBar, goalFill, goalText = g, f, t
+	end
 	banner = if gui then gui:FindFirstChild("Banner") else nil
 	alert = if gui then gui:FindFirstChild("Alert") else nil
 	local evGui: any = Instance.new("ScreenGui")

@@ -293,11 +293,14 @@ local function refresh()
 
 	end
 	if tab == "Pets" then
-	-- Squad role: pick one before a night (lobby only).
-	local roleTitle: any = label(content, "Pick a role", 20, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, 28))
-	roleTitle.LayoutOrder = nextOrder()
+	-- Squad role: pick one before a night (lobby only). An outer-ring extra: hidden until the "Role" unlock (Config/Onboarding).
+	local showRoles = isOpen("Role")
+	if showRoles then
+		local roleTitle: any = label(content, "Pick a role", 20, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, 28))
+		roleTitle.LayoutOrder = nextOrder()
+	end
 	local myRole: string = pets.Role or "Carrier"
-	for _, r in Extras.Roles do
+	for _, r in (if showRoles then Extras.Roles else {}) :: { any } do
 		local row: any = Instance.new("Frame")
 		row.BackgroundColor3 = ROW
 		row.Size = UDim2.new(1, -8, 0, 60)
@@ -335,7 +338,7 @@ local function refresh()
 		end
 		label(row, if n > 0 then `{c.DisplayName}  Lv {lv}/{#Extras.PetLevels}` else "???", 19, if n > 0 then Color3.new(1, 1, 1) else Color3.fromRGB(110, 100, 140), UDim2.fromOffset(pad, 8), UDim2.new(1, -150 - pad, 0, 24))
 		local nextNeed = Extras.PetLevels[lv + 1]
-		label(row, if n == 0 then "Bank one to unlock!" elseif bonus then `{bonus.Blurb}{if nextNeed then `   Next: {nextNeed} banked ({n})` else "   MAX"}` else "", 13, Color3.fromRGB(210, 214, 232), UDim2.fromOffset(pad, 34), UDim2.new(1, -150 - pad, 0, 40))
+		label(row, if n == 0 then "Rescue one to unlock!" elseif bonus then `{bonus.Blurb}{if nextNeed then `   Next: {nextNeed} rescued ({n})` else "   MAX"}` else "", 13, Color3.fromRGB(210, 214, 232), UDim2.fromOffset(pad, 34), UDim2.new(1, -150 - pad, 0, 40))
 		if n > 0 then
 			local on = pets.Pet == c.Id
 			smallButton(row, if on then "Equipped" else "Equip", if on then Color3.fromRGB(70, 150, 90) else Color3.fromRGB(70, 110, 170), function()
@@ -477,7 +480,7 @@ local function refresh()
 	end
 	end
 	if tab == "Upgrades" then
-	local hint: any = label(content, "Bank coins to earn stars!", 14, Color3.fromRGB(150, 156, 175), UDim2.new(), UDim2.new(1, -8, 0, 40))
+	local hint: any = label(content, "Rescue pets to earn stars!", 14, Color3.fromRGB(150, 156, 175), UDim2.new(), UDim2.new(1, -8, 0, 40))
 	hint.LayoutOrder = nextOrder()
 	end
 end

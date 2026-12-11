@@ -157,44 +157,12 @@ local function showPrompt(prompt: any, inputType: any, gui: any): () -> ()
 			prompt:InputHoldEnd()
 		end
 	end)
-	-- Phones: a hold prompt (a cage lock) also gets a big fixed button above Grab, so your thumb doesn't chase a swaying plate.
-	local big: any = nil
-	if inputType == E.ProximityPromptInputType.Touch and prompt.HoldDuration > 0 then
-		local dogHud: any = gui:FindFirstChild("DogHUD")
-		big = Instance.new("TextButton")
-		big.Name = "HoldPrompt"
-		big.AnchorPoint = Vector2.new(1, 1)
-		big.Position = UDim2.new(0.835, 0, 0.65, 0) -- where the Send button goes (you can't send while your mouth is empty)
-		big.Size = UDim2.fromOffset(150, 80) -- screen pixels (no AutoScale): about a thumb and a half on a phone
-		big.BackgroundColor3 = UISkin.ButtonColors.teal
-		big.AutoButtonColor = true
-		big.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
-		big.Text = "Hold"
-		big.TextSize = 30
-		big.TextColor3 = Color3.new(1, 1, 1)
-		big.TextStrokeTransparency = 0.2
-		big.Parent = if dogHud then dogHud else gui
-		VoxelUI.button(big, "teal")
-		conns[#conns + 1] = big.InputBegan:Connect(function(input: any)
-			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-				prompt:InputHoldBegin()
-			end
-		end)
-		conns[#conns + 1] = big.InputEnded:Connect(function(input: any)
-			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-				prompt:InputHoldEnd()
-			end
-		end)
-	end
+	-- Phones: a hold prompt (a cage lock) is also worked by the big Action button (Pets/CarryController), so no extra button.
 	return function()
 		for _, c in conns do
 			c:Disconnect()
 		end
 		bb:Destroy()
-		if big then
-			prompt:InputHoldEnd()
-			big:Destroy()
-		end
 	end
 end
 

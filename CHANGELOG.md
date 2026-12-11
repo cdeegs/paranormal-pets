@@ -1,5 +1,13 @@
 # Changelog
 
+## Built for the core kid (2026-12-11)
+Core player is pet-loving kids 7 to 12 on phones (Charlie's pick; Tizzy RBLX "rule of one", project files paranormal-pets/research/core-player.md).
+- One new thing per night: Pet Book (1), Doghouse (2), Shop (3), Pet Pals (4), Daily Jobs (5), Wardrobe (6), Combos (7), Rare Nights (8), Push Your Luck + Roles (9). Roles are hidden in the Pets tab until night 9. Config/Onboarding.Unlocks.
+- Phones have 3 buttons: Action, Toss, Sprint. Action (DogHUD.Grab) says Send near the boat, Open at a cage lock (hold it), Drop, or Grab. The separate Send and Hold buttons and the phone Bark button are gone (Bark stays on F / gamepad X).
+- Goal at a glance: a bar under the run bar fills toward the next star with "Rescue pets to the boat!" (the train on the carnival); the run bar shows stars instead of coin maths; "Dawn in" is now "Sunrise in".
+- Words: spooks and creatures are now "pets" everywhere players read (Old Wick, loading tips, guide, results, jobs, Pet Book); FIRST CATCH! is FIRST RESCUE!.
+- Install: code only (no new Remotes, no builders). check.py: same results as v123 (its pre-existing type errors are unchanged; tests, boot and builders pass).
+
 ## Tense extraction + fast first night (2026-12-11, v123)
 - Rare-grab alarm: the first grab of a Rare/Epic spook (or the gold jackpot) each night shows "RUN!" with who grabbed what, rings a bell (Audio.Sfx.Alarm, PSE "Bell Rings 2") and pulses the red edges twice (one soft fade with Reduce Flashing). The Lamplighter hears a noise there (Rare 45, Epic 80 studs, half on rookie nights). Sheet Pups stay quiet. Config/Expedition.Alarm.
 - The boat leaves at dawn: in the last RushSeconds (60 s) a ship horn blows, "The boat leaves at dawn!" pops up, a big "Boat leaves 0:59" counts down (green "On the boat!" once aboard), a glowing line runs from your dog to the boat and a "Boat 42m" tag floats over it (Train on the carnival). At dawn a dog on the boat is Home (+15 coins, Config/Expedition.Escape); a dog still out loses only what is in its mouth (back in its cage). Results list who made it, who was left behind and what went back. New Pets/EscapeController.

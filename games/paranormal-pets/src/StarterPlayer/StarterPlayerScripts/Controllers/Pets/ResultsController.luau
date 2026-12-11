@@ -165,7 +165,7 @@ local function teaserText(): string
 			best = if cost <= money then `Buy {perk.Name} Lv {level + 1} now!` else `{cost - money} more for {perk.Name}`
 		end
 	end
-	return best or "Collect more creatures!"
+	return best or "Rescue more pets!"
 end
 
 -- Init: runs once when the client starts, before any Start. Must not yield.

@@ -116,7 +116,7 @@ local function objective(): (Vector3?, string?)
 		local dev = device()
 		if caged then
 			local hold = if dev == "Phone" then "Hold the lock button" elseif dev == "Pad" then "Hold RB on the lock" else "Hold E on the lock"
-			return loot, (if d < 9 then hold else "Free a spook")
+			return loot, (if d < 9 then hold else "Free the pet")
 		end
 		local press = if dev == "Phone" then "Tap Grab" elseif dev == "Pad" then "Press RB to grab" else "Press E to grab"
 		-- only say "press" when the press would work (CarryController's reach), else just point at it

@@ -21,16 +21,18 @@ export type OnboardingConfig = {
 
 -- In order. "Nights" = finished nights needed. 0 = from the start.
 local Unlocks: { Unlock } = {
-	{ Id = "Doghouse", Nights = 1, Title = "Doghouse Open", Line = "Spend coins on dog perks", Icon = "house" },
-	{ Id = "Shop", Nights = 1, Title = "Shop Open", Line = "Boosts and Forms", Icon = "coin" },
-	{ Id = "Book", Nights = 1, Title = "Pet Book", Line = "Wear the pets you bank", Icon = "book" },
-	{ Id = "Today", Nights = 2, Title = "Daily Jobs", Line = "Coins for jobs each day", Icon = "check" },
-	{ Id = "Combo", Nights = 2, Title = "Combos", Line = "Bank fast for more coins", Icon = "bolt" },
-	{ Id = "Pets", Nights = 3, Title = "Pets and Roles", Line = "Pick a pet and a role", Icon = "paw" },
-	{ Id = "Role", Nights = 3, Title = "", Line = "", Icon = "paw" }, -- the lobby Role button (shown with Pets)
-	{ Id = "RareNights", Nights = 3, Title = "Rare Nights", Line = "Blood Moon, Fog, Gold", Icon = "moon" },
-	{ Id = "PushLuck", Nights = 4, Title = "Push Your Luck", Line = "Harder night, more coins", Icon = "pumpkin" },
-	{ Id = "Wardrobe", Nights = 4, Title = "Wardrobe", Line = "Collars, hats and trails", Icon = "hat" },
+	-- One new thing per finished night, at most (Tizzy RBLX's "rule of one"; core player = pet-loving kids 7-12 on phones,
+	-- project files paranormal-pets/research/core-player.md). Collecting comes first; the harder-night extras come last.
+	{ Id = "Book", Nights = 1, Title = "Pet Book", Line = "Wear the pets you rescue", Icon = "book" },
+	{ Id = "Doghouse", Nights = 2, Title = "Doghouse Open", Line = "Spend coins on dog perks", Icon = "house" },
+	{ Id = "Shop", Nights = 3, Title = "Shop Open", Line = "Boosts and Forms", Icon = "coin" },
+	{ Id = "Pets", Nights = 4, Title = "Pet Pals", Line = "A rescued pet follows you", Icon = "paw" },
+	{ Id = "Today", Nights = 5, Title = "Daily Jobs", Line = "Coins for jobs each day", Icon = "check" },
+	{ Id = "Wardrobe", Nights = 6, Title = "Wardrobe", Line = "Collars, hats and trails", Icon = "hat" },
+	{ Id = "Combo", Nights = 7, Title = "Combos", Line = "Rescue fast for more coins", Icon = "bolt" },
+	{ Id = "RareNights", Nights = 8, Title = "Rare Nights", Line = "Blood Moon, Fog, Gold", Icon = "moon" },
+	{ Id = "PushLuck", Nights = 9, Title = "Push Your Luck", Line = "Harder night, more coins", Icon = "pumpkin" },
+	{ Id = "Role", Nights = 9, Title = "", Line = "", Icon = "paw" }, -- the lobby Role button: outer-ring extra, no card of its own
 }
 
 local ById: { [string]: Unlock } = {}
@@ -46,11 +48,11 @@ local Onboarding: OnboardingConfig = {
 	Tips = {
 		Heavy = { Id = "Heavy", Pc = "Heavy! Hold Q to throw it", Phone = "Heavy! Hold Toss to throw it", Pad = "Heavy! Hold RT to throw it" },
 		Chase = { Id = "Chase", Pc = "He sees you! Run out of his light", Phone = "He sees you! Run out of his light", Pad = "He sees you! Run out of his light" },
-		Cage = { Id = "Cage", Pc = "Hold E on the lock", Phone = "Hold the lock button", Pad = "Hold R1 on the lock" },
+		Cage = { Id = "Cage", Pc = "Hold E on the lock", Phone = "Hold Open at the lock", Pad = "Hold R1 on the lock" },
 		Shh = { Id = "Shh", Pc = "Shh! He can hear the lock", Phone = "Shh! He can hear the lock", Pad = "Shh! He can hear the lock" },
 		Caught = { Id = "Caught", Pc = "Caught! Click to point at loot", Phone = "Caught! Tap to point at loot", Pad = "Caught! Press RT to point at loot" },
 	},
-	FirstBank = { Seconds = 3.5, Coins = 24, Title = "FIRST CATCH!" },
+	FirstBank = { Seconds = 3.5, Coins = 24, Title = "FIRST RESCUE!" },
 	PhoneButtonScale = 1.25, -- lobby buttons are this much bigger on phones
 	-- A brand-new dog's first night (0 nights finished) is fast (2026-12-11, research: fun in under 60 s):
 	--   * it spawns SpawnBeforePortal studs in front of the lighthouse portal, facing it (Old Wick waits on the way);

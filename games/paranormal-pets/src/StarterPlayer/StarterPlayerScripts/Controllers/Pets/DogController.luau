@@ -51,7 +51,7 @@ local function drawHud()
 	-- a caught dog (a ghost) floats: no Sprint or Bark to press, so the phone screen stays clear for pinging
 	local ghost = player:GetAttribute("Ghost") == true
 	hud.Sprint.Visible = not ghost
-	hud.Bark.Visible = not ghost
+	hud.Bark.Visible = false -- phones keep 3 buttons (Action, Toss, Sprint); barking stays on F / gamepad X
 end
 
 -- Plays the bark sound on `character`'s head (3D), or just locally when it's your own dog.
