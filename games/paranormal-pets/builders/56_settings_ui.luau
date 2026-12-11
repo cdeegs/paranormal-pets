@@ -1,7 +1,7 @@
 --!strict
 -- 56_settings_ui: EDIT-TIME BUILDER for Paranormal Pets (Batch 8). Run in Studio EDIT mode, then save.
 -- Builds StarterGui.SettingsGui: SettingsButton (top-left, under the Book button) and Panel (hidden) with Title, Reduce (the
--- Reduce Flashing switch) and Close. SettingsController finds them by name. House rules: Scale positions, Offset sizes at 1280x720
+-- Reduce Flashing switch), Music and Sounds (on/off) and Close. SettingsController finds them by name. House rules: Scale positions, Offset sizes at 1280x720
 -- with a UIScale named AutoScale, 88 px tap targets for the switch, Fredoka, Ink strokes, no emoji. Idempotent. Never yields.
 local StarterGui = game:GetService("StarterGui")
 
@@ -56,7 +56,7 @@ local panel = make("Frame", {
 	Name = "Panel",
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromOffset(440, 240),
+	Size = UDim2.fromOffset(440, 330),
 	BackgroundColor3 = NIGHT,
 	Visible = false,
 }, gui)
@@ -74,7 +74,9 @@ local title = make("TextLabel", {
 }, panel)
 make("UIStroke", { Color = INK, Thickness = 2 }, title)
 button(panel, "Close", "Close", UDim2.new(1, -130, 0, 12), UDim2.fromOffset(110, 44), Color3.fromHex("FF6B6B"))
-button(panel, "Reduce", "Reduce Flashing: Off", UDim2.fromOffset(20, 90), UDim2.new(1, -40, 0, 88), LEAF)
+button(panel, "Reduce", "Reduce Flashing: Off", UDim2.fromOffset(20, 76), UDim2.new(1, -40, 0, 70), LEAF)
+button(panel, "Music", "Music: On", UDim2.fromOffset(20, 160), UDim2.new(1, -40, 0, 70), SKY)
+button(panel, "Sounds", "Sounds: On", UDim2.fromOffset(20, 244), UDim2.new(1, -40, 0, 70), SKY)
 
 print(`[56_settings_ui] SettingsGui built: {created} instances. Save the place.`)
 return `56_settings_ui: {created} instances`

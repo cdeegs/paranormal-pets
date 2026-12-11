@@ -19,6 +19,7 @@ local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local BankRules = require(ReplicatedStorage.Shared.Pets.BankRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Toasts = require(script.Parent.Parent.Toasts)
+local AudioController = require(script.Parent.AudioController)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 local OnboardingRules = require(ReplicatedStorage.Shared.Pets.OnboardingRules)
 
@@ -183,7 +184,11 @@ local function endCharge()
 		return
 	end
 	lastRequest = os.clock()
-	Net.Client.fire("RequestToss", math.clamp((os.clock() - started) / CarryConfig.Toss.ChargeTime, 0, 1))
+	local charge = math.clamp((os.clock() - started) / CarryConfig.Toss.ChargeTime, 0, 1)
+	Net.Client.fire("RequestToss", charge)
+	if CarryRules.isThrow(charge) then
+		AudioController.play("Toss", nil, 0.5 + 0.5 * charge, 0.9 + 0.2 * charge) -- louder and higher with more charge
+	end
 end
 
 -- Fills the charge bar while you hold toss (and cancels if your mouth empties).

@@ -174,6 +174,22 @@ local Remotes: { [string]: Def } = {
 		burst = 3,
 		note = "(on: boolean) saved in your profile",
 	},
+	RequestSetMusic = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.boolean() },
+		rate = 1,
+		burst = 3,
+		note = "(on: boolean) music on/off, saved in your profile (Settings.Music)",
+	},
+	RequestSetSfx = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.boolean() },
+		rate = 1,
+		burst = 3,
+		note = "(on: boolean) sound effects on/off, saved in your profile (Settings.Sfx)",
+	},
 
 	-- Server -> client facts
 	StaminaSync = {

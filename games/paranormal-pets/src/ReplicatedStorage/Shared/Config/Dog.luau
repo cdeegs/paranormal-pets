@@ -44,7 +44,7 @@ local Dog: DogConfig = {
 	Bark = {
 		Cooldown = 1.5, -- seconds between barks (the server enforces it)
 		Loudness = 60, -- noise radius in studs the Lamplighter can hear (Batch 5)
-		SoundId = "", -- put a bark sound's asset id here ("rbxassetid://..."); empty = silent bark
+		SoundId = "rbxassetid://124543554805520", -- a friendly bark (free Creator Store sound); "" = silent bark
 	},
 
 	Camera = {

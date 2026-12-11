@@ -1,6 +1,6 @@
 --!strict
--- SettingsController: the Settings panel (Batch 8). Open it with the Settings button (top-left, under Book). One switch for now:
--- Reduce Flashing. The click only asks the server (RequestSetReduceFlashing); the saved value comes back through DataController.
+-- SettingsController: the Settings panel (Batch 8). Open it with the Settings button (top-left, under Book). Switches: Reduce Flashing,
+-- Music and Sounds. The click only asks the server (RequestSetReduceFlashing); the saved value comes back through DataController.
 -- Screen built by builders/56_settings_ui (SettingsGui).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,11 +18,25 @@ local function isOn(): boolean
 	return settings ~= nil and settings.ReduceFlashing == true
 end
 
--- Updates the switch's text from the saved setting.
+local function level(key: string): number
+	local settings: any = DataController.Get("Settings")
+	local v = if settings then settings[key] else nil
+	return if type(v) == "number" then v else 1
+end
+
+-- Updates the switches' text from the saved settings.
 local function refresh()
 	local p = panel
 	if p then
 		p.Reduce.Text = if isOn() then "Reduce Flashing: On" else "Reduce Flashing: Off"
+		local music = p:FindFirstChild("Music")
+		if music then
+			music.Text = if level("Music") > 0 then "Music: On" else "Music: Off"
+		end
+		local sounds = p:FindFirstChild("Sounds")
+		if sounds then
+			sounds.Text = if level("Sfx") > 0 then "Sounds: On" else "Sounds: Off"
+		end
 	end
 end
 
@@ -48,6 +62,18 @@ function SettingsController:Start()
 	p.Reduce.Activated:Connect(function()
 		Net.Client.fire("RequestSetReduceFlashing", not isOn())
 	end)
+	local music = p:FindFirstChild("Music")
+	if music then
+		music.Activated:Connect(function()
+			Net.Client.fire("RequestSetMusic", level("Music") <= 0)
+		end)
+	end
+	local sounds = p:FindFirstChild("Sounds")
+	if sounds then
+		sounds.Activated:Connect(function()
+			Net.Client.fire("RequestSetSfx", level("Sfx") <= 0)
+		end)
+	end
 	DataController.OnChanged("Settings", refresh)
 	DataController.OnLoaded(refresh)
 	refresh()

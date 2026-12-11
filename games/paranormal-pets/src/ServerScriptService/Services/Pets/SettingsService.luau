@@ -20,6 +20,19 @@ function SettingsService:Init()
 		data.Settings.ReduceFlashing = on
 		DataService.Replicate(player, "Settings")
 	end)
+	-- Music and Sounds switches: 0 = off, the kit's default mix level = on (AudioController scales by these).
+	local function volumeSwitch(remote: string, key: string, onLevel: number)
+		Net.Server.on(remote, (Remotes :: any)[remote], function(player: Player, on: boolean)
+			local data: any = DataService.Get(player)
+			if data == nil then
+				return
+			end
+			data.Settings[key] = if on then onLevel else 0
+			DataService.Replicate(player, "Settings")
+		end)
+	end
+	volumeSwitch("RequestSetMusic", "Music", 0.5)
+	volumeSwitch("RequestSetSfx", "Sfx", 0.8)
 end
 
 -- Start: nothing to start.

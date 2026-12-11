@@ -1,9 +1,10 @@
 --!strict
--- AudioController: music and sound effects (Batch 9). Every sound id is in Config/Audio; an empty id plays nothing, so the game
--- works with no audio and gets louder as ids are filled in. The music follows the run: the yard, the house, a chase (when the
--- Lamplighter is hunting) and the GL1TCH event. Footsteps follow your own dog; the Lamplighter's steps get louder as he nears.
--- No jump scares: the loudest sound is still under Config/Audio.Volume. Sounds are cloned from nothing (Instance.new) only here, on the
--- client, parented to SoundService / the character.
+-- AudioController: music and sound effects (Batch 9, sound pass). Every sound id is in Config/Audio; an empty id plays nothing, so the
+-- game works with no audio. The music follows the run: the yard, the night (the carnival has its own), a chase (when the Lamplighter
+-- is hunting) and the GL1TCH event. The Lamplighter has a lantern hum and heavy steps that get louder as he nears, a creak when he
+-- hears something and a short sting when he spots you. A bell rings once 30 s before dawn.
+-- No jump scares: the Spotted sting is capped by Config/Audio.Volume.ScareCap, and the Settings panel has Music and Sounds switches
+-- (PlayerData.Settings.Music / Sfx). 2D sounds are one Sound per slot made once; 3D sounds are short-lived copies at their source.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -14,16 +15,28 @@ local AudioConfig = require(ReplicatedStorage.Shared.Config.Audio)
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local Fun = require(ReplicatedStorage.Shared.Config.Fun)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
+local DataController = require(script.Parent.Parent.DataController)
 
 local AudioController = {}
 
+local DEFAULT_MUSIC, DEFAULT_SFX = 0.5, 0.8 -- the kit's saved defaults (Config/Data Settings): "on" means 1x here
+
 local player = Players.LocalPlayer
 local musicSounds: { [string]: any } = {}
+local flat: { [string]: any } = {} -- one 2D Sound per slot
 local current = ""
 local lastStep = 0
 local lampStep = 0
 local lampHum: any = nil
 local lastLampState = ""
+local bellRungFor = -1
+
+-- The player's Music / Sounds switches as a 0..1+ multiplier (1 = the default mix).
+local function settingScale(key: string, default: number): number
+	local settings: any = DataController.Get("Settings")
+	local v = if settings then settings[key] else nil
+	return if type(v) == "number" then math.clamp(v / default, 0, 2) else 1
+end
 
 -- The Lamplighter model while a night runs, and its root part.
 local function lamplighter(): (any, any)
@@ -52,21 +65,59 @@ local function musicFor(slot: string): any?
 	return sound
 end
 
--- Plays a one-shot sound effect from a slot (silent if the id is empty). `parent` makes it 3D.
-local function sfx(slot: string, parent: any?, volume: number?)
+-- Applies a slot's Tune (pitch, jitter, a part of the file) to a Sound. Returns the slot's volume (0..1 of the Sfx level).
+local function tune(sound: any, slot: string, pitchMul: number?): number
+	local t: any = AudioConfig.Tune[slot] or {}
+	local jitter = t.Jitter or 0
+	sound.PlaybackSpeed = (t.Pitch or 1) * (pitchMul or 1) * (1 + (math.random() * 2 - 1) * jitter)
+	if t.Length then
+		local start = t.Start or 0
+		sound.PlaybackRegionsEnabled = true
+		sound.PlaybackRegion = NumberRange.new(start, start + t.Length)
+	end
+	local v = t.Volume or 1
+	if slot == "Spotted" then
+		v = math.min(v, AudioConfig.Volume.ScareCap)
+	end
+	return v
+end
+
+-- Plays a one-shot sound effect from a slot (silent if the id is empty). `parent` makes it 3D at that part.
+-- `volume` scales it; `pitch` multiplies the slot's pitch (the cage dial climbs with it).
+function AudioController.play(slot: string, parent: any?, volume: number?, pitch: number?)
 	local id = (AudioConfig.Sfx :: any)[slot]
-	if id == nil or id == "" then
+	if type(id) ~= "string" or id == "" then
+		return
+	end
+	local level = AudioConfig.Volume.Sfx * settingScale("Sfx", DEFAULT_SFX) * (volume or 1)
+	if level <= 0 then
+		return
+	end
+	if parent == nil then
+		local sound = flat[slot]
+		if sound == nil then
+			sound = Instance.new("Sound")
+			sound.Name = "Sfx_" .. slot
+			sound.SoundId = id
+			sound.Parent = SoundService
+			flat[slot] = sound
+		end
+		sound.Volume = tune(sound, slot, pitch) * level
+		sound.TimePosition = 0
+		sound:Play()
 		return
 	end
 	local sound: any = Instance.new("Sound")
 	sound.SoundId = id
-	sound.Volume = (volume or 1) * AudioConfig.Volume.Sfx
-	sound.Parent = parent or SoundService
+	sound.RollOffMaxDistance = 80
+	sound.Volume = tune(sound, slot, pitch) * level
+	sound.Parent = parent
 	sound:Play()
 	task.delay(4, function()
 		sound:Destroy()
 	end)
 end
+local sfx = AudioController.play
 
 -- Picks which music slot should be playing now.
 local function wantedMusic(): string
@@ -74,28 +125,42 @@ local function wantedMusic(): string
 		return "Glitch"
 	end
 	local state = Workspace:GetAttribute("RunState")
-	if state ~= "Running" then
+	if state ~= "Running" or player:GetAttribute("InMap") ~= true then
 		return "Yard"
 	end
 	local lamp = Workspace:GetAttribute("LamplighterState")
-	return if lamp == "Chase" then "Chase" else "Run"
+	if lamp == "Chase" then
+		return "Chase"
+	end
+	if Workspace:GetAttribute("RunMap") == "Carnival" and AudioConfig.Music.Carnival ~= "" then
+		return "Carnival"
+	end
+	return "Run"
 end
 
--- Runs every frame: fades the music, and plays your footsteps.
+-- True while your dog's paws are on something (not in the air, not sitting at the helm).
+local function onGround(humanoid: any): boolean
+	return humanoid.FloorMaterial ~= Enum.Material.Air and humanoid.SeatPart == nil and not humanoid.Sit
+end
+
+-- Runs every frame: fades the music, the Lamplighter's sounds, the dawn bell and your footsteps.
 local function onFrame(dt: number)
 	local wanted = wantedMusic()
-	for slot, sound in musicSounds do
-		local target = if slot == wanted then AudioConfig.Volume.Music else 0
-		sound.Volume += (target - sound.Volume) * math.min(1, dt * 1.5)
-		if slot == wanted and not sound.IsPlaying then
-			sound:Play()
-		end
-	end
 	if wanted ~= current then
 		current = wanted
 		musicFor(wanted)
 	end
-	-- The Lamplighter: heavy 3D footsteps while he walks, a lantern hum, a "hm?" when he hears you and a sting when he spots you.
+	local musicLevel = AudioConfig.Volume.Music * settingScale("Music", DEFAULT_MUSIC)
+	for slot, sound in musicSounds do
+		local target = if slot == wanted then musicLevel else 0
+		sound.Volume += (target - sound.Volume) * math.min(1, dt * 1.5)
+		if slot == wanted and target > 0 and not sound.IsPlaying then
+			sound:Play()
+		elseif sound.IsPlaying and sound.Volume < 0.005 and slot ~= wanted then
+			sound:Pause()
+		end
+	end
+	-- The Lamplighter: heavy 3D footsteps while he walks, a lantern hum, a creak when he hears you and a sting when he spots you.
 	local _lamp, lampRoot = lamplighter()
 	if lampRoot then
 		if AudioConfig.LanternHum ~= "" and (lampHum == nil or lampHum.Parent ~= lampRoot) then
@@ -106,20 +171,23 @@ local function onFrame(dt: number)
 			lampHum.Name = "LanternHum"
 			lampHum.SoundId = AudioConfig.LanternHum
 			lampHum.Looped = true
-			lampHum.Volume = 0.5 * AudioConfig.Volume.Sfx
+			lampHum.RollOffMinDistance = 8
 			lampHum.RollOffMaxDistance = 60
 			lampHum.Parent = lampRoot
 			lampHum:Play()
+		end
+		if lampHum then
+			lampHum.Volume = 0.35 * AudioConfig.Volume.Sfx * settingScale("Sfx", DEFAULT_SFX)
 		end
 		local lampState = Workspace:GetAttribute("LamplighterState") or ""
 		local speed = lampRoot.AssemblyLinearVelocity.Magnitude
 		local every = if lampState == "Chase" then AudioConfig.StepEvery.Chase else AudioConfig.StepEvery.Walk
 		if speed > 2 and os.clock() - lampStep > every then
 			lampStep = os.clock()
-			sfx("LamplighterStep", lampRoot, 1)
+			sfx("LamplighterStep", lampRoot, 1, if lampState == "Chase" then 1.1 else 1)
 		end
 		if lampState ~= lastLampState then
-			if lampState == "Chase" then
+			if lampState == "Chase" and player:GetAttribute("InMap") == true then
 				sfx("Spotted")
 			elseif lampState == "Investigate" then
 				sfx("Huh", lampRoot)
@@ -127,12 +195,39 @@ local function onFrame(dt: number)
 			lastLampState = lampState
 		end
 	end
+	-- The dawn bell: once a night, when DawnBellSeconds are left.
+	if Workspace:GetAttribute("RunState") == "Running" and player:GetAttribute("InMap") == true then
+		local endsAt = Workspace:GetAttribute("RunEndsAt")
+		if type(endsAt) == "number" and endsAt ~= bellRungFor then
+			local left = endsAt - Workspace:GetServerTimeNow()
+			if left > 0 and left <= AudioConfig.DawnBellSeconds then
+				bellRungFor = endsAt
+				sfx("DawnBell")
+			end
+		end
+	end
 	local character = player.Character
 	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
 	local root: any = if character then character:FindFirstChild("HumanoidRootPart") else nil
-	if humanoid and root and humanoid.MoveDirection.Magnitude > 0.1 and os.clock() - lastStep > AudioConfig.FootstepEvery then
+	if humanoid and root and humanoid.MoveDirection.Magnitude > 0.1 and onGround(humanoid) and os.clock() - lastStep > AudioConfig.FootstepEvery then
 		lastStep = os.clock()
 		sfx("Footstep", root, 0.6)
+	end
+end
+
+-- The kit's UI sounds (Config/Sounds) live on ReplicatedStorage.Assets.Sounds; fill their ids from Config/Audio.Ui if empty.
+local function fillUiSounds()
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local folder = if assets then assets:FindFirstChild("Sounds") else nil
+	if folder == nil then
+		return
+	end
+	for name, id in AudioConfig.Ui do
+		for _, d in folder:GetDescendants() do
+			if d:IsA("Sound") and d.Name == name and d.SoundId == "" then
+				d.SoundId = id
+			end
+		end
 	end
 end
 
@@ -141,6 +236,7 @@ function AudioController:Init() end
 
 -- Start: connects the sounds to the game's events. May yield.
 function AudioController:Start()
+	fillUiSounds()
 	RunService.RenderStepped:Connect(onFrame)
 	Net.Client.on("CarryChanged", function(userId: number, itemId: string?)
 		if userId == player.UserId then
@@ -151,10 +247,12 @@ function AudioController:Start()
 		end
 	end)
 	Net.Client.on("SquadPoolChanged", function(_total: number, delta: number, itemId: string)
-		if delta > 0 then
-			sfx("Bank")
+		if delta <= 0 then
+			return
 		end
 		local creature = Creatures.ById[itemId]
+		-- bigger banks sound a little brighter and fuller
+		sfx("Bank", nil, math.clamp(0.7 + delta / 300, 0.7, 1.2), math.clamp(0.95 + delta / 1000, 0.95, 1.15))
 		if creature and delta >= Fun.Jackpot.Multiplier * creature.BankValue then
 			sfx("Jackpot") -- the combo tops out at x1.5, so only the jackpot creature pays this much
 		end
@@ -167,6 +265,17 @@ function AudioController:Start()
 	end)
 	Net.Client.on("FormUnlocked", function(_id: string)
 		sfx("NewForm")
+	end)
+	-- A mid-air catch is announced to both dogs with a "Nice catch!" notice (CarryService.airCatchBonus).
+	Net.Client.on("Notify", function(text: string, _kind: string?)
+		if type(text) == "string" and string.sub(text, 1, 10) == "Nice catch" then
+			sfx("Catch")
+		end
+	end)
+	Workspace:GetAttributeChangedSignal("GlitchActive"):Connect(function()
+		if Workspace:GetAttribute("GlitchActive") == true then
+			sfx("Portal")
+		end
 	end)
 end
 

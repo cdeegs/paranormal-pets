@@ -8,11 +8,10 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local SoundService = game:GetService("SoundService")
 local Workspace = game:GetService("Workspace")
 
 local Cages = require(ReplicatedStorage.Shared.Config.Cages)
-local AudioConfig = require(ReplicatedStorage.Shared.Config.Audio)
+local AudioController = require(script.Parent.AudioController)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
 
 local CageController = {}
@@ -38,20 +37,9 @@ type View = {
 
 local views: { [any]: View } = {}
 
-local function sfx(slot: string, at: any)
-	local id = (AudioConfig.Sfx :: any)[slot]
-	if type(id) ~= "string" or id == "" then
-		return
-	end
-	local sound = Instance.new("Sound")
-	sound.SoundId = id
-	sound.Volume = AudioConfig.Volume.Sfx
-	sound.RollOffMaxDistance = 80
-	sound.Parent = at or SoundService
-	sound:Play()
-	task.delay(4, function()
-		sound:Destroy()
-	end)
+-- Cage sounds go through AudioController (Config/Audio slots, Tune, and the player's Sounds switch).
+local function sfx(slot: string, at: any, pitch: number?)
+	AudioController.play(slot, at, 1, pitch)
 end
 
 local function part(cage: any, name: string): any
@@ -161,7 +149,7 @@ local function step(dt: number)
 			v.angle += dt * 5
 			if now >= v.nextClick then
 				v.nextClick = now + Cages.ClickEvery
-				sfx("CageClick", v.lock)
+				sfx("CageClick", v.lock, 0.9 + 0.5 * math.clamp(progress, 0, 1)) -- the dial climbs in pitch toward the pop
 			end
 		end
 		v.jolt = math.max(0, v.jolt - dt)
