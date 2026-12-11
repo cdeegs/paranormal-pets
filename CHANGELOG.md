@@ -1,5 +1,11 @@
 # Changelog
 
+## Voxel UI fixes from the v108 playtest (2026-12-11)
+- The skin now switches every skinned gui to sibling z-order (code-made ScreenGuis default to Global, so the panel texture covered the tabs, buttons and cards inside the Doghouse, Book and Settings). Windows also draw above the HUD and hint lines (DisplayOrder 15).
+- Button text: the pixel font only when each letter gets about 12 px, else Fredoka; bigger minimum text size. Labels switch to the pixel font from size 30 (the run timer keeps Fredoka).
+- Doghouse: close button inside the panel, each tab opens scrolled to the top, bottom-left buttons 200x52 ("Invite"), coin chip number centred and bigger.
+- Book: creature portraits on the cards (dark with a lock until unlocked), readable GL1TCH Kitten name. Results: unearned stars visible, stars above the panel, Next night button and teaser inside the panel. Top bar: "Pool 40 / 120   1/3 stars" instead of [*--]. Guide marker says "1 stud". The row hint no longer doubles the first-night guide line. The Studio admin bar keeps its plain look.
+
 ## Voxel UI overhaul: every screen in the game's own voxel style (2026-12-09)
 - New voxel UI kit rendered in Blender (tools/blender/make_ui_slices.py, make_ui_icons.py, make_ui_portraits.py, make_ui_logo.py, pack_ui.py; images in games/paranormal-pets/art/ui): stone panel frame with teal/purple gems, cards, chips, 8 button colours with a chunky lip, bar groove + fill, gold title plate, a tiled night texture, 22 pixel-voxel icons, 10 portraits (dog, 4 creatures, 4 relics, the Lamplighter) from the game's own .blend files, a voxel "Paranormal Pets" logo and a lobby-at-night loading backdrop.
 - Config/UISkin holds the image ids (0 = not uploaded yet, old look stays) and the slice/icon data. Shared/UI/VoxelUI draws it; new Pets/SkinController skins every ScreenGui, BillboardGui and SurfaceGui (also ones built later) and draws ProximityPrompts as voxel plates with a key cap and hold bar.

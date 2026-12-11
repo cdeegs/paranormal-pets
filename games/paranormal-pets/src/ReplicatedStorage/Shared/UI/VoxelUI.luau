@@ -94,7 +94,18 @@ function VoxelUI.tile(parent: any, inset: number?): any
 	return t
 end
 
+-- Skins sit behind their siblings with ZIndex -2/-1. That only works when the gui sorts by sibling: guis made with
+-- Instance.new default to Global, where the panel's texture would cover every button and card inside it.
+local function siblingOrder(inst: any)
+	local g: any = inst:FindFirstAncestorWhichIsA("LayerCollector")
+	if g and g.ZIndexBehavior ~= Enum.ZIndexBehavior.Sibling then
+		g.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	end
+end
+VoxelUI.siblingOrder = siblingOrder
+
 local function surface(inst: any, key: string, scale: number)
+	siblingOrder(inst)
 	if inst:IsA("GuiObject") and uri(key) then
 		stripBorder(inst)
 		inst.BackgroundTransparency = 1
@@ -110,6 +121,11 @@ function VoxelUI.panel(inst: any)
 	end
 	surface(inst, "panel", UISkin.SliceScale.panel)
 	VoxelUI.tile(inst, 26)
+	-- windows draw over the HUD and the world hint lines
+	local g: any = inst:FindFirstAncestorWhichIsA("ScreenGui")
+	if g and g.DisplayOrder < 15 then
+		g.DisplayOrder = 15
+	end
 end
 
 -- Row or box inside a window.
@@ -206,10 +222,13 @@ end
 
 -- Moves a text object's text onto a VoxText label that sits above the skin (children draw over their parent's text),
 -- and keeps it in step: code that sets btn.Text keeps working.
-local function mirrorText(host: any, padX: number, lip: number, pixel: boolean, iconSpace: number)
+local function mirrorText(host: any, padX: number, lip: number, wantPixel: boolean, iconSpace: number)
 	if host:FindFirstChild("VoxText") then
 		return
 	end
+	-- The pixel font is wide: use it only when each letter gets about 12 px, else the round Fredoka stays readable.
+	local w = (if host.Size.X.Scale == 0 then host.Size.X.Offset else host.AbsoluteSize.X) - 2 * padX - iconSpace
+	local pixel = wantPixel and #host.Text > 0 and w / #host.Text >= 12
 	local t: any = Instance.new("TextLabel")
 	t.Name = "VoxText"
 	t.BackgroundTransparency = 1
@@ -222,7 +241,7 @@ local function mirrorText(host: any, padX: number, lip: number, pixel: boolean, 
 	t.RichText = host.RichText
 	t.TextXAlignment = host.TextXAlignment
 	t.TextYAlignment = Enum.TextYAlignment.Center
-	t.FontFace = if pixel then PIXEL else host.FontFace
+	t.FontFace = if pixel then PIXEL else BODY
 	local limit: any = Instance.new("UITextSizeConstraint")
 	limit.Parent = t
 	local stroke: any = Instance.new("UIStroke")
@@ -232,8 +251,8 @@ local function mirrorText(host: any, padX: number, lip: number, pixel: boolean, 
 	local function sync()
 		t.Text = host.Text
 		t.TextColor3 = host.TextColor3
-		limit.MaxTextSize = math.max(8, math.floor(host.TextSize * (if pixel then 0.72 else 1)))
-		limit.MinTextSize = 6
+		limit.MaxTextSize = math.max(14, math.floor(math.max(host.TextSize, 20) * (if pixel then 0.8 else 1)))
+		limit.MinTextSize = 10
 	end
 	sync()
 	host.TextTransparency = 1
@@ -254,6 +273,7 @@ function VoxelUI.button(btn: any, color: string?, iconName: string?)
 	if uri("btn_teal") == nil or btn:GetAttribute("VoxDone") then
 		return
 	end
+	siblingOrder(btn)
 	stripBorder(btn)
 	local function apply()
 		local name = color or btn:GetAttribute("VoxColor") or VoxelUI.colorName(btn.BackgroundColor3)
@@ -382,7 +402,7 @@ local function restyleLabel(l: any)
 		return
 	end
 	l:SetAttribute("VoxDone", "label")
-	if l.Name == "Title" or l.TextSize >= 26 then
+	if l.Name == "Title" or l.TextSize >= 30 then
 		l.FontFace = PIXEL
 		l.TextSize = math.floor(l.TextSize * 0.75)
 		if l.Name == "Title" then
@@ -425,9 +445,12 @@ function VoxelUI.skinOne(inst: any)
 	end
 	-- skip anything under an opted-out frame
 	local a: any = o.Parent
-	while a ~= nil and not a:IsA("LayerCollector") do
+	while a ~= nil do
 		if a:GetAttribute("Vox") == "none" then
 			return
+		end
+		if a:IsA("LayerCollector") then
+			break
 		end
 		a = a.Parent
 	end

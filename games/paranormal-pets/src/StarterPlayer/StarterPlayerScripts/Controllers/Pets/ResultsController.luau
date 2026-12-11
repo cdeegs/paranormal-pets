@@ -67,7 +67,8 @@ local function show(results: Results)
 		for i = 1, 3 do
 			local st: any = starRow:FindFirstChild(`Star{i}`)
 			if st then
-				st.ImageColor3 = if i <= stars then Color3.new(1, 1, 1) else Color3.fromRGB(45, 32, 70)
+				st.ImageColor3 = if i <= stars then Color3.new(1, 1, 1) else Color3.fromRGB(110, 96, 150)
+				st.ImageTransparency = if i <= stars then 0 else 0.35
 			end
 		end
 	end
@@ -134,12 +135,12 @@ function ResultsController:Start()
 		return
 	end
 	if VoxelUI.ready() then
-		frame.Size = UDim2.fromOffset(500, 360)
+		frame.Size = UDim2.fromOffset(520, 440)
 		local row: any = Instance.new("Frame")
 		row.Name = "StarRow"
 		row.BackgroundTransparency = 1
 		row.AnchorPoint = Vector2.new(0.5, 0.5)
-		row.Position = UDim2.new(0.5, 0, 0, -6)
+		row.Position = UDim2.new(0.5, 0, 0, -34)
 		row.Size = UDim2.fromOffset(240, 80)
 		row.ZIndex = 5
 		row:SetAttribute("Vox", "none")
@@ -157,7 +158,7 @@ function ResultsController:Start()
 	-- "Next night": ask to go straight back in when the results end, plus a teaser of what you are close to.
 	local nextBtn: any = Instance.new("TextButton")
 	nextBtn.AnchorPoint = Vector2.new(0.5, 0)
-	nextBtn.Position = UDim2.new(0.5, 0, 1, 12)
+	nextBtn.Position = if VoxelUI.ready() then UDim2.new(0.5, 0, 1, -116) else UDim2.new(0.5, 0, 1, 12)
 	nextBtn.Size = UDim2.fromOffset(240, 46)
 	nextBtn.BackgroundColor3 = Color3.fromRGB(255, 138, 43)
 	nextBtn.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
@@ -178,7 +179,7 @@ function ResultsController:Start()
 	local teaser: any = Instance.new("TextLabel")
 	teaser.BackgroundTransparency = 1
 	teaser.AnchorPoint = Vector2.new(0.5, 0)
-	teaser.Position = UDim2.new(0.5, 0, 1, 64)
+	teaser.Position = if VoxelUI.ready() then UDim2.new(0.5, 0, 1, -62) else UDim2.new(0.5, 0, 1, 64)
 	teaser.Size = UDim2.fromOffset(440, 44)
 	teaser.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
 	teaser.TextSize = 18

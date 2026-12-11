@@ -483,7 +483,7 @@ function DoghouseController:Start()
 	button.Name = "OpenDoghouse"
 	button.AnchorPoint = Vector2.new(0, 1)
 	button.Position = UDim2.new(0, 12, 1, -80)
-	button.Size = UDim2.fromOffset(130, 44)
+	button.Size = UDim2.fromOffset(200, 52)
 	button.BackgroundColor3 = PANEL
 	button.FontFace = FONT
 	button.Text = "Doghouse (H)"
@@ -534,6 +534,9 @@ function DoghouseController:Start()
 		tabButtons[name] = tb
 		tb.Activated:Connect(function()
 			tab = name
+			if content then
+				content.CanvasPosition = Vector2.new(0, 0) -- each tab starts at its top
+			end
 			refresh()
 		end)
 	end
@@ -551,9 +554,9 @@ function DoghouseController:Start()
 		close.Name = "Close"
 		close.Text = ""
 		close:SetAttribute("VoxColor", "red")
-		close.AnchorPoint = Vector2.new(1, 0.5)
-		close.Position = UDim2.new(1, 8, 0, 4)
-		close.Size = UDim2.fromOffset(58, 52)
+		close.AnchorPoint = Vector2.new(1, 0)
+		close.Position = UDim2.new(1, -14, 0, -6)
+		close.Size = UDim2.fromOffset(56, 50)
 		close.ZIndex = 6
 	end
 	close.Parent = p
@@ -612,14 +615,15 @@ function DoghouseController:Start()
 		coinChip:SetAttribute("Vox", "none")
 		coinChip.BackgroundTransparency = 1
 		coinChip.Size = UDim2.fromOffset(170, 52)
-		coinChip.TextXAlignment = Enum.TextXAlignment.Right
+		coinChip.TextXAlignment = Enum.TextXAlignment.Center
 		coinChip.FontFace = VoxelUI.PixelFont
-		coinChip.TextSize = 18
+		coinChip.TextSize = 24
 		for _, c in coinChip:GetChildren() do
 			c:Destroy()
 		end
 		local pad: any = Instance.new("UIPadding")
-		pad.PaddingRight = UDim.new(0, 16)
+		pad.PaddingLeft = UDim.new(0, 52)
+		pad.PaddingRight = UDim.new(0, 12)
 		pad.Parent = coinChip
 		local st: any = Instance.new("UIStroke")
 		st.Color = UISkin.Ink
@@ -658,11 +662,11 @@ function DoghouseController:Start()
 	local invite: any = Instance.new("TextButton")
 	invite.Name = "Invite"
 	invite.AnchorPoint = Vector2.new(0, 1)
-	invite.Position = UDim2.new(0, 12, 1, -130)
-	invite.Size = UDim2.fromOffset(130, 36)
+	invite.Position = UDim2.new(0, 12, 1, -138)
+	invite.Size = UDim2.fromOffset(200, 52)
 	invite.BackgroundColor3 = Color3.fromRGB(60, 110, 190)
 	invite.FontFace = FONT
-	invite.Text = "Invite friends"
+	invite.Text = "Invite"
 	invite.TextSize = 17
 	invite.TextColor3 = Color3.new(1, 1, 1)
 	round(invite, 10)
@@ -679,8 +683,8 @@ function DoghouseController:Start()
 	push.Name = "PushLuck"
 	push:SetAttribute("VoxIcon", "pumpkin")
 	push.AnchorPoint = Vector2.new(0, 1)
-	push.Position = UDim2.new(0, 12, 1, -174)
-	push.Size = UDim2.fromOffset(170, 36)
+	push.Position = UDim2.new(0, 12, 1, -196)
+	push.Size = UDim2.fromOffset(200, 52)
 	push.FontFace = FONT
 	push.TextSize = 16
 	push.TextColor3 = Color3.new(1, 1, 1)
@@ -704,8 +708,8 @@ function DoghouseController:Start()
 	roleBtn.Name = "Role"
 	roleBtn:SetAttribute("VoxIcon", "paw")
 	roleBtn.AnchorPoint = Vector2.new(0, 1)
-	roleBtn.Position = UDim2.new(0, 12, 1, -218)
-	roleBtn.Size = UDim2.fromOffset(170, 36)
+	roleBtn.Position = UDim2.new(0, 12, 1, -254)
+	roleBtn.Size = UDim2.fromOffset(200, 52)
 	roleBtn.FontFace = FONT
 	roleBtn.TextSize = 16
 	roleBtn.TextColor3 = Color3.new(1, 1, 1)

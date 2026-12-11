@@ -201,7 +201,7 @@ local function step()
 			marker.Parent = Workspace
 			local from = rootPos()
 			local dist = if from then math.floor((pos - from).Magnitude) else 0
-			markerLabel.Text = `{dist} studs`
+			markerLabel.Text = if dist == 1 then "1 stud" else `{dist} studs`
 			guideLine.Text = text
 			guideLine.Visible = true
 		else

@@ -174,6 +174,21 @@ function SkinController:Start()
 		return -- images not uploaded yet: keep the old look
 	end
 	local playerGui = player:WaitForChild("PlayerGui")
+	-- the Studio-only admin bar keeps its plain look
+	local function plain(g: any)
+		if g.Name == "AdminBar" then
+			g:SetAttribute("Vox", "none")
+			for _, d in g:GetDescendants() do
+				if d:IsA("GuiObject") then
+					d:SetAttribute("Vox", "none")
+				end
+			end
+		end
+	end
+	for _, g in playerGui:GetChildren() do
+		plain(g)
+	end
+	playerGui.ChildAdded:Connect(plain)
 	VoxelUI.auto(playerGui)
 	VoxelUI.auto(Workspace)
 

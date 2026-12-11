@@ -137,11 +137,11 @@ local function refresh()
 		local level = if state == "Lobby" then math.min(petsData.Streak or 0, 99) else (Workspace:GetAttribute("RunLevel") or 0)
 		local stars = ProgressionRules.starsFor(mapId, pool, level)
 		local nextTarget = ProgressionRules.nextTarget(mapId, pool, level)
-		local starText = string.rep("*", stars) .. string.rep("-", 3 - stars)
+		local starText = `{stars}/3 stars`
 		if state == "Lobby" then
 			poolLabel.Text = `Star at {ProgressionRules.starTarget(mapId, 1, level) or 0} coins`
 		else
-			poolLabel.Text = if nextTarget then `Pool {pool} / {nextTarget}  [{starText}]` else `Pool {pool}  [***] Max stars!`
+			poolLabel.Text = if nextTarget then `Pool {pool} / {nextTarget}   {starText}` else `Pool {pool}   Max stars!`
 		end
 	end
 	if hintLabel then
@@ -156,6 +156,7 @@ local function refresh()
 		if inMap and (state == "Countdown" or (state == "Running" and (Workspace:GetServerTimeNow() - (Workspace:GetAttribute("RunEndsAt") or 0) + Expedition.DawnSeconds) < 90)) then
 			text = if MapPlaces.runMap() == "Carnival" then "Grab creatures and relics around the carnival and bring them back to the train!"
 				elseif sitting then "WASD to row boat"
+				elseif (((DataController.Get("Pets") or {}) :: any).Runs or 0) < 3 then "" -- the first-night guide line already says it
 				else "Hold G to row!"
 		end
 		if inMap and state == "Running" and (Workspace:GetAttribute("RushMult") or 1) > 1 then

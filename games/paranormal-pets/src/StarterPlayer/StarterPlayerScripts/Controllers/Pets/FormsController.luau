@@ -11,6 +11,7 @@ local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local FormRules = require(ReplicatedStorage.Shared.Pets.FormRules)
 local DataController = require(script.Parent.Parent.DataController)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
+local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
 
 local POPUP_SECONDS = 3
 
@@ -36,6 +37,14 @@ local function refresh()
 		local banked = pets.Banked[id] or 0
 		card.Status.Text = if unlocked then `Unlocked. Banked {banked}` else "Locked. Bank one to unlock"
 		card.Equip.Visible = unlocked
+		local pic: any = card:FindFirstChild("VoxPortrait")
+		if pic then
+			pic.ImageColor3 = if unlocked then Color3.new(1, 1, 1) else Color3.fromRGB(20, 12, 34)
+			local lock = pic:FindFirstChild("VoxIcon")
+			if lock then
+				lock.Visible = not unlocked
+			end
+		end
 		card.Equip.Text = if pets.Equipped == id then "Unequip" else "Equip"
 	end
 end
@@ -85,7 +94,17 @@ function FormsController:Start()
 		card.LayoutOrder = i
 		card.Visible = true
 		card.CreatureName.Text = creature.DisplayName
-		card.CreatureName.TextColor3 = Creatures.RarityColors[creature.Rarity]
+		local rc: Color3 = Creatures.RarityColors[creature.Rarity]
+		card.CreatureName.TextColor3 = if rc.R + rc.G + rc.B < 0.9 then rc:Lerp(Color3.new(1, 1, 1), 0.55) else rc -- dark rarity colours stay readable
+		if VoxelUI.ready() then
+			card.Size = UDim2.new(1, -10, 0, 100)
+			local pic = VoxelUI.portrait(creature.Id, card, 88, UDim2.new(0, 10, 0.5, 0), Vector2.new(0, 0.5))
+			if pic then
+				VoxelUI.icon("lock", pic, 36, UDim2.fromScale(0.5, 0.55), Vector2.new(0.5, 0.5))
+				card.CreatureName.Position = UDim2.fromOffset(108, 14)
+				card.Status.Position = UDim2.fromOffset(108, 54)
+			end
+		end
 		card.Equip.Activated:Connect(function()
 			Net.Client.fire("RequestEquipForm", creature.Id)
 		end)
