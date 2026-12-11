@@ -22,7 +22,7 @@ export type ExtrasConfig = {
 	Combo: { Window: number, Step: number, Max: number },
 	Events: { EventDef },
 	PushLuck: { ExtraLevels: number, Payout: number },
-	Friends: { PerExtraDog: number, MaxExtraDogs: number },
+	Friends: { PerExtraDog: number, MaxExtraDogs: number, PerPal: number, MaxPals: number },
 	Milestones: { Milestone },
 	Weekly: { WeeklyGoal },
 	WeeklyCosmetic: string,
@@ -82,7 +82,9 @@ local Extras: ExtrasConfig = {
 	Events = Events,
 	EventById = EventById,
 	PushLuck = { ExtraLevels = 2, Payout = 1.25 }, -- +2 streak levels of quota, and +25% payout on top of the streak bonus
-	Friends = { PerExtraDog = 0.1, MaxExtraDogs = 3 },
+	-- Squad bonus for every dog (+10% per extra dog), and the Pack bonus (PackService) on top: +15% for each real Roblox
+	-- friend in your squad, up to 3.
+	Friends = { PerExtraDog = 0.1, MaxExtraDogs = 3, PerPal = 0.15, MaxPals = 3 },
 	Milestones = {
 		{ Percent = 25, Coins = 150 },
 		{ Percent = 50, Coins = 300 },

@@ -54,6 +54,7 @@ local ORDER = {
 	"Pets/OnboardingController", -- new players: unlock cards, just-in-time tips, the first catch
 	"Pets/DoghouseController", -- the lobby Doghouse: perks and map stars
 	"Pets/ComebackController", -- the lobby Gifts button: daily gifts, Pet of the Week (Config/Comeback)
+	"Pets/PackController", -- the lobby Friends button: invite, join a friend, the Pack bonus
 	"Pets/FxController", -- loot sparkle, Golden Bone glow
 	"Pets/MarkerController", -- bank coin while carrying, loot name tag, carry chip
 	"Pets/HudLayoutController", -- phones: packs the HUD buttons into rails, one centre line (Config/HudLayout)

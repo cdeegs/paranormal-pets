@@ -128,6 +128,10 @@ local function show(results: Results)
 	if (results.friends or 0) > 0 then
 		tags ..= `  Squad +{math.min(results.friends or 0, Extras.Friends.MaxExtraDogs) * Extras.Friends.PerExtraDog * 100}%`
 	end
+	local pals = Players.LocalPlayer:GetAttribute("PackPals")
+	if type(pals) == "number" and pals > 0 then
+		tags ..= `  Pack +{math.floor(math.min(pals, Extras.Friends.MaxPals) * Extras.Friends.PerPal * 100 + 0.5)}%`
+	end
 	f.Share.Text = `You earned {(results.paid and results.paid[tostring(Players.LocalPlayer.UserId)]) or results.share} coins{tags}`
 	f.Banked.Text = summary(results.banked) .. escapeLine(results)
 	if f.Banked:FindFirstChild("FitText") == nil then

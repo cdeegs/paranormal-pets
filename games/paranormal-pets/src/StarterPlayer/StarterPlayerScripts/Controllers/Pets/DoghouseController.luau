@@ -843,7 +843,7 @@ function DoghouseController:Start()
 		return n
 	end
 	local function syncExtras()
-		invite.Visible = inLobby()
+		invite.Visible = false -- the lobby Friends button (PackController) has Invite now
 		revive.Visible = player:GetAttribute("Ghost") == true
 			and player:GetAttribute("ReviveSoon") ~= true
 			and workspace:GetAttribute("RunState") == "Running"
