@@ -4,6 +4,7 @@
 - Story script for the first two maps (project files: paranormal-pets/story/story-script.md): dogs can see ghosts, the Lamplighter steals little spooks to light his lamp, the dogs of Pawprint Hollow steal them back; the Ringmaster copies him at the carnival.
 - New Pets/IntroController + Config/Intro: a 15 s first-join cutscene as the loading cover lifts (only while Pets.Runs is 0, once per visit). Shots: push in on the lighthouse lamp ("Dogs can see ghosts."), a voxel panel where the Lamplighter's lantern takes a Sheet Pup ("The Lamplighter steals them."), a close-up of your dog ("Tonight, we steal them back."), then over the boat with the logo ("Don't get caught."). Letterbox bars, Skip button from the first frame, movement and other screens off while it plays.
 - LoadingController.setFirstRevealHook lets the intro take the camera under the first cover. CameraController's wall clip skips a Scriptable camera.
+- Old Wick (Pets/OldWickController, Config/Intro.OldWick): a see-through teal ghost copy of the dog by the LobbySpawn in Pawprint Hollow. Walk close and a speech bubble gives "how to play" lines in order for dogs with fewer than 3 nights, then shuffled tips. Charlie picked: the dogs rescue the spooks (cutscene line "Tonight, we rescue them."). Loading tips reworded to match.
 - Install: code only (no new Remotes, no builders).
 
 ## Declaudify pass: quieter markers, shorter words (2026-12-11)

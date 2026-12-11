@@ -23,6 +23,22 @@ export type IntroConfig = {
 	Dog: { StartDistance: number, EndDistance: number, Height: number },
 	Boat: { Back: number, Up: number, Push: number },
 	DataWaitSeconds: number, -- how long to wait for the save to load before deciding
+	OldWick: WickConfig,
+}
+
+-- Old Wick: a friendly old ghost dog by the lobby spawn (Pets/OldWickController) who tells new dogs how to play.
+export type WickConfig = {
+	Enabled: boolean,
+	Offset: Vector3, -- from the LobbySpawn, in its own space (X right, Z forward is negative)
+	TalkRadius: number, -- his speech bubble shows when your dog is this close
+	TipSeconds: number, -- each line stays this long
+	NewNights: number, -- the "how to play" lines are for dogs with fewer finished nights than this
+	Color: Color3,
+	Transparency: number,
+	BobHeight: number,
+	BobSpeed: number,
+	NewLines: { string }, -- for new dogs, in order
+	Lines: { string }, -- for everyone after that, shuffled
 }
 
 local Intro: IntroConfig = {
@@ -31,7 +47,7 @@ local Intro: IntroConfig = {
 	Shots = {
 		{ Kind = "Lamp", Seconds = 3.5, Line = "Dogs can see ghosts." },
 		{ Kind = "Steal", Seconds = 4, Line = "The Lamplighter steals them." },
-		{ Kind = "Dog", Seconds = 3.5, Line = "Tonight, we steal them back." },
+		{ Kind = "Dog", Seconds = 3.5, Line = "Tonight, we rescue them." },
 		{ Kind = "Boat", Seconds = 4.5, Line = "" },
 	},
 	TitleLine = "Don't get caught.",
@@ -41,6 +57,36 @@ local Intro: IntroConfig = {
 	Dog = { StartDistance = 11, EndDistance = 7.5, Height = 1.2 },
 	Boat = { Back = 26, Up = 11, Push = 10 },
 	DataWaitSeconds = 3,
+	OldWick = {
+		Enabled = true,
+		Offset = Vector3.new(8, 0, -14),
+		TalkRadius = 26,
+		TipSeconds = 4.5,
+		NewNights = 3,
+		Color = Color3.fromRGB(150, 245, 230),
+		Transparency = 0.45,
+		BobHeight = 0.5,
+		BobSpeed = 1.6,
+		NewLines = {
+			"Woof! I'm Old Wick.",
+			"The Lamplighter took our spooks.",
+			"Go through the glowing gate.",
+			"Hold G to row the boat.",
+			"Press E to grab a spook.",
+			"Bring it back to the boat.",
+			"Don't let his light find you!",
+		},
+		Lines = {
+			"Dogs can see ghosts. He can't.",
+			"Barking wakes him up!",
+			"The basement has the best spooks.",
+			"Heavy? Press Q to throw it.",
+			"Press R near the boat to send it.",
+			"Upgrades are in the Doghouse.",
+			"Caught? A friend can save you.",
+			"Every spook you rescue comes home.",
+		},
+	},
 }
 
 return Intro

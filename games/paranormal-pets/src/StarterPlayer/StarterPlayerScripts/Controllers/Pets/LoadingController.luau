@@ -22,12 +22,12 @@ local GOLD = Color3.fromRGB(255, 214, 90)
 local MIN_SHOW = 1.2 -- seconds the cover stays up at least (so a fast load does not flash)
 local MAX_WAIT = 20 -- never hold the screen longer than this at the start
 
-local TIPS = {
-	"Hold G to row.",
-	"Bring loot to the boat.",
+local TIPS = { -- Old Wick's tips (story-script.md)
+	"Dogs can see ghosts. He can't.",
+	"Bring spooks to the boat.",
 	"Barking wakes the Lamplighter!",
+	"The basement has the best spooks.",
 	"Press H for upgrades.",
-	"Press R near the boat.",
 	"Heavy loot slows you down.",
 }
 

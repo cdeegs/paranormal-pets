@@ -44,6 +44,7 @@ local ORDER = {
 	"Pets/BoatController", -- steering the bank boat
 	"Pets/LampController", -- spins the lighthouse lamp
 	"Pets/PartyController", -- squad signs over the portals
+	"Pets/OldWickController", -- Old Wick, the ghost dog by the lobby spawn who tells new dogs how to play
 	"Pets/GuideController", -- first-night arrow, combo chip, Scout vision
 	"Pets/DoghouseController", -- the lobby Doghouse: perks and map stars
 	"Pets/FxController", -- loot sparkle, Golden Bone glow
