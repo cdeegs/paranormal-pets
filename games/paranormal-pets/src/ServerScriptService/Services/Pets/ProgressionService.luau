@@ -17,6 +17,7 @@ local EconomyService = require(script.Parent.Parent.EconomyService)
 local PurchaseService = require(script.Parent.Parent.PurchaseService)
 local PassService = require(script.Parent.Parent.PassService)
 local ExtrasService = require(script.Parent.ExtrasService)
+local ComebackService = require(script.Parent.ComebackService)
 local OnboardingRules = require(ReplicatedStorage.Shared.Pets.OnboardingRules)
 
 local ProgressionService = {}
@@ -79,6 +80,7 @@ end
 -- Something banked: counts toward everyone's daily contracts in the run.
 function ProgressionService.onBanked(players: { Player }, itemId: string, value: number)
 	ExtrasService.onBanked(players, itemId)
+	ComebackService.onBanked(players, itemId) -- the Pet of the Week (Config/Comeback)
 	for _, player in players do
 		if Creatures.ById[itemId] then
 			progress(player, "creature", 1)
@@ -124,14 +126,9 @@ function ProgressionService.boostedShare(player: Player, share: number, level: n
 	return math.floor(share * Rules.payoutMultiplier(ProgressionService.perksOf(player), level, vip, boosted))
 end
 
--- First join of the day: new contracts and the login streak bonus.
+-- First join of the day: new contracts. (The login coins moved to the Daily Gifts ladder you claim yourself: ComebackService.)
 local function dailyLogin(player: Player, pets: any)
-	local bonus = Rules.loginUpdate(pets.Daily, today())
-	if bonus > 0 then
-		EconomyService.AddMoney(player, bonus, "DailyReward")
-		if OnboardingRules.unlocked(pets.Runs, "Today") then
-			notify(player, `Day {pets.Daily.LoginStreak} streak! +{bonus} coins`, "Reward")
-		end
+	if Rules.loginUpdate(pets.Daily, today()) > 0 then
 		DataService.Replicate(player, "Pets")
 	end
 end

@@ -43,6 +43,7 @@ local BUTTON_OF: { [string]: string } = {
 	Pets = "OpenDoghouse",
 	Wardrobe = "OpenDoghouse",
 	Book = "BookButton",
+	Gifts = "GiftsButton",
 	PushLuck = "PushLuck",
 	Role = "Role",
 }

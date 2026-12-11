@@ -17,6 +17,8 @@ local HudLayout = {
 		{ "MoonWeek", "WeekChip" },
 		{ "FormsGui", "BookButton" },
 		{ "Doghouse", "OpenDoghouse" },
+		{ "Comeback", "GiftsButton" },
+		{ "Pack", "FriendsButton" },
 		{ "Doghouse", "PushLuck" },
 		{ "Doghouse", "Role" },
 		{ "Doghouse", "Invite" },

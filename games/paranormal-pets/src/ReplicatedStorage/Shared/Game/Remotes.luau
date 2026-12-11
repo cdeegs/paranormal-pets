@@ -7,6 +7,7 @@ local Validate = require(script.Parent.Parent.Util.Validate)
 local Creatures = require(script.Parent.Parent.Config.Creatures)
 local Progression = require(script.Parent.Parent.Config.Progression)
 local Extras = require(script.Parent.Parent.Config.Extras)
+local PetGrow = require(script.Parent.Parent.Config.PetGrow)
 
 export type Def = {
 	dir: "ToServer" | "ToClient",
@@ -189,6 +190,48 @@ local Remotes: { [string]: Def } = {
 		rate = 1,
 		burst = 3,
 		note = "(on: boolean) sound effects on/off, saved in your profile (Settings.Sfx)",
+	},
+
+	-- Come back tomorrow, pet growing, snacks and friends (2026-12-11)
+	RequestClaimGift = {
+		dir = "ToServer",
+		kind = "Event",
+		args = {},
+		rate = 1,
+		burst = 3,
+		note = "() claim today's daily gift; the server checks the day (Config/Comeback)",
+	},
+	RequestGrowPet = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.keyOf(Creatures.ById) },
+		rate = 2,
+		burst = 4,
+		note = "(creatureId: string) lobby only: grow that pet one stage; the server checks you rescued it, its level, your coins and treats",
+	},
+	RequestBuySnack = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.keyOf(PetGrow.SnackById) },
+		rate = 2,
+		burst = 4,
+		note = "(snackId: string) lobby only: a Lucky Bone or a Treat Bag for coins",
+	},
+	RequestBuyCosmetic = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.keyOf(Extras.CosmeticById) },
+		rate = 2,
+		burst = 4,
+		note = "(cosmeticId: string) lobby only: buy a coin cosmetic (one with Coins in Config/Extras)",
+	},
+	RequestJoinFriend = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.number({ min = 1, max = 1e13, integer = true }) },
+		rate = 0.5,
+		burst = 2,
+		note = "(userId: number) lobby only: teleport to the server a Roblox friend is playing in",
 	},
 
 	-- Server -> client facts

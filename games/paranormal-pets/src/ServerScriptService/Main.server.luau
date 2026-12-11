@@ -32,6 +32,7 @@ local ORDER = {
 	"Pets/SeaEelService", -- the ghost eel of the lighthouse sea
 	"Pets/GhostService", -- caught players float and ping
 	"Pets/ExtrasService", -- rare nights, push your luck, book, weekly goal, cosmetics
+	"Pets/ComebackService", -- daily gifts, Pet of the Week, treats (Config/Comeback)
 	"Pets/ProgressionService", -- stars, quota and the Doghouse perks
 	"Pets/FormService", -- Forms unlock and equip
 	"Pets/GlitchService", -- the GL1TCH Kitten event

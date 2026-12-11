@@ -63,6 +63,11 @@ export type PetsData = {
 	Weekly: { Week: number, Progress: number, Done: boolean },
 	Pet: string, -- the creature id of your equipped pet ("" = none)
 	Role: string, -- squad role: Carrier, Scout or Decoy
+	Gift: { Last: number, Streak: number, Forgiven: boolean }, -- the daily gift ladder (Config/Comeback): last day claimed, streak, forgiven-day used
+	Treats: number, -- pet treats (Config/Comeback gifts, Pet of the Week), spent to grow pets (Config/PetGrow)
+	EventWeek: { Week: number, Count: number, Got: { [string]: boolean } }, -- Pet of the Week rescues this week, steps claimed
+	Grow: { [string]: number }, -- creature id -> grow stage bought (Config/PetGrow)
+	Lucky: number, -- Lucky Bones waiting: each one adds Config/PetGrow.Lucky.Bonus to your next night's coins
 }
 
 export type PlayerData = {

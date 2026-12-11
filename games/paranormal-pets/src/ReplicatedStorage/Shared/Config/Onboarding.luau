@@ -24,6 +24,7 @@ local Unlocks: { Unlock } = {
 	-- One new thing per finished night, at most (Tizzy RBLX's "rule of one"; core player = pet-loving kids 7-12 on phones,
 	-- project files paranormal-pets/research/core-player.md). Collecting comes first; the harder-night extras come last.
 	{ Id = "Book", Nights = 1, Title = "Pet Book", Line = "Wear the pets you rescue", Icon = "book" },
+	{ Id = "Gifts", Nights = 1, Title = "Daily Gifts", Line = "A gift every day!", Icon = "gift" },
 	{ Id = "Doghouse", Nights = 2, Title = "Doghouse Open", Line = "Spend coins on dog perks", Icon = "house" },
 	{ Id = "Shop", Nights = 3, Title = "Shop Open", Line = "Boosts and Forms", Icon = "coin" },
 	{ Id = "Pets", Nights = 4, Title = "Pet Pals", Line = "Pick which pet follows you", Icon = "paw" },

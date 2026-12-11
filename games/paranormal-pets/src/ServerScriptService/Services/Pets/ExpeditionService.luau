@@ -35,6 +35,9 @@ local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 local Fun = require(ReplicatedStorage.Shared.Config.Fun)
 local Onboarding = require(ReplicatedStorage.Shared.Config.Onboarding)
 
+local Comeback = require(ReplicatedStorage.Shared.Config.Comeback)
+local ComebackService = require(script.Parent.ComebackService)
+
 local ExpeditionService = {}
 
 local state = "Lobby"
@@ -145,6 +148,9 @@ local function bankItem(itemId: string, jackpot: boolean?, spiritOf: any?, carri
 				Net.Server.fire(player, "Notify", "Jackpot banked!", "Reward")
 			end
 		end
+	end
+	if value and itemId == ComebackService.eventPet() then
+		value *= Comeback.EventValue -- the Pet of the Week (Config/Comeback)
 	end
 	if value then
 		-- Combo: banking again soon, with no chase in between, pays a little more each time.

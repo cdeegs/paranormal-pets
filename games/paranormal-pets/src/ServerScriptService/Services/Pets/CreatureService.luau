@@ -23,6 +23,9 @@ local RosterRules = require(ReplicatedStorage.Shared.Pets.RosterRules)
 local Cages = require(ReplicatedStorage.Shared.Config.Cages)
 local CageService = require(script.Parent.CageService)
 
+local Comeback = require(ReplicatedStorage.Shared.Config.Comeback)
+local ComebackRules = require(ReplicatedStorage.Shared.Pets.ComebackRules)
+
 local CreatureService = {}
 
 local looseSince: { [Instance]: number } = {} -- when each creature last became loose (os.clock)
@@ -147,9 +150,39 @@ local function shuffledPoints(folderName: string, mapId: string): { BasePart }
 	return points
 end
 
+-- The Pet of the Week's gold glow and "Pet of the Week" tag (Config/Comeback).
+local function weekTag(copy: any)
+	copy:SetAttribute("PetOfWeek", true)
+	local part = copy.PrimaryPart or copy:FindFirstChildWhichIsA("BasePart", true)
+	if part == nil then
+		return
+	end
+	local glow = Instance.new("PointLight")
+	glow.Color = Comeback.EventColor
+	glow.Range = 12
+	glow.Brightness = 1.6
+	glow.Parent = part
+	local tag = Instance.new("BillboardGui")
+	tag.Name = "WeekTag"
+	tag.Size = UDim2.fromOffset(150, 30)
+	tag.StudsOffsetWorldSpace = Vector3.new(0, 4.5, 0)
+	tag.AlwaysOnTop = false
+	tag.MaxDistance = 70
+	local text = Instance.new("TextLabel")
+	text.BackgroundTransparency = 1
+	text.Size = UDim2.fromScale(1, 1)
+	text.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+	text.TextScaled = true
+	text.Text = Comeback.EventTag
+	text.TextColor3 = Comeback.EventColor
+	text.TextStrokeTransparency = 0.2
+	text.Parent = tag
+	tag.Parent = part
+end
+
 -- Clones `count` models, each a weighted pick from `ids`, onto the first `count` of these points. Returns how many it placed.
 -- `variantOf` (pets only) may turn a picked id into a rare variant; if that variant's art isn't installed the normal pet spawns.
-local function fill(points: { BasePart }, count: number, source: Instance?, ids: { string }, weights: { number }, values: { number }, mapId: string?, variantOf: ((string) -> string)?): number
+local function fill(points: { BasePart }, count: number, source: Instance?, ids: { string }, weights: { number }, values: { number }, mapId: string?, variantOf: ((string) -> string)?, firstId: string?): number
 	local live = Workspace:FindFirstChild("Live")
 	local items = if live then live:FindFirstChild("Items") else nil
 	if source == nil or items == nil then
@@ -173,8 +206,12 @@ local function fill(points: { BasePart }, count: number, source: Instance?, ids:
 		end
 		local pick = BankRules.pickWeighted(useWeights, math.random())
 		local id = if pick then ids[pick] else nil
+		local forced = i == 1 and firstId ~= nil and source:FindFirstChild(firstId :: string) ~= nil
+		if forced then
+			id = firstId -- the Pet of the Week (Config/Comeback): one waits in every night, on every map
+		end
 		local template = if id then source:FindFirstChild(id) else nil
-		if id and variantOf then
+		if id and variantOf and not forced then
 			local rolled = variantOf(id)
 			local fancy = if rolled ~= id then source:FindFirstChild(rolled) else nil
 			if fancy and fancy:IsA("Model") then
@@ -189,6 +226,9 @@ local function fill(points: { BasePart }, count: number, source: Instance?, ids:
 				copy:ScaleTo(copy:GetScale() * creature.Scale * Creatures.WorldScale) -- real size (Config/Creatures.Scale, WorldScale); Motor6Ds and attachments scale too
 			end
 			copy:PivotTo(CFrame.new(points[i].Position + Vector3.new(0, 1.5, 0)) * rotation)
+			if forced then
+				weekTag(copy)
+			end
 			copy.Parent = items
 			if creature then
 				CageService.lock(copy, mapId) -- pets wait in cages (Config/Cages); relics don't
@@ -210,7 +250,8 @@ function CreatureService.spawnRun(mapId: string?): number
 	local function variantOf(petId: string): string
 		return RosterRules.rollVariant(petId, math.random()) -- a rare Moonlit or Rainbow pet now and then
 	end
-	local placed = fill(shuffledPoints("Creature", id), creatureCount, if models then models:FindFirstChild("Creatures") else nil, ids, weights, values, id, variantOf)
+	local weekPet = ComebackRules.eventPet(ComebackRules.week(os.time()))
+	local placed = fill(shuffledPoints("Creature", id), creatureCount, if models then models:FindFirstChild("Creatures") else nil, ids, weights, values, id, variantOf, weekPet)
 	local relicIds: { string } = {}
 	local relicWeights: { number } = {}
 	local relicValues: { number } = {}
