@@ -28,6 +28,7 @@ local ORDER = {
 	"ShopController", -- the generic Shop screen: tabs, product rows from Config/Products, kit-registered tabs
 	-- Paranormal Pets controllers (TableKit and SimKit are not used by this game)
 	"Pets/LoadingController", -- the cover screen first: nothing may pop in
+	"Pets/IntroController", -- first-join intro cutscene as the first cover lifts (Config/Intro)
 	"Pets/SkinController", -- the voxel UI kit on every screen, sign and prompt (Config/UISkin)
 	"Pets/DogController",
 	"Pets/CameraController",

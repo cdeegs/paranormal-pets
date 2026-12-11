@@ -66,8 +66,8 @@ local function clipCamera()
 	local cam: any = workspace.CurrentCamera
 	local character = player.Character
 	local head: any = if character then character:FindFirstChild("Head") else nil
-	if cam == nil or head == nil then
-		return
+	if cam == nil or head == nil or cam.CameraType ~= Enum.CameraType.Custom then
+		return -- a cutscene (Scriptable camera) must not be pulled to the dog
 	end
 	if os.clock() - cacheAt > 5 then
 		cacheAt = os.clock()

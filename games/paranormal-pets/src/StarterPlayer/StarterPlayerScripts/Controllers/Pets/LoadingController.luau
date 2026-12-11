@@ -37,6 +37,8 @@ local tipLabel: any = nil
 local busy = false
 local tipIndex = 1
 local group = false -- the voxel cover is a CanvasGroup that fades as one
+local firstRevealHook: (() -> boolean)? = nil -- IntroController: takes the camera before the first reveal (returns true if it did)
+local firstDone = false
 
 -- The voxel loading screen: the lobby at night (Blender render), the voxel logo, a stone panel with the bar and a tip.
 local function buildVoxel(): boolean
@@ -327,10 +329,25 @@ local function cycle(root: Instance?, timeout: number, minShow: number?)
 	preload(root, timeout)
 	settle(root, 1.2, 8)
 	task.wait(math.max(0, (minShow or MIN_SHOW) - (os.clock() - t0)))
-	faceCamera()
+	local tookCamera = false
+	if not firstDone then
+		firstDone = true
+		if firstRevealHook then
+			local ok, took = pcall(firstRevealHook)
+			tookCamera = ok and took == true
+		end
+	end
+	if not tookCamera then
+		faceCamera()
+	end
 	setProgress(1)
 	busy = false
 	hide()
+end
+
+-- IntroController sets this: it runs once, under the first cover, just before the cover lifts.
+function LoadingController.setFirstRevealHook(fn: () -> boolean)
+	firstRevealHook = fn
 end
 
 -- Init: runs once when the client starts. Must not yield.

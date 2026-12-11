@@ -1,5 +1,11 @@
 # Changelog
 
+## Story + intro cutscene (2026-12-11)
+- Story script for the first two maps (project files: paranormal-pets/story/story-script.md): dogs can see ghosts, the Lamplighter steals little spooks to light his lamp, the dogs of Pawprint Hollow steal them back; the Ringmaster copies him at the carnival.
+- New Pets/IntroController + Config/Intro: a 15 s first-join cutscene as the loading cover lifts (only while Pets.Runs is 0, once per visit). Shots: push in on the lighthouse lamp ("Dogs can see ghosts."), a voxel panel where the Lamplighter's lantern takes a Sheet Pup ("The Lamplighter steals them."), a close-up of your dog ("Tonight, we steal them back."), then over the boat with the logo ("Don't get caught."). Letterbox bars, Skip button from the first frame, movement and other screens off while it plays.
+- LoadingController.setFirstRevealHook lets the intro take the camera under the first cover. CameraController's wall clip skips a Scriptable camera.
+- Install: code only (no new Remotes, no builders).
+
 ## Declaudify pass: quieter markers, shorter words (2026-12-11)
 - World: no more always-on "Bank Here" / "Bank on the Train" signs; a bobbing voxel coin shows over the boat or train only while you carry something. No "Name (Weight)" label over every loot item; the one you would grab shows its name in its rarity colour. The "Hop!" arrow over the boat is gone.
 - Guide (first 3 nights): a small voxel paw with "42m" instead of a glowing ball with "42 studs"; hidden when you are there or carrying. Lines are 2-4 words, no exclamation marks, and the carnival says "train", not "boat".
