@@ -41,6 +41,8 @@ local ORDER = {
 	"Pets/GlitchController", -- the GL1TCH event: screen flicker, portal glow, countdown
 	"Pets/AudioController", -- music and sound effects (ids in Config/Audio)
 	"Pets/EscapeController", -- the rare-grab alarm and the "boat leaves at dawn" escape
+	"Pets/LightConeController", -- the Lamplighter's light: his vision cone as a beam from his lamp ("stay out of his light")
+	"Pets/WeekController", -- the Moon Week: "Night 3 of 5" chip and the Full Moon banner
 	"Pets/SettingsController", -- the Settings panel (Reduce Flashing)
 	"Pets/BoatController", -- steering the bank boat
 	"Pets/LampController", -- spins the lighthouse lamp

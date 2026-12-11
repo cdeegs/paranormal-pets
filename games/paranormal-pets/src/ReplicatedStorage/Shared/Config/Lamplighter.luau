@@ -22,6 +22,16 @@ export type LamplighterConfig = {
 	RepathEvery: number,
 	HideNoticeDistance: number,
 	Flare: { Hold: number, Seconds: number, Brightness: number, Range: number },
+	Cone: {
+		Rays: number,
+		UpdateHz: number,
+		FloorTransparency: number,
+		BeamTransparency: number,
+		SleepyTransparency: number,
+		Color: Color3,
+		ChaseColor: Color3,
+		SpotBrightness: number,
+	},
 }
 
 local Lamplighter: LamplighterConfig = {
@@ -54,6 +64,19 @@ local Lamplighter: LamplighterConfig = {
 	RepathEvery = 0.5, -- seconds between path recomputes while chasing
 	HideNoticeDistance = 6, -- studs: a dog hiding in a closet is invisible to him unless he is this close
 	Flare = { Hold = 0.7, Seconds = 1.2, Brightness = 8, Range = 40 }, -- his lantern flares red the moment he spots you (a fair warning to run)
+	-- "Stay out of his light" (2026-12-11): every screen draws his vision cone as a beam of lantern light reaching out from his lamp
+	-- onto the floor, cut off by walls. It is exactly Vision.Range and Vision.HalfAngle, so the light IS where he can see you.
+	-- Pets/LightConeController draws it; nothing is sent to the server.
+	Cone = {
+		Rays = 18, -- rays across the cone (more = smoother edge against walls)
+		UpdateHz = 30,
+		FloorTransparency = 0.72, -- the pool of light on the floor
+		BeamTransparency = 0.9, -- the see-through beam from the lamp down to the floor
+		SleepyTransparency = 0.96, -- the calm start of a night, when he can't see anyone yet: the light is faint
+		Color = Color3.fromRGB(255, 214, 120), -- warm lantern yellow
+		ChaseColor = Color3.fromRGB(255, 105, 80), -- he has spotted someone: the light turns red-orange
+		SpotBrightness = 2.5, -- the real light it casts on the floor and walls
+	},
 }
 
 return Lamplighter

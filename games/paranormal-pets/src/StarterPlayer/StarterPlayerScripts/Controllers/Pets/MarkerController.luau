@@ -19,6 +19,7 @@ local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local Relics = require(ReplicatedStorage.Shared.Config.Relics)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 local Fun = require(ReplicatedStorage.Shared.Config.Fun)
+local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
 
 local MarkerController = {}
@@ -53,6 +54,9 @@ local hideZones: { BasePart } = {}
 local GOLD = Color3.fromRGB(255, 214, 90)
 
 local function baseInfo(id: string): (string, number, Color3)
+	if id == Expedition.Rescue.ItemId then
+		return "Friend's spirit", 0, Expedition.Rescue.Color -- carry it to the boat to bring your friend back
+	end
 	local c = Creatures.ById[id]
 	if c then
 		return c.DisplayName, c.BankValue, RARITY_COLORS[c.Rarity] or RARITY_COLORS.Common

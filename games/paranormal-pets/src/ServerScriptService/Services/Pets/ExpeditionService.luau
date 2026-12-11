@@ -21,6 +21,7 @@ local CreatureService = require(script.Parent.CreatureService)
 local LamplighterService = require(script.Parent.LamplighterService)
 local GhostService = require(script.Parent.GhostService)
 local PurchaseService = require(script.Parent.Parent.PurchaseService)
+local EconomyService = require(script.Parent.Parent.EconomyService)
 local FormService = require(script.Parent.FormService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local ExtrasService = require(script.Parent.ExtrasService)
@@ -113,7 +114,27 @@ local function isJackpot(item: Instance?): boolean
 end
 
 -- Banks one item: the coins go into the pool. A jackpot creature pays Fun.Jackpot.Multiplier times its value.
-local function bankItem(itemId: string, jackpot: boolean?)
+local function bankItem(itemId: string, jackpot: boolean?, spiritOf: any?, carrier: Player?)
+	if itemId == Expedition.Rescue.ItemId then
+		-- A friend's spirit reached the boat (Config/Expedition.Rescue): they are back on their paws on the boat. No coins for the pool.
+		local center = zoneCenter()
+		local saved = if type(spiritOf) == "number" and center then GhostService.rescue(spiritOf, center) else nil
+		if saved then
+			bankSparkle()
+			if carrier and carrier ~= saved and Expedition.Rescue.RescueCoins > 0 then
+				EconomyService.AddMoney(carrier, Expedition.Rescue.RescueCoins, "Rescue")
+			end
+			for _, p in Players:GetPlayers() do
+				if LobbyService.isInMap(p) then
+					local text = if p == saved then (if carrier then `{carrier.DisplayName} saved you!` else "You're back!")
+						elseif p == carrier then `You saved {saved.DisplayName}! +{Expedition.Rescue.RescueCoins}`
+						else `{saved.DisplayName} is back!`
+					Net.Server.fire(p, "Notify", text, if p == carrier then "Reward" else "Good")
+				end
+			end
+		end
+		return
+	end
 	local value = BankRules.valueOf(itemId)
 	if value and jackpot then
 		value *= Fun.Jackpot.Multiplier
@@ -164,10 +185,10 @@ local function checkBanking(center: Vector3)
 					restSeconds = 0,
 				})
 				if ok then
-					local jackpot = isJackpot(item)
+					local jackpot, spiritOf = isJackpot(item), item:GetAttribute("SpiritOf")
 					local id = CarryService.consume(player)
 					if id then
-						bankItem(id, jackpot)
+						bankItem(id, jackpot, spiritOf, player)
 					end
 				end
 			end
@@ -181,9 +202,9 @@ local function checkBanking(center: Vector3)
 				local carried = item:GetAttribute(CarryConfig.CarriedByAttribute) ~= nil
 				local flat = flatDistance(root.Position, center)
 				if BankRules.looseItemBanks(running, carried, flat, root.Position.Y - center.Y) then
-					local jackpot = isJackpot(item)
+					local jackpot, spiritOf = isJackpot(item), item:GetAttribute("SpiritOf")
 					item:Destroy()
-					bankItem(id, jackpot)
+					bankItem(id, jackpot, spiritOf, nil)
 				end
 			end
 		end
@@ -212,9 +233,9 @@ local function checkBanking(center: Vector3)
 			})
 			if ok then
 				restingSince[item] = nil
-				local jackpot = isJackpot(item)
+				local jackpot, spiritOf = isJackpot(item), item:GetAttribute("SpiritOf")
 				item:Destroy()
-				bankItem(id, jackpot)
+				bankItem(id, jackpot, spiritOf, nil)
 			end
 		end
 	end
@@ -253,6 +274,15 @@ local function startRun()
 	end
 	nightNumber = ProgressionService.levelFor(going) + 1
 	runLevel = nightNumber - 1 + ExtrasService.startNight(going) -- push your luck adds quota levels
+	-- The Moon Week (Config/Expedition.Week): which night of the week this is, and whether it is the Full Moon finale.
+	local weekNight = (nightNumber - 1) % Expedition.Week.Nights + 1
+	local finale = weekNight == Expedition.Week.Nights
+	Workspace:SetAttribute("RunWeekNight", weekNight)
+	Workspace:SetAttribute("RunWeekNights", Expedition.Week.Nights)
+	Workspace:SetAttribute("RunFinale", finale)
+	if finale then
+		CreatureService.setJackpots(Expedition.Week.FinaleJackpots)
+	end
 	if Workspace:GetAttribute("RunRookie") == true then
 		LamplighterService.extendSafe(Lamp.RookieSafeSeconds)
 	else
@@ -332,6 +362,12 @@ local function endRun(reason: string)
 	local stars = ProgressionService.recordRun(inRun, mapId, total, runLevel) -- 0..3 stars from the squad pool; moves each streak
 	local paid: { [string]: number } = {}
 	-- Config/Fun.Pay: coins for each star earned, and new players earn more on their first nights.
+	local weekNight: number = (Workspace:GetAttribute("RunWeekNight") :: number?) or 1
+	local finale = Workspace:GetAttribute("RunFinale") == true
+	local chainBonus = 0
+	if stars > 0 then
+		chainBonus = if finale then Expedition.Week.FinaleBonus else (Expedition.Week.StepBonus[weekNight] or 0)
+	end
 	local starBonus = 0
 	for i = 1, math.min(stars, #Fun.Pay.StarBonus) do
 		starBonus += Fun.Pay.StarBonus[i]
@@ -341,6 +377,7 @@ local function endRun(reason: string)
 		if FormService.runsOf(player) < Fun.Pay.NewPlayerNights then
 			amount = math.floor(amount * Fun.Pay.NewPlayerMultiplier)
 		end
+		amount += chainBonus -- the Moon Week: a bigger bonus every starred night, a big one on the Full Moon
 		if reason == "Dawn" and homeSet[player.UserId] then
 			amount += Expedition.Escape.HomeBonus -- made it to the boat before it left
 		end
@@ -365,6 +402,10 @@ local function endRun(reason: string)
 		left = left,
 		recaged = recaged,
 		homeBonus = Expedition.Escape.HomeBonus,
+		weekNight = weekNight,
+		weekNights = Expedition.Week.Nights,
+		finale = finale,
+		chainBonus = chainBonus,
 	})
 	ExtrasService.endNight()
 end
@@ -479,10 +520,11 @@ local function onRequestBank(player: Player)
 	if math.abs(root.Position.Y - center.Y) > Expedition.Bank.VerticalReach + 10 then
 		return
 	end
-	local jackpot = isJackpot(CarryService.carriedItem(player))
+	local carried = CarryService.carriedItem(player)
+	local jackpot, spiritOf = isJackpot(carried), if carried then carried:GetAttribute("SpiritOf") else nil
 	local id = CarryService.consume(player)
 	if id then
-		bankItem(id, jackpot)
+		bankItem(id, jackpot, spiritOf, player)
 	end
 end
 

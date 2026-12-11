@@ -17,6 +17,8 @@ export type ExpeditionConfig = {
 	RelicSpawnsPerRun: number,
 	Carnival: { CreatureSpawnsPerRun: number, RelicSpawnsPerRun: number, SlotSpacing: number },
 	Ghost: { FloatSpeed: number, FloatHeight: number, Transparency: number, PingCooldown: number, PingLifetime: number },
+	Rescue: { ItemId: string, RescueCoins: number, Color: Color3, LabelDistance: number },
+	Week: { Nights: number, StepBonus: { number }, FinaleBonus: number, FinaleJackpots: number, AutoNextNight: boolean },
 	Glitch: { PortalSeconds: number, SpawnChance: number, PortalRadius: number, AlertRadius: number, FlickerHz: number },
 	Escape: { HomeRadius: number, HomeBonus: number, BannerSeconds: number },
 	Alarm: { Noise: { [string]: number }, JackpotNoise: number, RookieNoiseScale: number, BannerSeconds: number },
@@ -63,6 +65,27 @@ local Expedition: ExpeditionConfig = {
 		Transparency = 0.55, -- how see-through a ghost is
 		PingCooldown = 2,
 		PingLifetime = 5, -- seconds a ping marker stays for the squad
+	},
+
+	-- Friend rescue (2026-12-11): in a squad, a caught dog leaves a glowing spirit where it was caught. Any dog can pick it up like
+	-- loot and carry (or toss) it to the boat: the friend is back on their paws on the boat, and the rescuer gets RescueCoins.
+	-- A lone dog is still back on its paws by itself after Config/Lamplighter.SoloReviveSeconds.
+	Rescue = {
+		ItemId = "Spirit", -- the item id on the spirit (Pets/CarryRules lets any dog carry it; it is Light)
+		RescueCoins = 10,
+		Color = Color3.fromRGB(120, 255, 225),
+		LabelDistance = 150, -- studs: how far away friends can see "Carry me to the boat!"
+	},
+
+	-- Chained nights (2026-12-11): a Moon Week of Nights nights. Each night that earns a star moves you one night on; a night with no
+	-- star starts the week over (it is the squad's star streak). Every night pays a bigger chain bonus, and the last night is the
+	-- Full Moon: two gold jackpot pets and a big FinaleBonus for every dog if you earn a star. After the Full Moon a new week starts.
+	Week = {
+		Nights = 5,
+		StepBonus = { 0, 10, 20, 35 }, -- coins for each dog when nights 1..4 earn a star
+		FinaleBonus = 150, -- coins for each dog when the Full Moon earns a star
+		FinaleJackpots = 2, -- gold jackpot pets on the Full Moon (a normal night has 1)
+		AutoNextNight = true, -- after a starred night, "Next night" starts already on (tap to stay in the lobby)
 	},
 
 	-- Dawn is an escape (2026-12-11): for the last RushSeconds of a night a horn blows and "Boat leaves 0:59" counts down, with a glowing

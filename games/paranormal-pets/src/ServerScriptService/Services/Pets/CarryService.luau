@@ -510,6 +510,16 @@ function CarryService.dropFor(player: Player)
 	drop(player)
 end
 
+-- Whoever holds this item lets go of it (a friend's spirit that is about to vanish because they were revived another way).
+function CarryService.releaseItem(item: Instance)
+	for player, h in held do
+		if h.item == item then
+			drop(player)
+		end
+	end
+	flights[item :: any] = nil
+end
+
 -- Everyone lets go (the end of a run, before items are cleared).
 function CarryService.dropEveryone()
 	for player in held do

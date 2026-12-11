@@ -5,6 +5,7 @@
 local Carry = require(script.Parent.Parent.Config.Carry)
 local Creatures = require(script.Parent.Parent.Config.Creatures)
 local Relics = require(script.Parent.Parent.Config.Relics)
+local Expedition = require(script.Parent.Parent.Config.Expedition)
 
 export type GrabCheck = {
 	mouthFull: boolean, -- the dog already holds something
@@ -27,6 +28,9 @@ local CarryRules = {}
 
 -- Returns the weight class for a creature or relic id, or nil if the id is not a real item.
 function CarryRules.weightOf(itemId: string): Carry.WeightClass?
+	if itemId == Expedition.Rescue.ItemId then
+		return "Light" -- a caught friend's spirit (GhostService): light, so carrying it home is easy
+	end
 	local creature = Creatures.ById[itemId]
 	if creature then
 		return creature.Weight

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-11: light cone, friend rescue, Moon Week (branch claude/lamplighter-cone, on top of the simplify pass)
+- Stay out of his light: Pets/LightConeController draws the Lamplighter's real vision (Config/Lamplighter.Vision) as a lantern beam from his lamp onto the floor, cut off by walls, with a SpotLight and dust motes. Yellow on patrol, red-orange in a chase, faint during his calm start (Workspace LamplighterSafeUntil). Tuning in Config/Lamplighter.Cone.
+- Hide barrels removed: Workspace.Map.HideSpots moved to ServerStorage.RemovedHideSpots (no HideZones left, so the hide code is idle). Run away instead.
+- Friend rescue: in a squad a caught dog leaves a glowing spirit (GhostService.makeSpirit). Any dog carries or tosses it to the boat; ExpeditionService.bankItem revives the friend on the boat and pays the rescuer Config/Expedition.Rescue.RescueCoins. Solo auto-revive and paid Revive are unchanged.
+- Moon Week: the star streak is shown as Night 1-5 of a week (Config/Expedition.Week). Chain bonus 0/10/20/35 per dog on starred nights, the Full Moon (night 5) has 2 gold jackpot pets and +150. WeekController shows the chip and banners; results show the night, the bonus and what the next night pays. After a starred night, Next night starts on (tap to stay in the lobby).
+
 ## Built for the core kid (2026-12-11)
 Core player is pet-loving kids 7 to 12 on phones (Charlie's pick; Tizzy RBLX "rule of one", project files paranormal-pets/research/core-player.md).
 - One new thing per night: Pet Book (1), Doghouse (2), Shop (3), Pet Pals (4), Daily Jobs (5), Wardrobe (6), Combos (7), Rare Nights (8), Push Your Luck + Roles (9). Roles are hidden in the Pets tab until night 9. Config/Onboarding.Unlocks.

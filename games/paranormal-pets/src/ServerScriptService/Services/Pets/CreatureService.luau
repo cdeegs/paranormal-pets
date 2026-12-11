@@ -232,6 +232,31 @@ function CreatureService.spawnRun(mapId: string?): number
 	return placed
 end
 
+-- Makes more of tonight's creatures gold jackpots, up to `total` (the Full Moon night, Config/Expedition.Week.FinaleJackpots).
+function CreatureService.setJackpots(total: number)
+	local live = Workspace:FindFirstChild("Live")
+	local liveItems = if live then live:FindFirstChild("Items") else nil
+	if not Fun.Jackpot.Enabled or liveItems == nil then
+		return
+	end
+	local plain: { Instance } = {}
+	local have = 0
+	for _, item in liveItems:GetChildren() do
+		local itemId = item:GetAttribute(CarryConfig.ItemIdAttribute)
+		if type(itemId) == "string" and Creatures.ById[itemId] and Creatures.ById[itemId].Rarity ~= "Secret" then
+			if item:GetAttribute(Fun.Jackpot.Attribute) == true then
+				have += 1
+			else
+				table.insert(plain, item)
+			end
+		end
+	end
+	while have < total and #plain > 0 do
+		table.remove(plain, math.random(#plain)):SetAttribute(Fun.Jackpot.Attribute, true)
+		have += 1
+	end
+end
+
 -- A brand-new dog's first night (Config/Onboarding.Rookie): one free, uncaged Sheet Pup waits at `position` (the lighthouse dock),
 -- glowing a little so it's the obvious first grab. Returns true if it was placed.
 function CreatureService.spawnGift(position: Vector3): boolean

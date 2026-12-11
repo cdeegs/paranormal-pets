@@ -12,6 +12,7 @@ local Relics = require(ReplicatedStorage.Shared.Config.Relics)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Extras = require(ReplicatedStorage.Shared.Config.Extras)
 local Progression = require(ReplicatedStorage.Shared.Config.Progression)
+local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
 local DataController = require(script.Parent.Parent.DataController)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
@@ -19,7 +20,7 @@ local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 
 local ResultsController = {}
 
-type Results = { total: number, share: number, banked: { string }, reason: string, stars: number?, quota: number?, night: number?, event: string?, pushed: boolean?, friends: number?, paid: { [string]: number }?, home: { number }?, left: { number }?, recaged: { string }?, homeBonus: number? }
+type Results = { total: number, share: number, banked: { string }, reason: string, stars: number?, quota: number?, night: number?, event: string?, pushed: boolean?, friends: number?, paid: { [string]: number }?, home: { number }?, left: { number }?, recaged: { string }?, homeBonus: number?, weekNight: number?, weekNights: number?, finale: boolean?, chainBonus: number? }
 
 local frame: any? = nil
 
@@ -109,9 +110,10 @@ local function show(results: Results)
 	local starText = if starRow then (if stars > 0 then `  {stars} star{if stars == 1 then "" else "s"}!` else ` (need {results.quota or 0})`)
 		elseif stars > 0 then `  {string.rep("*", stars)} {stars} star{if stars == 1 then "" else "s"}!`
 		else ` (need {results.quota or 0})`
-	-- "Night N" is the squad's star streak, not how many nights you have played: only show it once a streak is going
-	local night = results.night or 1
-	f.Pool.Text = if night > 1 then `Streak night {night}: pool {results.total}{starText}` else `Pool {results.total}{starText}`
+	-- The Moon Week (Config/Expedition.Week): "Night 3 of 5" (the squad's star streak, wrapped into weeks), the Full Moon is the last.
+	local weekNight, weekNights = results.weekNight or 1, results.weekNights or 5
+	local nightLabel = if results.finale then "Full Moon" else `Night {weekNight} of {weekNights}`
+	f.Pool.Text = `{nightLabel}: pool {results.total}{starText}`
 	local tags = ""
 	local ev = Extras.EventById[results.event or ""]
 	if ev then
@@ -119,6 +121,9 @@ local function show(results: Results)
 	end
 	if results.pushed then
 		tags ..= "  Pushed luck!"
+	end
+	if (results.chainBonus or 0) > 0 then
+		tags ..= if results.finale then `  Full Moon +{results.chainBonus}!` else `  Chain +{results.chainBonus}`
 	end
 	if (results.friends or 0) > 0 then
 		tags ..= `  Squad +{math.min(results.friends or 0, Extras.Friends.MaxExtraDogs) * Extras.Friends.PerExtraDog * 100}%`
@@ -242,16 +247,29 @@ function ResultsController:Start()
 		nextBtn.Text = if wanting then "Going again!" else "Next night!"
 		nextBtn.BackgroundColor3 = if wanting then Color3.fromRGB(70, 170, 90) else Color3.fromRGB(255, 138, 43)
 	end)
-	Workspace:GetAttributeChangedSignal("RunState"):Connect(function()
-		if Workspace:GetAttribute("RunState") == "Results" then
-			wanting = false
-			nextBtn.Text = "Next night!"
-			nextBtn.BackgroundColor3 = Color3.fromRGB(255, 138, 43)
-			teaser.Text = teaserText()
-		end
-	end)
+	-- A fresh results screen: the button starts off, unless the squad earned a star and the Moon Week goes on (Config/Expedition.Week:
+	-- then it starts on, so the next night follows by itself; tap it to stay in the lobby). The teaser says what the chain is worth.
 	Net.Client.on("ResultsShown", function(results: Results)
 		show(results)
+		local wasIn = results.paid ~= nil and results.paid[tostring(Players.LocalPlayer.UserId)] ~= nil -- dogs that stayed in the lobby are never sent in
+		local chained = (results.stars or 0) > 0 and wasIn
+		wanting = chained and Expedition.Week.AutoNextNight
+		Net.Client.fire("RequestNextNight", wanting)
+		nextBtn.Text = if wanting then "Going again!" else "Next night!"
+		nextBtn.BackgroundColor3 = if wanting then Color3.fromRGB(70, 170, 90) else Color3.fromRGB(255, 138, 43)
+		local weekNight, weekNights = results.weekNight or 1, results.weekNights or Expedition.Week.Nights
+		if results.finale and chained then
+			teaser.Text = `Full Moon cleared! +{results.chainBonus or 0} coins. A new week starts.`
+		elseif chained then
+			local nextNight = weekNight + 1
+			local reward = if nextNight >= weekNights then Expedition.Week.FinaleBonus else (Expedition.Week.StepBonus[nextNight] or 0)
+			teaser.Text = if nextNight >= weekNights
+				then `Next: the FULL MOON! 2 jackpot pets, +{reward} coins`
+				else `Next: Night {nextNight} of {weekNights}, +{reward} coins. Full Moon in {weekNights - weekNight}!`
+		else
+			local tip = teaserText()
+			teaser.Text = if weekNight > 1 then `No star: the week starts over. {tip}` else tip
+		end
 	end)
 	-- The screen stays up for the Results state and goes away when a new run is on its way. "Next run in" counts down.
 	Workspace:GetAttributeChangedSignal("RunState"):Connect(function()

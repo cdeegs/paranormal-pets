@@ -448,6 +448,7 @@ function LamplighterService.spawn(): boolean
 	lastCatch = -math.huge
 	lastSeen = -math.huge
 	safeUntil = os.clock() + Config.SafeSeconds
+	Workspace:SetAttribute("LamplighterSafeUntil", Workspace:GetServerTimeNow() + Config.SafeSeconds) -- his light is faint until then
 	Workspace:SetAttribute("LamplighterState", "Patrol")
 	return true
 end
@@ -461,6 +462,7 @@ end
 -- Rookie nights: he stays blind a little longer (seconds added to the calm start).
 function LamplighterService.extendSafe(seconds: number)
 	safeUntil = math.max(safeUntil, os.clock() + seconds)
+	Workspace:SetAttribute("LamplighterSafeUntil", Workspace:GetServerTimeNow() + (safeUntil - os.clock()))
 end
 
 -- A revived dog gets a few seconds of peace: he cannot catch anyone until the catch cooldown has run again.

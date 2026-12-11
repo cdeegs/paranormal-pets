@@ -1,5 +1,7 @@
 --!strict
--- GhostService: caught players become ghosts who float and ping (Batch 6). No revive in the MVP: a ghost stays a ghost until the run ends.
+-- GhostService: caught players become ghosts who float and ping (Batch 6).
+--   * Friend rescue (Config/Expedition.Rescue): in a squad, a caught dog leaves a glowing spirit where it was caught. A friend carries it
+--     to the boat (ExpeditionService banks it as a rescue) and the ghost is back on its paws on the boat.
 --   * A ghost is a Player attribute (Ghost = true). It floats FloatHeight studs up, is see-through, moves at FloatSpeed, drops
 --     what it carried, and can't grab, bark or be seen by the Lamplighter. CarryService, DogService and LamplighterService check isGhost.
 --   * Ghosts ping: RequestPing(position) shows a marker for the whole squad for PingLifetime seconds (a cooldown applies). Ghosts only.
@@ -17,9 +19,137 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local CarryService = require(script.Parent.CarryService)
 local DataService = require(script.Parent.Parent.DataService)
 
+local CollectionService = game:GetService("CollectionService")
+local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
+
 local GhostService = {}
 
 local lastPing: { [Player]: number } = {}
+local spirits: { [Player]: Model } = {} -- the spirit each caught dog left behind (Config/Expedition.Rescue)
+
+-- Removes this player's spirit (they are back on their paws some other way, or the night is over).
+local function removeSpirit(player: Player)
+	local spirit = spirits[player]
+	spirits[player] = nil
+	if spirit then
+		CarryService.releaseItem(spirit)
+		spirit:Destroy()
+	end
+end
+
+-- How many dogs are in the map right now.
+local function dogsInMap(): number
+	local n = 0
+	for _, p in Players:GetPlayers() do
+		if p:GetAttribute("InMap") == true then
+			n += 1
+		end
+	end
+	return n
+end
+
+-- Makes the glowing spirit a friend can carry to the boat: a little see-through ghost ball with a collar, eyes and the dog's name.
+local function makeSpirit(player: Player, position: Vector3): Model?
+	local live = Workspace:FindFirstChild("Live")
+	local items = if live then live:FindFirstChild("Items") else nil
+	if items == nil then
+		return nil
+	end
+	local color = Expedition.Rescue.Color
+	local model = Instance.new("Model")
+	model.Name = "Spirit"
+	local body = Instance.new("Part")
+	body.Name = "Body"
+	body.Shape = Enum.PartType.Ball
+	body.Size = Vector3.new(2, 2, 2)
+	body.Material = Enum.Material.Neon
+	body.Color = color
+	body.Transparency = 0.3
+	body.Anchored = true -- floats where the dog was caught until someone picks it up
+	body.CanCollide = true
+	body.CastShadow = false
+	body.CustomPhysicalProperties = PhysicalProperties.new(0.7, 1, 0, 1, 1) -- grippy: it doesn't roll away when dropped
+	body.CFrame = CFrame.new(position)
+	body.Parent = model
+	local function stuck(part: BasePart)
+		part.Anchored = false
+		part.CanCollide = false
+		part.CanQuery = false
+		part.Massless = true
+		part.CastShadow = false
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = body
+		weld.Part1 = part
+		weld.Parent = part
+		part.Parent = model
+	end
+	local collar = Instance.new("Part")
+	collar.Name = "Collar"
+	collar.Shape = Enum.PartType.Cylinder
+	collar.Size = Vector3.new(0.35, 2.15, 2.15)
+	collar.Material = Enum.Material.SmoothPlastic
+	collar.Color = Color3.fromRGB(235, 70, 90)
+	collar.CFrame = body.CFrame * CFrame.new(0, -0.35, 0) * CFrame.Angles(0, 0, math.rad(90))
+	stuck(collar)
+	local tag = Instance.new("Part")
+	tag.Name = "Tag"
+	tag.Shape = Enum.PartType.Ball
+	tag.Size = Vector3.new(0.45, 0.45, 0.45)
+	tag.Material = Enum.Material.Neon
+	tag.Color = Color3.fromRGB(255, 214, 90)
+	tag.CFrame = body.CFrame * CFrame.new(0, -0.6, -1.05)
+	stuck(tag)
+	for _, side in { -1, 1 } do
+		local eye = Instance.new("Part")
+		eye.Name = "Eye"
+		eye.Shape = Enum.PartType.Ball
+		eye.Size = Vector3.new(0.35, 0.45, 0.35)
+		eye.Material = Enum.Material.SmoothPlastic
+		eye.Color = Color3.fromRGB(30, 40, 60)
+		eye.CFrame = body.CFrame * CFrame.new(side * 0.35, 0.25, -0.88)
+		stuck(eye)
+	end
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Range = 12
+	light.Brightness = 1.6
+	light.Parent = body
+	local grab = Instance.new("Attachment")
+	grab.Name = "GrabPoint"
+	grab.Position = Vector3.new(0, 1, 0)
+	grab.Parent = body
+	local sparkle = Instance.new("ParticleEmitter")
+	sparkle.Rate = 6
+	sparkle.Lifetime = NumberRange.new(1, 1.6)
+	sparkle.Speed = NumberRange.new(0.5, 1.5)
+	sparkle.SpreadAngle = Vector2.new(180, 180)
+	sparkle.Size = NumberSequence.new(0.35, 0)
+	sparkle.LightEmission = 1
+	sparkle.Color = ColorSequence.new(color)
+	sparkle.Parent = body
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "SpiritLabel"
+	gui.Size = UDim2.fromOffset(220, 56)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, 2.6, 0)
+	gui.AlwaysOnTop = true
+	gui.MaxDistance = Expedition.Rescue.LabelDistance
+	gui.Parent = body
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 1)
+	label.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+	label.TextScaled = true
+	label.TextColor3 = color
+	label.TextStrokeTransparency = 0.2
+	label.Text = `{player.DisplayName}\nCarry me to the boat!`
+	label.Parent = gui
+	model.PrimaryPart = body
+	model:SetAttribute(CarryConfig.ItemIdAttribute, Expedition.Rescue.ItemId)
+	model:SetAttribute("SpiritOf", player.UserId)
+	CollectionService:AddTag(model, CarryConfig.Tag)
+	model.Parent = items
+	return model
+end
 
 -- True if this player is a ghost right now.
 function GhostService.isGhost(player: Player): boolean
@@ -56,9 +186,25 @@ function GhostService.makeGhost(player: Player)
 	if humanoid and humanoid.SeatPart then
 		humanoid.Sit = false -- a caught dog at the helm lets go of the boat
 	end
+	local root: any = if character then character:FindFirstChild("HumanoidRootPart") else nil
+	local caughtAt: Vector3? = if root then root.Position else nil
 	player:SetAttribute("Ghost", true)
 	Net.Server.fireAll("BecameGhost", player.UserId)
 	applyLook(player)
+	-- In a squad, leave a spirit a friend can carry to the boat (a lone dog is back on its paws by itself in a few seconds).
+	if caughtAt and dogsInMap() > 1 and Workspace:GetAttribute("RunState") == "Running" then
+		removeSpirit(player)
+		local spirit = makeSpirit(player, caughtAt + Vector3.new(0, 0.5, 0))
+		if spirit then
+			spirits[player] = spirit
+			Net.Server.fire(player, "Notify", "Caught! A friend can carry your spirit to the boat.", "Info")
+			for _, p in Players:GetPlayers() do
+				if p ~= player and p:GetAttribute("InMap") == true and not GhostService.isGhost(p) then
+					Net.Server.fire(p, "Notify", `Carry {player.DisplayName}'s spirit to the boat!`, "Info")
+				end
+			end
+		end
+	end
 	-- A Revive bought earlier that couldn't be used then is spent now: back on your paws in a moment (the night waits for it).
 	if GhostService.canBuyRevive(player) and GhostService.useReviveToken(player) then
 		player:SetAttribute("ReviveSoon", true)
@@ -164,6 +310,7 @@ function GhostService.reviveOne(player: Player): boolean
 		return false
 	end
 	player:SetAttribute("Ghost", nil)
+	removeSpirit(player)
 	humanoid.HipHeight = DogConfig.HipHeight
 	for _, d in character:GetDescendants() do
 		local original = d:GetAttribute("GhostOrigT")
@@ -176,6 +323,23 @@ function GhostService.reviveOne(player: Player): boolean
 	moveAwayFromHim(character)
 	Net.Server.fire(player, "Notify", "Back on your paws!", "Good")
 	return true
+end
+
+-- A friend carried this ghost's spirit to the boat: the ghost is back on its paws on the boat. Returns the rescued player, or nil.
+function GhostService.rescue(userId: number, boat: Vector3): Player?
+	local player = Players:GetPlayerByUserId(userId)
+	if player == nil then
+		return nil
+	end
+	spirits[player] = nil -- already used up (the item is gone)
+	if not GhostService.reviveOne(player) then
+		return nil
+	end
+	local character: any = player.Character
+	if character then
+		character:PivotTo(CFrame.new(boat + Vector3.new(0, 4, 0)) * character:GetPivot().Rotation)
+	end
+	return player
 end
 
 -- True if at least one dog is in the map and every dog in the map is a ghost (dogs still in the lobby do not count).
@@ -194,6 +358,9 @@ end
 
 -- Brings everyone back as a normal dog: clears the ghost flag. (LobbyService.returnAll then respawns everyone in the lobby.)
 function GhostService.reviveAll()
+	for player in spirits do
+		removeSpirit(player)
+	end
 	for _, player in Players:GetPlayers() do
 		if GhostService.isGhost(player) then
 			player:SetAttribute("Ghost", nil)
@@ -227,6 +394,7 @@ function GhostService:Init()
 	end
 	Players.PlayerRemoving:Connect(function(player: Player)
 		lastPing[player] = nil
+		removeSpirit(player)
 	end)
 end
 
