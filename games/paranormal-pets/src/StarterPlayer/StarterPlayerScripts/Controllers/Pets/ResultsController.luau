@@ -136,18 +136,20 @@ function ResultsController:Start()
 	end
 	if VoxelUI.ready() then
 		frame.Size = UDim2.fromOffset(520, 440)
+		-- sit a little lower so the stars over the top edge clear the run HUD's top bar
+		frame.Position += UDim2.fromOffset(0, 40)
 		local row: any = Instance.new("Frame")
 		row.Name = "StarRow"
 		row.BackgroundTransparency = 1
 		row.AnchorPoint = Vector2.new(0.5, 0.5)
-		row.Position = UDim2.new(0.5, 0, 0, -34)
+		row.Position = UDim2.new(0.5, 0, 0, -18)
 		row.Size = UDim2.fromOffset(240, 80)
 		row.ZIndex = 5
 		row:SetAttribute("Vox", "none")
 		row.Parent = frame
 		for i = 1, 3 do
-			local big = if i == 2 then 80 else 64
-			local st = VoxelUI.icon("star", row, big, UDim2.new(0, (i - 1) * 80 + 40, 0.5, if i == 2 then -8 else 4), Vector2.new(0.5, 0.5))
+			local big = if i == 2 then 68 else 56
+			local st = VoxelUI.icon("star", row, big, UDim2.new(0, (i - 1) * 72 + 48, 0.5, if i == 2 then -6 else 4), Vector2.new(0.5, 0.5))
 			if st then
 				st.Name = `Star{i}`
 				st.ZIndex = 6

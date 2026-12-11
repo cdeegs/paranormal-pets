@@ -632,10 +632,31 @@ function DoghouseController:Start()
 		VoxelUI.chip(coinChip)
 		coinChip.BackgroundTransparency = 1
 		VoxelUI.icon("coin", coinChip, 40, UDim2.new(0, 8, 0.5, 0), Vector2.new(0, 0.5))
+		-- the number sits in its own label: the chip's skin image is a child, so it would cover the chip's own text
+		coinChip.Text = ""
+		local amount: any = Instance.new("TextLabel")
+		amount.Name = "Amount"
+		amount.BackgroundTransparency = 1
+		amount.Size = UDim2.fromScale(1, 1)
+		amount.FontFace = VoxelUI.PixelFont
+		amount.TextSize = 24
+		amount.TextColor3 = GOLD
+		amount.TextXAlignment = Enum.TextXAlignment.Center
+		amount.ZIndex = 3
+		local ast: any = Instance.new("UIStroke")
+		ast.Color = UISkin.Ink
+		ast.Thickness = 2
+		ast.Parent = amount
+		amount.Parent = coinChip
 	end
 	coinChip.Parent = gui
 	local function syncCoins()
-		coinChip.Text = if vox then tostring(DataController.Get("Money") or 0) else `Coins {DataController.Get("Money") or 0}`
+		local amount: any = coinChip:FindFirstChild("Amount")
+		if amount then
+			amount.Text = tostring(DataController.Get("Money") or 0)
+		else
+			coinChip.Text = `Coins {DataController.Get("Money") or 0}`
+		end
 	end
 	DataController.OnChanged("Money", syncCoins)
 	syncCoins()
