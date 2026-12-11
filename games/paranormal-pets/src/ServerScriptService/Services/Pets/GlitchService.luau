@@ -14,6 +14,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
+local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local BankRules = require(ReplicatedStorage.Shared.Pets.BankRules)
 local GlitchRules = require(ReplicatedStorage.Shared.Pets.GlitchRules)
@@ -173,6 +174,10 @@ function GlitchService.onRunStart()
 	end
 	local marker = markers[math.random(#markers)]
 	local copy: any = template:Clone()
+	local kittenScale = Creatures.ById.GlitchKitten and Creatures.ById.GlitchKitten.Scale or 1
+	if kittenScale ~= 1 then
+		copy:ScaleTo(copy:GetScale() * kittenScale) -- real size (Config/Creatures.Scale)
+	end
 	copy:PivotTo(CFrame.new((marker :: BasePart).Position + Vector3.new(0, 1.5, 0)))
 	copy.Parent = items
 	kitten = copy :: Model

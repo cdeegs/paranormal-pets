@@ -19,6 +19,8 @@ local CarryRules = require(ReplicatedStorage.Shared.Pets.CarryRules)
 local BankRules = require(ReplicatedStorage.Shared.Pets.BankRules)
 local TierRules = require(ReplicatedStorage.Shared.Pets.TierRules)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
+local Cages = require(ReplicatedStorage.Shared.Config.Cages)
+local CageService = require(script.Parent.CageService)
 
 local CreatureService = {}
 
@@ -81,6 +83,9 @@ local function stepCreature(item: any, now: number)
 	local id = item:GetAttribute(CarryConfig.ItemIdAttribute)
 	if body == nil or type(id) ~= "string" or Creatures.ById[id] == nil then
 		return -- relics (and anything unknown) stay where they land
+	end
+	if item:GetAttribute(Cages.CagedAttribute) == true then
+		return -- locked in its cage (CageService): it waits for a dog
 	end
 	if item:GetAttribute("Home") == nil then
 		item:SetAttribute("Home", body.Position) -- first time we see it: here is home
@@ -165,8 +170,15 @@ local function fill(points: { BasePart }, count: number, source: Instance?, ids:
 		if template and template:IsA("Model") then
 			local copy: any = template:Clone()
 			local rotation = (template :: any):GetPivot().Rotation
+			local creature = Creatures.ById[ids[pick :: number]]
+			if creature and creature.Scale ~= 1 then
+				copy:ScaleTo(copy:GetScale() * creature.Scale) -- real size (Config/Creatures.Scale); Motor6Ds and attachments scale too
+			end
 			copy:PivotTo(CFrame.new(points[i].Position + Vector3.new(0, 1.5, 0)) * rotation)
 			copy.Parent = items
+			if creature then
+				CageService.lock(copy) -- spooks wait in cages (Config/Cages); relics don't
+			end
 			placed += 1
 		end
 	end
@@ -223,6 +235,7 @@ function CreatureService.clearRun()
 	if items then
 		items:ClearAllChildren()
 	end
+	CageService.clear()
 	table.clear(looseSince)
 end
 

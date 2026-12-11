@@ -149,6 +149,11 @@ local function watchTips()
 	if player:GetAttribute("Ghost") == true then
 		showTip("Caught")
 	end
+	if player:GetAttribute("Unlocking") == true then
+		showTip("Shh") -- CageController sets these two (your screen only)
+	elseif player:GetAttribute("NearCage") == true and player:GetAttribute(CarryConfig.MouthAttribute) == nil then
+		showTip("Cage")
+	end
 end
 
 -- ===== Unlock cards =====

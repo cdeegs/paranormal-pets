@@ -1,0 +1,331 @@
+--!strict
+-- CageService: spooks start the night locked in cages (Config/Cages). The server owns every lock:
+--   * lock(item): CreatureService calls it for each creature it spawns. Clones ReplicatedStorage.Models.Cage, scales it to fit the
+--     spook, turns the door toward open floor, sits the spook on the plinth (anchored, attribute Caged = true, so it can't be grabbed).
+--   * Hold E on the padlock (the cage's UnlockPrompt): PromptButtonHoldBegan/Ended tell us who is working on which lock. Every frame,
+--     dogs still in range and alive add progress (more dogs = faster). Let go and the progress stays.
+--   * Every ClickEvery seconds of work the lock clicks: NoiseService.Emit, so the Lamplighter can hear it. Each tumbler is a louder
+--     clunk. Cage attributes Progress (0..1), Dogs (how many are on it) and Tumbler let CageController show the dial, bar and gem.
+--   * At 1: the door swings open, the padlock falls off with a CLANK (loudest noise) and the spook hops out in front of the door.
+-- If the template is missing (not installed yet) spooks are simply not caged, and the game plays like before.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local Cages = require(ReplicatedStorage.Shared.Config.Cages)
+local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
+local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
+local CageRules = require(ReplicatedStorage.Shared.Pets.CageRules)
+local NoiseService = require(script.Parent.NoiseService)
+
+local CageService = {}
+
+type Lock = {
+	cage: any,
+	item: any,
+	rarity: string,
+	progress: number,
+	holders: { [Player]: boolean },
+	nextClick: number,
+	tumbler: number,
+	spot: any,
+	conns: { any },
+}
+
+local locks: { [any]: Lock } = {} -- by cage
+local warned = false
+
+local function folder(): any
+	local live = Workspace:FindFirstChild("Live")
+	if live == nil then
+		return nil
+	end
+	local f: any = live:FindFirstChild(Cages.FolderName)
+	if f == nil then
+		f = Instance.new("Folder")
+		f.Name = Cages.FolderName
+		f.Parent = live
+	end
+	return f
+end
+
+local function template(): any
+	local models = ReplicatedStorage:FindFirstChild("Models")
+	local t = if models then models:FindFirstChild(Cages.TemplateName) else nil
+	if t and t:IsA("Model") then
+		return t :: any
+	end
+	if not warned then
+		warned = true
+		warn("[CageService] ReplicatedStorage.Models.Cage is missing (run tools/blender/cage_template.lua): spooks are not caged")
+	end
+	return nil
+end
+
+-- The flat direction from `at` with the most open floor (so the door never faces a wall). Falls back to `fallback`.
+local function openDirection(at: Vector3, ignore: { Instance }, fallback: Vector3): Vector3
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignore
+	local best, bestDist = fallback, -1
+	for i = 0, 7 do
+		local a = i * math.pi / 4
+		local dir = Vector3.new(math.sin(a), 0, math.cos(a))
+		local hit = Workspace:Raycast(at + Vector3.new(0, 2, 0), dir * 20, params)
+		local d = if hit then hit.Distance else 20
+		if d > bestDist + 0.5 then
+			best, bestDist = dir, d
+		end
+	end
+	return best
+end
+
+-- Moves a cage centre away from walls that are closer than `half` studs (two passes), so the cage doesn't sink into a wall.
+local function nudgeFromWalls(at: Vector3, half: number, ignore: { Instance }): Vector3
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignore
+	for _ = 1, 2 do
+		local push = Vector3.zero
+		for i = 0, 7 do
+			local a = i * math.pi / 4
+			local dir = Vector3.new(math.sin(a), 0, math.cos(a))
+			local hit = Workspace:Raycast(at + Vector3.new(0, 1.5, 0), dir * half, params)
+			if hit and hit.Instance.CanCollide then
+				push -= dir * (half - hit.Distance)
+			end
+		end
+		if push.Magnitude < 0.05 then
+			break
+		end
+		local moved = at + push * 0.6
+		if Workspace:Raycast(moved + Vector3.new(0, 1, 0), Vector3.new(0, -4, 0), params) == nil then
+			break -- no floor there (a ledge): stay put
+		end
+		at = moved
+	end
+	return at
+end
+
+local function aliveIn(player: Player): any
+	local character: any = player.Character
+	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
+	if character == nil or humanoid == nil or humanoid.Health <= 0 or player:GetAttribute("Ghost") == true then
+		return nil
+	end
+	return character.PrimaryPart
+end
+
+-- Puts a freshly spawned creature in a cage. Returns the cage, or nil (cages off, template missing, not a creature).
+function CageService.lock(item: any): any
+	local id = item:GetAttribute(CarryConfig.ItemIdAttribute)
+	local creature = if type(id) == "string" then Creatures.ById[id] else nil
+	local t = template()
+	local into = folder()
+	if not Cages.Enabled or creature == nil or t == nil or into == nil or item.PrimaryPart == nil then
+		return nil
+	end
+	-- where the spook stands: the floor under it
+	local cf, ext = item:GetBoundingBox()
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { item, into }
+	local hit = Workspace:Raycast(cf.Position, Vector3.new(0, -(ext.Y + 6), 0), params)
+	local floor = if hit then hit.Position else cf.Position - Vector3.new(0, ext.Y / 2, 0)
+
+	local cage = t:Clone()
+	local scale = CageRules.scaleFor(ext, t:GetAttribute("InnerWidth") or 5, t:GetAttribute("InnerHeight") or 5)
+	cage:ScaleTo(scale)
+	local look = openDirection(floor, { item, into }, Vector3.new(0, 0, -1))
+	floor = nudgeFromWalls(floor, (t:GetAttribute("InnerWidth") or 5) * scale / 2 + 0.6 * scale, { item, into })
+	cage:PivotTo(CFrame.lookAt(floor, floor + look))
+	cage.Name = `Cage_{id}`
+	cage:SetAttribute("Rarity", creature.Rarity)
+	cage:SetAttribute("Progress", 0)
+	cage:SetAttribute("Dogs", 0)
+	cage:SetAttribute("Tumbler", 0)
+	cage.Parent = into
+
+	-- the spook sits on the plinth, facing the door, held still until the cage opens
+	local plinth = (t:GetAttribute("Plinth") or 0.5) * scale
+	local itemPivot = item:GetPivot()
+	local bottomToPivot = itemPivot.Position.Y - (cf.Position.Y - ext.Y / 2)
+	local yaw = math.atan2(-look.X, -look.Z) -- turns -Z (a model's front) toward `look`
+	item:PivotTo(CFrame.new(floor + Vector3.new(0, plinth + bottomToPivot + 0.05, 0)) * CFrame.Angles(0, yaw, 0) * itemPivot.Rotation)
+	item.PrimaryPart.Anchored = true
+	item:SetAttribute(Cages.CagedAttribute, true)
+	item:SetAttribute("Home", nil) -- CreatureService sets home where it is when it is let out
+
+	local spot: any = cage:FindFirstChild("LockSpot")
+	local prompt: any = if spot then spot:FindFirstChildOfClass("ProximityPrompt") else nil
+	local lockData: Lock = {
+		cage = cage,
+		item = item,
+		rarity = creature.Rarity,
+		progress = 0,
+		holders = {},
+		nextClick = 0,
+		tumbler = 0,
+		spot = spot,
+		conns = {},
+	}
+	if prompt then
+		prompt.HoldDuration = 600
+		prompt.ObjectText = creature.DisplayName
+		lockData.conns[#lockData.conns + 1] = (prompt.PromptButtonHoldBegan:Connect(function(player: Player)
+			if aliveIn(player) then
+				lockData.holders[player] = true
+			end
+		end))
+		lockData.conns[#lockData.conns + 1] = (prompt.PromptButtonHoldEnded:Connect(function(player: Player)
+			lockData.holders[player] = nil
+		end))
+	end
+	locks[cage] = lockData
+	return cage
+end
+
+-- Swings the door open around its hinge over `seconds` (server, anchored parts, so every screen sees the same).
+local function swingDoor(cage: any, seconds: number)
+	local base = cage.PrimaryPart
+	local hingeAtt = if base then base:FindFirstChild("Hinge") else nil
+	local door = cage:FindFirstChild("Door")
+	if hingeAtt == nil or door == nil or not door:IsA("BasePart") or not hingeAtt:IsA("Attachment") then
+		return
+	end
+	local doorPart: any = door
+	local hinge: CFrame = (hingeAtt :: any).WorldCFrame
+	local start = hinge:ToObjectSpace(doorPart.CFrame)
+	local t0 = os.clock()
+	local conn: any = nil
+	conn = RunService.Heartbeat:Connect(function()
+		local f = math.clamp((os.clock() - t0) / seconds, 0, 1)
+		local eased = 1 - (1 - f) ^ 3
+		if doorPart.Parent == nil then
+			conn:Disconnect()
+			return
+		end
+		doorPart.CFrame = hinge * CFrame.Angles(0, math.rad(105) * eased, 0) * start
+		if f >= 1 then
+			conn:Disconnect()
+		end
+	end)
+end
+
+-- The lock is cracked: door open, padlock off, spook out.
+local function open(l: Lock)
+	locks[l.cage] = nil
+	for _, c in l.conns do
+		c:Disconnect()
+	end
+	local cage = l.cage
+	cage:SetAttribute("Progress", 1)
+	cage:SetAttribute("Dogs", 0)
+	cage:SetAttribute("Open", true)
+	local spot = cage:FindFirstChild("LockSpot")
+	local prompt: any = if spot then spot:FindFirstChildOfClass("ProximityPrompt") else nil
+	if prompt then
+		prompt:Destroy()
+	end
+	local block = cage:FindFirstChild("DoorBlock")
+	if block then
+		block:Destroy()
+	end
+	NoiseService.Emit(l.spot.Position, CageRules.noise(l.rarity, Cages.OpenNoiseMultiplier), "CageOpen")
+	swingDoor(cage, 0.45)
+	-- the padlock pops off and clatters to the floor
+	for _, name in { "Lock", "Dial", "Gem" } do
+		local p: any = cage:FindFirstChild(name)
+		if p and p:IsA("BasePart") then
+			p.Anchored = false
+			p.CanCollide = true
+			p.CollisionGroup = "Prop"
+			p.AssemblyLinearVelocity = (cage:GetPivot().LookVector * 6) + Vector3.new(0, 10, 0)
+			p.AssemblyAngularVelocity = Vector3.new(math.random() * 8 - 4, math.random() * 8 - 4, 6)
+		end
+	end
+	-- the spook hops out in front of the door
+	local item = l.item
+	if item.Parent and item.PrimaryPart then
+		local front = cage:GetPivot()
+		local width = (cage:GetAttribute("InnerWidth") or 5) * (cage:GetScale())
+		local pivot = item:GetPivot()
+		item:PivotTo(pivot + front.LookVector * (width / 2 + Cages.HopOut) + Vector3.new(0, 0.5, 0))
+		item:SetAttribute(Cages.CagedAttribute, nil)
+		item.PrimaryPart.Anchored = false
+		item.PrimaryPart.AssemblyLinearVelocity = Vector3.new(0, 14, 0) + front.LookVector * 4
+	end
+end
+
+-- One frame of every lock somebody is working on.
+local function step(dt: number)
+	local now = os.clock()
+	for _, l in locks do
+		if l.cage.Parent == nil or l.item.Parent == nil then
+			locks[l.cage] = nil
+			continue
+		end
+		local dogs = 0
+		for player in l.holders do
+			local root = if player.Parent then aliveIn(player) else nil
+			if root and (root.Position - l.spot.Position).Magnitude <= Cages.Range then
+				dogs += 1
+			else
+				l.holders[player] = nil -- caught, left, or wandered off: they stop unlocking
+			end
+		end
+		if l.cage:GetAttribute("Dogs") ~= dogs then
+			l.cage:SetAttribute("Dogs", dogs)
+		end
+		if dogs == 0 then
+			continue
+		end
+		l.progress = math.min(1, l.progress + CageRules.rate(l.rarity, dogs) * dt)
+		l.cage:SetAttribute("Progress", l.progress)
+		if now >= l.nextClick then
+			l.nextClick = now + Cages.ClickEvery
+			NoiseService.Emit(l.spot.Position, CageRules.noise(l.rarity), "CageClick")
+		end
+		local tumbler = CageRules.tumbler(l.progress)
+		if tumbler > l.tumbler then
+			l.tumbler = tumbler
+			l.cage:SetAttribute("Tumbler", tumbler)
+			if tumbler < Cages.Tumblers then
+				NoiseService.Emit(l.spot.Position, CageRules.noise(l.rarity, Cages.TumblerNoiseMultiplier), "CageClunk")
+			end
+		end
+		if l.progress >= 1 then
+			open(l)
+		end
+	end
+end
+
+-- Removes every cage (CreatureService.clearRun calls it with the items).
+function CageService.clear()
+	for _, l in locks do
+		for _, c in l.conns do
+			c:Disconnect()
+		end
+	end
+	table.clear(locks)
+	local f = folder()
+	if f then
+		f:ClearAllChildren()
+	end
+end
+
+-- Init: nothing to connect. Must not yield.
+function CageService:Init() end
+
+-- Start: the lock loop, and leaving players stop unlocking.
+function CageService:Start()
+	RunService.Heartbeat:Connect(step)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		for _, l in locks do
+			l.holders[player] = nil
+		end
+	end)
+end
+
+return CageService

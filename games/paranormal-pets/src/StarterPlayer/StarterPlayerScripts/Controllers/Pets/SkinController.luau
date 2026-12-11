@@ -118,7 +118,13 @@ local function showPrompt(prompt: any, inputType: any, gui: any): () -> ()
 
 	local conns: { any } = {}
 	local tween: any = nil
-	if fill then
+	if fill and prompt:GetAttribute("Progress") ~= nil then
+		-- a lock you work on over time (spook cages): the bar shows the saved progress, not this one hold
+		fill.Size = UDim2.fromScale(math.clamp(prompt:GetAttribute("Progress") or 0, 0, 1), 1)
+		conns[#conns + 1] = prompt:GetAttributeChangedSignal("Progress"):Connect(function()
+			fill.Size = UDim2.fromScale(math.clamp(prompt:GetAttribute("Progress") or 0, 0, 1), 1)
+		end)
+	elseif fill then
 		conns[#conns + 1] = prompt.PromptButtonHoldBegan:Connect(function()
 			if tween then
 				tween:Cancel()

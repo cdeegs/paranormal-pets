@@ -68,7 +68,7 @@ local function findTarget(): Model?
 	local best: Model? = nil
 	local bestDistance = CarryConfig.GrabRange - CarryConfig.TargetSlack
 	for _, inst in CollectionService:GetTagged(CarryConfig.Tag) do
-		if inst:IsA("Model") and inst:IsDescendantOf(Workspace) and inst:GetAttribute(CarryConfig.CarriedByAttribute) == nil then
+		if inst:IsA("Model") and inst:IsDescendantOf(Workspace) and inst:GetAttribute(CarryConfig.CarriedByAttribute) == nil and inst:GetAttribute("Caged") ~= true then
 			local model = inst :: Model
 			local distance = (grabPointOf(model) - m.WorldPosition).Magnitude
 			if distance <= bestDistance then

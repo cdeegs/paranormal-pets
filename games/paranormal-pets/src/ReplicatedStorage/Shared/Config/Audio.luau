@@ -6,7 +6,7 @@
 export type AudioConfig = {
 	Volume: { Music: number, Sfx: number },
 	Music: { Run: string, Yard: string, Chase: string, Glitch: string }, -- loops: in the house, in the yard, while chased, during the GL1TCH event
-	Sfx: { Footstep: string, Grab: string, Drop: string, Toss: string, Catch: string, Bank: string, Poof: string, Ping: string, Portal: string, NewForm: string, LamplighterStep: string, Spotted: string, Huh: string, Jackpot: string, Squeak: string },
+	Sfx: { Footstep: string, Grab: string, Drop: string, Toss: string, Catch: string, Bank: string, Poof: string, Ping: string, Portal: string, NewForm: string, LamplighterStep: string, Spotted: string, Huh: string, Jackpot: string, Squeak: string, CageClick: string, CageClunk: string, CageOpen: string },
 	LanternHum: string, -- a quiet 3D loop on the Lamplighter's lantern: you hear him before you see him
 	StepEvery: { Walk: number, Chase: number }, -- seconds between his footsteps
 	FootstepEvery: number,
@@ -31,6 +31,9 @@ local Audio: AudioConfig = {
 		Huh = "", -- a low "hm?" when he hears a noise and goes to check
 		Jackpot = "", -- a sparkle when the jackpot creature is banked
 		Squeak = "", -- a creature squeaks when it is grabbed
+		CageClick = "", -- the padlock dial ticking while a dog unlocks a cage (quiet, 3D at the lock)
+		CageClunk = "", -- a tumbler dropping: a heavier clunk each quarter of the way
+		CageOpen = "", -- the padlock pops off and the door creaks open
 	},
 	LanternHum = "",
 	StepEvery = { Walk = 0.55, Chase = 0.36 },

@@ -20,6 +20,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
+local Cages = require(ReplicatedStorage.Shared.Config.Cages)
 local DogConfig = require(ReplicatedStorage.Shared.Config.Dog)
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local CarryRules = require(ReplicatedStorage.Shared.Pets.CarryRules)
@@ -225,6 +226,9 @@ local function onGrab(player: Player, item: Model)
 	local rawDistance = if mouth and valid then (grabPointOf(item) - mouth.WorldPosition).Magnitude else math.huge
 	local distance = math.max(0, rawDistance - moved * CarryConfig.LagGrace)
 
+	if valid and item:GetAttribute(Cages.CagedAttribute) == true then
+		return -- still locked in its cage: unlock it first (CageService)
+	end
 	local ok, reason = CarryRules.canGrab({
 		alive = humanoid ~= nil and mouth ~= nil,
 		mouthFull = held[player] ~= nil,

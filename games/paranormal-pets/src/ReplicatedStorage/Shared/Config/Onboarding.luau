@@ -45,6 +45,8 @@ local Onboarding: OnboardingConfig = {
 	Tips = {
 		Heavy = { Id = "Heavy", Pc = "Heavy! Hold Q to throw it", Phone = "Heavy! Hold Toss to throw it", Pad = "Heavy! Hold RT to throw it" },
 		Chase = { Id = "Chase", Pc = "He sees you! Run out of his light", Phone = "He sees you! Run out of his light", Pad = "He sees you! Run out of his light" },
+		Cage = { Id = "Cage", Pc = "Hold E on the lock", Phone = "Hold the lock button", Pad = "Hold R1 on the lock" },
+		Shh = { Id = "Shh", Pc = "Shh! He can hear the lock", Phone = "Shh! He can hear the lock", Pad = "Shh! He can hear the lock" },
 		Caught = { Id = "Caught", Pc = "Caught! Click to point at loot", Phone = "Caught! Tap to point at loot", Pad = "Caught! Press RT to point at loot" },
 	},
 	FirstBank = { Seconds = 3.5, Coins = 24, Title = "FIRST CATCH!" },

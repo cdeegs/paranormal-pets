@@ -223,7 +223,7 @@ local function nearestLoose(from: Vector3): any
 	local bestD = TAG_RANGE
 	for _, inst in CollectionService:GetTagged(CarryConfig.Tag) do
 		local item: any = inst
-		if item:IsA("Model") and item:IsDescendantOf(Workspace) and item:GetAttribute(CarryConfig.CarriedByAttribute) == nil then
+		if item:IsA("Model") and item:IsDescendantOf(Workspace) and item:GetAttribute(CarryConfig.CarriedByAttribute) == nil and item:GetAttribute("Caged") ~= true then
 			local pivot: CFrame = item:GetPivot()
 			local d = (pivot.Position - from).Magnitude
 			if d < bestD then

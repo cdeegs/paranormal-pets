@@ -24,6 +24,7 @@ local ORDER = {
 	"Pets/NoiseService", -- who made a noise where (barks, loud creatures)
 	"Pets/DogService", -- stamina, sprint, bark
 	"Pets/CarryService", -- grab, drop, toss (the server owns who carries what)
+	"Pets/CageService", -- spook cages you unlock (before CreatureService, which cages each spook it spawns)
 	"Pets/CreatureService", -- creature and relic spawns, run-back
 	"Pets/SquadPoolService", -- the shared coin pool for one run
 	"Pets/ExpeditionService", -- the run itself: Dawn timer, banking, end of run
