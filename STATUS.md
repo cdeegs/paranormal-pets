@@ -47,3 +47,4 @@ Notes:
 - Pets in the world are 1.3x (Creatures.WorldScale).
 - Next night: the server now waits for the respawn and re-enters the same map (it entered too early before).
 - Studio-only: TestDog moved to ServerStorage.RemovedDev; roof colliders on; roof/boat/island z-fight nudges; sea stacks are voxel blocks in Map.Yard.SeaStackArt (old Slate stacks invisible colliders).
+- v133: night 1 starts at the normal start dock again (Onboarding.Rookie.StartAtLighthouse=false); catwalk beside the lighthouse dock walkable (Studio: Colliders.Catwalk widened to 10 to match the art, inner rail moved to x -6.8).
