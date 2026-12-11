@@ -26,7 +26,14 @@ export type LamplighterConfig = {
 	Flare: { Hold: number, Seconds: number, Brightness: number, Range: number },
 	Roam: { Enabled: boolean, Every: { number }, Offset: number, NoiseMemory: number, MinNoise: number },
 	ModelScale: number,
-	Ringmaster: { StartPoint: number, SafeRing: number, RingColor: Color3, GlowColor: Color3, BellPitch: number },
+	Ringmaster: {
+		StartPoint: number,
+		SafeRing: number,
+		RingColor: Color3,
+		GlowColor: Color3,
+		BellPitch: number,
+		Music: { Enabled: boolean, Play: { number }, Warn: number, RookieWarn: number, Freeze: number, React: number, MoveSpeed: number, Range: number },
+	},
 	Path: { AgentRadius: number, AgentHeight: number },
 	Cone: {
 		Rays: number,
@@ -59,6 +66,13 @@ local Lamplighter: LamplighterConfig = {
 		RingColor = Color3.fromRGB(120, 255, 170),
 		GlowColor = Color3.fromRGB(255, 70, 60), -- his eyes' light (his "lantern")
 		BellPitch = 1.5, -- his bell is the dawn bell sound, higher
+		-- "When the music stops, freeze!" (Charlie, 2026-12-11): his own pattern, not the Lamplighter's light. The carnival music plays
+		-- (Play seconds, random in the range) and he can't see anyone new: he dances along his route. Then a clear warning (Warn
+		-- seconds: the music slows, "Music stopping... 3 2 1") and the music stops (Freeze seconds): he turns and looks. After React
+		-- seconds (time to let go of the stick), any dog within Range studs he has a clear line to that moves faster than MoveSpeed
+		-- studs a second is spotted and chased, with the same fair chase as always (sprint beats him). A dog he is already chasing
+		-- stays chased while he can see it. The safe ring around the train still works. Nothing happens in his calm start.
+		Music = { Enabled = true, Play = { 9, 15 }, Warn = 3, RookieWarn = 4, Freeze = 4, React = 0.6, MoveSpeed = 3, Range = 80 },
 	},
 	GlitchSpeedMultiplier = 1.25, -- during the GL1TCH event (Batch 8)
 

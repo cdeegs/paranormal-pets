@@ -149,6 +149,9 @@ local function draw(dt: number)
 	local now = Workspace:GetServerTimeNow()
 	local sleepy = now < ((Workspace:GetAttribute("LamplighterSafeUntil") :: number?) or 0)
 	local chasing = Workspace:GetAttribute("LamplighterState") == "Chase"
+	if Workspace:GetAttribute("RingPhase") ~= nil and not chasing then
+		model = nil -- the Ringmaster watches for movement when the music stops, not with a light: no cone unless he chases
+	end
 	shown = math.clamp(shown + (if model and root then dt * 2 else -dt * 4), 0, 1)
 	if model == nil or root == nil or shown <= 0 then
 		hideAll()

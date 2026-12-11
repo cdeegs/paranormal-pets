@@ -133,6 +133,9 @@ local function wantedMusic(): string
 	if lamp == "Chase" then
 		return "Chase"
 	end
+	if Workspace:GetAttribute("RingPhase") == "Freeze" then
+		return "Hush" -- the Ringmaster's music stopped: freeze! (no slot: everything goes quiet)
+	end
 	if Workspace:GetAttribute("RunMap") == "Carnival" and AudioConfig.Music.Carnival ~= "" then
 		return "Carnival"
 	end
@@ -152,9 +155,11 @@ local function onFrame(dt: number)
 		musicFor(wanted)
 	end
 	local musicLevel = AudioConfig.Volume.Music * settingScale("Music", DEFAULT_MUSIC)
+	local warn = Workspace:GetAttribute("RingPhase") == "Warn" -- the music winds down before it stops
 	for slot, sound in musicSounds do
 		local target = if slot == wanted then musicLevel else 0
-		sound.Volume += (target - sound.Volume) * math.min(1, dt * 1.5)
+		sound.Volume += (target - sound.Volume) * math.min(1, dt * (if wanted == "Hush" then 12 else 1.5))
+		sound.PlaybackSpeed += ((if warn then 0.7 else 1) - sound.PlaybackSpeed) * math.min(1, dt * 2)
 		if slot == wanted and target > 0 and not sound.IsPlaying then
 			sound:Play()
 		elseif sound.IsPlaying and sound.Volume < 0.005 and slot ~= wanted then
