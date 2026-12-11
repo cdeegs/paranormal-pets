@@ -24,7 +24,7 @@ local Ids = {
 	btn_white = 124144169039632,
 	icons = 103312622262172,
 	pets = 119826659556164,
-	pets2 = 0, -- art/ui/pp_pets2.png (pets pass: the 48 new pet portraits); 0 = those pets show no picture yet
+	pets2 = 120823738832559, -- art/ui/pp_pets2.png (pets pass: the 48 new pet portraits); 0 = those pets show no picture yet
 	logo = 90292558543757,
 	loading_bg = 89734283054189,
 }
