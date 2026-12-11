@@ -161,7 +161,7 @@ local function refresh()
 				else "" -- the guide line already says it
 		end
 		if inMap and state == "Running" and (Workspace:GetAttribute("RushMult") or 1) > 1 then
-			text = "Dawn is coming!"
+			text = "" -- the last minute has its own big "Boat leaves 0:59" line (Pets/EscapeController)
 		end
 		hintLabel.Text = text
 		-- one line at a time: the Lamplighter alert ("RUN!", "He's searching...") wins over the hint

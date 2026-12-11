@@ -15,6 +15,7 @@ export type Senses = {
 	atDestination: boolean, -- he reached where he was walking (Investigate)
 	targetDistance: number, -- distance to the dog he is chasing (huge if none)
 	canCatch: boolean, -- the catch cooldown is over
+	warning: number?, -- seconds of chase before a catch (default Config.CatchWarning; rookie nights pass Config.RookieCatchWarning)
 }
 
 local LamplighterRules = {}
@@ -44,8 +45,9 @@ function LamplighterRules.nextState(s: Senses): State
 	if s.state == "Catch" then
 		return "Search" -- he looks around where he caught someone
 	end
+	local warning = s.warning or Config.CatchWarning
 	if s.seesTarget then
-		if s.state == "Chase" and s.targetDistance <= Config.CatchDistance and s.canCatch and s.stateTime >= Config.CatchWarning then
+		if s.state == "Chase" and s.targetDistance <= Config.CatchDistance and s.canCatch and s.stateTime >= warning then
 			return "Catch"
 		end
 		return "Chase"
@@ -55,7 +57,7 @@ function LamplighterRules.nextState(s: Senses): State
 	elseif s.state == "Investigate" then
 		return if s.atDestination then "Search" else "Investigate"
 	elseif s.state == "Chase" then
-		if s.targetDistance <= Config.CatchDistance and s.canCatch and s.stateTime >= Config.CatchWarning then
+		if s.targetDistance <= Config.CatchDistance and s.canCatch and s.stateTime >= warning then
 			return "Catch"
 		end
 		return if s.sinceSeen >= Config.Vision.LoseSightAfter then "Search" else "Chase"

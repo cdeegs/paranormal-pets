@@ -32,6 +32,7 @@ local BoatService = require(script.Parent.BoatService)
 local LobbyService = require(script.Parent.LobbyService)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 local Fun = require(ReplicatedStorage.Shared.Config.Fun)
+local Onboarding = require(ReplicatedStorage.Shared.Config.Onboarding)
 
 local ExpeditionService = {}
 
@@ -234,9 +235,11 @@ local function startRun()
 		warn(`[ExpeditionService] nothing spawned on {mapId}: run builders 80_house and 60_test_items (carnival: CarnivalArt.apply())`)
 	end
 	spawnMonster(mapId)
-	for _, player in Players:GetPlayers() do
-		if LobbyService.isInMap(player) then
-			Net.Server.fire(player, "Notify", "A gold jackpot pet is loose!", "Info")
+	local rookieStart = Workspace:GetAttribute("RunRookieStart") == true and mapId == "Lighthouse"
+	if rookieStart then
+		local dock = BoatService.lighthouseDock()
+		if dock then
+			CreatureService.spawnGift(dock.Position + Onboarding.Rookie.GiftOffset) -- night 1: a free Sheet Pup right by the boat
 		end
 	end
 	if mapId == "Lighthouse" then
@@ -252,6 +255,11 @@ local function startRun()
 	runLevel = nightNumber - 1 + ExtrasService.startNight(going) -- push your luck adds quota levels
 	if Workspace:GetAttribute("RunRookie") == true then
 		LamplighterService.extendSafe(Lamp.RookieSafeSeconds)
+	else
+		-- the jackpot note is for dogs past their first nights (one thing at a time for new dogs)
+		for _, player in going do
+			Net.Server.fire(player, "Notify", "A gold jackpot pet is loose!", "Info")
+		end
 	end
 	Workspace:SetAttribute("RunMap", mapId)
 	Workspace:SetAttribute("RunLevel", runLevel)
@@ -260,8 +268,54 @@ local function startRun()
 end
 
 -- Ends a run: everyone lets go, items are cleared, and the squad's payout is announced (the results screen is Batch 6).
+-- Dawn's escape (Config/Expedition.Escape): who made it to the boat, who was left out, and what went back in its cage.
+-- Only the mouthful is ever at risk: a dog left out still gets its full pay, it just loses what it was carrying.
+local function escapeCheck(inRun: { Player }): ({ number }, { number }, { string })
+	local home: { number } = {}
+	local left: { number } = {}
+	local recaged: { string } = {}
+	local center = zoneCenter()
+	for _, player in inRun do
+		local character = player.Character
+		local root: any = if character then character.PrimaryPart else nil
+		local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
+		if GhostService.isGhost(player) or root == nil then
+			continue -- caught: not home, not "left behind" either
+		end
+		local onBoat = center ~= nil
+			and flatDistance(root.Position, center) <= Expedition.Escape.HomeRadius
+			and math.abs(root.Position.Y - center.Y) <= Expedition.Bank.VerticalReach
+		local seat: any = if humanoid then humanoid.SeatPart else nil
+		if seat and seat:IsDescendantOf(Workspace) and seat.Name == "HelmSeat" then
+			onBoat = true
+		end
+		if onBoat then
+			table.insert(home, player.UserId)
+		else
+			table.insert(left, player.UserId)
+			local item = CarryService.carriedItem(player)
+			local id = if item then item:GetAttribute(CarryConfig.ItemIdAttribute) else nil
+			if type(id) == "string" then
+				table.insert(recaged, id)
+			end
+		end
+	end
+	return home, left, recaged
+end
+
 local function endRun(reason: string)
 	Workspace:SetAttribute("RushMult", 1)
+	local present: { Player } = {}
+	for _, player in Players:GetPlayers() do
+		if LobbyService.isInMap(player) then
+			table.insert(present, player)
+		end
+	end
+	local home, left, recaged = escapeCheck(present)
+	local homeSet: { [number]: boolean } = {}
+	for _, id in home do
+		homeSet[id] = true
+	end
 	CarryService.dropEveryone()
 	LamplighterService.despawn()
 	GlitchService.onRunEnd()
@@ -287,6 +341,9 @@ local function endRun(reason: string)
 		if FormService.runsOf(player) < Fun.Pay.NewPlayerNights then
 			amount = math.floor(amount * Fun.Pay.NewPlayerMultiplier)
 		end
+		if reason == "Dawn" and homeSet[player.UserId] then
+			amount += Expedition.Escape.HomeBonus -- made it to the boat before it left
+		end
 		paid[tostring(player.UserId)] = amount
 		FormService.onRunFinished(player, amount)
 	end
@@ -304,8 +361,31 @@ local function endRun(reason: string)
 		pushed = Workspace:GetAttribute("RunPush") == true,
 		friends = math.max(0, #inRun - 1),
 		paid = paid,
+		home = home,
+		left = left,
+		recaged = recaged,
+		homeBonus = Expedition.Escape.HomeBonus,
 	})
 	ExtrasService.endNight()
+end
+
+-- How many dogs in the lobby (not in the map yet) are near tonight's portal: the countdown only waits for them.
+local function friendsNearPortal(): number
+	local portal = MapPlaces.portal(MapPlaces.runMap())
+	if portal == nil then
+		return 0
+	end
+	local n = 0
+	for _, player in Players:GetPlayers() do
+		if not LobbyService.isInMap(player) then
+			local character = player.Character
+			local root: any = if character then character.PrimaryPart else nil
+			if root and flatDistance(root.Position, portal.Position) <= Expedition.PortalWaitRadius then
+				n += 1
+			end
+		end
+	end
+	return n
 end
 
 -- Advances the run clock once a frame: the lobby waits for players, the others wait for their timer.
@@ -314,14 +394,18 @@ local function onFrame()
 	local count = LobbyService.inMapCount() -- only dogs that went through the lobby portal
 	if state == "Lobby" then
 		if count >= Expedition.MinPlayersToStart then
-			-- A lone dog does not wait for friends that are not coming.
-			setState("Countdown", if #Players:GetPlayers() <= 1 then Expedition.SoloCountdownSeconds else Expedition.CountdownSeconds)
+			-- A lone dog does not wait for friends that are not coming (nobody else near the portal), and a brand-new dog's first
+			-- night starts even sooner.
+			local solo = if Workspace:GetAttribute("RunRookieStart") == true then Onboarding.Rookie.Countdown else Expedition.SoloCountdownSeconds
+			setState("Countdown", if friendsNearPortal() == 0 then solo else Expedition.CountdownSeconds)
 		end
 	elseif state == "Countdown" then
 		if count < Expedition.MinPlayersToStart then
 			setState("Lobby", 0)
 		elseif now >= endsAt then
 			startRun()
+		elseif endsAt - now > Expedition.SoloCountdownSeconds + 0.1 and friendsNearPortal() == 0 then
+			setState("Countdown", Expedition.SoloCountdownSeconds) -- the friends it was waiting for are in (or walked off): go soon
 		end
 	elseif state == "Running" then
 		-- The last minute: he speeds up, so the final trips are a rush.
@@ -361,6 +445,7 @@ local function onFrame()
 	elseif state == "Results" then
 		if now >= endsAt then
 			GhostService.reviveAll()
+			Workspace:SetAttribute("RunRookieStart", false)
 			LobbyService.returnAll() -- everyone back to the lobby
 			BoatService.reset() -- the boat goes back to its berth at the start dock (nobody is in the map now)
 			setState("Lobby", 0)

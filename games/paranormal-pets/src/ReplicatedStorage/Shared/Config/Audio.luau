@@ -9,7 +9,7 @@ export type Tune = { Volume: number?, Pitch: number?, Jitter: number?, Start: nu
 export type AudioConfig = {
 	Volume: { Music: number, Sfx: number, ScareCap: number },
 	Music: { Run: string, Yard: string, Chase: string, Glitch: string, Carnival: string }, -- loops: in the house, in the yard, while chased, during the GL1TCH event, the carnival's night
-	Sfx: { Footstep: string, Grab: string, Drop: string, Toss: string, Catch: string, Bank: string, Poof: string, Ping: string, Portal: string, NewForm: string, LamplighterStep: string, Spotted: string, Huh: string, Jackpot: string, Squeak: string, CageClick: string, CageClunk: string, CageOpen: string, DawnBell: string },
+	Sfx: { Footstep: string, Grab: string, Drop: string, Toss: string, Catch: string, Bank: string, Poof: string, Ping: string, Portal: string, NewForm: string, LamplighterStep: string, Spotted: string, Huh: string, Jackpot: string, Squeak: string, CageClick: string, CageClunk: string, CageOpen: string, DawnBell: string, Alarm: string, Horn: string },
 	Tune: { [string]: Tune }, -- per slot: volume (0..1 of the Sfx level), pitch, random pitch jitter, and a part of the file
 	LanternHum: string, -- a quiet 3D loop on the Lamplighter's lantern: you hear him before you see him
 	StepEvery: { Walk: number, Chase: number }, -- seconds between his footsteps
@@ -49,6 +49,8 @@ local Audio: AudioConfig = {
 		CageClunk = "rbxassetid://71972501479612", -- an old lock clicking: a tumbler drops
 		CageOpen = "rbxassetid://9114135682", -- PSE door creak: the cage door swings open
 		DawnBell = "rbxassetid://120413506077245", -- an old bell: 30 seconds to dawn
+		Alarm = "rbxassetid://9113421645", -- PSE "Bell Rings 2": a quick ringing bell when a rare spook is grabbed (not a siren: kid-friendly)
+		Horn = "rbxassetid://9119077419", -- PSE ship horn: the boat leaves at dawn (60 s left)
 	},
 	Tune = {
 		Grab = { Volume = 0.7, Pitch = 1.2, Length = 0.5 },
@@ -67,6 +69,8 @@ local Audio: AudioConfig = {
 		CageClunk = { Volume = 0.8, Length = 0.5 },
 		CageOpen = { Volume = 0.8, Length = 1.4 },
 		DawnBell = { Volume = 0.7, Length = 4 },
+		Alarm = { Volume = 0.55, Length = 2 },
+		Horn = { Volume = 0.5, Length = 3.5 },
 	},
 	LanternHum = "rbxassetid://9112823813", -- PSE light bulb buzz loop on his lantern
 	StepEvery = { Walk = 0.55, Chase = 0.36 },

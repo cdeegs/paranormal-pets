@@ -48,6 +48,10 @@ local function drawHud()
 	local tired = state.value < DogConfig.Stamina.MinToStart and not state.sprinting
 	fill.BackgroundColor3 = if tired then Color3.fromRGB(255, 95, 80) else Color3.fromRGB(255, 216, 74)
 	hud.Sprint.Label.Text = if toggledSprint or heldSprint then "Sprinting" else "Sprint"
+	-- a caught dog (a ghost) floats: no Sprint or Bark to press, so the phone screen stays clear for pinging
+	local ghost = player:GetAttribute("Ghost") == true
+	hud.Sprint.Visible = not ghost
+	hud.Bark.Visible = not ghost
 end
 
 -- Plays the bark sound on `character`'s head (3D), or just locally when it's your own dog.

@@ -232,6 +232,33 @@ function CreatureService.spawnRun(mapId: string?): number
 	return placed
 end
 
+-- A brand-new dog's first night (Config/Onboarding.Rookie): one free, uncaged Sheet Pup waits at `position` (the lighthouse dock),
+-- glowing a little so it's the obvious first grab. Returns true if it was placed.
+function CreatureService.spawnGift(position: Vector3): boolean
+	local models = ReplicatedStorage:FindFirstChild("Models")
+	local source = if models then models:FindFirstChild("Creatures") else nil
+	local template = if source then source:FindFirstChild("SheetPup") else nil
+	local live = Workspace:FindFirstChild("Live")
+	local items = if live then live:FindFirstChild("Items") else nil
+	if template == nil or not template:IsA("Model") or items == nil then
+		return false
+	end
+	local copy: any = template:Clone()
+	local creature = Creatures.ById.SheetPup
+	if creature and creature.Scale ~= 1 then
+		copy:ScaleTo(copy:GetScale() * creature.Scale)
+	end
+	copy:PivotTo(CFrame.new(position) * (template :: any):GetPivot().Rotation)
+	copy:SetAttribute("Gift", true)
+	local glow = Instance.new("PointLight")
+	glow.Color = Color3.fromRGB(150, 245, 230)
+	glow.Range = 10
+	glow.Brightness = 1.5
+	glow.Parent = copy.PrimaryPart or copy:FindFirstChildWhichIsA("BasePart", true)
+	copy.Parent = items
+	return true
+end
+
 -- Removes everything the last run spawned.
 function CreatureService.clearRun()
 	local live = Workspace:FindFirstChild("Live")

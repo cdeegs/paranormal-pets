@@ -31,6 +31,8 @@ local berth: CFrame? = nil
 local speed = 0 -- forward speed along the hull's look direction (studs/s)
 local dockParts: { any } = {} -- the solid dock and stair parts the boat must stop in front of
 local startSpot: any? = nil -- Map.Yard.StartSpot: where dogs arrive from the lobby
+local rookie = false -- a brand-new dog's first night: the boat waits at the lighthouse dock and dogs arrive there (Config/Onboarding.Rookie)
+local Onboarding = require(ReplicatedStorage.Shared.Config.Onboarding)
 
 -- Finds the boat parts once. Returns false if the map has no boat yet (builder 80_house not run).
 local function findBoat(): boolean
@@ -151,6 +153,14 @@ function BoatService.placeAtDock(player: Player, slot: number)
 		startSpot = if yard then yard:FindFirstChild("StartSpot") else nil
 	end
 	local spot: any = startSpot
+	if rookie then
+		local map = Workspace:FindFirstChild("Map")
+		local yard = if map then map:FindFirstChild("Yard") else nil
+		local dock: any = if yard then yard:FindFirstChild("Dock") else nil
+		if dock then
+			spot = dock -- night 1: arrive on the lighthouse dock, next to the moored boat
+		end
+	end
 	if spot == nil then
 		BoatService.placeAboard(player, slot)
 		return
@@ -174,6 +184,36 @@ local function inMap(player: Player): boolean
 	return player:GetAttribute("InMap") == true
 end
 
+-- Night 1 for a brand-new dog: moors the boat beside the lighthouse dock (true) or puts it back at the start berth (false).
+-- Only called while nobody is on board (the first dog stepping through the portal).
+function BoatService.setRookie(on: boolean)
+	if not findBoat() then
+		return
+	end
+	on = on and Onboarding.Rookie.Enabled
+	rookie = on
+	local h: any = hull
+	local model: any = boat
+	local home = berth :: CFrame
+	model:PivotTo(if on then home + Onboarding.Rookie.BerthOffset else home)
+	h.AssemblyLinearVelocity = Vector3.zero
+	h.AssemblyAngularVelocity = Vector3.zero
+	speed = 0
+end
+
+-- True while tonight is a rookie start at the lighthouse dock.
+function BoatService.isRookie(): boolean
+	return rookie
+end
+
+-- The lighthouse dock part (Map.Yard.Dock), or nil.
+function BoatService.lighthouseDock(): BasePart?
+	local map = Workspace:FindFirstChild("Map")
+	local yard = if map then map:FindFirstChild("Yard") else nil
+	local dock = if yard then yard:FindFirstChild("Dock") else nil
+	return if dock and dock:IsA("BasePart") then dock else nil
+end
+
 -- Puts the boat back at its berth, stopped, and empties the helm.
 function BoatService.reset()
 	if not findBoat() then
@@ -185,6 +225,7 @@ function BoatService.reset()
 	if occupant then
 		occupant.Sit = false
 	end
+	rookie = false
 	local model: any = boat
 	model:PivotTo(berth :: CFrame)
 	h.AssemblyLinearVelocity = Vector3.zero

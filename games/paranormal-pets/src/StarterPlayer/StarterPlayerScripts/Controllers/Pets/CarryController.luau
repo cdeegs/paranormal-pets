@@ -29,6 +29,7 @@ local player = Players.LocalPlayer
 local target: Model? = nil -- the item E would grab right now
 local glow: Highlight? = nil
 local grabButton: any? = nil
+local tossButton: any? = nil -- the phone Toss button: only shown while something is in your mouth
 local lastRequest = -math.huge
 local lastGrabAt = -math.huge -- when you last asked to grab: for a moment after it, the server hasn't told you the mouth is full yet
 local chargeBar: any? = nil
@@ -262,7 +263,10 @@ local function onFrame()
 	end
 	if grabButton then
 		grabButton.Label.Text = if carrying() then "Drop" else "Grab"
-		grabButton.Visible = carrying() or target ~= nil
+		grabButton.Visible = (carrying() or target ~= nil) and player:GetAttribute("Ghost") ~= true
+	end
+	if tossButton then
+		tossButton.Visible = carrying() and player:GetAttribute("Ghost") ~= true -- nothing to throw: no Toss button in the way
 	end
 	drawCharge()
 end
@@ -298,6 +302,7 @@ function CarryController:Start()
 	end
 
 	local toss = if gui then gui:FindFirstChild("Toss") else nil
+	tossButton = toss
 	chargeBar = if gui then gui:FindFirstChild("Charge") else nil
 	if toss then
 		toss.InputBegan:Connect(function(input: InputObject)

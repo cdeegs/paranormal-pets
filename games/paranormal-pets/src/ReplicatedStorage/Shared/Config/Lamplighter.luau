@@ -12,6 +12,7 @@ export type LamplighterConfig = {
 	CatchDistance: number,
 	CatchCooldown: number,
 	CatchWarning: number, -- seconds he must have been chasing (lantern flared) before he can catch
+	RookieCatchWarning: number, -- CatchWarning on a rookie night: a longer, fairer warning
 	RookieSafeSeconds: number, -- his calm start on a rookie night (fewer than 3 nights finished)
 	SafeSeconds: number, -- seconds at the start of a night when he cannot see anyone
 	SoloReviveSeconds: number, -- a lone dog that is caught floats this long, then is back on its paws (the night does not end)
@@ -43,6 +44,7 @@ local Lamplighter: LamplighterConfig = {
 	CatchDistance = 4,
 	CatchCooldown = 3, -- seconds before he can catch another dog
 	CatchWarning = 1.2, -- the red lantern flare is a fair warning: no catch until he has chased you this long
+	RookieCatchWarning = 3, -- rookie nights: 3 s of red lantern before he can catch (the house rule: every threat gets 3 s+)
 	RookieSafeSeconds = 50,
 	SafeSeconds = 20, -- a calm start: he cannot see anyone for the first 20 s of a night
 	SoloReviveSeconds = 10,

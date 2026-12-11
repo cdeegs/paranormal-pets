@@ -15,10 +15,11 @@ local Progression = require(ReplicatedStorage.Shared.Config.Progression)
 local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
 local DataController = require(script.Parent.Parent.DataController)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
+local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 
 local ResultsController = {}
 
-type Results = { total: number, share: number, banked: { string }, reason: string, stars: number?, quota: number?, night: number?, event: string?, pushed: boolean?, friends: number?, paid: { [string]: number }? }
+type Results = { total: number, share: number, banked: { string }, reason: string, stars: number?, quota: number?, night: number?, event: string?, pushed: boolean?, friends: number?, paid: { [string]: number }?, home: { number }?, left: { number }?, recaged: { string }?, homeBonus: number? }
 
 local frame: any? = nil
 
@@ -51,6 +52,39 @@ local function summary(banked: { string }): string
 		table.insert(parts, `{nameOf(id)} x{counts[id]}`)
 	end
 	return table.concat(parts, ", ")
+end
+
+-- Who made it to the boat at dawn, and what went back in its cage (Pets/EscapeController's escape). "" if nothing to say.
+local function escapeLine(results: Results): string
+	if results.reason ~= "Dawn" then
+		return ""
+	end
+	local me = Players.LocalPlayer.UserId
+	local function names(ids: { number }?): { string }
+		local out: { string } = {}
+		for _, id in ids or {} do
+			local p = Players:GetPlayerByUserId(id)
+			table.insert(out, if id == me then "You" elseif p then p.DisplayName else "a friend")
+		end
+		return out
+	end
+	local home, left = names(results.home), names(results.left)
+	local parts: { string } = {}
+	if #home > 0 then
+		local bonus = results.homeBonus or 0
+		table.insert(parts, `Made the {if MapPlaces.runMap() == "Carnival" then "train" else "boat"}: {table.concat(home, ", ")}{if bonus > 0 then ` (+{bonus} each)` else ""}`)
+	end
+	if #left > 0 then
+		table.insert(parts, `Left behind: {table.concat(left, ", ")}`)
+	end
+	if results.recaged and #results.recaged > 0 then
+		local back: { string } = {}
+		for _, id in results.recaged do
+			table.insert(back, nameOf(id))
+		end
+		table.insert(parts, `Back in its cage: {table.concat(back, ", ")}`)
+	end
+	return if #parts > 0 then "\n" .. table.concat(parts, "\n") else ""
 end
 
 -- Fills the screen and shows it.
@@ -90,7 +124,16 @@ local function show(results: Results)
 		tags ..= `  Squad +{math.min(results.friends or 0, Extras.Friends.MaxExtraDogs) * Extras.Friends.PerExtraDog * 100}%`
 	end
 	f.Share.Text = `You earned {(results.paid and results.paid[tostring(Players.LocalPlayer.UserId)]) or results.share} coins{tags}`
-	f.Banked.Text = summary(results.banked)
+	f.Banked.Text = summary(results.banked) .. escapeLine(results)
+	if f.Banked:FindFirstChild("FitText") == nil then
+		-- the escape lines can make this four lines: shrink to fit, never bigger than the builder's 22
+		local fit: any = Instance.new("UITextSizeConstraint")
+		fit.Name = "FitText"
+		fit.MaxTextSize = 22
+		fit.MinTextSize = 14
+		fit.Parent = f.Banked
+		f.Banked.TextScaled = true
+	end
 	f.Visible = true
 end
 
@@ -162,11 +205,12 @@ function ResultsController:Start()
 	-- "Next night": ask to go straight back in when the results end, plus a teaser of what you are close to.
 	local nextBtn: any = Instance.new("TextButton")
 	nextBtn.AnchorPoint = Vector2.new(0.5, 0)
-	nextBtn.Position = if VoxelUI.ready() then UDim2.new(0.5, 0, 1, -116) else UDim2.new(0.5, 0, 1, 12)
-	nextBtn.Size = UDim2.fromOffset(240, 46)
+	-- big enough to hit with a thumb on a phone (research/game-audit/06-D)
+	nextBtn.Position = if VoxelUI.ready() then UDim2.new(0.5, 0, 1, -128) else UDim2.new(0.5, 0, 1, 12)
+	nextBtn.Size = UDim2.fromOffset(300, 64)
 	nextBtn.BackgroundColor3 = Color3.fromRGB(255, 138, 43)
 	nextBtn.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
-	nextBtn.TextSize = 24
+	nextBtn.TextSize = 30
 	nextBtn.TextColor3 = Color3.new(1, 1, 1)
 	nextBtn.Text = "Next night!"
 	nextBtn.Name = "NextNight"

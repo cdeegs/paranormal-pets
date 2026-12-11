@@ -40,6 +40,7 @@ local ORDER = {
 	"Pets/FormsController",
 	"Pets/GlitchController", -- the GL1TCH event: screen flicker, portal glow, countdown
 	"Pets/AudioController", -- music and sound effects (ids in Config/Audio)
+	"Pets/EscapeController", -- the rare-grab alarm and the "boat leaves at dawn" escape
 	"Pets/SettingsController", -- the Settings panel (Reduce Flashing)
 	"Pets/BoatController", -- steering the bank boat
 	"Pets/LampController", -- spins the lighthouse lamp

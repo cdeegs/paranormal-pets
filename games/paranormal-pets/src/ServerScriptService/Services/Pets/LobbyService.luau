@@ -19,6 +19,9 @@ local MoveGuardService = require(script.Parent.MoveGuardService)
 local Progression = require(ReplicatedStorage.Shared.Config.Progression)
 local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
+local Onboarding = require(ReplicatedStorage.Shared.Config.Onboarding)
+local FormService = require(script.Parent.FormService)
+local DataService = require(script.Parent.Parent.DataService)
 
 local LobbyService = {}
 
@@ -130,6 +133,12 @@ function LobbyService.enter(player: Player, mapId: string?)
 	end
 	if first then
 		Workspace:SetAttribute("RunMap", id) -- the first dog picks tonight's map
+		-- A brand-new dog leading the night starts at the lighthouse dock with the boat moored there (Config/Onboarding.Rookie).
+		local rookieStart = id == "Lighthouse" and Onboarding.Rookie.Enabled and DataService.Get(player) ~= nil and FormService.runsOf(player) == 0
+		if id == "Lighthouse" then
+			BoatService.setRookie(rookieStart)
+		end
+		Workspace:SetAttribute("RunRookieStart", rookieStart)
 	end
 	player:SetAttribute("InMap", true)
 	if id == "Carnival" then
@@ -187,8 +196,54 @@ function LobbyService:Init()
 	end)
 end
 
+-- A brand-new dog (0 nights, save loaded) spawns a short walk in front of the lighthouse portal, facing it (Config/Onboarding.Rookie).
+local function placeNewDog(player: Player)
+	local t0 = os.clock()
+	while DataService.Get(player) == nil and os.clock() - t0 < 6 and player.Parent ~= nil do
+		task.wait(0.25)
+	end
+	if not Onboarding.Rookie.Enabled or player.Parent == nil or LobbyService.isInMap(player) or DataService.Get(player) == nil or FormService.runsOf(player) > 0 then
+		return
+	end
+	local portal = MapPlaces.portal("Lighthouse")
+	local character: any = player.Character
+	local root: any = if character then character:FindFirstChild("HumanoidRootPart") else nil
+	if portal == nil or root == nil then
+		return
+	end
+	local front = portal.CFrame.LookVector -- the portal faces the lobby spawn
+	local flat = Vector3.new(front.X, 0, front.Z)
+	if flat.Magnitude < 0.01 then
+		return
+	end
+	local spot = portal.Position + flat.Unit * Onboarding.Rookie.SpawnBeforePortal
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { character }
+	local hit = Workspace:Raycast(Vector3.new(spot.X, root.Position.Y + 40, spot.Z), Vector3.new(0, -80, 0), params)
+	if hit == nil then
+		return
+	end
+	local at = hit.Position + Vector3.new(0, 3.5, 0)
+	root.AssemblyLinearVelocity = Vector3.zero
+	character:PivotTo(CFrame.lookAt(at, Vector3.new(portal.Position.X, at.Y, portal.Position.Z)))
+	MoveGuardService.reset(player)
+end
+
 -- Start: listens for dogs touching each map's portal.
 function LobbyService:Start()
+	local function watch(player: Player)
+		player.CharacterAdded:Connect(function()
+			task.delay(0.2, placeNewDog, player)
+		end)
+		if player.Character then
+			task.spawn(placeNewDog, player)
+		end
+	end
+	Players.PlayerAdded:Connect(watch)
+	for _, player in Players:GetPlayers() do
+		watch(player)
+	end
 	Players.PlayerRemoving:Connect(function(player: Player)
 		pushedAt[player] = nil
 	end)

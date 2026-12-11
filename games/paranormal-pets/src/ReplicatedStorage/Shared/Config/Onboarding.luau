@@ -16,6 +16,7 @@ export type OnboardingConfig = {
 	Tips: { [string]: Tip },
 	FirstBank: { Seconds: number, Coins: number, Title: string },
 	PhoneButtonScale: number,
+	Rookie: { Enabled: boolean, SpawnBeforePortal: number, BerthOffset: Vector3, GiftOffset: Vector3, Countdown: number },
 }
 
 -- In order. "Nights" = finished nights needed. 0 = from the start.
@@ -51,6 +52,19 @@ local Onboarding: OnboardingConfig = {
 	},
 	FirstBank = { Seconds = 3.5, Coins = 24, Title = "FIRST CATCH!" },
 	PhoneButtonScale = 1.25, -- lobby buttons are this much bigger on phones
+	-- A brand-new dog's first night (0 nights finished) is fast (2026-12-11, research: fun in under 60 s):
+	--   * it spawns SpawnBeforePortal studs in front of the lighthouse portal, facing it (Old Wick waits on the way);
+	--   * when it is the first dog in, the night starts at the LIGHTHOUSE dock with the boat moored there (no rowing on night 1);
+	--   * a free, uncaged Sheet Pup waits on that dock (GiftOffset from the dock's centre);
+	--   * the solo countdown is Countdown seconds.
+	-- Rowing comes back from night 2.
+	Rookie = {
+		Enabled = true,
+		SpawnBeforePortal = 36,
+		BerthOffset = Vector3.new(0, 0, 130), -- world offset from the boat's start berth to its spot beside the lighthouse dock
+		GiftOffset = Vector3.new(-3, 1.6, 6),
+		Countdown = 2,
+	},
 }
 
 return Onboarding

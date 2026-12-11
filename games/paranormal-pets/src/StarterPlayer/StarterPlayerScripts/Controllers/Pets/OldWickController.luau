@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 local IntroConfig = require(ReplicatedStorage.Shared.Config.Intro)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
 local DataController = require(script.Parent.Parent.DataController)
+local Onboarding = require(ReplicatedStorage.Shared.Config.Onboarding)
 
 local OldWickController = {}
 
@@ -103,6 +104,17 @@ local function makeGhost(): boolean
 	end
 	local sp: any = spawn
 	local base: CFrame = sp.CFrame * CFrame.new(Config.Offset)
+	-- A brand-new dog spawns in front of the portal (Config/Onboarding.Rookie): Old Wick waits on that short walk instead.
+	local pets: any = DataController.Get("Pets")
+	local portal: any = child(Workspace, "Map", "Lobby", "PortalTrigger")
+	if Onboarding.Rookie.Enabled and pets and (pets.Runs or 0) == 0 and portal then
+		local front: Vector3 = portal.CFrame.LookVector
+		local flat = Vector3.new(front.X, 0, front.Z)
+		if flat.Magnitude > 0.01 then
+			local at = portal.Position + flat.Unit * (Onboarding.Rookie.SpawnBeforePortal * 0.55) + Vector3.new(flat.Unit.Z, 0, -flat.Unit.X) * 7
+			base = CFrame.new(Vector3.new(at.X, sp.Position.Y, at.Z))
+		end
+	end
 	local box: CFrame, size: Vector3 = model:GetBoundingBox()
 	local pivot: CFrame = model:GetPivot()
 	local lift = pivot.Position.Y - box.Position.Y -- the pivot's height above the model's middle
@@ -208,6 +220,9 @@ function OldWickController:Start()
 	end
 	task.spawn(function()
 		local t0 = os.clock()
+		while DataController.Get("Pets") == nil and os.clock() - t0 < 8 do
+			task.wait(0.25) -- where he waits depends on whether you are brand new
+		end
 		while not makeGhost() do
 			if os.clock() - t0 > 60 then
 				warn("[OldWick] no Map.Lobby.LobbySpawn or ReplicatedStorage.Models.Animals.Dog: Old Wick is off")

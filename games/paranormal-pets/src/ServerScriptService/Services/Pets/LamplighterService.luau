@@ -313,7 +313,7 @@ local function onFrame()
 				stuckCount = 0
 				local chased = target
 				local chasedRoot = if chased then dogRoot(chased) else nil
-				if chased and chasedRoot and flat(chasedRoot.Position, rootPart.Position) <= 6 and math.abs(chasedRoot.Position.Y - rootPart.Position.Y) < 6 and now - lastCatch >= Config.CatchCooldown and now - stateSince >= Config.CatchWarning then
+				if chased and chasedRoot and flat(chasedRoot.Position, rootPart.Position) <= 6 and math.abs(chasedRoot.Position.Y - rootPart.Position.Y) < 6 and now - lastCatch >= Config.CatchCooldown and now - stateSince >= (if Workspace:GetAttribute("RunRookie") == true then Config.RookieCatchWarning else Config.CatchWarning) then
 					catchDog(chased)
 				else
 					lastSeen = now - Config.Vision.LoseSightAfter - 0.1
@@ -366,6 +366,7 @@ local function onFrame()
 		atDestination = arrived,
 		targetDistance = targetDistance,
 		canCatch = now - lastCatch >= Config.CatchCooldown,
+		warning = if Workspace:GetAttribute("RunRookie") == true then Config.RookieCatchWarning else Config.CatchWarning,
 	})
 	local fresh = nextState ~= state
 	if nextState == "Catch" and target then

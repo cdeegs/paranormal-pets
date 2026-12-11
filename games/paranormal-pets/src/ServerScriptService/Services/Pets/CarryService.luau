@@ -30,6 +30,7 @@ local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Fun = require(ReplicatedStorage.Shared.Config.Fun)
+local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local EconomyService = require(script.Parent.Parent.EconomyService)
 
 local DOG_GROUP = "PetsDogs"
@@ -165,6 +166,39 @@ local function drop(player: Player)
 	Net.Server.fireAll("CarryChanged", player.UserId, nil)
 end
 
+-- The rare-grab alarm (Config/Expedition.Alarm): the first time a rare spook (or the jackpot) is grabbed in a night, the squad's screens
+-- show "RUN!" and ring a bell (Workspace attributes AlarmBy / AlarmItem / AlarmStamp, read by Pets/EscapeController) and the Lamplighter
+-- hears a noise there. Sheet Pups stay quiet.
+local function maybeAlarm(player: Player, item: Model, itemId: string)
+	if Workspace:GetAttribute("RunState") ~= "Running" or item:GetAttribute("WasCarried") == true then
+		return
+	end
+	local creature = Creatures.ById[itemId]
+	if creature == nil then
+		return -- relics never ring
+	end
+	local jackpot = item:GetAttribute(Fun.Jackpot.Attribute) == true
+	local radius = Expedition.Alarm.Noise[creature.Rarity]
+	if radius == nil and not jackpot then
+		return -- a Common spook: quiet
+	end
+	radius = radius or 0
+	if jackpot then
+		radius = math.max(radius, Expedition.Alarm.JackpotNoise)
+	end
+	if Workspace:GetAttribute("RunRookie") == true then
+		radius *= Expedition.Alarm.RookieNoiseScale
+	end
+	Workspace:SetAttribute("AlarmBy", player.UserId)
+	Workspace:SetAttribute("AlarmItem", itemId)
+	Workspace:SetAttribute("AlarmJackpot", jackpot)
+	Workspace:SetAttribute("AlarmStamp", Workspace:GetServerTimeNow())
+	local root = rootOf(item)
+	if root and radius > 0 then
+		NoiseService.Emit(root.Position, radius, "Alarm")
+	end
+end
+
 -- Puts the item in the dog's mouth: moves it under the jaw, joins it with a BallSocket, and marks who holds it.
 local function attach(player: Player, item: Model, mouth: Attachment, itemId: string, weight: string)
 	-- The hang point sits RopeLength above the grab point, so the item dangles a little below the mouth.
@@ -206,6 +240,7 @@ local function attach(player: Player, item: Model, mouth: Attachment, itemId: st
 	root:SetNetworkOwner(player)
 	held[player] = { item = item, socket = socket, hang = hang, saved = saved, nextNoise = os.clock() + CarryConfig.Noise.Interval }
 	item:SetAttribute(CarryConfig.CarriedByAttribute, player.UserId)
+	maybeAlarm(player, item, itemId)
 	item:SetAttribute("WasCarried", true) -- only carried things can bank by landing at the boat (ExpeditionService)
 	player:SetAttribute(CarryConfig.MouthAttribute, itemId)
 	player:SetAttribute(CarryConfig.WeightAttribute, weight)

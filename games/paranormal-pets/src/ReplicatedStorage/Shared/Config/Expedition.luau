@@ -18,6 +18,9 @@ export type ExpeditionConfig = {
 	Carnival: { CreatureSpawnsPerRun: number, RelicSpawnsPerRun: number, SlotSpacing: number },
 	Ghost: { FloatSpeed: number, FloatHeight: number, Transparency: number, PingCooldown: number, PingLifetime: number },
 	Glitch: { PortalSeconds: number, SpawnChance: number, PortalRadius: number, AlertRadius: number, FlickerHz: number },
+	Escape: { HomeRadius: number, HomeBonus: number, BannerSeconds: number },
+	Alarm: { Noise: { [string]: number }, JackpotNoise: number, RookieNoiseScale: number, BannerSeconds: number },
+	PortalWaitRadius: number,
 }
 
 local Expedition: ExpeditionConfig = {
@@ -61,6 +64,28 @@ local Expedition: ExpeditionConfig = {
 		PingCooldown = 2,
 		PingLifetime = 5, -- seconds a ping marker stays for the squad
 	},
+
+	-- Dawn is an escape (2026-12-11): for the last RushSeconds of a night a horn blows and "Boat leaves 0:59" counts down, with a glowing
+	-- line to the boat. At dawn a dog on the boat is Home; a dog still out loses only what is in its mouth (it goes back in its cage).
+	-- Banked coins are never at risk. Every dog that made it home gets HomeBonus coins (0 = off).
+	Escape = {
+		HomeRadius = 10, -- flat studs from the bank disc's centre that count as "on the boat" (the boat is 8 x 18)
+		HomeBonus = 15,
+		BannerSeconds = 3, -- the big "The boat leaves at dawn!" line
+	},
+
+	-- Grabbing a rare spook sets off an alarm (2026-12-11, Steal-an-Egg style): a "RUN!" banner and a bell for the squad, and a noise
+	-- the Lamplighter comes to check. Only the first grab of each spook rings it; Sheet Pups stay quiet so early trips are calm.
+	Alarm = {
+		Noise = { Rare = 45, Epic = 80, Secret = 0 }, -- noise radius by rarity (Secret: the GL1TCH event makes its own)
+		JackpotNoise = 45, -- a gold jackpot spook of any rarity rings at least this loud
+		RookieNoiseScale = 0.5, -- rookie nights (fewer than 3 nights finished): half as loud
+		BannerSeconds = 2.5,
+	},
+
+	-- The countdown only waits for friends who are near the portal: a dog alone at the portal (nobody else in the lobby within this
+	-- many studs of it) gets the solo countdown, even when other players are on the server.
+	PortalWaitRadius = 60,
 
 	Glitch = {
 		PortalSeconds = 45, -- the escape timer after grabbing the GL1TCH Kitten
