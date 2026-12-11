@@ -72,6 +72,11 @@ local function present(item: ToastQueue.Item)
 end
 
 function Toasts.show(text: string, kind: Kind?)
+	if Players.LocalPlayer:GetAttribute("BigMoment") == true then
+		-- a full-screen moment (a game's "first catch") is playing: hold the toast until it ends, so lines never stack
+		task.delay(0.5, Toasts.show, text, kind)
+		return
+	end
 	local item: ToastQueue.Item = { text = text, kind = kind or "Info" }
 	if ToastQueue.push(queue, item) == "show" then
 		present(item)

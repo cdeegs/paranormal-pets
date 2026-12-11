@@ -51,19 +51,19 @@ end
 
 -- Returns the point an item is grabbed by (same rule as CarryService).
 local function grabPointOf(item: Model): Vector3
-	local point = item:FindFirstChild("GrabPoint", true)
-	if point and point:IsA("Attachment") then
-		return (point :: Attachment).WorldPosition
-	end
 	local cf, size = item:GetBoundingBox()
-	return (cf * CFrame.new(0, size.Y / 2, 0)).Position
+	local point = item:FindFirstChild("GrabPoint", true)
+	local at = if point and point:IsA("Attachment") then (point :: Attachment).WorldPosition else (cf * CFrame.new(0, size.Y / 2, 0)).Position
+	-- a big spook is bitten low enough that it hangs clear of the floor (Config/Carry.Dangle.MaxHangHeight)
+	local bottom = cf.Position.Y - size.Y / 2
+	return Vector3.new(at.X, math.min(at.Y, bottom + CarryConfig.Dangle.MaxHangHeight), at.Z)
 end
 
 -- Finds the closest item nobody holds, inside the grab range minus a little slack for lag.
 local function findTarget(): Model?
 	local m = mouth()
-	if m == nil or carrying() then
-		return nil
+	if m == nil or carrying() or player:GetAttribute("Ghost") == true then
+		return nil -- knocked down: nothing to grab
 	end
 	local best: Model? = nil
 	local bestDistance = CarryConfig.GrabRange - CarryConfig.TargetSlack

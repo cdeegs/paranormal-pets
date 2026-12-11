@@ -99,7 +99,9 @@ local function look(rootPart: BasePart): (Player?, number)
 	flatFacing = flatFacing.Unit
 	local eye = rootPart.Position + Vector3.new(0, 2, 0)
 	for _, player in Players:GetPlayers() do
-		local root = if player:GetAttribute("InMap") == true then dogRoot(player) else nil -- dogs in the lobby are not hunted
+		local graceUntil = player:GetAttribute("GraceUntil")
+		local inGrace = type(graceUntil) == "number" and Workspace:GetServerTimeNow() < graceUntil -- just revived: he can't see you yet
+		local root = if player:GetAttribute("InMap") == true and not inGrace then dogRoot(player) else nil -- dogs in the lobby are not hunted
 		if root then
 			local offset = Vector3.new(root.Position.X - rootPart.Position.X, 0, root.Position.Z - rootPart.Position.Z)
 			local distance = offset.Magnitude
@@ -311,7 +313,7 @@ local function onFrame()
 				stuckCount = 0
 				local chased = target
 				local chasedRoot = if chased then dogRoot(chased) else nil
-				if chased and chasedRoot and flat(chasedRoot.Position, rootPart.Position) <= 9 and math.abs(chasedRoot.Position.Y - rootPart.Position.Y) < 6 and now - lastCatch >= Config.CatchCooldown then
+				if chased and chasedRoot and flat(chasedRoot.Position, rootPart.Position) <= 6 and math.abs(chasedRoot.Position.Y - rootPart.Position.Y) < 6 and now - lastCatch >= Config.CatchCooldown and now - stateSince >= Config.CatchWarning then
 					catchDog(chased)
 				else
 					lastSeen = now - Config.Vision.LoseSightAfter - 0.1
@@ -463,6 +465,10 @@ end
 -- A revived dog gets a few seconds of peace: he cannot catch anyone until the catch cooldown has run again.
 function LamplighterService.grantGrace()
 	lastCatch = os.clock()
+	target = nil -- he lets go of the chase: the revived dog (GraceUntil, Config/Lamplighter.ReviveGrace) gets a head start
+	if state == "Chase" or state == "Catch" then
+		setState("Search")
+	end
 end
 
 function LamplighterService.despawn()

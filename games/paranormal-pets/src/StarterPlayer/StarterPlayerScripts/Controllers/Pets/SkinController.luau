@@ -195,6 +195,22 @@ function SkinController:Start()
 		plain(g)
 	end
 	playerGui.ChildAdded:Connect(plain)
+	-- Toasts: the template's small Accent strip is a colour bar, not a card (it showed as a blank icon square), and the stack
+	-- sits at the right side so it never covers the Lamplighter alert or the guide line in the middle of the screen.
+	local templates = ReplicatedStorage:FindFirstChild("UITemplates")
+	local toast = if templates then templates:FindFirstChild("Toast") else nil
+	local accent = if toast then toast:FindFirstChild("Accent", true) else nil
+	if accent then
+		accent:SetAttribute("Vox", "none")
+	end
+	task.spawn(function()
+		local toasts: any = playerGui:WaitForChild("Toasts", 20)
+		local stack: any = if toasts then toasts:FindFirstChild("Stack") else nil
+		if stack and stack:IsA("GuiObject") then
+			stack.AnchorPoint = Vector2.new(1, 0)
+			stack.Position = UDim2.new(1, -16, 0.3, 0)
+		end
+	end)
 	VoxelUI.auto(playerGui)
 	VoxelUI.auto(Workspace)
 

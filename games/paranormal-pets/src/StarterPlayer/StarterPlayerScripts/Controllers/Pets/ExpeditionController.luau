@@ -164,7 +164,10 @@ local function refresh()
 			text = "Dawn is coming!"
 		end
 		hintLabel.Text = text
-		hintLabel.Visible = text ~= ""
+		-- one line at a time: the Lamplighter alert ("RUN!", "He's searching...") wins over the hint
+		local lampNow = Workspace:GetAttribute("LamplighterState")
+		local alertOn = state == "Running" and (lampNow == "Investigate" or lampNow == "Chase" or lampNow == "Search")
+		hintLabel.Visible = text ~= "" and not alertOn
 	end
 	if alert then
 		local lamp = Workspace:GetAttribute("LamplighterState")
@@ -211,10 +214,12 @@ function ExpeditionController:Start()
 	vig.BackgroundTransparency = 1
 	vig.Size = UDim2.fromScale(1, 1)
 	vig.Visible = false
+	vig:SetAttribute("Vox", "none") -- the voxel skin must not turn these into solid panels
 	vig.Parent = evGui
 	local edges: { any } = {}
 	for _, e in { { 0, 0, 1, 0.18, 90 }, { 0, 0.82, 1, 0.18, 270 }, { 0, 0, 0.12, 1, 0 }, { 0.88, 0, 0.12, 1, 180 } } do
 		local f: any = Instance.new("Frame")
+		f:SetAttribute("Vox", "none")
 		f.BackgroundColor3 = Color3.fromRGB(220, 20, 20)
 		f.BorderSizePixel = 0
 		f.Position = UDim2.fromScale(e[1], e[2])
@@ -236,6 +241,7 @@ function ExpeditionController:Start()
 	evText.TextSize = 22
 	evText.TextStrokeTransparency = 0.4
 	evText.Visible = false
+	evText:SetAttribute("Vox", "none")
 	evText.Parent = evGui
 	eventLabel = evText
 	popGui = evGui
@@ -249,6 +255,7 @@ function ExpeditionController:Start()
 	hint.TextColor3 = Color3.fromRGB(255, 240, 200)
 	hint.TextStrokeTransparency = 0.3
 	hint.Visible = false
+	hint:SetAttribute("Vox", "none")
 	hint.Parent = evGui
 	hintLabel = hint
 	local cc: any = Instance.new("ColorCorrectionEffect")

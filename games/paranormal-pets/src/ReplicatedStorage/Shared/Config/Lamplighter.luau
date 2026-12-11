@@ -15,6 +15,7 @@ export type LamplighterConfig = {
 	RookieSafeSeconds: number, -- his calm start on a rookie night (fewer than 3 nights finished)
 	SafeSeconds: number, -- seconds at the start of a night when he cannot see anyone
 	SoloReviveSeconds: number, -- a lone dog that is caught floats this long, then is back on its paws (the night does not end)
+	ReviveGrace: number,
 	RepathEvery: number,
 	HideNoticeDistance: number,
 	Flare: { Hold: number, Seconds: number, Brightness: number, Range: number },
@@ -43,6 +44,7 @@ local Lamplighter: LamplighterConfig = {
 	RookieSafeSeconds = 50,
 	SafeSeconds = 20, -- a calm start: he cannot see anyone for the first 20 s of a night
 	SoloReviveSeconds = 10,
+	ReviveGrace = 6, -- seconds a revived dog is invisible to him (so you are not caught again on the spot)
 	RepathEvery = 0.5, -- seconds between path recomputes while chasing
 	HideNoticeDistance = 6, -- studs: a dog hiding in a closet is invisible to him unless he is this close
 	Flare = { Hold = 0.7, Seconds = 1.2, Brightness = 8, Range = 40 }, -- his lantern flares red the moment he spots you (a fair warning to run)

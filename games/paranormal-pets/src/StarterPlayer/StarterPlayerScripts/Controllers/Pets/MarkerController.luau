@@ -132,12 +132,13 @@ local function build()
 	l.TextSize = 18
 	l.TextStrokeTransparency = 0.1
 	l.TextStrokeColor3 = Color3.fromRGB(13, 8, 24)
+	l:SetAttribute("Vox", "none")
 	l.Parent = tagGui
 	tagLabel = l
-	tagGui.Parent = Workspace.CurrentCamera
+	tagGui.Parent = player:WaitForChild("PlayerGui") -- billboards in PlayerGui always draw (and are never skinned as signs)
 
 	-- "?" / "!" over the Lamplighter
-	lampGui = makeBillboard("LampAlert", UDim2.fromOffset(60, 60), Vector3.new(0, 8, 0))
+	lampGui = makeBillboard("LampAlert", UDim2.fromOffset(80, 80), Vector3.new(0, 8, 0))
 	lampGui.MaxDistance = 160
 	local ll: any = Instance.new("TextLabel")
 	ll.BackgroundTransparency = 1
@@ -146,9 +147,10 @@ local function build()
 	ll.TextSize = 40
 	ll.TextStrokeTransparency = 0
 	ll.TextStrokeColor3 = Color3.fromRGB(13, 8, 24)
+	ll:SetAttribute("Vox", "none")
 	ll.Parent = lampGui
 	lampLabel = ll
-	lampGui.Parent = Workspace.CurrentCamera
+	lampGui.Parent = player:WaitForChild("PlayerGui")
 
 	-- carry chip
 	local gui: any = Instance.new("ScreenGui")
@@ -291,11 +293,12 @@ local function step()
 	local live = Workspace:FindFirstChild("Live")
 	local lamp: any = if live then live:FindFirstChild("Lamplighter") else nil
 	local mark = if not running or lamp == nil then ""
-		elseif os.clock() < alertUntil then "!"
+		elseif os.clock() < alertUntil or lampState == "Chase" then "!" -- red "!" for the whole chase (big pop at the start)
 		elseif lampState == "Investigate" or lampState == "Search" then "?"
 		else ""
 	lampLabel.Text = mark
 	lampLabel.TextColor3 = if mark == "!" then Color3.fromRGB(255, 70, 70) else Color3.fromRGB(255, 226, 120)
+	lampLabel.TextSize = if os.clock() < alertUntil then 56 else 40
 	lampGui.Adornee = if lamp then (lamp.PrimaryPart or lamp) else nil
 	lampGui.Enabled = mark ~= "" and lamp ~= nil
 	-- Hidden chip

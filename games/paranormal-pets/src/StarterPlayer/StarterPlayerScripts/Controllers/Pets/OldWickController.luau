@@ -113,7 +113,7 @@ local function makeGhost(): boolean
 	bb.Name = "WickBubble"
 	bb.Size = UDim2.fromOffset(300, 96)
 	bb.StudsOffsetWorldSpace = Vector3.new(0, size.Y / 2 + 3.2, 0)
-	bb.AlwaysOnTop = false
+	bb.AlwaysOnTop = true -- lamp posts and graves must never draw over what he says
 	bb.MaxDistance = Config.TalkRadius + 10
 	bb.LightInfluence = 0
 	bb.Enabled = false
@@ -184,6 +184,9 @@ local function step()
 		talking = false
 	end
 	bubble.Enabled = talking
+	if player:GetAttribute("WickTalking") ~= talking then
+		player:SetAttribute("WickTalking", talking) -- GuideController keeps its line quiet while he talks
+	end
 	if talking and t - lineAt >= Config.TipSeconds then
 		lineAt = t
 		lineIndex += 1

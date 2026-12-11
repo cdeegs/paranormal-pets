@@ -52,29 +52,30 @@ local function pivotOf(inst: Instance): Vector3?
 	return nil
 end
 
--- Finds the nearest loose creature or relic to `from`.
-local function nearestLoot(from: Vector3): (Vector3?, number)
+-- Finds the nearest loose creature or relic to `from` (nobody holds it). Also says if it is still locked in a cage.
+local function nearestLoot(from: Vector3): (Vector3?, number, boolean)
 	local best: Vector3? = nil
 	local bestD = math.huge
+	local bestCaged = false
 	for _, item in CollectionService:GetTagged(CarryConfig.Tag) do
-		if item:IsDescendantOf(Workspace) then
+		if item:IsDescendantOf(Workspace) and item:GetAttribute(CarryConfig.CarriedByAttribute) == nil then
 			local p = pivotOf(item)
 			if p then
 				local d = (p - from).Magnitude
 				if d < bestD then
-					best, bestD = p, d
+					best, bestD, bestCaged = p, d, item:GetAttribute("Caged") == true
 				end
 			end
 		end
 	end
-	return best, bestD
+	return best, bestD, bestCaged
 end
 
 -- Works out what the arrow should point at and say right now (nil = hide it).
 local function objective(): (Vector3?, string?)
 	local from = rootPos()
-	if from == nil then
-		return nil, nil
+	if from == nil or player:GetAttribute("BigMoment") == true or player:GetAttribute("Ghost") == true then
+		return nil, nil -- nothing while a big moment plays or while you are knocked down
 	end
 	local state = Workspace:GetAttribute("RunState")
 	local map = Workspace:FindFirstChild("Map")
@@ -100,17 +101,30 @@ local function objective(): (Vector3?, string?)
 		local zone = MapPlaces.bankZone()
 		return (if zone then zone.Position else hullPos), (if carnival then "Bring it to the train" else "Bring it to the boat")
 	end
-	local loot, d = nearestLoot(from)
+	-- in the boat: rowing words, never "find loot"
+	local character = player.Character
+	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
+	local loot, d, caged = nearestLoot(from)
+	if humanoid and humanoid.SeatPart ~= nil then
+		local far = loot ~= nil and hullPos ~= nil and (hullPos - loot).Magnitude > 150
+		if far then
+			return loot, (if device() == "Phone" then "Row to the lighthouse" else "WASD to row")
+		end
+		return nil, (if device() == "Phone" then "Tap Jump to hop out" elseif device() == "Pad" then "Press A to hop out" else "Space to hop out")
+	end
 	if loot and d < 70 then
 		local dev = device()
+		if caged then
+			local hold = if dev == "Phone" then "Hold the lock button" elseif dev == "Pad" then "Hold RB on the lock" else "Hold E on the lock"
+			return loot, (if d < 9 then hold else "Free a spook")
+		end
 		local press = if dev == "Phone" then "Tap Grab" elseif dev == "Pad" then "Press RB to grab" else "Press E to grab"
-		return loot, (if d < 14 then press else "Grab it")
+		-- only say "press" when the press would work (CarryController's reach), else just point at it
+		return loot, (if d < CarryConfig.GrabRange then press else "Grab it")
 	end
 	if carnival then
 		return loot, (if loot then "Find more loot" else nil)
 	end
-	local character = player.Character
-	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
 	local boatFarFromLoot = loot ~= nil and hullPos ~= nil and (hullPos - loot).Magnitude > 150
 	if humanoid and humanoid.SeatPart == nil and hullPos and (hullPos - from).Magnitude < 40 and boatFarFromLoot then
 		return helmPos, (if device() == "Phone" then "Tap and hold Row" else "Hold G to row")
@@ -233,6 +247,13 @@ local function step()
 			guideLine.Visible = true
 		else
 			marker.Parent = nil
+			guideLine.Text = text or ""
+			guideLine.Visible = text ~= nil
+		end
+		-- one line at a time: while the Lamplighter alert shows ("RUN!", "He heard something..."), the guide line waits
+		local lamp = Workspace:GetAttribute("LamplighterState")
+		if (Workspace:GetAttribute("RunState") == "Running" and (lamp == "Investigate" or lamp == "Chase" or lamp == "Search"))
+			or player:GetAttribute("WickTalking") == true then
 			guideLine.Visible = false
 		end
 	end

@@ -98,12 +98,12 @@ end
 
 -- Returns the point an item is grabbed by: its GrabPoint attachment if it has one, else the top of its box.
 local function grabPointOf(item: Model): Vector3
-	local point = item:FindFirstChild("GrabPoint", true)
-	if point and point:IsA("Attachment") then
-		return (point :: Attachment).WorldPosition
-	end
 	local cf, size = item:GetBoundingBox()
-	return (cf * CFrame.new(0, size.Y / 2, 0)).Position
+	local point = item:FindFirstChild("GrabPoint", true)
+	local at = if point and point:IsA("Attachment") then (point :: Attachment).WorldPosition else (cf * CFrame.new(0, size.Y / 2, 0)).Position
+	-- a big spook is bitten low enough that it hangs clear of the floor (Config/Carry.Dangle.MaxHangHeight)
+	local bottom = cf.Position.Y - size.Y / 2
+	return Vector3.new(at.X, math.min(at.Y, bottom + CarryConfig.Dangle.MaxHangHeight), at.Z)
 end
 
 -- Returns the item's root part (PrimaryPart, else its first part), or nil if it has no parts.

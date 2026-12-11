@@ -43,7 +43,7 @@ local Cages: CagesConfig = {
 	TumblerNoiseMultiplier = 1.8, -- a tumbler clunk is this much louder than a click
 	OpenNoiseMultiplier = 2.2, -- the padlock falling off is this much louder than a click
 
-	Margin = 1.0, -- studs of room around the spook inside the cage
+	Margin = 0.6, -- studs of room around the spook inside the cage
 	MinScale = 0.8, -- the cage art is never smaller than this (times its Blender size) ...
 	MaxScale = 3.0, -- ... or bigger than this
 	HopOut = 2.5, -- studs in front of the door the spook hops to when the cage opens

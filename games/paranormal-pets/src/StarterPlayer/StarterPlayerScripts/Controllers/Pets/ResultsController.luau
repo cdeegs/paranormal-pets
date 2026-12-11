@@ -75,7 +75,9 @@ local function show(results: Results)
 	local starText = if starRow then (if stars > 0 then `  {stars} star{if stars == 1 then "" else "s"}!` else ` (need {results.quota or 0})`)
 		elseif stars > 0 then `  {string.rep("*", stars)} {stars} star{if stars == 1 then "" else "s"}!`
 		else ` (need {results.quota or 0})`
-	f.Pool.Text = `Night {results.night or 1}: pool {results.total}{starText}`
+	-- "Night N" is the squad's star streak, not how many nights you have played: only show it once a streak is going
+	local night = results.night or 1
+	f.Pool.Text = if night > 1 then `Streak night {night}: pool {results.total}{starText}` else `Pool {results.total}{starText}`
 	local tags = ""
 	local ev = Extras.EventById[results.event or ""]
 	if ev then

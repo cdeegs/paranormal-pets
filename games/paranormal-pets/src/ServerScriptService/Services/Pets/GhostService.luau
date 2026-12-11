@@ -9,6 +9,7 @@ local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local DogConfig = require(ReplicatedStorage.Shared.Config.Dog)
+local LampConfig = require(ReplicatedStorage.Shared.Config.Lamplighter)
 local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
@@ -72,6 +73,7 @@ function GhostService.reviveOne(player: Player): boolean
 			d:SetAttribute("GhostOrigT", nil)
 		end
 	end
+	player:SetAttribute("GraceUntil", Workspace:GetServerTimeNow() + LampConfig.ReviveGrace) -- he can't see you for a few seconds
 	Net.Server.fire(player, "Notify", "Back on your paws!", "Good")
 	return true
 end

@@ -18,7 +18,7 @@ export type CarryConfig = {
 	GrabCooldown: number,
 	MaxCarrySpeedCheck: number,
 	Weights: { Light: WeightInfo, Medium: WeightInfo, Heavy: WeightInfo },
-	Dangle: { RopeLength: number, MaxFrictionTorque: number, TwistLimit: number },
+	Dangle: { RopeLength: number, MaxFrictionTorque: number, TwistLimit: number, MaxHangHeight: number },
 	Toss: {
 		MinCharge: number,
 		ChargeTime: number,
@@ -44,9 +44,9 @@ local Carry: CarryConfig = {
 	ItemIdAttribute = "ItemId", -- the Model's id in Config/Creatures or Config/Relics
 	CarriedByAttribute = "CarriedBy", -- the Model's carrier UserId while it is in someone's mouth
 	CarriedDensity = 0.05, -- a carried item is made this light so it swings without yanking the dog's head
-	TargetSlack = 2.5, -- your screen only offers (highlights) items this much closer than GrabRange, so lag can't make the server say "too far"
+	TargetSlack = 1.5, -- your screen only offers (highlights) items this much closer than GrabRange, so lag can't make the server say "too far"
 	LagGrace = 0.15, -- seconds of movement the server forgives when it measures a grab (the dog and the item both moved since your screen looked)
-	GrabRange = 6, -- studs from the Jaw's MouthAttachment to the item; the server rejects anything further
+	GrabRange = 7.5, -- studs from the Jaw's MouthAttachment to the item; the server rejects anything further
 	GrabCooldown = 0.35, -- seconds between grab or drop requests
 	MaxCarrySpeedCheck = 40, -- studs/s: a player moving faster than this can't grab (speed-hack guard)
 
@@ -62,6 +62,7 @@ local Carry: CarryConfig = {
 		RopeLength = 0.3, -- gap between the mouth and the top of the item (bigger = swings lower, may drag)
 		MaxFrictionTorque = 8, -- higher = less wobbly swing
 		TwistLimit = 45, -- degrees the item can spin around the hanging axis
+		MaxHangHeight = 1.1, -- a big spook is bitten at most this high above its feet, so it hangs clear of the floor (mouth is 1.75 up)
 	},
 
 	-- Hold to charge, let go to throw (Batch 3).

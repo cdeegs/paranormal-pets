@@ -34,25 +34,17 @@ function CameraController:Init()
 	end)
 end
 
--- Walls are art meshes with collision off, so Roblox's camera flies through them. Every frame we look from the dog's head to the
--- camera; if a wall's invisible collision part is in between, the camera moves in front of it. Only the lighthouse and carnival count.
+-- Walls are art meshes with collision off, so Roblox's camera flies through them (and its own camera ignores see-through parts, so the
+-- invisible collision boxes beside the art don't stop it either). Every frame we look from the dog's head to the camera; if a solid
+-- (CanCollide) part of the lobby, the lighthouse, the sea props, the barrels or the carnival is in between, the camera moves in front
+-- of it. Art meshes have CanQuery off, so rays only meet their collision boxes. Triggers and zones (CanCollide off) are skipped.
 local function wallRoots(): { any }
 	local roots: { any } = {}
-	local map: any = workspace:FindFirstChild("Map")
-	local house: any = if map then map:FindFirstChild("House") else nil
-	local tower: any = if house then house:FindFirstChild("Lighthouse") else nil
-	if tower then
-		-- the art meshes ignore rays (CanQuery off); the invisible collision walls and floors beside them do not. Ramps, rails and
-		-- props are left out so the camera never snaps in on them.
-		for _, d: any in tower:GetDescendants() do
-			if d:IsA("BasePart") and (string.match(d.Name, "^Wall") or string.match(d.Name, "^Slab") or string.match(d.Name, "^Roof")) then
-				table.insert(roots, d)
-			end
+	for _, name in { "Map", "Map2" } do
+		local m = workspace:FindFirstChild(name)
+		if m then
+			table.insert(roots, m)
 		end
-	end
-	local map2: any = workspace:FindFirstChild("Map2")
-	if map2 then
-		table.insert(roots, map2)
 	end
 	return roots
 end
@@ -83,10 +75,29 @@ local function clipCamera()
 	if offset.Magnitude < 0.5 then
 		return
 	end
-	local hit = (workspace :: any):Raycast(from, offset, params)
-	if hit then
-		local pos = hit.Position - offset.Unit * 0.6
-		cam.CFrame = CFrame.new(pos.X, pos.Y, pos.Z) * cam.CFrame.Rotation
+	local dir = offset.Unit
+	local start = from
+	local left = offset.Magnitude
+	for _ = 1, 6 do
+		local hit = (workspace :: any):Raycast(start, dir * left, params)
+		if hit == nil then
+			return
+		end
+		if hit.Instance.CanCollide then
+			local pos = hit.Position - dir * 0.6
+			if (pos - from):Dot(dir) < 0.5 then
+				pos = from + dir * 0.5 -- never in front of the dog's head
+			end
+			cam.CFrame = CFrame.new(pos.X, pos.Y, pos.Z) * cam.CFrame.Rotation
+			return
+		end
+		-- a trigger or zone: look past it
+		local stepped = (hit.Position - start).Magnitude + 0.05
+		start = hit.Position + dir * 0.05
+		left -= stepped
+		if left <= 0 then
+			return
+		end
 	end
 end
 

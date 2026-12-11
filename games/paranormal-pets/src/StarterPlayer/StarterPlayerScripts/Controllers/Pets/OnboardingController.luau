@@ -167,7 +167,7 @@ local function showCard(id: string)
 	local card: any = Instance.new("Frame")
 	card.Name = "UnlockCard"
 	card.AnchorPoint = Vector2.new(0.5, 0)
-	card.Position = UDim2.new(0.5, 0, 0, 120)
+	card.Position = UDim2.new(0.5, 0, 0.3, 0) -- below the top bar, never over it
 	card.Size = UDim2.fromOffset(440, 120)
 	card.BackgroundColor3 = PANEL
 	card:SetAttribute("Vox", "card")
@@ -270,6 +270,11 @@ local function firstCatch(itemId: string, delta: number)
 	if gui == nil then
 		return
 	end
+	-- everything else waits (toasts, guide line, hints, bank banner) while this plays: one message at a time
+	player:SetAttribute("BigMoment", true)
+	task.delay(Onboarding.FirstBank.Seconds + 0.4, function()
+		player:SetAttribute("BigMoment", nil)
+	end)
 	local layer: any = Instance.new("Frame")
 	layer.Name = "FirstCatch"
 	layer.BackgroundTransparency = 1
@@ -306,14 +311,9 @@ local function firstCatch(itemId: string, delta: number)
 		title.FontFace = VoxelUI.PixelFont
 		title.TextSize = 40
 	end
-	local creature = Creatures.ById[itemId]
 	local sub = `{nameOf(itemId)}  +{delta} coins`
 	text(box, sub, 28, Color3.new(1, 1, 1), UDim2.fromOffset(0, 216), UDim2.new(1, 0, 0, 34))
-	if creature then
-		text(box, "New Form! Wear it in the Pet Book", 20, Color3.fromRGB(60, 255, 208), UDim2.fromOffset(0, 254), UDim2.new(1, 0, 0, 28))
-	else
-		text(box, "Bank more before dawn!", 20, Color3.fromRGB(60, 255, 208), UDim2.fromOffset(0, 254), UDim2.new(1, 0, 0, 28))
-	end
+	-- one sub line only: the New Form note comes as its own toast after this moment
 	TweenService:Create(s, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 	if not reduceFlashing() then
 		confetti(layer)
