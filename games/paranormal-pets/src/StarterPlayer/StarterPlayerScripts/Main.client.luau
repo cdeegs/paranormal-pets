@@ -54,6 +54,7 @@ local ORDER = {
 	"Pets/DoghouseController", -- the lobby Doghouse: perks and map stars
 	"Pets/FxController", -- loot sparkle, Golden Bone glow
 	"Pets/MarkerController", -- bank coin while carrying, loot name tag, carry chip
+	"Pets/HudLayoutController", -- phones: packs the HUD buttons into rails, one centre line (Config/HudLayout)
 	"Pets/CageController", -- spook cages: spinning dial, unlock bar, lock sounds
 	"Pets/JuiceController", -- flying coins, pool punch and camera shake on bank and grab
 	"Pets/AnimController", -- dog, creature and Lamplighter animation

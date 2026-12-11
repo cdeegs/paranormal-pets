@@ -101,16 +101,23 @@ local function pulse(buttonName: string)
 	if btn == nil or not btn:IsA("GuiObject") then
 		return
 	end
-	local scale: any = btn:FindFirstChild("OnboardPulse")
+	-- one UIScale per button (a second is ignored): pulse the one HudLayoutController shrinks it with, if any
+	local scale: any = btn:FindFirstChildOfClass("UIScale")
 	if scale == nil then
 		scale = Instance.new("UIScale")
 		scale.Name = "OnboardPulse"
 		scale.Parent = btn
 	end
+	if btn:GetAttribute("Pulsing") == true then
+		return
+	end
+	local base = scale.Scale
+	btn:SetAttribute("Pulsing", true)
 	local info = TweenInfo.new(0.45, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 6, true)
-	local tw = TweenService:Create(scale, info, { Scale = 1.15 })
+	local tw = TweenService:Create(scale, info, { Scale = base * 1.15 })
 	tw.Completed:Connect(function()
-		scale.Scale = 1
+		scale.Scale = base
+		btn:SetAttribute("Pulsing", nil)
 	end)
 	tw:Play()
 end

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-11: v135 review, Batch 1: phone screen pass (published v138)
+- Phone thumbstick: the voxel skin no longer paints Roblox's own screens (TouchGui, chat, freecam). The big panel over the thumbstick is gone (VoxelUI ROBLOX_GUIS).
+- One left rail: new Pets/HudLayoutController (numbers in Config/HudLayout). On phones and short screens the Week chip, Book, Doghouse, Push Luck, Role, Invite and Settings buttons stack down the left edge under the run bar, shrink to fit and wrap to a second column before the thumbstick. Big screens are untouched.
+- Right rail: the carry chip and combo chip sit under the coin chip on phones, clear of Sprint and Grab.
+- One line in the middle: the tip and the guide line share one slot under the run bar; the guide line hides while a tip or a button prompt is showing.
+- Sprint/Grab/Toss: the icon no longer sits in the middle of the word ("Sp-icon-nt"); the word moves right of the icon (VoxelUI, buttons whose words are on a child Label).
+- Onboarding pulse reuses the button's UIScale (a second UIScale is ignored by Roblox).
+- Kept: Roblox's Jump button (jumping hops you out of the boat and heavy pets lower it). F17 (tiny label by Book) not found as UI; likely a far-off world prop.
+
 ## 2026-12-11: light cone, friend rescue, Moon Week (branch claude/lamplighter-cone, on top of the simplify pass)
 - Stay out of his light: Pets/LightConeController draws the Lamplighter's real vision (Config/Lamplighter.Vision) as a lantern beam from his lamp onto the floor, cut off by walls, with a SpotLight and dust motes. Yellow on patrol, red-orange in a chase, faint during his calm start (Workspace LamplighterSafeUntil). Tuning in Config/Lamplighter.Cone.
 - Hide barrels removed: Workspace.Map.HideSpots moved to ServerStorage.RemovedHideSpots (no HideZones left, so the hide code is idle). Run away instead.

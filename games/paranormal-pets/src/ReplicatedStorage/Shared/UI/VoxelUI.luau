@@ -16,6 +16,8 @@ local VoxelUI = {}
 local PIXEL = Font.new(UISkin.PixelFont, Enum.FontWeight.Regular)
 local BODY = Font.new(UISkin.BodyFont, Enum.FontWeight.Bold)
 local OWN = { VoxSkin = true, VoxTile = true, VoxText = true, VoxIcon = true, VoxPortrait = true, VoxFill = true }
+-- ScreenGuis that Roblox puts in PlayerGui itself. Skinning them painted a big panel over the phone thumbstick.
+local ROBLOX_GUIS = { TouchGui = true, Freecam = true, BubbleChat = true, Chat = true }
 
 VoxelUI.PixelFont = PIXEL
 VoxelUI.BodyFont = BODY
@@ -293,7 +295,11 @@ function VoxelUI.button(btn: any, color: string?, iconName: string?)
 	end
 	btn:SetAttribute("VoxDone", "button")
 	local ic = iconName or btn:GetAttribute("VoxIcon") or UISkin.ButtonIcons[btn.Name]
-	local hasText = btn:IsA("TextButton") and btn.Text ~= ""
+	local ownText = btn:IsA("TextButton") and btn.Text ~= ""
+	-- some buttons keep their words on a child TextLabel named Label (the DogHUD Sprint/Grab/Toss buttons)
+	local label: any = btn:FindFirstChild("Label")
+	local labelText = not ownText and label ~= nil and label:IsA("TextLabel") and label.Text ~= ""
+	local hasText = ownText or labelText
 	local h = if btn.Size.Y.Scale == 0 then btn.Size.Y.Offset else math.max(btn.AbsoluteSize.Y, 40)
 	local iconSize = math.floor(h * (if hasText then 0.58 else 0.66))
 	if ic then
@@ -302,9 +308,22 @@ function VoxelUI.button(btn: any, color: string?, iconName: string?)
 		else
 			VoxelUI.icon(ic, btn, iconSize, UDim2.new(0.5, 0, 0.5, -3), Vector2.new(0.5, 0.5))
 		end
+		if labelText then
+			-- the icon sat in the middle of the words ("Sp-icon-nt", v135 review): the words move right of the icon
+			label.Position = UDim2.new(0, iconSize + 12, 0, 0)
+			label.Size = UDim2.new(1, -(iconSize + 16), 1, -6)
+			label.ZIndex = 4
+			if not label.TextScaled then
+				local cap: any = Instance.new("UITextSizeConstraint")
+				cap.MaxTextSize = math.max(label.TextSize, 14)
+				cap.MinTextSize = 10
+				cap.Parent = label
+				label.TextScaled = true
+			end
+		end
 	end
 	if btn:IsA("TextButton") then
-		mirrorText(btn, 8, 8, true, if ic and hasText then iconSize + 4 else 0)
+		mirrorText(btn, 8, 8, true, if ic and ownText then iconSize + 4 else 0)
 	end
 	-- press feedback (the skin darkens while held)
 	local skin = btn:FindFirstChild("VoxSkin")
@@ -454,6 +473,9 @@ function VoxelUI.skinOne(inst: any)
 			return
 		end
 		if a:IsA("LayerCollector") then
+			if ROBLOX_GUIS[a.Name] then
+				return -- Roblox's own screens (the phone thumbstick and jump button): never paint them (v135 review F1)
+			end
 			break
 		end
 		a = a.Parent

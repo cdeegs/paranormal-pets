@@ -6,6 +6,7 @@
 -- Client only reads.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
@@ -28,6 +29,15 @@ local markerLabel: any = nil
 local comboChip: any = nil
 local highlight: any = nil
 local guideLine: any = nil
+local promptsShown: { [Instance]: boolean } = {} -- button prompts on screen now (ProximityPromptService)
+
+-- True while OnboardingController's tip is showing (one line in the middle at a time).
+local function tipShowing(): boolean
+	local pg = player:FindFirstChild("PlayerGui")
+	local g = if pg then pg:FindFirstChild("Onboarding") else nil
+	local tip: any = if g then g:FindFirstChild("Tip") else nil
+	return tip ~= nil and tip.Visible == true
+end
 
 -- The words for the device you are playing on right now.
 local function device(): string
@@ -144,6 +154,7 @@ local function build()
 	gui.ResetOnSpawn = false
 	gui.Parent = player:WaitForChild("PlayerGui")
 	local chip: any = Instance.new("TextLabel")
+	chip.Name = "Combo" -- HudLayoutController finds it by name
 	chip.AnchorPoint = Vector2.new(1, 0)
 	chip.Position = UDim2.new(1, -12, 0, 100)
 	chip.Size = UDim2.fromOffset(150, 34)
@@ -202,6 +213,7 @@ local function build()
 	markerLabel = l
 	-- The words live on a HUD line (never hidden behind the top bar); the marker only shows the distance.
 	local line: any = Instance.new("TextLabel")
+	line.Name = "Line" -- HudLayoutController finds it by name
 	line.BackgroundTransparency = 1
 	line.AnchorPoint = Vector2.new(0.5, 0)
 	line.Position = UDim2.new(0.5, 0, 0, 216)
@@ -256,6 +268,10 @@ local function step()
 			or player:GetAttribute("WickTalking") == true then
 			guideLine.Visible = false
 		end
+		-- ...and while a tip or a button prompt is on screen, which already say what to press (v135 review F3)
+		if next(promptsShown) ~= nil or tipShowing() then
+			guideLine.Visible = false
+		end
 	end
 	-- Combo chip.
 	if comboChip then
@@ -287,6 +303,12 @@ function GuideController:Init() end
 -- Start: builds the little UI and updates it a few times a second.
 function GuideController:Start()
 	build()
+	ProximityPromptService.PromptShown:Connect(function(prompt: ProximityPrompt)
+		promptsShown[prompt] = true
+	end)
+	ProximityPromptService.PromptHidden:Connect(function(prompt: ProximityPrompt)
+		promptsShown[prompt] = nil
+	end)
 	local acc = 0
 	RunService.RenderStepped:Connect(function(dt: number)
 		acc += dt
