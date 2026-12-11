@@ -30,6 +30,8 @@ export type IntroConfig = {
 export type WickConfig = {
 	Enabled: boolean,
 	Offset: Vector3, -- from the LobbySpawn, in its own space (X right, Z forward is negative)
+	RookieBack: number, -- a brand-new dog's Old Wick: this share of Onboarding.Rookie.SpawnBeforePortal in front of the portal
+	RookieSide: number, -- and this many studs to the side of the path
 	TalkRadius: number, -- his speech bubble shows when your dog is this close
 	TipSeconds: number, -- each line stays this long
 	NewNights: number, -- the "how to play" lines are for dogs with fewer finished nights than this
@@ -59,7 +61,9 @@ local Intro: IntroConfig = {
 	DataWaitSeconds = 3,
 	OldWick = {
 		Enabled = true,
-		Offset = Vector3.new(8, 0, -14),
+		Offset = Vector3.new(11, 0, -14), -- on the grass beside the path, clear of the lamp posts (2026-12-11: was inside one)
+		RookieBack = 0.65,
+		RookieSide = 11,
 		TalkRadius = 26,
 		TipSeconds = 4.5,
 		NewNights = 3,

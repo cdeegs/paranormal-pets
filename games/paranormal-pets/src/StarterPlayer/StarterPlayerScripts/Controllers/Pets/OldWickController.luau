@@ -64,6 +64,36 @@ local function pickLines()
 	lineIndex = 0
 end
 
+-- Slides `base` sideways (then back) until nothing solid or visible stands where Old Wick would be, so he is never inside a
+-- lamp post or sign when the lobby changes. Gives up and keeps `base` if every try is blocked.
+local function clearSpot(base: CFrame, size: Vector3, floorY: number): CFrame
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local ignore: { Instance } = {}
+	if player.Character then
+		table.insert(ignore, player.Character)
+	end
+	params.FilterDescendantsInstances = ignore
+	local footprint = Vector3.new(math.max(size.X, size.Z), size.Y, math.max(size.X, size.Z)) + Vector3.new(1, 0, 1)
+	for _, step in { 0, 3, -3, 6, -6, 9, -9 } do
+		for _, back in { 0, 4, -4 } do
+			local at = base.Position + base.RightVector * step + base.LookVector * back
+			local check = CFrame.new(Vector3.new(at.X, floorY + 0.4 + size.Y / 2, at.Z))
+			local blocked = false
+			for _, part in Workspace:GetPartBoundsInBox(check, footprint, params) do
+				if part.CanCollide or part.Transparency < 0.9 then
+					blocked = true
+					break
+				end
+			end
+			if not blocked then
+				return base.Rotation + at
+			end
+		end
+	end
+	return base
+end
+
 local function makeGhost(): boolean
 	local template = child(ReplicatedStorage, "Models", "Animals", "Dog")
 	local spawn = child(Workspace, "Map", "Lobby", "LobbySpawn")
@@ -111,12 +141,13 @@ local function makeGhost(): boolean
 		local front: Vector3 = portal.CFrame.LookVector
 		local flat = Vector3.new(front.X, 0, front.Z)
 		if flat.Magnitude > 0.01 then
-			local at = portal.Position + flat.Unit * (Onboarding.Rookie.SpawnBeforePortal * 0.55) + Vector3.new(flat.Unit.Z, 0, -flat.Unit.X) * 7
+			local at = portal.Position + flat.Unit * (Onboarding.Rookie.SpawnBeforePortal * Config.RookieBack) + Vector3.new(flat.Unit.Z, 0, -flat.Unit.X) * Config.RookieSide
 			base = CFrame.new(Vector3.new(at.X, sp.Position.Y, at.Z))
 		end
 	end
 	local box: CFrame, size: Vector3 = model:GetBoundingBox()
 	local pivot: CFrame = model:GetPivot()
+	base = clearSpot(base, size, sp.Position.Y + sp.Size.Y / 2)
 	local lift = pivot.Position.Y - box.Position.Y -- the pivot's height above the model's middle
 	home = CFrame.new(base.Position + Vector3.new(0, sp.Size.Y / 2 + size.Y / 2 + lift + 0.6, 0))
 	model:PivotTo(home)
