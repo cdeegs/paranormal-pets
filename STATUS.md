@@ -2,7 +2,7 @@
 
 Current phase: 1 (MVP)
 
-Latest (2026-12-11): v135 review build, Batch 1 (phone screen pass) published as v138: thumbstick panel fixed, left button rail, one centre line, Sprint label (see CHANGELOG). Batches 2-7 next.
+Latest (2026-12-11): v135 review build, Batch 1 (phone pass) v138 and Batch 2 (first night: Row prompt, free first star, squad-size goals, Next night, kid words) v141 published (see CHANGELOG). Batches 3-7 next.
 
 Latest (2026-12-11): light cone, friend rescue by carrying the spirit, Moon Week chained nights, hide barrels removed, on branch claude/lamplighter-cone (on top of the simplify pass claude/project-thread-bf3rry; see CHANGELOG).
 

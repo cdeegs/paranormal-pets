@@ -43,6 +43,8 @@ local comboCount = 0
 local lastBankAt = -math.huge
 local nightNumber = 1 -- the squad streak + 1 (shown in the results)
 local runLevel = 0 -- the squad's streak level for the current night (0 = a fresh night)
+local runSquad = 1 -- dogs that went in tonight (the quota scales with it, Config/Progression.SquadScale)
+local runFreeStar = false -- a rookie is in the squad: rescuing anything earns star 1 (Config/Onboarding.Rookie.FreeStarNights)
 local endsAt = 0
 local restingSince: { [Instance]: number } = {} -- "Drop" mode: when a loose item first sat in the zone
 
@@ -274,6 +276,15 @@ local function startRun()
 	end
 	nightNumber = ProgressionService.levelFor(going) + 1
 	runLevel = nightNumber - 1 + ExtrasService.startNight(going) -- push your luck adds quota levels
+	runSquad = math.max(1, #going)
+	runFreeStar = false
+	for _, player in going do
+		if FormService.runsOf(player) < Onboarding.Rookie.FreeStarNights then
+			runFreeStar = true
+		end
+	end
+	Workspace:SetAttribute("RunSquad", runSquad)
+	Workspace:SetAttribute("RunFreeStar", runFreeStar)
 	-- The Moon Week (Config/Expedition.Week): which night of the week this is, and whether it is the Full Moon finale.
 	local weekNight = (nightNumber - 1) % Expedition.Week.Nights + 1
 	local finale = weekNight == Expedition.Week.Nights
@@ -293,7 +304,7 @@ local function startRun()
 	end
 	Workspace:SetAttribute("RunMap", mapId)
 	Workspace:SetAttribute("RunLevel", runLevel)
-	Workspace:SetAttribute("RunQuota", ProgressionRules.starTarget(mapId, 1, runLevel) or 0)
+	Workspace:SetAttribute("RunQuota", ProgressionRules.starTarget(mapId, 1, runLevel, runSquad) or 0)
 	setState("Running", Expedition.DawnSeconds)
 end
 
@@ -359,7 +370,7 @@ local function endRun(reason: string)
 		end
 	end
 	local mapId = MapPlaces.runMap()
-	local stars = ProgressionService.recordRun(inRun, mapId, total, runLevel) -- 0..3 stars from the squad pool; moves each streak
+	local stars = ProgressionService.recordRun(inRun, mapId, total, runLevel, runSquad, runFreeStar) -- 0..3 stars from the squad pool; moves each streak
 	local paid: { [string]: number } = {}
 	-- Config/Fun.Pay: coins for each star earned, and new players earn more on their first nights.
 	local weekNight: number = (Workspace:GetAttribute("RunWeekNight") :: number?) or 1
@@ -392,7 +403,7 @@ local function endRun(reason: string)
 		banked = banked,
 		reason = reason,
 		stars = stars,
-		quota = ProgressionRules.starTarget(mapId, 1, runLevel) or 0,
+		quota = ProgressionRules.starTarget(mapId, 1, runLevel, runSquad) or 0,
 		night = nightNumber,
 		event = Workspace:GetAttribute("RunEvent"),
 		pushed = Workspace:GetAttribute("RunPush") == true,

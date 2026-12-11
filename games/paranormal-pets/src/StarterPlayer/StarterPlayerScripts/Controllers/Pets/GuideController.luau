@@ -30,6 +30,7 @@ local comboChip: any = nil
 local highlight: any = nil
 local guideLine: any = nil
 local promptsShown: { [Instance]: boolean } = {} -- button prompts on screen now (ProximityPromptService)
+local rowedThisNight = false -- sat at the helm since the night started (then the guide stops saying "Get in the boat!")
 
 -- True while OnboardingController's tip is showing (one line in the middle at a time).
 local function tipShowing(): boolean
@@ -88,6 +89,9 @@ local function objective(): (Vector3?, string?)
 		return nil, nil -- nothing while a big moment plays or while you are knocked down
 	end
 	local state = Workspace:GetAttribute("RunState")
+	if state ~= "Countdown" and state ~= "Running" then
+		rowedThisNight = false -- a new night: the boat comes first again
+	end
 	local map = Workspace:FindFirstChild("Map")
 	if player:GetAttribute("InMap") ~= true then
 		local lobby = if map then map:FindFirstChild("Lobby") else nil
@@ -105,7 +109,8 @@ local function objective(): (Vector3?, string?)
 	local hull: any = if van then van:FindFirstChild("Hull") else nil
 	local hullPos: Vector3? = if hull then hull.Position else nil
 	local wheel: any = if van then van:FindFirstChild("Wheel") else nil
-	local helmPos: Vector3? = if wheel then wheel.Position else hullPos -- the Row prompt is at the back of the boat
+	local rowSpot: any = if hull then hull:FindFirstChild("RowSpot") else nil
+	local helmPos: Vector3? = if rowSpot then rowSpot.WorldPosition elseif wheel then wheel.Position else hullPos -- where the Row prompt is
 	local carnival = MapPlaces.runMap() == "Carnival"
 	if player:GetAttribute(CarryConfig.WeightAttribute) ~= nil then
 		local zone = MapPlaces.bankZone()
@@ -116,11 +121,22 @@ local function objective(): (Vector3?, string?)
 	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
 	local loot, d, caged = nearestLoot(from)
 	if humanoid and humanoid.SeatPart ~= nil then
-		local far = loot ~= nil and hullPos ~= nil and (hullPos - loot).Magnitude > 150
+		rowedThisNight = true
+	end
+	if humanoid and humanoid.SeatPart ~= nil then
+		local far = loot ~= nil and hullPos ~= nil and (hullPos - loot).Magnitude > 40 -- the free pup on the lighthouse dock is ~130 from the start dock
 		if far then
 			return loot, (if device() == "Phone" then "Row to the lighthouse" else "WASD to row")
 		end
 		return nil, (if device() == "Phone" then "Tap Jump to hop out" elseif device() == "Pad" then "Press A to hop out" else "Space to hop out")
+	end
+	-- On the start dock: the first thing is the boat (v135 review F4). Until you are rowing, point at the helm.
+	local boatFirst = not rowedThisNight and loot ~= nil and hullPos ~= nil and (hullPos - from).Magnitude < 30 and (loot - from).Magnitude > 60
+	if not carnival and humanoid and humanoid.SeatPart == nil and boatFirst and helmPos then
+		if (helmPos - from).Magnitude < 14 then
+			return helmPos, (if device() == "Phone" then "Tap and hold Row" else "Hold G to row")
+		end
+		return helmPos, "Get in the boat!"
 	end
 	if loot and d < 70 then
 		local dev = device()
@@ -133,7 +149,7 @@ local function objective(): (Vector3?, string?)
 		return loot, (if d < CarryConfig.GrabRange then press else "Grab it")
 	end
 	if carnival then
-		return loot, (if loot then "Find more loot" else nil)
+		return loot, (if loot then "Find more pets" else nil)
 	end
 	local boatFarFromLoot = loot ~= nil and hullPos ~= nil and (hullPos - loot).Magnitude > 150
 	if humanoid and humanoid.SeatPart == nil and hullPos and (hullPos - from).Magnitude < 40 and boatFarFromLoot then
@@ -143,7 +159,7 @@ local function objective(): (Vector3?, string?)
 		return loot, "Row to the lighthouse"
 	end
 	if loot then
-		return loot, "Find more loot"
+		return loot, "Find more pets"
 	end
 	return nil, nil
 end

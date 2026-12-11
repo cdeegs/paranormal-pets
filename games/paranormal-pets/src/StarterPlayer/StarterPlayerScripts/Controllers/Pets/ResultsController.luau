@@ -94,7 +94,7 @@ local function show(results: Results)
 	if f == nil then
 		return
 	end
-	f.Title.Text = if results.reason == "AllCaught" then "Everyone got caught!" elseif (results.stars or 0) > 0 then "Quota met!" elseif results.total > 0 then "Dawn! Missed quota." else "Dawn came!"
+	f.Title.Text = if results.reason == "AllCaught" then "Everyone got caught!" elseif (results.stars or 0) > 0 then "You got a star!" elseif results.total > 0 then "Sunrise! Almost a star." else "Sunrise came!"
 	local stars = results.stars or 0
 	local starRow: any = f:FindFirstChild("StarRow")
 	if starRow then
@@ -107,13 +107,13 @@ local function show(results: Results)
 			end
 		end
 	end
-	local starText = if starRow then (if stars > 0 then `  {stars} star{if stars == 1 then "" else "s"}!` else ` (need {results.quota or 0})`)
-		elseif stars > 0 then `  {string.rep("*", stars)} {stars} star{if stars == 1 then "" else "s"}!`
-		else ` (need {results.quota or 0})`
+	-- plain words for kids (v135 review change 1): no "pool", no "quota"
+	local starText = if stars > 0 then `{if starRow then "" else string.rep("*", stars) .. " "}{stars} star{if stars == 1 then "" else "s"}!`
+		else `{results.total} of {results.quota or 0} for a star`
 	-- The Moon Week (Config/Expedition.Week): "Night 3 of 5" (the squad's star streak, wrapped into weeks), the Full Moon is the last.
 	local weekNight, weekNights = results.weekNight or 1, results.weekNights or 5
 	local nightLabel = if results.finale then "Full Moon" else `Night {weekNight} of {weekNights}`
-	f.Pool.Text = `{nightLabel}: pool {results.total}{starText}`
+	f.Pool.Text = `{nightLabel}: {starText}`
 	local tags = ""
 	local ev = Extras.EventById[results.event or ""]
 	if ev then
@@ -255,13 +255,13 @@ function ResultsController:Start()
 		nextBtn.Text = if wanting then "Going again!" else "Next night!"
 		nextBtn.BackgroundColor3 = if wanting then Color3.fromRGB(70, 170, 90) else Color3.fromRGB(255, 138, 43)
 	end)
-	-- A fresh results screen: the button starts off, unless the squad earned a star and the Moon Week goes on (Config/Expedition.Week:
-	-- then it starts on, so the next night follows by itself; tap it to stay in the lobby). The teaser says what the chain is worth.
+	-- A fresh results screen: "Next night" starts on for every dog that played, starred or not (v135 review F6: a kid who missed a star
+	-- isn't dumped in the lobby); tap it to stay. Only a starred night moves the Moon Week on. The teaser says what the chain is worth.
 	Net.Client.on("ResultsShown", function(results: Results)
 		show(results)
 		local wasIn = results.paid ~= nil and results.paid[tostring(Players.LocalPlayer.UserId)] ~= nil -- dogs that stayed in the lobby are never sent in
 		local chained = (results.stars or 0) > 0 and wasIn
-		wanting = chained and Expedition.Week.AutoNextNight
+		wanting = wasIn and Expedition.Week.AutoNextNight
 		Net.Client.fire("RequestNextNight", wanting)
 		nextBtn.Text = if wanting then "Going again!" else "Next night!"
 		nextBtn.BackgroundColor3 = if wanting then Color3.fromRGB(70, 170, 90) else Color3.fromRGB(255, 138, 43)

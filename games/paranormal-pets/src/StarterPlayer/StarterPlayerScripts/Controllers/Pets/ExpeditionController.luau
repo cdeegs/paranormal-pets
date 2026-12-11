@@ -139,8 +139,10 @@ local function refresh()
 		local mapId = MapPlaces.runMap()
 		local petsData: any = DataController.Get("Pets") or {}
 		local level = if state == "Lobby" then math.min(petsData.Streak or 0, 99) else (Workspace:GetAttribute("RunLevel") or 0)
-		local stars = ProgressionRules.starsFor(mapId, pool, level)
-		local nextTarget = ProgressionRules.nextTarget(mapId, pool, level)
+		local squad = if state == "Lobby" then 1 else (Workspace:GetAttribute("RunSquad") or 1)
+		local freeStar = state ~= "Lobby" and Workspace:GetAttribute("RunFreeStar") == true
+		local stars = ProgressionRules.nightStars(mapId, pool, level, squad, freeStar)
+		local nextTarget = ProgressionRules.nextTarget(mapId, pool, level, squad)
 		if state == "Lobby" then
 			poolLabel.Text = "Rescue pets for stars!"
 		else
@@ -151,7 +153,7 @@ local function refresh()
 			local show = state == "Running" or state == "Countdown"
 			goalBar.Visible = show
 			if show and goalFill and goalText then
-				local prev = if stars > 0 then (ProgressionRules.starTarget(mapId, stars, level) or 0) else 0
+				local prev = if stars > 0 then (ProgressionRules.starTarget(mapId, stars, level, squad) or 0) else 0
 				local frac = if nextTarget and nextTarget > prev then math.clamp((pool - prev) / (nextTarget - prev), 0, 1) else 1
 				goalFill.Size = UDim2.fromScale(frac, 1)
 				local line = if state == "Countdown" then "Rescue pets before sunrise!"
@@ -176,7 +178,7 @@ local function refresh()
 			-- first nights only, and never what a prompt on screen already says
 			local newbie = (((DataController.Get("Pets") or {}) :: any).Runs or 0) < 3
 			text = if not newbie then ""
-				elseif MapPlaces.runMap() == "Carnival" then "Bring loot to the train"
+				elseif MapPlaces.runMap() == "Carnival" then "Bring pets to the train"
 				elseif sitting then "" -- the guide line says "WASD to row"
 				else "" -- the guide line already says it
 		end

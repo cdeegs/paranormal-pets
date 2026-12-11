@@ -280,7 +280,8 @@ local function step()
 			local name, value, color = info(id, jackpot)
 			chipName.Text = name
 			chipName.TextColor3 = color
-			chipValue.Text = `{value} coins`
+			-- a pet is a friend to bring home, not a price tag (v135 review change 2); relics keep their coins
+			chipValue.Text = if Creatures.ById[id] then "Bring me home!" else `{value} coins`
 			chipPortrait = VoxelUI.portrait(id, chip, 44, UDim2.fromOffset(6, 4))
 			if chipPortrait then
 				chipPortrait.ZIndex = 4

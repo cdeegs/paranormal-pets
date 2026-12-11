@@ -17,6 +17,7 @@ export type ProgressionConfig = {
 	Gather: { GatherSeconds: number }, -- party lobby: how long the portal waits for friends after the first dog steps in
 	Gate: { SkipLockInStudio: boolean, LockedPushBack: number, LockedPushCooldown: number }, -- the star lock on a map's lobby portal
 	StarMultipliers: { number }, -- quota x this = coins needed for star 1, 2, 3
+	SquadScale: { number }, -- a squad of N dogs needs SquadScale[N] x the quota (more dogs: the last entry)
 	Maps: { MapDef },
 	MapById: { [string]: MapDef },
 	CurrentMap: string, -- the default map (the lighthouse portal). Each lobby portal names its own map: see Pets/MapPlaces
@@ -26,12 +27,12 @@ export type ProgressionConfig = {
 
 local Maps: { MapDef } = {
 	{ Id = "Lighthouse", Name = "The Stilt Lighthouse", Blurb = "Rescue pets from the Lamplighter!", Quota = 120, StarsToUnlock = 0, Available = true },
-	{ Id = "Carnival", Name = "Moonlight Carnival", Blurb = "Bank loot on the train!", Quota = 180, StarsToUnlock = 3, Available = true },
+	{ Id = "Carnival", Name = "Moonlight Carnival", Blurb = "Rescue pets on the train!", Quota = 180, StarsToUnlock = 3, Available = true },
 	{ Id = "Mill", Name = "The Midnight Mill", Blurb = "Coming soon!", Quota = 500, StarsToUnlock = 15, Available = false },
 }
 
 local Perks: { PerkDef } = {
-	{ Id = "StrongJaw", Name = "Strong Jaw", Blurb = "Heavy loot slows you less.", MaxLevel = 5, Costs = { 60, 150, 300, 700, 1500 }, PerLevel = 0.2 },
+	{ Id = "StrongJaw", Name = "Strong Jaw", Blurb = "Heavy pets slow you less.", MaxLevel = 5, Costs = { 60, 150, 300, 700, 1500 }, PerLevel = 0.2 },
 	{ Id = "SneakyPaws", Name = "Sneaky Paws", Blurb = "Make less noise.", MaxLevel = 5, Costs = { 60, 150, 300, 700, 1500 }, PerLevel = 0.08 },
 	{ Id = "FastPaws", Name = "Fast Paws", Blurb = "Run faster!", MaxLevel = 5, Costs = { 80, 200, 400, 900, 1800 }, PerLevel = 0.02 },
 	{ Id = "LongReach", Name = "Long Reach", Blurb = "Send to the boat from farther away.", MaxLevel = 5, Costs = { 80, 200, 400, 900, 1800 }, PerLevel = 2.5 },
@@ -66,6 +67,8 @@ local Progression: ProgressionConfig = {
 	-- skipped so every map can be tested.
 	Gate = { SkipLockInStudio = true, LockedPushBack = 8, LockedPushCooldown = 1 },
 	StarMultipliers = { 1, 1.5, 2 },
+	-- v135 review F6: the quota is for one dog; bigger squads need more (research: 1 / 1.35 / 1.7 / 2.2)
+	SquadScale = { 1, 1.35, 1.7, 2.2 },
 	Maps = Maps,
 	MapById = index(Maps, "Id"),
 	CurrentMap = "Lighthouse",

@@ -327,9 +327,16 @@ prompt.ActionText = "Row"
 prompt.ObjectText = "Boat"
 prompt.KeyboardKeyCode = Enum.KeyCode.G
 prompt.HoldDuration = 0.3
-prompt.MaxActivationDistance = 14
+prompt.MaxActivationDistance = 22 -- shows from anywhere on the boat (v135 review F4)
 prompt.RequiresLineOfSight = false
-prompt.Parent = wheel
+-- A prompt only shows while its spot is on screen. On the wheel (the stern) it sat behind a dog walking aboard, so the Row prompt
+-- never showed until you were seated (v135 review F4). It hangs over the middle of the boat, a little toward the bow, instead.
+local rowSpot: any = Instance.new("Attachment")
+rowSpot.Name = "RowSpot"
+local flat = Vector3.new(hull.Position.X - wheel.Position.X, 0, hull.Position.Z - wheel.Position.Z)
+rowSpot.WorldPosition = hull.Position + (if flat.Magnitude > 0 then flat.Unit * 3 else Vector3.zero) + Vector3.new(0, 3.2, 0)
+rowSpot.Parent = hull
+prompt.Parent = rowSpot
 created += 1
 for _, d in boat:GetChildren() do
 	if d:IsA("BasePart") and d ~= hull then

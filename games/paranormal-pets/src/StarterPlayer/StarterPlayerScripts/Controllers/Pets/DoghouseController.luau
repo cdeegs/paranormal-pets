@@ -241,7 +241,7 @@ local function refresh()
 		local best = stars[map.Id] or 0
 		local open = ProgressionRules.mapOpen(map.Id, stars)
 		local pad = rowIcon(row, if not open then "lock" elseif map.Id == "Lighthouse" then "lantern" else "star", nil, 44)
-		local status = if open then `Best: {string.rep("*", best)}{string.rep("-", 3 - best)}   Quota {map.Quota}`
+		local status = if open then `Best: {string.rep("*", best)}{string.rep("-", 3 - best)}   {map.Quota} coins for a star`
 			elseif not map.Available then `Coming soon. Needs {map.StarsToUnlock} stars ({math.min(total, map.StarsToUnlock)}/{map.StarsToUnlock})`
 			else `Locked: needs {map.StarsToUnlock} stars`
 		label(row, map.Name, 20, if open then Color3.new(1, 1, 1) else Color3.fromRGB(150, 150, 165), UDim2.fromOffset(pad, 6), UDim2.new(1, -12 - pad, 0, 24))
@@ -270,7 +270,7 @@ local function refresh()
 		end
 	end
 	local streak = pets.Streak or 0
-	local sline: any = label(content, `Nights cleared in a row: {streak}   (best {pets.BestStreak or 0}). Each clear raises the quota and the payout. A failed night resets it.`, 14, Color3.fromRGB(190, 196, 215), UDim2.new(), UDim2.new(1, -8, 0, 40))
+	local sline: any = label(content, `Nights cleared in a row: {streak}   (best {pets.BestStreak or 0}). Each star night makes the next one harder and pay more. A failed night resets it.`, 14, Color3.fromRGB(190, 196, 215), UDim2.new(), UDim2.new(1, -8, 0, 40))
 	sline.LayoutOrder = nextOrder()
 
 	-- Weekly goal.

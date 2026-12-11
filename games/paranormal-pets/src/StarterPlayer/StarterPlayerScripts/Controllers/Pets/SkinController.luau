@@ -38,6 +38,11 @@ local function showPrompt(prompt: any, inputType: any, gui: any): () -> ()
 	bb.SizeOffset = Vector2.new(0, 0.6)
 	bb.Active = true
 	bb.Adornee = prompt.Parent
+	if prompt.Parent:IsA("Attachment") then
+		-- a billboard does not draw on an Attachment: draw it on the attachment's part, at the attachment (the boat's RowSpot)
+		bb.Adornee = prompt.Parent.Parent
+		bb.StudsOffsetWorldSpace = prompt.Parent.Position -- in the part's own space, like the attachment
+	end
 	bb.ResetOnSpawn = false
 	bb:SetAttribute("Vox", "none")
 	bb.Parent = gui

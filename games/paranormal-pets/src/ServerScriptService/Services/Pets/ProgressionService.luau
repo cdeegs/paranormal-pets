@@ -94,8 +94,8 @@ end
 
 -- The run is over: turn the pool into stars, keep each in-run player's best, and move their streak (a star extends it, none resets it).
 -- Returns the stars earned this run.
-function ProgressionService.recordRun(players: { Player }, mapId: string, pool: number, level: number): number
-	local earned = Rules.starsFor(mapId, pool, level)
+function ProgressionService.recordRun(players: { Player }, mapId: string, pool: number, level: number, squad: number?, freeStar: boolean?): number
+	local earned = Rules.nightStars(mapId, pool, level, squad, freeStar)
 	for _, player in players do
 		local pets = petsOf(player)
 		if pets then

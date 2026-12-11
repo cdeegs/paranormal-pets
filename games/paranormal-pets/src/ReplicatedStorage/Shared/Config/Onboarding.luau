@@ -16,7 +16,7 @@ export type OnboardingConfig = {
 	Tips: { [string]: Tip },
 	FirstBank: { Seconds: number, Coins: number, Title: string },
 	PhoneButtonScale: number,
-	Rookie: { Enabled: boolean, StartAtLighthouse: boolean, SpawnBeforePortal: number, BerthOffset: Vector3, GiftOffset: Vector3, Countdown: number },
+	Rookie: { Enabled: boolean, StartAtLighthouse: boolean, SpawnBeforePortal: number, BerthOffset: Vector3, GiftOffset: Vector3, Countdown: number, FreeStarNights: number },
 }
 
 -- In order. "Nights" = finished nights needed. 0 = from the start.
@@ -50,7 +50,7 @@ local Onboarding: OnboardingConfig = {
 		Chase = { Id = "Chase", Pc = "He sees you! Run out of his light", Phone = "He sees you! Run out of his light", Pad = "He sees you! Run out of his light" },
 		Cage = { Id = "Cage", Pc = "Hold E on the lock", Phone = "Hold Open at the lock", Pad = "Hold R1 on the lock" },
 		Shh = { Id = "Shh", Pc = "Shh! He can hear the lock", Phone = "Shh! He can hear the lock", Pad = "Shh! He can hear the lock" },
-		Caught = { Id = "Caught", Pc = "Caught! Click to point at loot", Phone = "Caught! Tap to point at loot", Pad = "Caught! Press RT to point at loot" },
+		Caught = { Id = "Caught", Pc = "Caught! Click to point at pets", Phone = "Caught! Tap to point at pets", Pad = "Caught! Press RT to point at pets" },
 	},
 	FirstBank = { Seconds = 3.5, Coins = 24, Title = "FIRST RESCUE!" },
 	PhoneButtonScale = 1.25, -- lobby buttons are this much bigger on phones
@@ -69,6 +69,8 @@ local Onboarding: OnboardingConfig = {
 		BerthOffset = Vector3.new(0, 0, 130), -- world offset from the boat's start berth to its spot beside the lighthouse dock
 		GiftOffset = Vector3.new(-3, 1.6, 6),
 		Countdown = 2,
+		-- v135 review F6: while any dog in the squad has finished fewer nights than this, rescuing anything earns star 1
+		FreeStarNights = 2,
 	},
 }
 

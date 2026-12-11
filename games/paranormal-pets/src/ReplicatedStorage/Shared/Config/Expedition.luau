@@ -85,7 +85,7 @@ local Expedition: ExpeditionConfig = {
 		StepBonus = { 0, 10, 20, 35 }, -- coins for each dog when nights 1..4 earn a star
 		FinaleBonus = 150, -- coins for each dog when the Full Moon earns a star
 		FinaleJackpots = 2, -- gold jackpot pets on the Full Moon (a normal night has 1)
-		AutoNextNight = true, -- after a starred night, "Next night" starts already on (tap to stay in the lobby)
+		AutoNextNight = true, -- after every night you played, "Next night" starts already on (tap to stay in the lobby)
 	},
 
 	-- Dawn is an escape (2026-12-11): for the last RushSeconds of a night a horn blows and "Boat leaves 0:59" counts down, with a glowing

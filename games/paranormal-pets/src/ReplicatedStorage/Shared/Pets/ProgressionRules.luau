@@ -6,26 +6,28 @@ local Progression = require(script.Parent.Parent.Config.Progression)
 local ProgressionRules = {}
 
 -- The quota grows with the streak: `level` = nights the squad has cleared in a row (0 = a fresh night).
-function ProgressionRules.quotaScale(level: number?): number
+-- It also grows with the squad: `squad` dogs need Progression.SquadScale[squad] times the solo quota (1 dog = 1x).
+function ProgressionRules.quotaScale(level: number?, squad: number?): number
 	local nights = math.clamp(math.floor(level or 0), 0, Progression.Streak.MaxQuotaNights)
-	return 1 + Progression.Streak.QuotaPerNight * nights
+	local dogs = math.clamp(math.floor(squad or 1), 1, #Progression.SquadScale)
+	return (1 + Progression.Streak.QuotaPerNight * nights) * Progression.SquadScale[dogs]
 end
 
--- Coins needed for star `n` (1..3) on a map at streak `level`, or nil for an unknown map or star.
-function ProgressionRules.starTarget(mapId: string, n: number, level: number?): number?
+-- Coins needed for star `n` (1..3) on a map at streak `level` for a squad of `squad` dogs, or nil for an unknown map or star.
+function ProgressionRules.starTarget(mapId: string, n: number, level: number?, squad: number?): number?
 	local map = Progression.MapById[mapId]
 	local mult = Progression.StarMultipliers[n]
 	if map == nil or mult == nil then
 		return nil
 	end
-	return math.ceil(math.floor(map.Quota * mult * ProgressionRules.quotaScale(level) * 1000 + 0.5) / 1000)
+	return math.ceil(math.floor(map.Quota * mult * ProgressionRules.quotaScale(level, squad) * 1000 + 0.5) / 1000)
 end
 
 -- How many stars (0..3) a squad pool earns on a map.
-function ProgressionRules.starsFor(mapId: string, pool: number, level: number?): number
+function ProgressionRules.starsFor(mapId: string, pool: number, level: number?, squad: number?): number
 	local stars = 0
 	for n = 1, #Progression.StarMultipliers do
-		local target = ProgressionRules.starTarget(mapId, n, level)
+		local target = ProgressionRules.starTarget(mapId, n, level, squad)
 		if target and pool >= target then
 			stars = n
 		end
@@ -33,10 +35,19 @@ function ProgressionRules.starsFor(mapId: string, pool: number, level: number?):
 	return stars
 end
 
+-- The stars a night earns: starsFor, except a rookie's first nights (`freeStar`) always earn star 1 once anything is rescued.
+function ProgressionRules.nightStars(mapId: string, pool: number, level: number?, squad: number?, freeStar: boolean?): number
+	local stars = ProgressionRules.starsFor(mapId, pool, level, squad)
+	if freeStar and pool > 0 then
+		stars = math.max(stars, 1)
+	end
+	return stars
+end
+
 -- The next target to aim for given the pool so far (nil once all 3 stars are earned).
-function ProgressionRules.nextTarget(mapId: string, pool: number, level: number?): number?
+function ProgressionRules.nextTarget(mapId: string, pool: number, level: number?, squad: number?): number?
 	for n = 1, #Progression.StarMultipliers do
-		local target = ProgressionRules.starTarget(mapId, n, level)
+		local target = ProgressionRules.starTarget(mapId, n, level, squad)
 		if target and pool < target then
 			return target
 		end

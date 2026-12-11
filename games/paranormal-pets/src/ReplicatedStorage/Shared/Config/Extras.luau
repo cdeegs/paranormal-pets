@@ -59,7 +59,7 @@ for _, c in Cosmetics do
 end
 
 local Roles: { RoleDef } = {
-	{ Id = "Carrier", Name = "Carrier", Perk = "StrongJaw", Levels = 2, Blurb = "Haul heavy loot easily." },
+	{ Id = "Carrier", Name = "Carrier", Perk = "StrongJaw", Levels = 2, Blurb = "Carry heavy pets easily." },
 	{ Id = "Scout", Name = "Scout", Perk = "SneakyPaws", Levels = 2, Blurb = "Quiet. See him through walls." },
 	{ Id = "Decoy", Name = "Decoy", Perk = "FastPaws", Levels = 2, Blurb = "Fast. Loud bark lures him." },
 }

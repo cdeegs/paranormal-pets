@@ -28,7 +28,7 @@ local TIPS = { -- Old Wick's tips (story-script.md)
 	"Barking wakes the Lamplighter!",
 	"The basement has the rarest pets.",
 	"Press H for upgrades.",
-	"Heavy loot slows you down.",
+	"Heavy pets slow you down.",
 }
 
 local cover: any = nil

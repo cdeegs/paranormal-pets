@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-11: v135 review, Batch 2: the first night feels like a win (published v141)
+- Row prompt: it hung on the wheel at the stern, behind a dog walking aboard, and a prompt only shows while its spot is on screen, so it never showed until you sat down. It now hangs over the middle of the boat (Hull.RowSpot attachment, builder 80_house, reach 22). SkinController draws prompts on attachments.
+- Guide: on the start dock, until you have rowed tonight, it says "Get in the boat!" and points at the Row prompt (then "Hold G to row" / "Tap and hold Row"). Seated at the start dock it says "WASD to row" instead of "hop out" (the free pup is ~130 studs away).
+- Free first star: while any dog in the squad has finished fewer than Config/Onboarding.Rookie.FreeStarNights (2) nights, rescuing anything earns star 1 (ProgressionRules.nightStars; RunFreeStar attribute; the goal bar agrees).
+- Squad size: the star goals scale 1 / 1.35 / 1.7 / 2.2 for 1-4+ dogs (Config/Progression.SquadScale, RunSquad attribute). Solo goals are unchanged.
+- Next night: starts on for every dog that played, starred or not (Config/Expedition.Week.AutoNextNight). Only a starred night moves the Moon Week on.
+- Words: results say "You got a star!" / "Sunrise! Almost a star." and "Night 1 of 5: 25 of 120 for a star" (no pool, no quota); "Find more pets", "Bring pets to the train"; FIRST RESCUE says "<pet> is safe! Added to your Book" then "+25 coins at sunrise"; the carry chip says "Bring me home!" for pets (relics keep coins). Perk, role, tip and Doghouse wording too.
+- Spec: ProgressionRules.spec 110 checks pass.
+
 ## 2026-12-11: v135 review, Batch 1: phone screen pass (published v138)
 - Phone thumbstick: the voxel skin no longer paints Roblox's own screens (TouchGui, chat, freecam). The big panel over the thumbstick is gone (VoxelUI ROBLOX_GUIS).
 - One left rail: new Pets/HudLayoutController (numbers in Config/HudLayout). On phones and short screens the Week chip, Book, Doghouse, Push Luck, Role, Invite and Settings buttons stack down the left edge under the run bar, shrink to fit and wrap to a second column before the thumbstick. Big screens are untouched.
