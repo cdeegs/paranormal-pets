@@ -2,6 +2,8 @@
 
 Current phase: 1 (MVP)
 
+Latest (2026-12-11): v135 review build, Batch 1 (phone screen pass) published as v138: thumbstick panel fixed, left button rail, one centre line, Sprint label (see CHANGELOG). Batches 2-7 next.
+
 Latest (2026-12-11): light cone, friend rescue by carrying the spirit, Moon Week chained nights, hide barrels removed, on branch claude/lamplighter-cone (on top of the simplify pass claude/project-thread-bf3rry; see CHANGELOG).
 
 Latest (2026-12-11): built for the core kid (one unlock per night, 3 phone buttons, goal bar, "pets" not "spooks") on branch claude/project-thread-bf3rry, based on v123 (see CHANGELOG).
