@@ -73,7 +73,7 @@ local function clearLine(from: Vector3, root: BasePart): boolean
 	return result == nil or (root.Parent ~= nil and result.Instance:IsDescendantOf(root.Parent))
 end
 
-local hideZones: { BasePart } = {} -- invisible HideZone parts inside the closets (found once at Start)
+local hideZones: { BasePart } = {} -- invisible HideZone parts in the hiding barrels (found once at Start)
 
 -- True if this point is inside a closet's hiding zone.
 local function isHidden(position: Vector3): boolean
@@ -501,15 +501,20 @@ function LamplighterService:Start()
 	if house then
 		for _, d in house:GetDescendants() do
 			if d:IsA("BasePart") then
-				if d.Name == "HideZone" then
-					table.insert(hideZones, d :: BasePart)
-				end
 				for _, prefix in propPrefixes do
 					if string.sub(d.Name, 1, #prefix) == prefix then
 						(d :: any).CollisionGroup = "Prop"
 						break
 					end
 				end
+			end
+		end
+	end
+	-- Hiding spots: an invisible part named HideZone anywhere in the map (the voxel barrels are in Workspace.Map.HideSpots).
+	if map then
+		for _, d in map:GetDescendants() do
+			if d:IsA("BasePart") and d.Name == "HideZone" then
+				table.insert(hideZones, d :: BasePart)
 			end
 		end
 	end

@@ -46,9 +46,11 @@ local ORDER = {
 	"Pets/PartyController", -- squad signs over the portals
 	"Pets/OldWickController", -- Old Wick, the ghost dog by the lobby spawn who tells new dogs how to play
 	"Pets/GuideController", -- first-night arrow, combo chip, Scout vision
+	"Pets/OnboardingController", -- new players: unlock cards, just-in-time tips, the first catch
 	"Pets/DoghouseController", -- the lobby Doghouse: perks and map stars
 	"Pets/FxController", -- loot sparkle, Golden Bone glow
 	"Pets/MarkerController", -- bank coin while carrying, loot name tag, carry chip
+	"Pets/JuiceController", -- flying coins, pool punch and camera shake on bank and grab
 	"Pets/AnimController", -- dog, creature and Lamplighter animation
 	"Pets/AdminController", -- Studio-only skin bar for testing
 }

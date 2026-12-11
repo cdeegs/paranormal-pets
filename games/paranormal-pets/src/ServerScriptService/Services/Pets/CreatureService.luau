@@ -6,10 +6,12 @@
 -- Batch 4: spawnRun puts creatures and relics on the house's spawn points; clearRun removes them.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
+local Fun = require(ReplicatedStorage.Shared.Config.Fun)
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local Relics = require(ReplicatedStorage.Shared.Config.Relics)
@@ -22,11 +24,59 @@ local CreatureService = {}
 
 local looseSince: { [Instance]: number } = {} -- when each creature last became loose (os.clock)
 
+-- The jackpot creature runs from the nearest living dog in range (never further than Leash from home, never off a ledge).
+-- Returns true while it is fleeing (then the run-home step is skipped).
+local function flee(item: any, body: BasePart, home: Vector3): boolean
+	local nearest: Vector3? = nil
+	local nearestD = Fun.Jackpot.FleeRadius
+	for _, player in Players:GetPlayers() do
+		local character = player.Character
+		local root: any = if character and player:GetAttribute("InMap") == true then character.PrimaryPart else nil
+		local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
+		if root and humanoid and humanoid.Health > 0 then
+			local d = Vector3.new(root.Position.X - body.Position.X, 0, root.Position.Z - body.Position.Z).Magnitude
+			if d < nearestD then
+				nearest, nearestD = root.Position, d
+			end
+		end
+	end
+	if nearest == nil then
+		return false
+	end
+	local away = Vector3.new(body.Position.X - nearest.X, 0, body.Position.Z - nearest.Z)
+	if away.Magnitude < 0.1 then
+		away = Vector3.new(1, 0, 0)
+	end
+	local dir = away.Unit
+	local fromHome = Vector3.new(body.Position.X - home.X, 0, body.Position.Z - home.Z)
+	if fromHome.Magnitude > Fun.Jackpot.Leash then
+		dir = (dir - fromHome.Unit * 1.2).Unit -- at the end of its leash it bends back toward home
+	end
+	-- never run off a ledge: try straight away, then left and right, else stand still (cornered!)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { item }
+	local chosen: Vector3? = nil
+	for _, angle in { 0, 50, -50, 100, -100 } do
+		local r = math.rad(angle)
+		local d = Vector3.new(dir.X * math.cos(r) + dir.Z * math.sin(r), 0, -dir.X * math.sin(r) + dir.Z * math.cos(r)) -- dir turned by angle
+		local ahead = body.Position + d * 3
+		local floor = Workspace:Raycast(ahead + Vector3.new(0, 1, 0), Vector3.new(0, -5, 0), params)
+		local wall = Workspace:Raycast(body.Position, d * 2.5, params)
+		if floor and wall == nil then
+			chosen = d
+			break
+		end
+	end
+	if chosen then
+		body.AssemblyLinearVelocity = Vector3.new(chosen.X * Fun.Jackpot.FleeSpeed, body.AssemblyLinearVelocity.Y, chosen.Z * Fun.Jackpot.FleeSpeed)
+		body.AssemblyAngularVelocity = Vector3.zero
+	end
+	return true
+end
+
 -- Runs one frame for one creature: starts the loose timer, and runs it home once the delay has passed.
 local function stepCreature(item: any, now: number)
-	if not CarryConfig.Panic.RunBackEnabled then
-		return -- dropped creatures stay put
-	end
 	local body = item.PrimaryPart
 	local id = item:GetAttribute(CarryConfig.ItemIdAttribute)
 	if body == nil or type(id) ~= "string" or Creatures.ById[id] == nil then
@@ -40,12 +90,23 @@ local function stepCreature(item: any, now: number)
 		looseSince[item] = nil
 		return
 	end
+	local jackpot = item:GetAttribute(Fun.Jackpot.Attribute) == true
+	if not CarryConfig.Panic.RunBackEnabled and not jackpot then
+		return -- dropped creatures stay put
+	end
+	local home: Vector3 = item:GetAttribute("Home")
+	if jackpot and flee(item, body, home) then
+		looseSince[item] = now -- running away, not going home
+		return
+	end
+	if not CarryConfig.Panic.RunBackEnabled then
+		return
+	end
 	local since = looseSince[item]
 	if since == nil then
 		looseSince[item] = now
 		return
 	end
-	local home: Vector3 = item:GetAttribute("Home")
 	local toHome = Vector3.new(home.X - body.Position.X, 0, home.Z - body.Position.Z)
 	if CarryRules.shouldRunBack(now - since, toHome.Magnitude) then
 		local dir = toHome.Unit
@@ -135,6 +196,21 @@ function CreatureService.spawnRun(mapId: string?): number
 		table.insert(relicIds, r.Id)
 		table.insert(relicWeights, r.SpawnWeight)
 		table.insert(relicValues, r.Value)
+	end
+	-- One creature a night is the jackpot: gold, worth more, and it runs away (Config/Fun.Jackpot).
+	local live = Workspace:FindFirstChild("Live")
+	local liveItems = if live then live:FindFirstChild("Items") else nil
+	if Fun.Jackpot.Enabled and liveItems then
+		local creatures: { Instance } = {}
+		for _, item in liveItems:GetChildren() do
+			local itemId = item:GetAttribute(CarryConfig.ItemIdAttribute)
+			if type(itemId) == "string" and Creatures.ById[itemId] and Creatures.ById[itemId].Rarity ~= "Secret" then
+				table.insert(creatures, item)
+			end
+		end
+		if #creatures > 0 then
+			creatures[math.random(#creatures)]:SetAttribute(Fun.Jackpot.Attribute, true)
+		end
 	end
 	placed += fill(shuffledPoints("Relic", id), relicCount, if models then models:FindFirstChild("Relics") else nil, relicIds, relicWeights, relicValues)
 	return placed

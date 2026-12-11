@@ -17,6 +17,7 @@ local EconomyService = require(script.Parent.Parent.EconomyService)
 local PurchaseService = require(script.Parent.Parent.PurchaseService)
 local PassService = require(script.Parent.Parent.PassService)
 local ExtrasService = require(script.Parent.ExtrasService)
+local OnboardingRules = require(ReplicatedStorage.Shared.Pets.OnboardingRules)
 
 local ProgressionService = {}
 
@@ -58,7 +59,9 @@ local function progress(player: Player, event: string, amount: number)
 	ExtrasService.weeklyProgress(player, event, amount)
 	for _, c in Rules.addProgress(pets.Daily, event, amount) do
 		EconomyService.AddMoney(player, c.Reward, "Contract")
-		notify(player, `Contract done! +{c.Reward} coins`, "Reward")
+		if OnboardingRules.unlocked(pets.Runs, "Today") then -- new players don't hear about jobs they can't see yet (Config/Onboarding)
+			notify(player, `Contract done! +{c.Reward} coins`, "Reward")
+		end
 	end
 	DataService.Replicate(player, "Pets")
 end
@@ -126,7 +129,9 @@ local function dailyLogin(player: Player, pets: any)
 	local bonus = Rules.loginUpdate(pets.Daily, today())
 	if bonus > 0 then
 		EconomyService.AddMoney(player, bonus, "DailyReward")
-		notify(player, `Day {pets.Daily.LoginStreak} streak! +{bonus} coins`, "Reward")
+		if OnboardingRules.unlocked(pets.Runs, "Today") then
+			notify(player, `Day {pets.Daily.LoginStreak} streak! +{bonus} coins`, "Reward")
+		end
 		DataService.Replicate(player, "Pets")
 	end
 end

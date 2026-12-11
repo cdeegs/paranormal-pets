@@ -4,9 +4,9 @@
 --   (The old "Hop!" arrow over the boat is gone: the Row prompt and the first-night guide paw already show the way.)
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Workspace = game:GetService("Workspace")
 
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
+local Fun = require(ReplicatedStorage.Shared.Config.Fun)
 
 local FxController = {}
 
@@ -23,7 +23,7 @@ local function decorate(item: Instance)
 		return
 	end
 	local id = model:GetAttribute(CarryConfig.ItemIdAttribute)
-	local golden = id == "GoldenBone"
+	local golden = id == "GoldenBone" or model:GetAttribute(Fun.Jackpot.Attribute) == true -- the Golden Bone and the night's jackpot creature
 	local emitter = Instance.new("ParticleEmitter")
 	emitter.Name = "LootSparkle"
 	emitter.Rate = if golden then 9 else 4
@@ -44,6 +44,16 @@ local function decorate(item: Instance)
 		l.Range = 14
 		l.Parent = root
 		light = l
+	end
+	if model:GetAttribute(Fun.Jackpot.Attribute) == true then
+		local h = Instance.new("Highlight") -- the jackpot creature looks gold all over
+		h.Name = "JackpotGold"
+		h.FillColor = GOLD
+		h.FillTransparency = 0.55
+		h.OutlineColor = GOLD
+		h.OutlineTransparency = 0.2
+		h.DepthMode = Enum.HighlightDepthMode.Occluded
+		h.Parent = model
 	end
 	local function refresh()
 		local loose = model:GetAttribute(CarryConfig.CarriedByAttribute) == nil

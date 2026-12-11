@@ -28,6 +28,8 @@ local ProgressionService = require(script.Parent.ProgressionService)
 local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local Fun = require(ReplicatedStorage.Shared.Config.Fun)
+local EconomyService = require(script.Parent.Parent.EconomyService)
 
 local DOG_GROUP = "PetsDogs"
 local CARRIED_GROUP = "PetsCarried"
@@ -56,6 +58,24 @@ local held: { [Player]: Held } = {}
 local lastToss: { [Player]: number } = {} -- os.clock() of the last toss request
 local lastAction: { [Player]: number } = {} -- os.clock() of the last accepted grab or drop
 local flights: { [Model]: Flight } = {} -- items thrown and still in the air
+local airCatches: { [Player]: number } = {} -- paid mid-air catches this night (reset by CarryService.resetNight)
+
+-- A friend caught your throw in mid-air during a night: both dogs get a few coins (Config/Fun.AirCatch), a few times a night.
+local function airCatchBonus(catcher: Player, thrower: Player)
+	if catcher == thrower or thrower.Parent == nil or Workspace:GetAttribute("RunState") ~= "Running" then
+		return
+	end
+	if catcher:GetAttribute("InMap") ~= true or thrower:GetAttribute("InMap") ~= true then
+		return
+	end
+	for _, p in { catcher, thrower } do
+		if (airCatches[p] or 0) < Fun.AirCatch.MaxPerNight then
+			airCatches[p] = (airCatches[p] or 0) + 1
+			EconomyService.AddMoney(p, Fun.AirCatch.Coins, "AirCatch")
+			Net.Server.fire(p, "Notify", `Nice catch! +{Fun.AirCatch.Coins}`, "Reward")
+		end
+	end
+end
 
 -- Returns the dog's MouthAttachment, or nil while it has no character or no Jaw.
 local function mouthOf(player: Player): Attachment?
@@ -331,6 +351,7 @@ local function onFrame(dt: number)
 							restoreGroups(item) -- attach saves the groups it finds, so put them right first
 							attach(player, item, mouth, id :: string, weight)
 							caught = true
+							airCatchBonus(player, flight.thrower)
 							break
 						end
 					end
@@ -413,6 +434,7 @@ function CarryService:Start()
 		track(player)
 	end
 	Players.PlayerRemoving:Connect(function(player: Player)
+		airCatches[player] = nil
 		drop(player)
 		lastAction[player] = nil
 		lastToss[player] = nil
@@ -420,6 +442,11 @@ function CarryService:Start()
 end
 
 -- Returns the item in this player's mouth, or nil.
+-- A new night: everyone's mid-air catch bonus count starts again.
+function CarryService.resetNight()
+	table.clear(airCatches)
+end
+
 function CarryService.carriedItem(player: Player): Model?
 	local h = held[player]
 	return if h then h.item else nil

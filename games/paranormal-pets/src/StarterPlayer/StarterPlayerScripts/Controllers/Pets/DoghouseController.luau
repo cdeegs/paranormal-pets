@@ -19,6 +19,8 @@ local Net = require(ReplicatedStorage.Shared.Net.Net)
 local DataController = require(script.Parent.Parent.DataController)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
 local UISkin = require(ReplicatedStorage.Shared.Config.UISkin)
+local Onboarding = require(ReplicatedStorage.Shared.Config.Onboarding)
+local OnboardingRules = require(ReplicatedStorage.Shared.Pets.OnboardingRules)
 
 local DoghouseController = {}
 
@@ -66,6 +68,33 @@ end
 
 local function inLobby(): boolean
 	return player:GetAttribute("InMap") ~= true
+end
+
+-- New players see the side systems one at a time (Config/Onboarding). Upgrades is the Doghouse itself.
+local function isOpen(id: string): boolean
+	local pets: any = DataController.Get("Pets") or {}
+	return OnboardingRules.unlocked(pets.Runs, id)
+end
+
+-- Hides the tabs a new player hasn't unlocked yet, and leaves a locked tab.
+local function syncTabs()
+	for name, tb in tabButtons do
+		tb.Visible = name == "Upgrades" or isOpen(name)
+	end
+	if tab ~= "Upgrades" and not isOpen(tab) then
+		tab = "Upgrades"
+	end
+end
+
+-- Phones: lobby buttons stack down the left edge, clear of the thumbstick, and get bigger (Config/Onboarding.PhoneButtonScale).
+local function phoneLayout(btn: any, slot: number)
+	if not UserInputService.TouchEnabled then
+		return
+	end
+	local s = Onboarding.PhoneButtonScale
+	btn.AnchorPoint = Vector2.new(0, 0)
+	btn.Size = UDim2.fromOffset(math.floor(200 * s), math.floor(60 * s))
+	btn.Position = UDim2.new(0, 12, 0.2, slot * math.floor(60 * s + 10))
 end
 
 -- Voxel look: an icon (or a creature portrait) at the left of a row. Returns the x where the row's text starts.
@@ -128,6 +157,7 @@ local function refresh()
 			child:Destroy()
 		end
 	end
+	syncTabs()
 	local pets: any = DataController.Get("Pets") or {}
 	local perks: { [string]: number } = pets.Perks or {}
 	local stars: { [string]: number } = pets.Stars or {}
@@ -456,7 +486,7 @@ local function setOpen(open: boolean)
 	if panel == nil then
 		return
 	end
-	panel.Visible = open and inLobby()
+	panel.Visible = open and inLobby() and OnboardingRules.unlocked(((DataController.Get("Pets") or {}) :: any).Runs, "Doghouse")
 	if panel.Visible then
 		refresh()
 	end
@@ -464,7 +494,7 @@ end
 
 local function updateButton()
 	if openButton then
-		openButton.Visible = inLobby()
+		openButton.Visible = inLobby() and isOpen("Doghouse")
 	end
 	if panel and panel.Visible and not inLobby() then
 		panel.Visible = false
@@ -486,13 +516,14 @@ function DoghouseController:Start()
 	button.Size = UDim2.fromOffset(200, 52)
 	button.BackgroundColor3 = PANEL
 	button.FontFace = FONT
-	button.Text = "Doghouse (H)"
+	button.Text = "Doghouse"
 	button:SetAttribute("VoxColor", "purple")
 	button.TextSize = 18
 	button.TextColor3 = GOLD
 	round(button, 10)
 	button.Parent = gui
 	openButton = button
+	phoneLayout(button, 0)
 
 	local p: any = Instance.new("Frame")
 	p.Name = "Panel"
@@ -596,6 +627,9 @@ function DoghouseController:Start()
 	DataController.OnChanged("Pets", later)
 	DataController.OnChanged("Money", later)
 	DataController.OnChanged("Settings", later)
+	DataController.OnChanged("Pets", function()
+		task.defer(updateButton)
+	end)
 	player:GetAttributeChangedSignal("InMap"):Connect(updateButton)
 	updateButton()
 
@@ -692,6 +726,7 @@ function DoghouseController:Start()
 	invite.TextColor3 = Color3.new(1, 1, 1)
 	round(invite, 10)
 	invite.Parent = gui
+	phoneLayout(invite, 1)
 	invite.Activated:Connect(function()
 		pcall(function()
 			local SocialService: any = (game :: any):GetService("SocialService")
@@ -711,17 +746,21 @@ function DoghouseController:Start()
 	push.TextColor3 = Color3.new(1, 1, 1)
 	round(push, 10)
 	push.Parent = gui
+	phoneLayout(push, 2)
 	local function syncPush()
 		local on = player:GetAttribute("PushLuck") == true
 		push.Text = if on then "Push your luck: ON" else "Push your luck: off"
 		push.BackgroundColor3 = if on then Color3.fromRGB(190, 90, 40) else Color3.fromRGB(60, 64, 90)
 		local st = workspace:GetAttribute("RunState")
-		push.Visible = inLobby() and (st == "Lobby" or st == "Countdown")
+		push.Visible = inLobby() and (st == "Lobby" or st == "Countdown") and isOpen("PushLuck")
 	end
 	push.Activated:Connect(function()
 		Net.Client.fire("RequestPushLuck", player:GetAttribute("PushLuck") ~= true)
 	end)
 	player:GetAttributeChangedSignal("PushLuck"):Connect(syncPush)
+	DataController.OnChanged("Pets", function()
+		task.defer(syncPush)
+	end)
 	player:GetAttributeChangedSignal("InMap"):Connect(syncPush)
 	workspace:GetAttributeChangedSignal("RunState"):Connect(syncPush)
 	syncPush()
@@ -737,11 +776,12 @@ function DoghouseController:Start()
 	roleBtn.BackgroundColor3 = Color3.fromRGB(60, 64, 90)
 	round(roleBtn, 6)
 	roleBtn.Parent = gui
+	phoneLayout(roleBtn, 3)
 	local function syncRole()
 		local pd: any = DataController.Get("Pets") or {}
 		roleBtn.Text = `Role: {pd.Role or "Carrier"}`
 		local st = workspace:GetAttribute("RunState")
-		roleBtn.Visible = inLobby() and (st == "Lobby" or st == "Countdown")
+		roleBtn.Visible = inLobby() and (st == "Lobby" or st == "Countdown") and isOpen("Role")
 	end
 	roleBtn.Activated:Connect(function()
 		local pd: any = DataController.Get("Pets") or {}

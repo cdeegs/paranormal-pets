@@ -6,6 +6,24 @@
 - LoadingController.setFirstRevealHook lets the intro take the camera under the first cover. CameraController's wall clip skips a Scriptable camera.
 - Old Wick (Pets/OldWickController, Config/Intro.OldWick): a see-through teal ghost copy of the dog by the LobbySpawn in Pawprint Hollow. Walk close and a speech bubble gives "how to play" lines in order for dogs with fewer than 3 nights, then shuffled tips. Charlie picked: the dogs rescue the spooks (cutscene line "Tonight, we rescue them."). Loading tips reworded to match.
 - Install: code only (no new Remotes, no builders).
+## New players hooked fast (2026-12-11, TizzyRBLX12's advice)
+- Rule of one: side systems hide until you have finished enough nights (Config/Onboarding.Unlocks, Pets/OnboardingRules). Night 1 is only grab, carry, bank. After 1 night: Doghouse (Upgrades), Shop tab, Pet Book. After 2: Today tab (daily jobs, login streak, weekly) and the combo chip. After 3: Pets tab, Role button, rare nights. After 4: Push Your Luck, Wardrobe. Locked systems still pay coins quietly but show no pop-ups ("Contract done", "Day 2 streak", "Weekly goal", "Book 25%", "New Form").
+- Unlock cards: when a night opens something, a "NEW" voxel card shows back in the lobby and the matching button pulses (Pets/OnboardingController).
+- Just-in-time tips (first 3 nights, once per session, words per device): first heavy item, first time he chases you, first time you're caught.
+- First catch ever: gold glow, the item's portrait, "FIRST CATCH!", coins, confetti (no glow/confetti with Reduce Flashing), camera punch; calls JuiceController.coinBurst if that controller exists.
+- Phones: a big gold Send button above Grab when you can send loot to the boat; lobby buttons (Doghouse, Invite, Push Your Luck, Role) stack down the left edge 25% bigger, clear of the thumbstick; guide words say "Tap Grab" / "Tap and hold Row" on phones and RB/Y on gamepads.
+- NEW_PLAYER_TEST.md: the fresh-account / outside-tester checklist.
+- Install: code only (no new remotes, no builder re-run).
+
+## Fun pass: sounds, juice, fair danger, pay, jackpot, co-op catch (2026-12-11)
+- Config/Fun holds every new number.
+- Jackpot: one creature a night is gold (glow + gold outline + "Jackpot Moth Bunny" tag) and runs away from dogs within 16 studs at speed 19 (sprint to catch it; it stays within 40 studs of its spot and never runs off a ledge). Banked it pays x3 and says "Jackpot banked!". A "A gold jackpot pet is loose!" note at the start of each night.
+- Co-op: catching a friend's throw in mid-air gives both dogs +15 coins (max 6 a night each, only during a night).
+- Pay: +25/+50/+100 coins per dog for star 1/2/3, and your first 3 nights pay x1.5 (a perk after night 1).
+- Juice (new Pets/JuiceController): every bank bursts voxel coins that fly to the pool on the top bar, the pool punches and the camera shakes a little; a small bump on grab. Reduce Flashing turns the shake and coins off. JuiceController.coinBurst(count) for other code.
+- Danger: a yellow "?" over the Lamplighter while he checks a noise or searches, a big red "!" for 1.6 s when he spots someone. Hiding barrels: a voxel barrel on its side (tools/blender/make_hide_barrel.py); a dog inside is invisible to him unless he is within 6 studs; a "Hidden" chip shows while you are inside. LamplighterService now finds HideZone parts anywhere under Workspace.Map (barrels go in Workspace.Map.HideSpots, placed by tools/blender/hide_spots_template.lua).
+- Sounds: new Config/Audio slots Spotted, Huh, Jackpot, Squeak and the LanternHum loop; the Lamplighter's 3D footsteps (faster in a chase) and hum are wired. All ids are still empty until picked.
+- Install: run build_remotes (no new remotes, safe), import art/glb/hide_barrel.glb as ServerStorage.HideBarrelArt, fill SPOTS in hide_spots_template.lua and run it. No builder re-run.
 
 ## Declaudify pass: quieter markers, shorter words (2026-12-11)
 - World: no more always-on "Bank Here" / "Bank on the Train" signs; a bobbing voxel coin shows over the boat or train only while you carry something. No "Name (Weight)" label over every loot item; the one you would grab shows its name in its rarity colour. The "Hop!" arrow over the boat is gone.

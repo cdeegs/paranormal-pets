@@ -33,6 +33,7 @@ local Economy = {
 		Code = { Type = "Gameplay", Sku = "Code" },
 		Admin = { Type = "Admin" },
 		RunShare = { Type = "Gameplay", Sku = "RunShare" }, -- Paranormal Pets: your even share of the squad pool at the end of a run
+		AirCatch = { Type = "Gameplay", Sku = "AirCatch" }, -- Paranormal Pets: catching a friend's throw in mid-air (Config/Fun.AirCatch)
 	} :: { [string]: ReasonDef },
 }
 
