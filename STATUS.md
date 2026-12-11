@@ -48,3 +48,4 @@ Notes:
 - Next night: the server now waits for the respawn and re-enters the same map (it entered too early before).
 - Studio-only: TestDog moved to ServerStorage.RemovedDev; roof colliders on; roof/boat/island z-fight nudges; sea stacks are voxel blocks in Map.Yard.SeaStackArt (old Slate stacks invisible colliders).
 - v133: night 1 starts at the normal start dock again (Onboarding.Rookie.StartAtLighthouse=false); catwalk beside the lighthouse dock walkable (Studio: Colliders.Catwalk widened to 10 to match the art, inner rail moved to x -6.8).
+- v135: nobody walks on water (Sea collision group, Water path cost; dogs in the sea climb back aboard, he goes back to his route); map art solid (island, wreck, basement deck, pier, buoys, tentacles, voxel sea stacks); new plank bridge Map.SeaExtras.IslandBridge (deck under the lighthouse to the island jetty); night tips were blank chips (VoxelUI forced chip labels now mirror their text).

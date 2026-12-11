@@ -469,6 +469,9 @@ function VoxelUI.skinOne(inst: any)
 		VoxelUI.card(o)
 	elseif forced == "chip" then
 		VoxelUI.chip(o)
+		if isLabel then
+			mirrorText(o, 10, 0, false, 0) -- the plate is a child, so it covers the label's own text: mirror the text on top (the night tips were blank chips)
+		end
 	elseif forced == "bar" then
 		VoxelUI.bar(o)
 	elseif forced == "button" or isTextButton or (isImageButton and o.Image == "") then
