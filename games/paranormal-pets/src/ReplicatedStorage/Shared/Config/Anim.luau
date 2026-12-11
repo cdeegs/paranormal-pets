@@ -50,6 +50,21 @@ local Anim: AnimConfig = {
 		MothBunny = { BobHeight = 0.35, BobSpeed = 3.5, Roll = 0.12, RollSpeed = 5, Hop = 0.6, StruggleScale = 2 },
 		PumpkinHound = { BobHeight = 0.12, BobSpeed = 1.8, Roll = 0.1, RollSpeed = 1.2, Hop = 0, StruggleScale = 3 },
 		GlitchKitten = { BobHeight = 0.25, BobSpeed = 4.5, Roll = 0.2, RollSpeed = 7, Hop = 0.3, StruggleScale = 2.5 },
+		-- pets pass (2026-12-11); Moonlit and Rainbow pets move like their normal pet
+		JellyKitty = { BobHeight = 0.3, BobSpeed = 2.0, Roll = 0.06, RollSpeed = 1.4, Hop = 0, StruggleScale = 2.5 }, -- floats and drifts
+		LanternDuckling = { BobHeight = 0.1, BobSpeed = 3.2, Roll = 0.14, RollSpeed = 5, Hop = 0.25, StruggleScale = 2.5 }, -- waddle-hop
+		HermitHamster = { BobHeight = 0.08, BobSpeed = 4, Roll = 0.05, RollSpeed = 3, Hop = 0, StruggleScale = 3 },
+		FogFox = { BobHeight = 0.12, BobSpeed = 2.6, Roll = 0.08, RollSpeed = 2.2, Hop = 0.3, StruggleScale = 2 },
+		MoonSeal = { BobHeight = 0.1, BobSpeed = 1.8, Roll = 0.16, RollSpeed = 1.6, Hop = 0, StruggleScale = 3 }, -- wobbly
+		AnchorTurtle = { BobHeight = 0.06, BobSpeed = 1.2, Roll = 0.05, RollSpeed = 0.8, Hop = 0, StruggleScale = 3 }, -- slow
+		KrakenKitten = { BobHeight = 0.22, BobSpeed = 3.2, Roll = 0.16, RollSpeed = 3.6, Hop = 0.2, StruggleScale = 2.5 },
+		BalloonPup = { BobHeight = 0.4, BobSpeed = 1.6, Roll = 0.12, RollSpeed = 1.2, Hop = 0, StruggleScale = 2 }, -- floaty
+		PopcornHamster = { BobHeight = 0.08, BobSpeed = 4.2, Roll = 0.06, RollSpeed = 3, Hop = 0.15, StruggleScale = 3 },
+		CottonCandyLamb = { BobHeight = 0.12, BobSpeed = 2.8, Roll = 0.08, RollSpeed = 2, Hop = 0.35, StruggleScale = 2.5 }, -- boing
+		ClownPoodle = { BobHeight = 0.12, BobSpeed = 3.4, Roll = 0.12, RollSpeed = 4, Hop = 0.4, StruggleScale = 2 }, -- bouncy show dog
+		TicketBat = { BobHeight = 0.35, BobSpeed = 5, Roll = 0.18, RollSpeed = 6, Hop = 0, StruggleScale = 2 }, -- flutter
+		CarouselPony = { BobHeight = 0.3, BobSpeed = 1.4, Roll = 0.04, RollSpeed = 0.7, Hop = 0, StruggleScale = 3 }, -- merry-go-round up and down
+		StarmaneCub = { BobHeight = 0.12, BobSpeed = 2.4, Roll = 0.1, RollSpeed = 2, Hop = 0.3, StruggleScale = 2.5 },
 	},
 	CreatureDefault = { BobHeight = 0.15, BobSpeed = 2.5, Roll = 0.08, RollSpeed = 2, Hop = 0, StruggleScale = 2 },
 	CreatureRange = 120,

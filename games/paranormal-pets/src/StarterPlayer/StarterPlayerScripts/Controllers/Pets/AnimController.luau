@@ -13,6 +13,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local AnimConfig = require(ReplicatedStorage.Shared.Config.Anim)
+local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 
 local AnimController = {}
@@ -112,7 +113,11 @@ local function animateCreature(model: Model, dt: number)
 		return
 	end
 	local id = model:GetAttribute(CarryConfig.ItemIdAttribute)
-	local cfg = if type(id) == "string" and AnimConfig.Creature[id] then AnimConfig.Creature[id] else AnimConfig.CreatureDefault
+	local creature = if type(id) == "string" then Creatures.ById[id] else nil
+	local cfg = AnimConfig.CreatureDefault -- a variant moves like its normal pet (Config/Creatures.BaseId)
+	if creature then
+		cfg = AnimConfig.Creature[creature.Id] or (if creature.BaseId then AnimConfig.Creature[creature.BaseId] else nil) or cfg
+	end
 	local carried = model:GetAttribute(CarryConfig.CarriedByAttribute) ~= nil
 	local thrown = model:GetAttribute("Thrown") == true
 	local scale = if carried then cfg.StruggleScale else 1
@@ -185,7 +190,7 @@ end
 -- Only creatures (not relics) animate: keeps the loop cheap.
 local function isCreature(model: Model): boolean
 	local id = model:GetAttribute(CarryConfig.ItemIdAttribute)
-	return type(id) == "string" and AnimConfig.Creature[id] ~= nil
+	return type(id) == "string" and Creatures.ById[id] ~= nil
 end
 
 local lastLampState = ""

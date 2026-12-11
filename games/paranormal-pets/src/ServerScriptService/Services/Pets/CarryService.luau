@@ -179,6 +179,9 @@ local function maybeAlarm(player: Player, item: Model, itemId: string)
 	end
 	local jackpot = item:GetAttribute(Fun.Jackpot.Attribute) == true
 	local radius = Expedition.Alarm.Noise[creature.Rarity]
+	if creature.Variant ~= nil then
+		radius = math.max(radius or 0, Expedition.Alarm.Noise.Rare or 0) -- a Moonlit or Rainbow pet always rings, even a Common one
+	end
 	if radius == nil and not jackpot then
 		return -- a Common spook: quiet
 	end

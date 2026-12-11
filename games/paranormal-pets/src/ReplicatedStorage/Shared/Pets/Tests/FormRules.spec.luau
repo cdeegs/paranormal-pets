@@ -30,8 +30,12 @@ return function(): string
 	check(FormRules.nextEquipped("SheetPup", "SheetPup") == "", "equipping it again takes it off")
 	check(FormRules.nextEquipped("SheetPup", "MothBunny") == "MothBunny", "equipping another swaps")
 
-	local have, total = FormRules.progress({ SheetPup = true, MothBunny = true, Candlestick = true })
-	check(have == 2 and total == #Creatures.List, "progress counts only creatures")
+	local have, total = FormRules.progress({ SheetPup = true, MothBunny = true, Candlestick = true, MoonlitSheetPup = true })
+	local normal = 0
+	for _, c in Creatures.List do
+		normal += if c.Variant == nil then 1 else 0
+	end
+	check(have == 2 and total == normal, "progress counts only normal pets (variants and relics are bonus)")
 
 	if #failures > 0 then
 		error(`FormRules.spec failed {#failures}/{checks}: {table.concat(failures, "; ")}`)

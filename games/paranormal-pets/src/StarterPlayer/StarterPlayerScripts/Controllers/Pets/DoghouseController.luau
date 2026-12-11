@@ -322,6 +322,9 @@ local function refresh()
 	local bookForPets: { [string]: number } = pets.Book or {}
 	for _, c in Creatures.List do
 		local n = bookForPets[c.Id] or 0
+		if c.Variant ~= nil and n == 0 then
+			continue -- rare variants only show once you have rescued one
+		end
 		local bonus = Extras.PetBonus[c.Id]
 		local lv = ProgressionRules.petLevel(bookForPets, c.Id)
 		local row: any = Instance.new("Frame")
@@ -348,11 +351,20 @@ local function refresh()
 	end
 	-- Collection book: every creature and relic you bank is a page.
 	local book: { [string]: number } = pets.Book or {}
-	local found, totalPages = 0, #Creatures.List + #Relics.List
+	local found, totalPages, rareFound = 0, #Relics.List, 0
 	local names: { string } = {}
 	local pageIds: { string } = {}
 	for _, c in Creatures.List do
 		local n = book[c.Id] or 0
+		if c.Variant ~= nil then
+			if n > 0 then -- Moonlit and Rainbow pages are bonus pages: shown once found, not counted in the total
+				rareFound += 1
+				table.insert(names, `{c.DisplayName} x{n}`)
+				table.insert(pageIds, c.Id)
+			end
+			continue
+		end
+		totalPages += 1
 		found += if n > 0 then 1 else 0
 		table.insert(names, if n > 0 then `{c.DisplayName} x{n}` else "???")
 		table.insert(pageIds, c.Id)
@@ -370,7 +382,8 @@ local function refresh()
 			break
 		end
 	end
-	local bookTitle: any = label(content, `Collection book  {found}/{totalPages}{nextMs}`, 18, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, -8, 0, 44))
+	local rareText = if rareFound > 0 then `  +{rareFound} rare` else ""
+	local bookTitle: any = label(content, `Collection book  {found}/{totalPages}{rareText}{nextMs}`, 18, Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, -8, 0, 44))
 	bookTitle.LayoutOrder = nextOrder()
 	local grid: any = Instance.new("Frame")
 	grid.BackgroundTransparency = 1

@@ -24,6 +24,7 @@ local Ids = {
 	btn_white = 124144169039632,
 	icons = 103312622262172,
 	pets = 119826659556164,
+	pets2 = 0, -- art/ui/pp_pets2.png (pets pass: the 48 new pet portraits); 0 = those pets show no picture yet
 	logo = 90292558543757,
 	loading_bg = 89734283054189,
 }
@@ -99,6 +100,60 @@ local Portraits: { [string]: Vector2 } = {
 	sneaker = Vector2.new(256, 512),
 }
 
+-- Pets pass (2026-12-11): the new pets and the Moonlit / Rainbow variants, 128 x 128 cells in pp_pets2 (render_pets.py makes it).
+-- Keyed by game id.
+local Portrait2Cell = 128
+local Portraits2: { [string]: Vector2 } = {
+	JellyKitty = Vector2.new(0, 0),
+	LanternDuckling = Vector2.new(128, 0),
+	HermitHamster = Vector2.new(256, 0),
+	FogFox = Vector2.new(384, 0),
+	MoonSeal = Vector2.new(512, 0),
+	AnchorTurtle = Vector2.new(640, 0),
+	KrakenKitten = Vector2.new(768, 0),
+	BalloonPup = Vector2.new(896, 0),
+	PopcornHamster = Vector2.new(0, 128),
+	CottonCandyLamb = Vector2.new(128, 128),
+	ClownPoodle = Vector2.new(256, 128),
+	TicketBat = Vector2.new(384, 128),
+	CarouselPony = Vector2.new(512, 128),
+	StarmaneCub = Vector2.new(640, 128),
+	MoonlitJellyKitty = Vector2.new(768, 128),
+	RainbowJellyKitty = Vector2.new(896, 128),
+	MoonlitLanternDuckling = Vector2.new(0, 256),
+	RainbowLanternDuckling = Vector2.new(128, 256),
+	MoonlitHermitHamster = Vector2.new(256, 256),
+	RainbowHermitHamster = Vector2.new(384, 256),
+	MoonlitFogFox = Vector2.new(512, 256),
+	RainbowFogFox = Vector2.new(640, 256),
+	MoonlitMoonSeal = Vector2.new(768, 256),
+	RainbowMoonSeal = Vector2.new(896, 256),
+	MoonlitAnchorTurtle = Vector2.new(0, 384),
+	RainbowAnchorTurtle = Vector2.new(128, 384),
+	MoonlitKrakenKitten = Vector2.new(256, 384),
+	RainbowKrakenKitten = Vector2.new(384, 384),
+	MoonlitBalloonPup = Vector2.new(512, 384),
+	RainbowBalloonPup = Vector2.new(640, 384),
+	MoonlitPopcornHamster = Vector2.new(768, 384),
+	RainbowPopcornHamster = Vector2.new(896, 384),
+	MoonlitCottonCandyLamb = Vector2.new(0, 512),
+	RainbowCottonCandyLamb = Vector2.new(128, 512),
+	MoonlitClownPoodle = Vector2.new(256, 512),
+	RainbowClownPoodle = Vector2.new(384, 512),
+	MoonlitTicketBat = Vector2.new(512, 512),
+	RainbowTicketBat = Vector2.new(640, 512),
+	MoonlitCarouselPony = Vector2.new(768, 512),
+	RainbowCarouselPony = Vector2.new(896, 512),
+	MoonlitStarmaneCub = Vector2.new(0, 640),
+	RainbowStarmaneCub = Vector2.new(128, 640),
+	MoonlitSheetPup = Vector2.new(256, 640),
+	RainbowSheetPup = Vector2.new(384, 640),
+	MoonlitMothBunny = Vector2.new(512, 640),
+	RainbowMothBunny = Vector2.new(640, 640),
+	MoonlitPumpkinHound = Vector2.new(768, 640),
+	RainbowPumpkinHound = Vector2.new(896, 640),
+}
+
 -- Game ids (creatures, relics) -> portrait.
 local PortraitOf: { [string]: string } = {
 	SheetPup = "sheet_pup",
@@ -158,6 +213,8 @@ local UISkin = {
 	Icons = Icons,
 	PortraitCell = PortraitCell,
 	Portraits = Portraits,
+	Portrait2Cell = Portrait2Cell,
+	Portraits2 = Portraits2,
 	PortraitOf = PortraitOf,
 	ButtonIcons = ButtonIcons,
 	PerkIcons = PerkIcons,

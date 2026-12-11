@@ -100,7 +100,7 @@ local Expedition: ExpeditionConfig = {
 	-- Grabbing a rare spook sets off an alarm (2026-12-11, Steal-an-Egg style): a "RUN!" banner and a bell for the squad, and a noise
 	-- the Lamplighter comes to check. Only the first grab of each spook rings it; Sheet Pups stay quiet so early trips are calm.
 	Alarm = {
-		Noise = { Rare = 45, Epic = 80, Secret = 0 }, -- noise radius by rarity (Secret: the GL1TCH event makes its own)
+		Noise = { Rare = 45, Epic = 80, Legendary = 90, Secret = 0 }, -- noise radius by rarity (Secret: the GL1TCH event makes its own)
 		JackpotNoise = 45, -- a gold jackpot spook of any rarity rings at least this loud
 		RookieNoiseScale = 0.5, -- rookie nights (fewer than 3 nights finished): half as loud
 		BannerSeconds = 2.5,

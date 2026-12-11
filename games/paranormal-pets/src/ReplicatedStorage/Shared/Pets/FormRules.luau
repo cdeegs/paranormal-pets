@@ -20,15 +20,19 @@ function FormRules.nextEquipped(current: string, formId: string): string
 	return if current == formId then "" else formId
 end
 
--- How many of the creatures are unlocked, and how many there are (for "2 / 4" in the Book).
+-- How many of the normal pets are unlocked, and how many there are (for "2 / 18" in the Book). Moonlit and Rainbow Forms are
+-- bonus Forms: they don't count, so the Book can always be finished.
 function FormRules.progress(unlocked: { [string]: boolean }): (number, number)
-	local have = 0
+	local have, total = 0, 0
 	for _, c in Creatures.List do
-		if unlocked[c.Id] == true then
-			have += 1
+		if c.Variant == nil then
+			total += 1
+			if unlocked[c.Id] == true then
+				have += 1
+			end
 		end
 	end
-	return have, #Creatures.List
+	return have, total
 end
 
 return FormRules

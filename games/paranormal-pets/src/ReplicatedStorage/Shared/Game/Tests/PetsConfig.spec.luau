@@ -27,8 +27,8 @@ return function(): string
 	check(Lamplighter.ChaseSpeed > Dog.WalkSpeed and Lamplighter.ChaseSpeed < Dog.SprintSpeed, "Lamplighter chase speed between walk and sprint")
 	check(Dog.Stamina.MinToStart < Dog.Stamina.Max, "stamina start threshold below max")
 
-	-- Creatures: the 4 MVP creatures, one per rarity, the Secret never spawns normally
-	check(#Creatures.List == 4, "4 MVP creatures")
+	-- Creatures: the 4 MVP creatures are still there (pets pass added 14 more + Moonlit/Rainbow variants), the Secret never spawns normally
+	check(#Creatures.List >= 18, "18+ pets")
 	for _, id in { "SheetPup", "MothBunny", "PumpkinHound", "GlitchKitten" } do
 		check(Creatures.ById[id] ~= nil, `creature {id}`)
 	end

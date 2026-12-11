@@ -30,6 +30,7 @@ local RARITY_COLORS: { [string]: Color3 } = {
 	Common = Color3.fromRGB(235, 235, 245),
 	Rare = Color3.fromRGB(90, 190, 255),
 	Epic = Color3.fromRGB(200, 120, 255),
+	Legendary = Color3.fromRGB(255, 180, 60),
 	Secret = Color3.fromRGB(255, 90, 140),
 }
 local RELIC_COLOR = Color3.fromRGB(255, 214, 90)

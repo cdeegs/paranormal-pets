@@ -359,4 +359,5 @@ def main():
         print("MAKE", k, x["size"], x["tris"])
 
 
-main()
+if __name__ == "__main__":
+    main()

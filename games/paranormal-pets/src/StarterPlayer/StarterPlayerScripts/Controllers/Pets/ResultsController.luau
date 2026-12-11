@@ -147,9 +147,17 @@ local function teaserText(): string
 	local pets: any = DataController.Get("Pets") or {}
 	local money: number = DataController.Get("Money") or 0
 	local book: { [string]: number } = pets.Book or {}
-	local found, totalPages = 0, #Creatures.List + #Relics.List
-	for _ in book do
-		found += 1
+	local found, totalPages = 0, #Relics.List
+	for _, c in Creatures.List do
+		if c.Variant == nil then
+			totalPages += 1
+		end
+	end
+	for pageId in book do
+		local c = Creatures.ById[pageId]
+		if c == nil or c.Variant == nil then -- Moonlit and Rainbow pages are bonus pages
+			found += 1
+		end
 	end
 	for _, m in Extras.Milestones do
 		if not (pets.BookClaimed and pets.BookClaimed[tostring(m.Percent)]) then
