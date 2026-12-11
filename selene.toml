@@ -1,0 +1,7 @@
+# Selene (Luau linter). Report only: `selene games/paranormal-pets/src kit/src`
+# check.py stays the gate; Selene adds unused-variable, shadowing and deprecated-call warnings.
+std = "roblox"
+
+[lints]
+# One-line `if x then return end` is house style.
+multiple_statements = "allow"

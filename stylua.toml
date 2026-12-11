@@ -1,0 +1,8 @@
+# StyLua (Luau formatter). Matches the existing code: tabs, 120 columns, double quotes.
+# Report only for now: `stylua --check <file>`. Don't reformat files you didn't change.
+syntax = "Luau"
+column_width = 120
+indent_type = "Tabs"
+indent_width = 4
+quote_style = "AutoPreferDouble"
+call_parentheses = "Always"
