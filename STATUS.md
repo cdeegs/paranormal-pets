@@ -40,3 +40,10 @@ Notes:
 ## 2026-12-11 v129 hotfix
 - v125-v127 servers never booted: ReplicatedStorage.Remotes was missing RequestSetMusic and RequestSetSfx (simplify pass added them to Shared/Game/Remotes). Portals did nothing. Added both in Studio. After any change to Remotes, re-run kit/tools/build_remotes.luau before publishing, and check the console says "[Boot] server booted".
 - Z-fighting: 39 map parts sharing a face with a different-colour part were moved 0.04 studs, and the 106 Neon *Glow* meshes in Map and Map2 were lifted 0.03 and widened 0.04 (attribute ZNudged). Studio-only change (map art isn't in git).
+
+## v131 (2026-12-11): Charlie's v129 playtest list + new danger
+- Lamplighter roams the whole map every 22-34s (toward far loud noises, else near a random dog), is 10% shorter, pathfinds with a smaller agent, sidesteps when stuck (Config/Lamplighter Roam, ModelScale, Path).
+- Ghost eel (Config/SeaEel, SeaEelService, SeaEelController): a ring warns for 3s under a dog at sea level or on the shipwreck rock, then it leaps; anyone still in the ring drops what they carry and is bumped. Off on the rookie night.
+- Pets in the world are 1.3x (Creatures.WorldScale).
+- Next night: the server now waits for the respawn and re-enters the same map (it entered too early before).
+- Studio-only: TestDog moved to ServerStorage.RemovedDev; roof colliders on; roof/boat/island z-fight nudges; sea stacks are voxel blocks in Map.Yard.SeaStackArt (old Slate stacks invisible colliders).
