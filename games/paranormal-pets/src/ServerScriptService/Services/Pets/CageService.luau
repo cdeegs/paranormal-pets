@@ -254,7 +254,8 @@ local function open(l: Lock)
 		item:PivotTo(pivot + front.LookVector * (width / 2 + Cages.HopOut) + Vector3.new(0, 0.5, 0))
 		item:SetAttribute(Cages.CagedAttribute, nil)
 		item.PrimaryPart.Anchored = false
-		item.PrimaryPart.AssemblyLinearVelocity = Vector3.new(0, 14, 0) + front.LookVector * 4
+		item.PrimaryPart.AssemblyLinearVelocity = Vector3.new(0, 10, 0) + front.LookVector * 2
+		item:SetAttribute("FreedAt", os.clock()) -- CreatureService: a freed jackpot waits a moment before it runs
 	end
 end
 
@@ -263,7 +264,14 @@ local function step(dt: number)
 	local now = os.clock()
 	for _, l in locks do
 		if l.cage.Parent == nil or l.item.Parent == nil then
+			-- the spook is gone (banked, cleared) or the cage was removed: no lock left to work on, and no empty cage left behind
 			locks[l.cage] = nil
+			for _, c in l.conns do
+				c:Disconnect()
+			end
+			if l.cage.Parent then
+				l.cage:Destroy()
+			end
 			continue
 		end
 		local dogs = 0

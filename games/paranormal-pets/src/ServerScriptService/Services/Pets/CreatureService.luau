@@ -100,6 +100,10 @@ local function stepCreature(item: any, now: number)
 		return -- dropped creatures stay put
 	end
 	local home: Vector3 = item:GetAttribute("Home")
+	local freedAt = item:GetAttribute("FreedAt")
+	if jackpot and type(freedAt) == "number" and now - freedAt < Cages.FreedCalm then
+		return -- just let out of its cage: it blinks for a moment before it runs
+	end
 	if jackpot and flee(item, body, home) then
 		looseSince[item] = now -- running away, not going home
 		return

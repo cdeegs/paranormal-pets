@@ -154,6 +154,7 @@ local function step(dt: number)
 		v.bar.Enabled = not open and progress > 0
 		if v.prompt then
 			v.prompt:SetAttribute("Progress", progress) -- the unlock plate's bar (SkinController)
+			v.prompt.Enabled = player:GetAttribute("Ghost") ~= true -- knocked down: no lock to work (your screen only)
 		end
 		if not open and dogs > 0 then
 			v.angle += dt * 5
@@ -198,7 +199,11 @@ function CageController:Init() end
 function CageController:Start()
 	local live = Workspace:WaitForChild("Live")
 	task.spawn(function()
-		local folder = live:WaitForChild(Cages.FolderName)
+		local folder: any = live:FindFirstChild(Cages.FolderName)
+		while folder == nil do
+			live.ChildAdded:Wait() -- the server makes the folder with the first cage of a night (no infinite-yield warning)
+			folder = live:FindFirstChild(Cages.FolderName)
+		end
 		for _, c in folder:GetChildren() do
 			watch(c)
 		end

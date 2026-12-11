@@ -206,6 +206,7 @@ local function attach(player: Player, item: Model, mouth: Attachment, itemId: st
 	root:SetNetworkOwner(player)
 	held[player] = { item = item, socket = socket, hang = hang, saved = saved, nextNoise = os.clock() + CarryConfig.Noise.Interval }
 	item:SetAttribute(CarryConfig.CarriedByAttribute, player.UserId)
+	item:SetAttribute("WasCarried", true) -- only carried things can bank by landing at the boat (ExpeditionService)
 	player:SetAttribute(CarryConfig.MouthAttribute, itemId)
 	player:SetAttribute(CarryConfig.WeightAttribute, weight)
 	applyJump(player)

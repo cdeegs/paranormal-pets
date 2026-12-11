@@ -175,7 +175,8 @@ local function checkBanking(center: Vector3)
 		for _, item in CollectionService:GetTagged(CarryConfig.Tag) do
 			local root = (item :: Model).PrimaryPart
 			local id = item:GetAttribute(CarryConfig.ItemIdAttribute)
-			if root and type(id) == "string" then
+			-- only things a dog has carried (thrown or dropped at the boat); a spook still in its cage or never picked up never banks itself
+			if root and type(id) == "string" and item:GetAttribute("WasCarried") == true and item:GetAttribute("Caged") ~= true then
 				local carried = item:GetAttribute(CarryConfig.CarriedByAttribute) ~= nil
 				local flat = flatDistance(root.Position, center)
 				if BankRules.looseItemBanks(running, carried, flat, root.Position.Y - center.Y) then
@@ -191,7 +192,7 @@ local function checkBanking(center: Vector3)
 	for _, item in CollectionService:GetTagged(CarryConfig.Tag) do
 		local root = (item :: Model).PrimaryPart
 		local id = item:GetAttribute(CarryConfig.ItemIdAttribute)
-		if root and type(id) == "string" then
+		if root and type(id) == "string" and item:GetAttribute("WasCarried") == true and item:GetAttribute("Caged") ~= true then
 			local carried = item:GetAttribute(CarryConfig.CarriedByAttribute) ~= nil
 			local thrown = item:GetAttribute("Thrown") == true
 			local distance = flatDistance(root.Position, center)

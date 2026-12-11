@@ -24,6 +24,7 @@ export type CagesConfig = {
 	MinScale: number,
 	MaxScale: number,
 	HopOut: number,
+	FreedCalm: number,
 }
 
 local Cages: CagesConfig = {
@@ -37,8 +38,8 @@ local Cages: CagesConfig = {
 	HelperBoost = 0.75, -- each extra dog on the same lock adds this much speed (2 dogs = 1.75x)
 	Range = 10, -- studs from the padlock a dog may be while unlocking (further = he stops unlocking)
 
-	ClickEvery = 0.7, -- seconds between lock clicks while someone is unlocking
-	ClickNoise = { Common = 14, Rare = 18, Epic = 24, Secret = 30 }, -- noise radius (studs) of one click
+	ClickEvery = 0.9, -- seconds between lock clicks while someone is unlocking
+	ClickNoise = { Common = 11, Rare = 15, Epic = 20, Secret = 26 }, -- noise radius (studs) of one click
 	Tumblers = 4, -- the lock drops a tumbler at each 1/Tumblers of the way: a louder clunk
 	TumblerNoiseMultiplier = 1.8, -- a tumbler clunk is this much louder than a click
 	OpenNoiseMultiplier = 2.2, -- the padlock falling off is this much louder than a click
@@ -47,6 +48,7 @@ local Cages: CagesConfig = {
 	MinScale = 0.8, -- the cage art is never smaller than this (times its Blender size) ...
 	MaxScale = 3.0, -- ... or bigger than this
 	HopOut = 2.5, -- studs in front of the door the spook hops to when the cage opens
+	FreedCalm = 3, -- seconds a freed jackpot spook stays put before it starts running away
 }
 
 return Cages

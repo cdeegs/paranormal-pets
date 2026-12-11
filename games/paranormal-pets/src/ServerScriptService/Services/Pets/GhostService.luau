@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local DogConfig = require(ReplicatedStorage.Shared.Config.Dog)
 local LampConfig = require(ReplicatedStorage.Shared.Config.Lamplighter)
+local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
@@ -54,6 +55,40 @@ function GhostService.makeGhost(player: Player)
 	applyLook(player)
 end
 
+-- A revived dog that floats right next to the Lamplighter wakes up at the nearest loot spot at least ReviveDistance from him
+-- (so it isn't caught again on the spot). Loot spots are on real floors inside the map (Pets/MapPlaces).
+local function moveAwayFromHim(character: any)
+	local live = Workspace:FindFirstChild("Live")
+	local lamp: any = if live then live:FindFirstChild("Lamplighter") else nil
+	local root: any = character.PrimaryPart
+	local lampRoot: any = if lamp then (lamp.PrimaryPart or lamp:FindFirstChildWhichIsA("BasePart")) else nil
+	if root == nil or lampRoot == nil or (root.Position - lampRoot.Position).Magnitude >= LampConfig.ReviveDistance then
+		return
+	end
+	local spawns = MapPlaces.spawns(MapPlaces.runMap())
+	local best: any = nil
+	local bestD = math.huge
+	for _, folderName in { "Creature", "Relic" } do
+		local folder = if spawns then spawns:FindFirstChild(folderName) else nil
+		if folder then
+			for _, child in folder:GetChildren() do
+				local p: any = child
+				if p:IsA("BasePart") then
+					local fromHim = (p.Position - lampRoot.Position).Magnitude
+					local fromMe = (p.Position - root.Position).Magnitude
+					if fromHim >= LampConfig.ReviveDistance and fromMe < bestD then
+						best, bestD = p.Position, fromMe
+					end
+				end
+			end
+		end
+	end
+	if best then
+		local spot: Vector3 = best
+		character:PivotTo(CFrame.new(spot + Vector3.new(0, 3, 0)) * root.CFrame.Rotation)
+	end
+end
+
 -- A paid revive: a ghost in a running night becomes a dog again where it floats. Returns false if there was nothing to revive.
 function GhostService.reviveOne(player: Player): boolean
 	if not GhostService.isGhost(player) or player:GetAttribute("InMap") ~= true or Workspace:GetAttribute("RunState") ~= "Running" then
@@ -74,6 +109,7 @@ function GhostService.reviveOne(player: Player): boolean
 		end
 	end
 	player:SetAttribute("GraceUntil", Workspace:GetServerTimeNow() + LampConfig.ReviveGrace) -- he can't see you for a few seconds
+	moveAwayFromHim(character)
 	Net.Server.fire(player, "Notify", "Back on your paws!", "Good")
 	return true
 end

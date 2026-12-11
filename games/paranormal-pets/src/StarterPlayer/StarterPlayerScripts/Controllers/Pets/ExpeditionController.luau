@@ -157,7 +157,7 @@ local function refresh()
 			local newbie = (((DataController.Get("Pets") or {}) :: any).Runs or 0) < 3
 			text = if not newbie then ""
 				elseif MapPlaces.runMap() == "Carnival" then "Bring loot to the train"
-				elseif sitting then "WASD to row"
+				elseif sitting then "" -- the guide line says "WASD to row"
 				else "" -- the guide line already says it
 		end
 		if inMap and state == "Running" and (Workspace:GetAttribute("RushMult") or 1) > 1 then

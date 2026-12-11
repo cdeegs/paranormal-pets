@@ -116,7 +116,7 @@ end
 -- A shop button label: "Soon" for a product with no dashboard id on a live server, else the price.
 local function priceText(id: number, robux: number): string
 	if id == 0 then
-		return if RunService:IsStudio() then "Test (free)" else "Soon"
+		return if RunService:IsStudio() then "Free" else "Soon"
 	end
 	return `R$ {robux}`
 end
