@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11: v135 review, Batch 7: Pawprint Hollow (published v148)
+- Pet home (add 3): your lobby plot is now your Pawprint Hollow. Every kind of pet you have ever rescued (up to 16, rarest first) lives there and wanders around: it trots to a spot with a little hop, rests, picks another. The sign reads "<name>'s Pawprint Hollow (N pets)". Relics stay on the pedestals. Everyone sees everyone's hollow, so friends can show off.
+- How: ShowcaseService lists the pets on the plot (attribute HollowPets); HollowController (new) animates the plots near your camera, all local and anchored (Config/Hollow: MaxPets, Scale, Speed, Pause, ViewDistance).
+
 ## 2026-12-11: v135 review, Batch 6: the Ringmaster and the cuts (published v147)
 - Carnival monster (add 3): the Ringmaster now hunts the Moonlight Carnival. He is the Lamplighter's brain with his own rig (ServerStorage.Monsters.Ringmaster) and patrol (Map2.MoonlightCarnival.Spawns.Patrol), starting at Patrol_07 far from the train. Same speeds and fair warning, so a sprinting dog always gets away. A red glow at his eyes flares when he spots you, and he rings a bell (Config/Lamplighter.Ringmaster).
 - Safe ring: a circle of glowing green voxel blocks 16 studs around the train. He can't see or catch a dog inside it; a chase into the ring becomes a search.

@@ -58,6 +58,7 @@ local ORDER = {
 	"Pets/CageController", -- spook cages: spinning dial, unlock bar, lock sounds
 	"Pets/JuiceController", -- flying coins, pool punch and camera shake on bank and grab
 	"Pets/AnimController", -- dog, creature and Lamplighter animation
+	"Pets/HollowController", -- Pawprint Hollow: your rescued pets wander your lobby plot (Config/Hollow)
 	"Pets/AdminController", -- Studio-only skin bar for testing
 }
 

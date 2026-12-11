@@ -2,6 +2,8 @@
 -- ShowcaseService: every dog gets a small plot in the lobby (Map.Lobby.Plots.Plot_N, made by the lobby art) that shows off the creatures and relics
 -- they have banked (the collection book). A plot has Pedestal_1..Pedestal_N parts and an optional NameSign part with a SurfaceGui TextLabel.
 -- Display models are cloned from ReplicatedStorage.Models, anchored, and stripped of the carry tag, so nobody can grab them.
+-- Pawprint Hollow (Config/Hollow, v135 review add 3): the plot is the dog's pet home. Relics stand on the pedestals; every kind of
+-- pet they have rescued is listed on the plot (attribute HollowPets, rarest first) and every client lets them wander (HollowController).
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -9,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local Relics = require(ReplicatedStorage.Shared.Config.Relics)
+local Hollow = require(ReplicatedStorage.Shared.Config.Hollow)
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local DataService = require(script.Parent.Parent.DataService)
 
@@ -65,21 +68,42 @@ local function refresh(player: Player)
 	if pets == nil then
 		return
 	end
+	-- The pets who live here: every kind rescued, rarest first (Config/Creatures.RarityOrder runs common -> secret).
+	local home: { string } = {}
+	local rank: { [string]: number } = {}
+	for i, r in Creatures.RarityOrder do
+		rank[r] = i
+	end
+	for _, c in Creatures.List do
+		if (pets.Book[c.Id] or 0) > 0 then
+			table.insert(home, c.Id)
+		end
+	end
+	table.sort(home, function(a: string, b: string): boolean
+		local ra, rb = rank[Creatures.ById[a].Rarity] or 0, rank[Creatures.ById[b].Rarity] or 0
+		if ra ~= rb then
+			return ra > rb
+		end
+		return a < b
+	end)
+	local shown: { string } = {}
+	for i = 1, math.min(#home, Hollow.MaxPets) do
+		shown[i] = home[i]
+	end
+	local list = table.concat(shown, ",")
+	if plot:GetAttribute("HollowPets") ~= list then
+		plot:SetAttribute("HollowPets", list)
+	end
 	local sign: any = plot:FindFirstChild("NameSign")
 	local label: any = if sign then sign:FindFirstChildWhichIsA("TextLabel", true) else nil
 	if label then
-		label.Text = `{player.DisplayName}'s plot`
+		label.Text = `{player.DisplayName}'s {Hollow.Title} ({#home} pets)`
 	end
 	local models = ReplicatedStorage:FindFirstChild("Models")
 	if models == nil then
 		return
 	end
-	local found: { { folder: string, id: string } } = {}
-	for _, c in Creatures.List do
-		if (pets.Book[c.Id] or 0) > 0 then
-			table.insert(found, { folder = "Creatures", id = c.Id })
-		end
-	end
+	local found: { { folder: string, id: string } } = {} -- the pedestals hold relics (the pets roam the plot)
 	for _, r in Relics.List do
 		if (pets.Book[r.Id] or 0) > 0 then
 			table.insert(found, { folder = "Relics", id = r.Id })
@@ -139,6 +163,7 @@ local function release(player: Player)
 	local plot = plotOf[player]
 	if plot then
 		clearDisplay(plot)
+		plot:SetAttribute("HollowPets", "")
 		local sign: any = plot:FindFirstChild("NameSign")
 		local label: any = if sign then sign:FindFirstChildWhichIsA("TextLabel", true) else nil
 		if label then
