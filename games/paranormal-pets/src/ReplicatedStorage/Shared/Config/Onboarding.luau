@@ -16,7 +16,7 @@ export type OnboardingConfig = {
 	Tips: { [string]: Tip },
 	FirstBank: { Seconds: number, Coins: number, Title: string },
 	PhoneButtonScale: number,
-	Rookie: { Enabled: boolean, SpawnBeforePortal: number, BerthOffset: Vector3, GiftOffset: Vector3, Countdown: number },
+	Rookie: { Enabled: boolean, StartAtLighthouse: boolean, SpawnBeforePortal: number, BerthOffset: Vector3, GiftOffset: Vector3, Countdown: number },
 }
 
 -- In order. "Nights" = finished nights needed. 0 = from the start.
@@ -62,6 +62,9 @@ local Onboarding: OnboardingConfig = {
 	-- Rowing comes back from night 2.
 	Rookie = {
 		Enabled = true,
+		-- false (Charlie, 2026-12-11): night 1 starts at the normal start dock like every night; you row over and choose whether to go in.
+		-- The free Sheet Pup still waits on the lighthouse dock. true = the old v123 start at the lighthouse dock with the boat moored there.
+		StartAtLighthouse = false,
 		SpawnBeforePortal = 36,
 		BerthOffset = Vector3.new(0, 0, 130), -- world offset from the boat's start berth to its spot beside the lighthouse dock
 		GiftOffset = Vector3.new(-3, 1.6, 6),

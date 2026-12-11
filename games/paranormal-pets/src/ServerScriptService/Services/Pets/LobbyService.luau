@@ -136,7 +136,7 @@ function LobbyService.enter(player: Player, mapId: string?)
 		-- A brand-new dog leading the night starts at the lighthouse dock with the boat moored there (Config/Onboarding.Rookie).
 		local rookieStart = id == "Lighthouse" and Onboarding.Rookie.Enabled and DataService.Get(player) ~= nil and FormService.runsOf(player) == 0
 		if id == "Lighthouse" then
-			BoatService.setRookie(rookieStart)
+			BoatService.setRookie(rookieStart and Onboarding.Rookie.StartAtLighthouse)
 		end
 		Workspace:SetAttribute("RunRookieStart", rookieStart)
 	end
