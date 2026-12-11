@@ -174,7 +174,7 @@ function GlitchService.onRunStart()
 	end
 	local marker = markers[math.random(#markers)]
 	local copy: any = template:Clone()
-	local kittenScale = Creatures.ById.GlitchKitten and Creatures.ById.GlitchKitten.Scale or 1
+	local kittenScale = (Creatures.ById.GlitchKitten and Creatures.ById.GlitchKitten.Scale or 1) * Creatures.WorldScale
 	if kittenScale ~= 1 then
 		copy:ScaleTo(copy:GetScale() * kittenScale) -- real size (Config/Creatures.Scale)
 	end

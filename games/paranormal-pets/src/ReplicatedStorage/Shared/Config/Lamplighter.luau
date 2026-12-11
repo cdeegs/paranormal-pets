@@ -22,6 +22,9 @@ export type LamplighterConfig = {
 	RepathEvery: number,
 	HideNoticeDistance: number,
 	Flare: { Hold: number, Seconds: number, Brightness: number, Range: number },
+	Roam: { Enabled: boolean, Every: { number }, Offset: number, NoiseMemory: number, MinNoise: number },
+	ModelScale: number,
+	Path: { AgentRadius: number, AgentHeight: number },
 	Cone: {
 		Rays: number,
 		UpdateHz: number,
@@ -64,6 +67,13 @@ local Lamplighter: LamplighterConfig = {
 	RepathEvery = 0.5, -- seconds between path recomputes while chasing
 	HideNoticeDistance = 6, -- studs: a dog hiding in a closet is invisible to him unless he is this close
 	Flare = { Hold = 0.7, Seconds = 1.2, Brightness = 8, Range = 40 }, -- his lantern flares red the moment he spots you (a fair warning to run)
+	-- He roams the whole map (Charlie, 2026-12-11: "you can just go to the underside of the lighthouse or the shipwreck island and you
+	-- don't get chased"). Every Every[1]..Every[2] seconds on patrol he sets out to look: toward the last loud noise anywhere on the map
+	-- (one he was too far to hear properly, louder than MinNoise, in the last NoiseMemory seconds), else to a spot about Offset studs
+	-- from a random dog. He walks there at Investigate speed and everyone sees "He heard something...", so it is never a surprise.
+	Roam = { Enabled = true, Every = { 22, 34 }, Offset = 14, NoiseMemory = 25, MinNoise = 20 },
+	ModelScale = 0.9, -- a little shorter so he fits under beams and through doors (he used to get stuck)
+	Path = { AgentRadius = 1.6, AgentHeight = 5 }, -- pathfinding size (matches ModelScale)
 	-- "Stay out of his light" (2026-12-11): every screen draws his vision cone as a beam of lantern light reaching out from his lamp
 	-- onto the floor, cut off by walls. It is exactly Vision.Range and Vision.HalfAngle, so the light IS where he can see you.
 	-- Pets/LightConeController draws it; nothing is sent to the server.

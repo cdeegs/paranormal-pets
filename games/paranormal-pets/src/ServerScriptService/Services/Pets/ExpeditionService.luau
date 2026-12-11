@@ -485,17 +485,32 @@ local function onFrame()
 		end
 	elseif state == "Results" then
 		if now >= endsAt then
+			local lastMap = Workspace:GetAttribute("RunMap")
+			local again: { Player } = {}
+			for _, player in Players:GetPlayers() do
+				if player:GetAttribute("NextNight") == true then
+					player:SetAttribute("NextNight", nil)
+					table.insert(again, player)
+				end
+			end
 			GhostService.reviveAll()
 			Workspace:SetAttribute("RunRookieStart", false)
 			LobbyService.returnAll() -- everyone back to the lobby
 			BoatService.reset() -- the boat goes back to its berth at the start dock (nobody is in the map now)
 			setState("Lobby", 0)
-			for _, player in Players:GetPlayers() do
-				if player:GetAttribute("NextNight") == true then
-					player:SetAttribute("NextNight", nil)
-					LobbyService.enter(player) -- the "Next night" button: straight back in
+			-- The "Next night" button: straight back in, on the same map. Wait for the new body to land in the lobby first (entering in the
+			-- same frame as the respawn was undone by the lobby spawn, so the button seemed to do nothing).
+			task.delay(1.5, function()
+				for _, player in again do
+					if player.Parent ~= nil and (state == "Lobby" or state == "Countdown") then
+						if player.Character == nil then
+							player.CharacterAdded:Wait()
+							task.wait(0.5)
+						end
+						LobbyService.enter(player, if type(lastMap) == "string" then lastMap else nil)
+					end
 				end
-			end
+			end)
 		end
 	end
 	local center = zoneCenter()

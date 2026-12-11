@@ -29,6 +29,7 @@ local ORDER = {
 	"Pets/SquadPoolService", -- the shared coin pool for one run
 	"Pets/ExpeditionService", -- the run itself: Dawn timer, banking, end of run
 	"Pets/LamplighterService", -- the monster
+	"Pets/SeaEelService", -- the ghost eel of the lighthouse sea
 	"Pets/GhostService", -- caught players float and ping
 	"Pets/ExtrasService", -- rare nights, push your luck, book, weekly goal, cosmetics
 	"Pets/ProgressionService", -- stars, quota and the Doghouse perks

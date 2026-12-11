@@ -39,6 +39,11 @@ local probePos = Vector3.zero
 local stuckCount = 0
 local pathing = false
 local waypoints: { Vector3 } = {}
+local nextRoam = 0 -- os.clock() when he next sets out to roam the map (Config.Roam)
+local farNoise: Vector3? = nil -- a loud noise he was too far away to hear properly
+local farNoiseAt = -math.huge
+local sidestepUntil = 0 -- stuck: he steps sideways until this time
+local sidestepTo: Vector3? = nil
 
 -- Returns his Humanoid and root, or nil if he isn't spawned.
 local function parts(): (any, BasePart?)
@@ -162,7 +167,7 @@ local function walkTo(point: Vector3, force: boolean?)
 	pathing = true
 	local start = rootPart.Position
 	task.spawn(function()
-		local path: any = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 6, AgentCanJump = false, WaypointSpacing = 5 })
+		local path: any = PathfindingService:CreatePath({ AgentRadius = Config.Path.AgentRadius, AgentHeight = Config.Path.AgentHeight, AgentCanJump = true, WaypointSpacing = 4 })
 		local ok = pcall(function()
 			path:ComputeAsync(start, point)
 		end)
@@ -217,8 +222,47 @@ local function follow(humanoid: any, rootPart: BasePart): boolean
 		table.remove(waypoints, 1)
 	end
 	local nextPoint = if #waypoints > 0 then waypoints[1] else dest
+	if os.clock() < sidestepUntil and sidestepTo then
+		nextPoint = sidestepTo -- stuck: a step to the side first
+	end
 	humanoid:MoveTo(nextPoint)
 	return false
+end
+
+-- Where he sets out to when he roams (Config.Roam): the last loud far-away noise, else a spot near a random dog, on the ground.
+local function roamGoal(rootPart: BasePart): Vector3?
+	local now = os.clock()
+	local goal: Vector3? = nil
+	if farNoise and now - farNoiseAt <= Config.Roam.NoiseMemory then
+		goal = farNoise
+		farNoise = nil
+	else
+		local dogs: { BasePart } = {}
+		for _, player in Players:GetPlayers() do
+			local root = if player:GetAttribute("InMap") == true then dogRoot(player) else nil
+			if root and flat(root.Position, rootPart.Position) > Config.Vision.Range then
+				table.insert(dogs, root)
+			end
+		end
+		if #dogs == 0 then
+			return nil
+		end
+		local root = dogs[math.random(#dogs)]
+		local angle = math.random() * math.pi * 2
+		goal = root.Position + Vector3.new(math.cos(angle), 0, math.sin(angle)) * Config.Roam.Offset
+	end
+	local g = goal :: Vector3
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local ignore: { Instance } = { model :: any }
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(ignore, p.Character)
+		end
+	end
+	params.FilterDescendantsInstances = ignore
+	local hit = Workspace:Raycast(g + Vector3.new(0, 6, 0), Vector3.new(0, -30, 0), params)
+	return if hit then hit.Position + Vector3.new(0, 3, 0) else g
 end
 
 -- His lantern flares red-white and settles back: the tell that he has spotted a dog.
@@ -298,6 +342,14 @@ local function onFrame()
 		if walking and moved < 0.8 then
 			stuckCount += 1
 			humanoid.Jump = true
+			if stuckCount == 2 then
+				-- a step to the side (left or right of where he is heading) usually frees him from a post or a door frame
+				local dest = destination or rootPart.Position
+				local ahead = Vector3.new(dest.X - rootPart.Position.X, 0, dest.Z - rootPart.Position.Z)
+				local side = if ahead.Magnitude > 0.1 then Vector3.new(-ahead.Unit.Z, 0, ahead.Unit.X) else Vector3.xAxis
+				sidestepTo = rootPart.Position + side * (if math.random() < 0.5 then 5 else -5) - (if ahead.Magnitude > 0.1 then ahead.Unit * 2 else Vector3.zero)
+				sidestepUntil = now + 0.9
+			end
 			if stuckCount % 2 == 0 then
 				waypoints = {}
 				pathing = false
@@ -322,7 +374,7 @@ local function onFrame()
 					pathing = false
 				end
 			end
-			if stuckCount >= 3 and state ~= "Chase" then
+			if stuckCount >= 5 and state ~= "Chase" then
 				stuckCount = 0
 				local points = patrolPoints()
 				if #points > 0 then
@@ -379,11 +431,23 @@ local function onFrame()
 	setState(nextState :: Rules.State)
 	humanoid.WalkSpeed = Rules.speedFor(state, glitch) * (Workspace:GetAttribute("RunSpeedMult") or 1) * (Workspace:GetAttribute("RushMult") or 1)
 
+	if state == "Patrol" and Config.Roam.Enabled and now >= nextRoam and now >= safeUntil then
+		nextRoam = now + math.random(Config.Roam.Every[1], Config.Roam.Every[2])
+		local goal = roamGoal(rootPart)
+		if goal then
+			heardAt = goal -- next frame he turns to Investigate it ("He heard something...")
+		end
+	end
+
 	if state == "Patrol" then
 		local points = patrolPoints()
 		if #points > 0 and (destination == nil or follow(humanoid, rootPart)) then
 			patrolIndex = patrolIndex % #points + 1
-			walkDirect(points[patrolIndex])
+			if (points[patrolIndex] - rootPart.Position).Magnitude > 40 then
+				walkTo(points[patrolIndex], true) -- far from his route (he roamed outside): find the way back
+			else
+				walkDirect(points[patrolIndex])
+			end
 		elseif destination then
 			follow(humanoid, rootPart)
 		end
@@ -413,6 +477,9 @@ function LamplighterService.spawn(): boolean
 	end
 	local live = Workspace:FindFirstChild("Live")
 	local copy: any = template:Clone()
+	if Config.ModelScale ~= 1 then
+		copy:ScaleTo(copy:GetScale() * Config.ModelScale)
+	end
 	-- He starts on story 1 near the door and nothing in him may be anchored, or he cannot walk.
 	local startIndex = 1 -- the first route point: story 1, near the door
 	copy:PivotTo(CFrame.new(points[startIndex] + Vector3.new(0, 4, 0)))
@@ -448,6 +515,9 @@ function LamplighterService.spawn(): boolean
 	lastCatch = -math.huge
 	lastSeen = -math.huge
 	safeUntil = os.clock() + Config.SafeSeconds
+	nextRoam = os.clock() + Config.SafeSeconds + math.random(Config.Roam.Every[1], Config.Roam.Every[2]) * 0.5
+	farNoise = nil
+	sidestepUntil = 0
 	Workspace:SetAttribute("LamplighterSafeUntil", Workspace:GetServerTimeNow() + Config.SafeSeconds) -- his light is faint until then
 	Workspace:SetAttribute("LamplighterState", "Patrol")
 	return true
@@ -489,6 +559,9 @@ function LamplighterService:Init()
 		local _, rootPart = parts()
 		if rootPart and Rules.hears(flat(position, rootPart.Position), radius) then
 			heardAt = position
+		elseif radius >= Config.Roam.MinNoise then
+			farNoise = position -- too far to hear it properly, but he will come this way when he next roams
+			farNoiseAt = os.clock()
 		end
 	end)
 end

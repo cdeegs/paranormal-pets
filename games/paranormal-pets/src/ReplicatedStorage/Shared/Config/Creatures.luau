@@ -27,6 +27,7 @@ export type VariantRule = { Name: string, Chance: number, ValueMultiplier: numbe
 export type CreatureConfig = {
 	RarityColors: { [Rarity]: Color3 },
 	RarityOrder: { Rarity },
+	WorldScale: number,
 	Variants: { VariantRule },
 	VariantColors: { [string]: Color3 },
 	List: { Creature },
@@ -134,6 +135,9 @@ local Creatures: CreatureConfig = {
 		Secret = Color3.fromRGB(20, 20, 31), -- #14141F (black card, white text)
 	},
 	RarityOrder = { "Common", "Rare", "Epic", "Legendary", "Secret" },
+	-- Every pet in the world (and in your mouth) is this much bigger than its Scale says (Charlie, 2026-12-11: carried pets about 75% of
+	-- how big they look worn). Cages grow to fit.
+	WorldScale = 1.3,
 	Variants = Variants,
 	VariantColors = {
 		Moonlit = Color3.fromRGB(190, 225, 255),

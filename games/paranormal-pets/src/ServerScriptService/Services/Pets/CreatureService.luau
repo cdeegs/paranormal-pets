@@ -185,8 +185,8 @@ local function fill(points: { BasePart }, count: number, source: Instance?, ids:
 			local copy: any = template:Clone()
 			local rotation = (template :: any):GetPivot().Rotation
 			local creature = Creatures.ById[id]
-			if creature and creature.Scale ~= 1 then
-				copy:ScaleTo(copy:GetScale() * creature.Scale) -- real size (Config/Creatures.Scale); Motor6Ds and attachments scale too
+			if creature then
+				copy:ScaleTo(copy:GetScale() * creature.Scale * Creatures.WorldScale) -- real size (Config/Creatures.Scale, WorldScale); Motor6Ds and attachments scale too
 			end
 			copy:PivotTo(CFrame.new(points[i].Position + Vector3.new(0, 1.5, 0)) * rotation)
 			copy.Parent = items
@@ -276,8 +276,8 @@ function CreatureService.spawnGift(position: Vector3): boolean
 	end
 	local copy: any = template:Clone()
 	local creature = Creatures.ById.SheetPup
-	if creature and creature.Scale ~= 1 then
-		copy:ScaleTo(copy:GetScale() * creature.Scale)
+	if creature then
+		copy:ScaleTo(copy:GetScale() * creature.Scale * Creatures.WorldScale)
 	end
 	copy:PivotTo(CFrame.new(position) * (template :: any):GetPivot().Rotation)
 	copy:SetAttribute("Gift", true)
