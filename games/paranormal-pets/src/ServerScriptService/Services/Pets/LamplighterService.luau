@@ -167,7 +167,7 @@ local function walkTo(point: Vector3, force: boolean?)
 	pathing = true
 	local start = rootPart.Position
 	task.spawn(function()
-		local path: any = PathfindingService:CreatePath({ AgentRadius = Config.Path.AgentRadius, AgentHeight = Config.Path.AgentHeight, AgentCanJump = true, WaypointSpacing = 4 })
+		local path: any = PathfindingService:CreatePath({ AgentRadius = Config.Path.AgentRadius, AgentHeight = Config.Path.AgentHeight, AgentCanJump = true, WaypointSpacing = 4, Costs = { Water = math.huge } })
 		local ok = pcall(function()
 			path:ComputeAsync(start, point)
 		end)
@@ -262,7 +262,10 @@ local function roamGoal(rootPart: BasePart): Vector3?
 	end
 	params.FilterDescendantsInstances = ignore
 	local hit = Workspace:Raycast(g + Vector3.new(0, 6, 0), Vector3.new(0, -30, 0), params)
-	return if hit then hit.Position + Vector3.new(0, 3, 0) else g
+	if hit == nil or hit.Instance.Name == "Sea" then
+		return nil -- he does not walk on water: a dog out on the sea is safe from his roaming
+	end
+	return hit.Position + Vector3.new(0, 3, 0)
 end
 
 -- His lantern flares red-white and settles back: the tell that he has spotted a dog.
@@ -391,6 +394,20 @@ local function onFrame()
 		else
 			stuckCount = 0
 		end
+	end
+	if rootPart.Position.Y < -6 then
+		-- he stepped off a walkway into the sea (he cannot walk on water): back to his route
+		local points = patrolPoints()
+		local model2: any = model
+		if #points > 0 and model2 then
+			model2:PivotTo(CFrame.new(points[patrolIndex] + Vector3.new(0, 4, 0)))
+			rootPart.AssemblyLinearVelocity = Vector3.zero
+		end
+		state = "Patrol"
+		destination = nil
+		waypoints = {}
+		pathing = false
+		return
 	end
 	local seen, seenDistance = look(rootPart)
 	if now < safeUntil then

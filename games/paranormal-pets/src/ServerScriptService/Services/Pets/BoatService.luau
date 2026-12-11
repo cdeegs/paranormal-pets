@@ -91,6 +91,28 @@ local function findBoat(): boolean
 	local sea: any = if yard then yard:FindFirstChild("Sea") else nil
 	if sea then
 		sea.CustomPhysicalProperties = PhysicalProperties.new(1, 0, 0, 100, 1)
+		-- Nobody walks on water (Charlie, 2026-12-11): the sea holds up the boat and dropped pets, but dogs and the Lamplighter fall through
+		-- it (a dog in the water climbs back aboard, see checkOverboard; he goes back to his route). Pathfinding labels it Water so he
+		-- never plans a route across it.
+		pcall(function()
+			physics:RegisterCollisionGroup("Sea")
+		end)
+		pcall(function()
+			physics:RegisterCollisionGroup("PetsDogs")
+		end)
+		pcall(function()
+			physics:RegisterCollisionGroup("Monster")
+		end)
+		pcall(function()
+			physics:CollisionGroupSetCollidable("Sea", "PetsDogs", false)
+			physics:CollisionGroupSetCollidable("Sea", "Monster", false)
+		end)
+		sea.CollisionGroup = "Sea"
+		if sea:FindFirstChildOfClass("PathfindingModifier") == nil then
+			local modifier = Instance.new("PathfindingModifier")
+			modifier.Label = "Water"
+			modifier.Parent = sea
+		end
 	end
 	return true
 end
@@ -302,7 +324,7 @@ local function checkOverboard(dt: number)
 		local character = player.Character
 		local root: any = if character then character:FindFirstChild("HumanoidRootPart") else nil
 		local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
-		if root and humanoid and humanoid.Health > 0 and humanoid.SeatPart == nil and root.Position.Y < 0.3 and root.Position.X < 1000 and inMap(player) and player:GetAttribute("Ghost") ~= true then
+		if root and humanoid and humanoid.Health > 0 and humanoid.SeatPart == nil and root.Position.X < 1000 and inMap(player) and ((root.Position.Y < 0.3 and player:GetAttribute("Ghost") ~= true) or root.Position.Y < -12) then
 			BoatService.placeAboard(player, i - 1) -- in the water: climb back on
 		end
 	end
