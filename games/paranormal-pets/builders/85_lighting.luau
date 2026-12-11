@@ -22,9 +22,10 @@ end
 
 Lighting.ClockTime = 0
 Lighting.Brightness = 0.55 -- moody but clearly readable: floors, stairs, loot and the Lamplighter can be seen
-Lighting.Ambient = Color3.fromRGB(72, 80, 118)
-Lighting.OutdoorAmbient = Color3.fromRGB(96, 106, 150)
-Lighting.ExposureCompensation = 0.15
+-- v135 review change 6: a little brighter, so a phone outdoors in daylight can still read the sea, the docks and the rooms.
+Lighting.Ambient = Color3.fromRGB(86, 94, 134)
+Lighting.OutdoorAmbient = Color3.fromRGB(116, 126, 170)
+Lighting.ExposureCompensation = 0.3
 Lighting.ColorShift_Top = Color3.fromRGB(0, 0, 0)
 Lighting.EnvironmentDiffuseScale = 0.15
 Lighting.EnvironmentSpecularScale = 0.1
@@ -55,7 +56,7 @@ bloom.Size = 28
 bloom.Threshold = 1.4
 
 local grade = effect("ColorCorrectionEffect", "PetsGrade")
-grade.Brightness = 0.02
+grade.Brightness = 0.05
 grade.Contrast = 0.14
 grade.Saturation = 0.05
 grade.TintColor = Color3.fromRGB(225, 232, 255)

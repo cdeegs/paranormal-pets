@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-11: v135 review, Batch 4: art polish (published v144)
+- Lamps (F13): the dock, stair and start-dock bulbs are voxel lanterns (glowing glass block in an iron frame with cap, knob and base; builder 80_house `lantern`). The lighthouse beam is a soft shaft: a thin core in three fading segments inside a fainter halo (Beam_<dir>_Core1-3 / Halo1-2).
+- Carnival on the horizon (F13): your screen puts Map2.MoonlightCarnival away unless tonight's map is the Carnival (LampController; client only).
+- Carnival portal (F11): removed two orphan lobby colliders (Collider_Tree, Collider_PortalPost) left from an old layout right at the carnival arch. Studio only.
+- Ferris wheel (F12): the bottom gondola has a collider (Map2.MoonlightCarnival.Colliders.WheelGondolaLow). The coaster station and supports already had colliders. Studio only.
+- Sea stacks (F14): deleted 9 exact duplicate parts in Map.Yard.SeaStackArt (they flickered). The jetty and deck "stacked floors" are invisible colliders under the art, so they can't flicker: left alone. Studio only.
+- Lighting (change 6): Ambient 86,94,134, OutdoorAmbient 116,126,170, Exposure 0.3, grade Brightness 0.05 (builder 85_lighting), so phones in daylight can read the sea and rooms.
+- One clock (change 4): for the last minute the top bar itself reads "Boat leaves in 0:47" in red; the big line under it says "Get back to the boat!" (or green "On the boat!") with no second timer.
+
 ## 2026-12-11: v135 review, Batch 3: monster feel (published v142)
 - Caught beat (F8): your screen flashes soft white and "Caught!" pops in with "You'll be back in a moment" (solo) or "A friend can carry you home" (squad), and his lantern flashes. "He's searching..." and the red edge hide while you are a ghost (GhostController, ExpeditionController).
 - Chase edge (F9): the thick red wash is now a thin pulsing red edge plus the "RUN!" word. His spotting flare is softer (Brightness 4, Range 28).

@@ -95,6 +95,28 @@ local RED = Color3.fromRGB(200, 60, 56)
 local STONE = Color3.fromRGB(128, 128, 134)
 local DARK_STONE = Color3.fromRGB(92, 92, 100)
 local LAMP_GLOW = Color3.fromRGB(214, 160, 84)
+
+-- A voxel lantern on a lamp post (v135 review F13: the bulbs were flat neon cubes): a glowing glass block in a dark iron frame, with
+-- a cap, a knob and a base. Returns the glass block (the part that carries the light), named `name`.
+local LANTERN_IRON = Color3.fromRGB(40, 40, 46)
+local function lantern(parent: any, name: string, at: Vector3): any
+	local function bit(suffix: string, size: Vector3, offset: Vector3, color: Color3): any
+		local p = part(parent, if suffix == "" then name else `{name}_{suffix}`, size, at + offset, color)
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		return p
+	end
+	local glass = bit("", Vector3.new(1.1, 1.1, 1.1), Vector3.zero, LAMP_GLOW)
+	glass.Material = Enum.Material.Neon
+	bit("Cap", Vector3.new(1.6, 0.35, 1.6), Vector3.new(0, 0.72, 0), LANTERN_IRON)
+	bit("Knob", Vector3.new(0.5, 0.3, 0.5), Vector3.new(0, 1.05, 0), LANTERN_IRON)
+	bit("Base", Vector3.new(1.4, 0.3, 1.4), Vector3.new(0, -0.7, 0), LANTERN_IRON)
+	for _, c in { { -1, -1 }, { -1, 1 }, { 1, -1 }, { 1, 1 } } do
+		bit(`Post{c[1]}{c[2]}`, Vector3.new(0.2, 1.1, 0.2), Vector3.new(c[1] * 0.6, 0, c[2] * 0.6), LANTERN_IRON)
+	end
+	return glass
+end
 local CENTER_X, CENTER_Z = 0, 170
 
 -- Yard (open water, a platform on stilts, a staircase from the sea, a dock and the boat) -------------------------------------
@@ -214,9 +236,7 @@ for i = 0, 4 do
 	for _, side in { -7.2, 7.2 } do
 		local pole = part(yard, `LampPole_{i}_{side}`, Vector3.new(0.5, 5, 0.5), Vector3.new(side, 0.2 + rise * (z - 138) / run + 2.5, z), Color3.fromRGB(40, 40, 46))
 		pole.CanCollide = false
-		local bulb = part(yard, `LampBulb_{i}_{side}`, Vector3.new(1.4, 1.4, 1.4), Vector3.new(side, 0.2 + rise * (z - 138) / run + 5.4, z), LAMP_GLOW)
-		bulb.Material = Enum.Material.Neon
-		bulb.CanCollide = false
+		local bulb = lantern(yard, `LampBulb_{i}_{side}`, Vector3.new(side, 0.2 + rise * (z - 138) / run + 5.4, z))
 		if i % 2 == 0 then
 			light(bulb, 22, 1.2, LAMP_GLOW)
 		end
@@ -243,9 +263,7 @@ end
 for _, dz in { -7, 7 } do
 	local pole = part(yard, `StartPole_{dz}`, Vector3.new(0.5, 5, 0.5), Vector3.new(-6.5, 2.7, START_Z + dz), Color3.fromRGB(40, 40, 46))
 	pole.CanCollide = false
-	local bulb = part(yard, `StartBulb_{dz}`, Vector3.new(1.4, 1.4, 1.4), Vector3.new(-6.5, 5.6, START_Z + dz), LAMP_GLOW)
-	bulb.Material = Enum.Material.Neon
-	bulb.CanCollide = false
+	local bulb = lantern(yard, `StartBulb_{dz}`, Vector3.new(-6.5, 5.6, START_Z + dz))
 	light(bulb, 24, 1.2, LAMP_GLOW)
 end
 local startSpot = part(yard, "StartSpot", Vector3.new(4, 0.2, 4), Vector3.new(-1, 0.3, START_Z), Color3.fromRGB(255, 216, 74)) -- BoatService puts every dog here
@@ -723,13 +741,28 @@ for _, dy in { -2.4, 2.4 } do
 	local cage = cylinder(rotor, `Cage_{dy}`, 4.6, 0.5, TX, Y3 + 5.5 + dy, TZ + LAMP_Z, BLACK, Enum.Material.Metal)
 	cage.CanCollide = false
 end
+-- Each beam is a soft shaft that fades out along its length (v135 review F13: it was one flat slab): a thin bright core in three
+-- segments that get fainter, inside a wider, fainter halo.
+local BEAM_LAYERS: { { any } } = {
+	-- { name, width, from, to (studs out from the bulb), transparency }
+	{ "Core1", 1.6, 2, 40, 0.72 },
+	{ "Core2", 1.6, 40, 80, 0.84 },
+	{ "Core3", 1.6, 80, 120, 0.93 },
+	{ "Halo1", 4.5, 2, 60, 0.92 },
+	{ "Halo2", 4.5, 60, 110, 0.96 },
+}
 for _, dir in { 1, -1 } do
-	local beam = part(rotor, `Beam_{dir}`, Vector3.new(3, 3, 120), Vector3.new(TX, Y3 + 5.5, TZ + LAMP_Z + dir * 62), LAMP_GLOW)
-	beam.Material = Enum.Material.Neon
-	beam.Transparency = 0.86
-	beam.CanCollide = false
-	beam.CanQuery = false
-	beam.CanTouch = false
+	for _, layer in BEAM_LAYERS do
+		local length = layer[4] - layer[3]
+		local mid = (layer[3] + layer[4]) / 2
+		local beam = part(rotor, `Beam_{dir}_{layer[1]}`, Vector3.new(layer[2], layer[2], length), Vector3.new(TX, Y3 + 5.5, TZ + LAMP_Z + dir * mid), LAMP_GLOW)
+		beam.Material = Enum.Material.Neon
+		beam.Transparency = layer[5]
+		beam.CanCollide = false
+		beam.CanQuery = false
+		beam.CanTouch = false
+		beam.CastShadow = false
+	end
 end
 rotor.PrimaryPart = pivot
 pedestal.CanCollide = true

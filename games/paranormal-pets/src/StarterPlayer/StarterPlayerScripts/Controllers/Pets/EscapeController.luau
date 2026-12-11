@@ -3,8 +3,8 @@
 --   * Rare-grab alarm: when someone grabs a rare spook (or the jackpot) for the first time tonight, the server sets the Workspace
 --     attributes AlarmBy / AlarmItem / AlarmJackpot / AlarmStamp (CarryService). Here: a big "RUN!" with who grabbed what, a
 --     ringing bell (Config/Audio.Sfx.Alarm) and the red screen edges pulsing twice (a single soft fade with Reduce Flashing).
---   * Dawn escape: for the last Config/Expedition.RushSeconds a horn blows, "The boat leaves at dawn!" pops up, a big
---     "Boat leaves 0:59" counts down under the top bar (green "On the boat!" once you're aboard), a glowing line runs from your dog to
+--   * Dawn escape: for the last Config/Expedition.RushSeconds a horn blows, "The boat leaves at dawn!" pops up, the top bar
+--     turns into a red "Boat leaves in 0:59" clock with "Get back to the boat!" under it (green "On the boat!" once you're aboard), a glowing line runs from your dog to
 --     the boat, and a "Boat 42m" tag floats over it. At dawn, anything still in your mouth off the boat goes back in its cage
 --     (ExpeditionService); banked coins are always safe.
 local Players = game:GetService("Players")
@@ -48,11 +48,6 @@ local function reduceFlashing(): boolean
 		return settings.ReduceFlashing == true
 	end
 	return Safety.ReduceFlashingDefault
-end
-
-local function clock(seconds: number): string
-	local s = math.max(0, math.ceil(seconds))
-	return string.format("%d:%02d", s // 60, s % 60)
 end
 
 local function label(parent: any, name: string, pos: UDim2, size: UDim2, textSize: number, color: Color3): any
@@ -193,11 +188,11 @@ local function onFrame()
 	if countdown then
 		countdown.Visible = true
 		if home then
-			countdown.Text = `On the {string.lower(ride)}!  {clock(left)}`
+			countdown.Text = `On the {string.lower(ride)}!` -- the time is on the top bar: one clock (v135 review change 4)
 			countdown.TextColor3 = GREEN
 			countdown.TextTransparency = 0
 		else
-			countdown.Text = `{ride} leaves {clock(left)}`
+			countdown.Text = `Get back to the {string.lower(ride)}!`
 			countdown.TextColor3 = RED
 			-- a gentle pulse that speeds up in the last 15 s (text only, never the screen)
 			local speed = if left < 15 then 6 else 3

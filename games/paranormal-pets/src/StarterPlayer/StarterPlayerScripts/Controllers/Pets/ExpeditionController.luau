@@ -25,6 +25,7 @@ local ExpeditionController = {}
 
 local stateLabel: any? = nil
 local timerLabel: any? = nil
+local timerColor: Color3? = nil -- the timer's normal color (it turns red for the last minute)
 local poolLabel: any? = nil
 -- The goal at a glance: one bar under the run bar that fills toward the next star, with one short line on it
 -- ("Rescue pets to the boat!"). Core player = kids on phones (research/core-player.md): stars, not coin maths.
@@ -122,8 +123,12 @@ local function refresh()
 	local state = Workspace:GetAttribute("RunState") or "Lobby"
 	local endsAt = Workspace:GetAttribute("RunEndsAt") or 0
 	local left = endsAt - Workspace:GetServerTimeNow()
+	-- The last minute: the top bar itself becomes the boat clock, in red (one clock: v135 review change 4; Pets/EscapeController
+	-- only says "Get back to the boat!" under it).
+	local rushing = state == "Running" and left > 0 and left <= Expedition.RushSeconds and Players.LocalPlayer:GetAttribute("InMap") == true
 	if stateLabel then
-		stateLabel.Text = if state == "Running"
+		stateLabel.Text = if rushing then (if MapPlaces.runMap() == "Carnival" then "Train leaves in" else "Boat leaves in")
+			elseif state == "Running"
 			then "Sunrise in"
 			elseif state == "Countdown" then (if Players.LocalPlayer:GetAttribute("InMap") == true
 				then (if MapPlaces.runMap() == "Carnival" then "Gates open in" else "Boat leaves in")
@@ -133,6 +138,10 @@ local function refresh()
 	end
 	if timerLabel then
 		timerLabel.Text = if (state == "Running" or state == "Countdown" or state == "Results") then clock(left) else ""
+		if timerColor == nil then
+			timerColor = timerLabel.TextColor3
+		end
+		timerLabel.TextColor3 = if rushing then Color3.fromRGB(255, 90, 80) else timerColor
 	end
 	if poolLabel then
 		local pool = Workspace:GetAttribute("SquadPool") or 0

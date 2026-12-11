@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local LampConfig = require(ReplicatedStorage.Shared.Config.Lamp)
+local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 
 local LampController = {}
 
@@ -42,11 +43,39 @@ local function findRotor(): boolean
 	return true
 end
 
+-- The carnival (Map2.MoonlightCarnival) is put away on your screen unless tonight's map is the Carnival, so its lights never show on
+-- the horizon from the Lighthouse sea (v135 review F13). Your screen only: the server still has it, and it comes back for a carnival night.
+local stash: any = nil
+local carnival: any = nil
+local function showCarnival()
+	local want = MapPlaces.runMap() == "Carnival"
+	local map2 = Workspace:FindFirstChild("Map2")
+	if carnival == nil then
+		carnival = if map2 then map2:FindFirstChild("MoonlightCarnival") else nil
+	end
+	if carnival == nil or map2 == nil then
+		return
+	end
+	if want and carnival.Parent ~= map2 then
+		carnival.Parent = map2
+	elseif not want and carnival.Parent == map2 then
+		if stash == nil then
+			stash = Instance.new("Folder")
+			stash.Name = "HiddenCarnival"
+			stash.Parent = ReplicatedStorage
+		end
+		carnival.Parent = stash
+	end
+end
+
 -- Init: nothing to set up. Must not yield.
 function LampController:Init() end
 
 -- Start: turns the lamp every frame.
 function LampController:Start()
+	showCarnival()
+	Workspace:GetAttributeChangedSignal("RunMap"):Connect(showCarnival)
+	Workspace:GetAttributeChangedSignal("RunState"):Connect(showCarnival)
 	RunService.Heartbeat:Connect(function(dt: number)
 		if rotor == nil then
 			searchTimer += dt
