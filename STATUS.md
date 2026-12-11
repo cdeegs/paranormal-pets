@@ -36,3 +36,7 @@ Notes:
 - The Studio place is the Roblox experience "Paranormal Pets" (place 94341434335507), private to Charlie and collaborators.
 - Studio's MCP is not connected to Claude on Charlie's PC; installs so far were done by inserting a model file and running the command bar.
 - Every session: read this file first, build one batch, update this file and CHANGELOG.md, stop.
+
+## 2026-12-11 v129 hotfix
+- v125-v127 servers never booted: ReplicatedStorage.Remotes was missing RequestSetMusic and RequestSetSfx (simplify pass added them to Shared/Game/Remotes). Portals did nothing. Added both in Studio. After any change to Remotes, re-run kit/tools/build_remotes.luau before publishing, and check the console says "[Boot] server booted".
+- Z-fighting: 39 map parts sharing a face with a different-colour part were moved 0.04 studs, and the 106 Neon *Glow* meshes in Map and Map2 were lifted 0.03 and widened 0.04 (attribute ZNudged). Studio-only change (map art isn't in git).
