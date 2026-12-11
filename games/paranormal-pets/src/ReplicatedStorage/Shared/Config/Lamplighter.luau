@@ -16,6 +16,7 @@ export type LamplighterConfig = {
 	SafeSeconds: number, -- seconds at the start of a night when he cannot see anyone
 	SoloReviveSeconds: number, -- a lone dog that is caught floats this long, then is back on its paws (the night does not end)
 	ReviveGrace: number,
+	SavedReviveDelay: number, -- seconds before a saved (paid earlier) Revive puts a caught dog back on its paws
 	ReviveDistance: number,
 	RepathEvery: number,
 	HideNoticeDistance: number,
@@ -46,6 +47,7 @@ local Lamplighter: LamplighterConfig = {
 	SafeSeconds = 20, -- a calm start: he cannot see anyone for the first 20 s of a night
 	SoloReviveSeconds = 10,
 	ReviveDistance = 35, -- a dog revived closer than this to him wakes at the nearest loot spot at least this far away
+	SavedReviveDelay = 1.5,
 	ReviveGrace = 6, -- seconds a revived dog is invisible to him (so you are not caught again on the spot)
 	RepathEvery = 0.5, -- seconds between path recomputes while chasing
 	HideNoticeDistance = 6, -- studs: a dog hiding in a closet is invisible to him unless he is this close

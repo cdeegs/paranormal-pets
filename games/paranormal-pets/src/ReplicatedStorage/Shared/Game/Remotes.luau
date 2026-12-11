@@ -140,8 +140,8 @@ local Remotes: { [string]: Def } = {
 		dir = "ToServer",
 		kind = "Event",
 		args = { Validate.number({ min = -1, max = 1 }), Validate.number({ min = -1, max = 1 }) },
-		rate = 20,
-		burst = 30,
+		rate = 30,
+		burst = 45,
 		note = "(throttle -1..1, steer -1..1) only the seated driver's keys count; server drives the boat",
 	},
 

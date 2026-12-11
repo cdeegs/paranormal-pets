@@ -58,9 +58,10 @@ return function(): string
 	check(not BankRules.canSendFromRange(true, false, 1), "R needs something in your mouth")
 	check(not BankRules.canSendFromRange(false, true, 1), "R needs a run to be on")
 
-	check(BankRules.share(100, 4) == 25, "even split")
-	check(BankRules.share(10, 4) == 2, "split rounds down")
+	check(BankRules.share(100, 4) >= BankRules.share(100, 1) * math.min(1, B.EachDogKeeps), "friends never earn less than their keep")
+	check(BankRules.share(100, 4) >= 25, "never below an even split")
 	check(BankRules.share(10, 0) == 10, "no divide by zero")
+	check(BankRules.share(100, 1) == 100, "solo keeps the whole pool")
 	check(BankRules.pickWeighted({ 0, 5 }, 0) == 2, "weight 0 is never picked")
 	check(BankRules.pickWeighted({ 1, 1 }, 0.1) == 1 and BankRules.pickWeighted({ 1, 1 }, 0.9) == 2, "weighted pick follows the roll")
 	check(BankRules.pickWeighted({ 0, 0 }, 0.5) == nil, "all-zero weights pick nothing")

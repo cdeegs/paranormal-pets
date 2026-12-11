@@ -86,6 +86,7 @@ end
 local function makeBillboard(name: string, size: UDim2, offset: Vector3): any
 	local gui: any = Instance.new("BillboardGui")
 	gui.Name = name
+	gui.ResetOnSpawn = false -- it lives in PlayerGui: without this every respawn (each night's LoadCharacter) deleted it
 	gui.Size = size
 	gui.StudsOffset = offset
 	gui.AlwaysOnTop = true

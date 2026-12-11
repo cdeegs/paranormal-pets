@@ -53,9 +53,11 @@ function BankRules.canSendFromRange(running: boolean, carrying: boolean, distanc
 	return running and carrying and distance <= Expedition.BankZoneRadius + Expedition.Bank.RemoteBankRange
 end
 
--- Each player's even share of the pool (rounded down).
+-- Each player's share of the pool (rounded down). Every dog keeps Expedition.Bank.EachDogKeeps of the pool, never less than an even
+-- split, so bringing friends never lowers your pay.
 function BankRules.share(total: number, squadSize: number): number
-	return math.floor(total / math.max(1, squadSize))
+	local even = total / math.max(1, squadSize)
+	return math.floor(math.max(even, total * (Expedition.Bank.EachDogKeeps or 0)))
 end
 
 -- Picks an index from a list of weights. `roll` is 0 up to (not including) 1. Weight 0 is never picked; nil if all are 0.

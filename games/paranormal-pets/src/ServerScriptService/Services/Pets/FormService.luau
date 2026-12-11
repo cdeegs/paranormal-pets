@@ -1,6 +1,6 @@
 --!strict
 -- FormService: banked creatures unlock Forms for the whole squad; equip a Form; the Collection Book data (Batch 7).
---   * ExpeditionService calls onBanked(itemId) when something banks. A new creature unlocks its Form for EVERY player in the run,
+--   * ExpeditionService calls onBanked(itemId) when something banks. A new creature unlocks its Form for every dog IN THE MAP that night (not the lobby),
 --     and the "New Form!" pop-up (FormUnlocked) goes to each. Every player's Collection Book count for it goes up.
 --   * RequestEquipForm(formId): the server checks you unlocked it (FormRules); asking for the one you wear takes it off.
 --   * Saved in the player's profile (PlayerData.Pets, Config/Data) and mirrored to the owner (DataController key "Pets").
@@ -142,12 +142,21 @@ local function applyLook(player: Player, forced: string?)
 	setCostume(character, if Creatures.ById[id] then id else "")
 end
 
--- Something banked: unlock its Form for the whole squad and count it in everyone's Book.
-function FormService.onBanked(itemId: string)
+-- Something banked: unlock its Form for the squad (the dogs in the map this night, not the lobby) and count it in their Books.
+-- `players` is the in-run list the caller already built; nil means "every dog with InMap set".
+function FormService.onBanked(itemId: string, players: { Player }?)
 	if Creatures.ById[itemId] == nil then
 		return
 	end
-	for _, player in Players:GetPlayers() do
+	local squad: { Player } = players or {}
+	if players == nil then
+		for _, player in Players:GetPlayers() do
+			if player:GetAttribute("InMap") == true then
+				table.insert(squad, player)
+			end
+		end
+	end
+	for _, player in squad do
 		local pets = petsOf(player)
 		if pets then
 			pets.Banked[itemId] = (pets.Banked[itemId] or 0) + 1

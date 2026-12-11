@@ -26,7 +26,7 @@ export type ProgressionConfig = {
 
 local Maps: { MapDef } = {
 	{ Id = "Lighthouse", Name = "The Stilt Lighthouse", Blurb = "Sneak past the Lamplighter!", Quota = 120, StarsToUnlock = 0, Available = true },
-	{ Id = "Carnival", Name = "Moonlight Carnival", Blurb = "Bank loot on the train!", Quota = 180, StarsToUnlock = 6, Available = true },
+	{ Id = "Carnival", Name = "Moonlight Carnival", Blurb = "Bank loot on the train!", Quota = 180, StarsToUnlock = 3, Available = true },
 	{ Id = "Mill", Name = "The Midnight Mill", Blurb = "Coming soon!", Quota = 500, StarsToUnlock = 15, Available = false },
 }
 

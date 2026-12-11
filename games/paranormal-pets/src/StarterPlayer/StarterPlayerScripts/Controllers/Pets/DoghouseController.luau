@@ -815,12 +815,36 @@ function DoghouseController:Start()
 	revive.Activated:Connect(function()
 		Net.Client.fire("RequestPurchase", "Revive")
 	end)
+	-- Revive shows only when it can be used: you are caught, the night is on, and another dog is in the map (a lone dog is revived
+	-- for free after a few seconds, so it never pays for nothing). The server checks the same before the Robux prompt.
+	local function dogsInMap(): number
+		local n = 0
+		for _, p in Players:GetPlayers() do
+			if p:GetAttribute("InMap") == true then
+				n += 1
+			end
+		end
+		return n
+	end
 	local function syncExtras()
 		invite.Visible = inLobby()
-		revive.Visible = player:GetAttribute("Ghost") == true and workspace:GetAttribute("RunState") == "Running"
+		revive.Visible = player:GetAttribute("Ghost") == true
+			and player:GetAttribute("ReviveSoon") ~= true
+			and workspace:GetAttribute("RunState") == "Running"
+			and dogsInMap() > 1
 	end
-	player:GetAttributeChangedSignal("InMap"):Connect(syncExtras)
+	local function watch(p: Player)
+		p:GetAttributeChangedSignal("InMap"):Connect(syncExtras)
+	end
+	for _, p in Players:GetPlayers() do
+		watch(p)
+	end
+	Players.PlayerAdded:Connect(watch)
+	Players.PlayerRemoving:Connect(function()
+		task.defer(syncExtras)
+	end)
 	player:GetAttributeChangedSignal("Ghost"):Connect(syncExtras)
+	player:GetAttributeChangedSignal("ReviveSoon"):Connect(syncExtras)
 	workspace:GetAttributeChangedSignal("RunState"):Connect(syncExtras)
 	syncExtras()
 end

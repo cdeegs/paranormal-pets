@@ -143,7 +143,7 @@ local function bankItem(itemId: string, jackpot: boolean?)
 		end
 		ProgressionService.onBanked(inRun, itemId, value)
 		SquadPoolService.add(value, itemId)
-		FormService.onBanked(itemId)
+		FormService.onBanked(itemId, inRun)
 	end
 end
 
@@ -404,11 +404,25 @@ end
 -- Init: publish the starting state. Must not yield.
 function ExpeditionService:Init()
 	PurchaseService.RegisterGrant("Revive", function(player: Player, _data: any, _def: any, _purchaseId: string): boolean
-		local revived = GhostService.reviveOne(player) -- false (nothing to apply) if you are not a ghost in a running night
-		if revived then
+		if GhostService.reviveOne(player) then
 			LamplighterService.grantGrace() -- a few seconds before he can catch anyone again
+			return true
 		end
-		return revived
+		-- Nothing to revive by the time the receipt arrived (auto-revived, or the night ended): never waste the Robux. Keep it as a
+		-- saved Revive that is used the next time you are caught in a squad.
+		if GhostService.addReviveToken(player) then
+			Net.Server.fire(player, "Notify", "Revive saved for next time!", "Good")
+			return true
+		end
+		error("no save loaded to keep the Revive in") -- refuse: Roblox retries the receipt later
+	end)
+	PurchaseService.RegisterPrecheck("Revive", function(player: Player, _data: any, _def: any): string?
+		if GhostService.canBuyRevive(player) then
+			return nil
+		end
+		return if Workspace:GetAttribute("RunState") == "Running" and GhostService.isGhost(player)
+			then "You'll be back on your paws in a few seconds!"
+			else "Revive is only for a caught dog during a night."
 	end)
 	Net.Server.on("RequestBank", Remotes.RequestBank, onRequestBank)
 	Workspace:SetAttribute("RunState", "Lobby")

@@ -11,7 +11,7 @@ export type ExpeditionConfig = {
 	SoloCountdownSeconds: number,
 	ResultsSeconds: number,
 	BankZoneRadius: number,
-	Bank: { Mode: "Auto" | "Drop", DropSettleSeconds: number, ThrownBankRadius: number, RemoteBankRange: number, VerticalReach: number },
+	Bank: { Mode: "Auto" | "Drop", DropSettleSeconds: number, ThrownBankRadius: number, RemoteBankRange: number, VerticalReach: number, EachDogKeeps: number },
 	MinPlayersToStart: number,
 	CreatureSpawnsPerRun: number,
 	RelicSpawnsPerRun: number,
@@ -36,6 +36,9 @@ local Expedition: ExpeditionConfig = {
 		DropSettleSeconds = 0.5, -- "Drop" mode: how long a loose item must sit in the zone
 		ThrownBankRadius = 8, -- "Auto" mode: a loose or flying item that touches this flat radius around the bank disc banks at once (no bounce away)
 		RemoteBankRange = 10, -- studs past the edge of the bank disc you can be and still press R to send your mouthful to the boat
+		-- Pay: the share of the squad pool EVERY dog is paid. Loot per night is fixed, so splitting it N ways made friends earn less than
+		-- solo. 1 = every dog gets the whole pool (the friends bonus in Config/Extras then makes squads pay more, never less).
+		EachDogKeeps = 1,
 		VerticalReach = 12, -- studs above or below the disc that still count (a throw from the dock deck, a hop on the bow)
 	},
 	MinPlayersToStart = 1, -- players needed before the countdown starts

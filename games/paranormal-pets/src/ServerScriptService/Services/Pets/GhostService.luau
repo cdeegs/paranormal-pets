@@ -15,6 +15,7 @@ local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local CarryService = require(script.Parent.CarryService)
+local DataService = require(script.Parent.Parent.DataService)
 
 local GhostService = {}
 
@@ -50,9 +51,72 @@ function GhostService.makeGhost(player: Player)
 		return
 	end
 	CarryService.dropFor(player)
+	local character = player.Character
+	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
+	if humanoid and humanoid.SeatPart then
+		humanoid.Sit = false -- a caught dog at the helm lets go of the boat
+	end
 	player:SetAttribute("Ghost", true)
 	Net.Server.fireAll("BecameGhost", player.UserId)
 	applyLook(player)
+	-- A Revive bought earlier that couldn't be used then is spent now: back on your paws in a moment (the night waits for it).
+	if GhostService.canBuyRevive(player) and GhostService.useReviveToken(player) then
+		player:SetAttribute("ReviveSoon", true)
+		Net.Server.fire(player, "Notify", "Using your saved Revive...", "Good")
+		task.delay(LampConfig.SavedReviveDelay, function()
+			player:SetAttribute("ReviveSoon", nil)
+			if player.Parent == Players then
+				GhostService.reviveOne(player)
+			end
+		end)
+	end
+end
+
+-- Saved Revives (a paid Revive that had nothing to revive is kept for next time, never wasted). Saved in PlayerData.Pets.
+function GhostService.reviveTokens(player: Player): number
+	local data: any = DataService.Get(player)
+	local pets = if data then data.Pets else nil
+	return if pets and type(pets.ReviveTokens) == "number" then pets.ReviveTokens else 0
+end
+
+function GhostService.addReviveToken(player: Player): boolean
+	local data: any = DataService.Get(player)
+	local pets = if data then data.Pets else nil
+	if pets == nil then
+		return false
+	end
+	pets.ReviveTokens = GhostService.reviveTokens(player) + 1
+	DataService.Replicate(player, "Pets")
+	return true
+end
+
+function GhostService.useReviveToken(player: Player): boolean
+	if player:GetAttribute("InMap") ~= true or Workspace:GetAttribute("RunState") ~= "Running" then
+		return false
+	end
+	local have = GhostService.reviveTokens(player)
+	if have <= 0 then
+		return false
+	end
+	local data: any = DataService.Get(player)
+	data.Pets.ReviveTokens = have - 1
+	DataService.Replicate(player, "Pets")
+	return true
+end
+
+-- True when a paid Revive can actually be used right now: you are a ghost in a running night and another dog is still in the map
+-- (a lone dog is revived for free after a few seconds).
+function GhostService.canBuyRevive(player: Player): boolean
+	if not GhostService.isGhost(player) or player:GetAttribute("InMap") ~= true or Workspace:GetAttribute("RunState") ~= "Running" then
+		return false
+	end
+	local dogs = 0
+	for _, p in Players:GetPlayers() do
+		if p:GetAttribute("InMap") == true then
+			dogs += 1
+		end
+	end
+	return dogs > 1
 end
 
 -- A revived dog that floats right next to the Lamplighter wakes up at the nearest loot spot at least ReviveDistance from him
@@ -120,8 +184,8 @@ function GhostService.everyoneIsGhost(): boolean
 	for _, player in Players:GetPlayers() do
 		if player:GetAttribute("InMap") == true then
 			any = true
-			if not GhostService.isGhost(player) then
-				return false
+			if not GhostService.isGhost(player) or player:GetAttribute("ReviveSoon") == true then
+				return false -- a dog about to use a saved Revive keeps the night going
 			end
 		end
 	end

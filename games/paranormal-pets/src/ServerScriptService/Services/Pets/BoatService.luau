@@ -51,6 +51,7 @@ local function findBoat(): boolean
 	if prompt then
 		prompt.ActionText = "Row"
 		prompt.ObjectText = "Boat"
+		prompt.GamepadKeyCode = Enum.KeyCode.ButtonB -- X is Bark on a gamepad: taking the helm must not bark
 	end
 	berth = h.CFrame
 	-- The docks and the stairs are solid for the boat (it cannot be driven into them: see blockedAhead). Only their invisible dog rails

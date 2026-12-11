@@ -69,6 +69,7 @@ local function watch(cage: Instance)
 	-- progress bar over the cage (voxel bar, no text)
 	local bar: any = Instance.new("BillboardGui")
 	bar.Name = "CageBar"
+	bar.ResetOnSpawn = false -- lives in PlayerGui: survive the respawn after each night
 	bar.Size = UDim2.fromOffset(120, 18)
 	bar.StudsOffsetWorldSpace = Vector3.new(0, size.Y + 1, 0)
 	bar.MaxDistance = 70

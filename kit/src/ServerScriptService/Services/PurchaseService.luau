@@ -35,6 +35,9 @@ local PROFILE_WAIT_SECONDS = 10
 local PurchaseService = {}
 
 local grants: { [string]: Grant } = {}
+-- Optional per-Kind check before the Robux prompt: returns a message to refuse with (shown to the buyer), or nil to allow.
+export type Precheck = (player: Player, data: DataService.Data, def: Products.Product) -> string?
+local prechecks: { [string]: Precheck } = {}
 local keyById: { [number]: string } = {}
 local keyOfDef: { [Products.Product]: string } = {}
 local inFlight: { [string]: boolean } = {}
@@ -46,6 +49,11 @@ local restricted: { [Player]: boolean } = {}
 
 local function notify(player: Player, text: string, kind: string)
 	Net.Server.fire(player, "Notify", text, kind)
+end
+
+-- A game can refuse a purchase before the prompt (e.g. a Revive when there is nobody to revive), so no Robux is taken for nothing.
+function PurchaseService.RegisterPrecheck(kind: string, check: Precheck)
+	prechecks[kind] = check
 end
 
 function PurchaseService.RegisterGrant(kind: string, grant: Grant)
@@ -209,6 +217,14 @@ function PurchaseService.Prompt(player: Player, key: string)
 	if def.OneTime and data.OneTime[key] then
 		notify(player, "You already own that!", "Info")
 		return
+	end
+	local precheck = prechecks[def.Kind]
+	if precheck then
+		local ok, refusal = pcall(precheck, player, data, def)
+		if not ok or refusal ~= nil then
+			notify(player, if ok and type(refusal) == "string" then refusal else "You can't buy that right now.", "Info")
+			return
+		end
 	end
 	if def.PaidRandom and isRestricted(player) then
 		notify(player, "That item isn't available for your account.", "Info")

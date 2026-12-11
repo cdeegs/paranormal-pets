@@ -27,8 +27,16 @@ return function(): string
 	check(Rules.mapOpen("Lighthouse", stars), "the first map is always open")
 	check(not Rules.mapOpen("Mill", stars), "an unbuilt map stays closed")
 	check(not Rules.mapOpen("Carnival", stars), "the carnival needs stars")
-	check(Rules.mapOpen("Carnival", { Lighthouse = 3, Carnival = 3 }), "6 stars open the carnival")
-	check(not Rules.mapOpen("Carnival", { Lighthouse = 3, Nope = 3 }), "unknown maps add no stars")
+	check(Rules.mapOpen("Carnival", { Lighthouse = 3 }), "3 lighthouse stars open the carnival")
+	check(not Rules.mapOpen("Carnival", { Lighthouse = 2, Nope = 3 }), "unknown maps add no stars")
+	-- Every open map can really be unlocked: its star cost fits in the stars of the open maps listed before it (3 each).
+	local reachable = 0
+	for _, map in Progression.Maps do
+		if map.Available then
+			check(map.StarsToUnlock <= reachable, `{map.Id} needs {map.StarsToUnlock} stars but only {reachable} can be earned before it`)
+			reachable += 3
+		end
+	end
 	local best, improved = Rules.recordStars(stars, "Lighthouse", 2)
 	check(best == 2 and improved, "first record improves")
 	best, improved = Rules.recordStars(stars, "Lighthouse", 1)

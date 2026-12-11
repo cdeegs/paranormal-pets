@@ -44,14 +44,20 @@ local function readInput(): (number, number)
 		if humanoid and camera then
 			local move: Vector3 = humanoid.MoveDirection
 			if move.Magnitude > 0.1 then
-				local look = camera.CFrame.LookVector
-				local right = camera.CFrame.RightVector
+				-- flatten the camera so a tilted camera doesn't cap the throttle near 70%
+				local l = camera.CFrame.LookVector
+				local r = camera.CFrame.RightVector
+				local look = Vector3.new(l.X, 0, l.Z)
+				local right = Vector3.new(r.X, 0, r.Z)
+				look = if look.Magnitude > 1e-3 then look.Unit else Vector3.new(0, 0, -1)
+				right = if right.Magnitude > 1e-3 then right.Unit else Vector3.new(1, 0, 0)
 				throttle = math.clamp(move.X * look.X + move.Z * look.Z, -1, 1)
 				steer = math.clamp(move.X * right.X + move.Z * right.Z, -1, 1)
 			end
 		end
 	end
-	return throttle, steer
+	-- round to 0.1 so a moving camera doesn't make every frame a "new" value (that flooded BoatInput on phones and got players kicked)
+	return math.round(throttle * 10) / 10, math.round(steer * 10) / 10
 end
 
 -- Init: nothing to connect yet. Must not yield.
@@ -109,7 +115,8 @@ end
 
 function BoatController:Init() end
 
--- Start: each frame while seated, sends the input when it changes (and a few times a second so the server knows you are still holding it).
+-- Start: each frame while seated, sends the (rounded) input when it changes, at most 10 times a second, plus a resend every 0.2 s so the
+-- server knows you are still holding it. Stays well under the BoatInput rate limit on every device.
 function BoatController:Start()
 	RunService.RenderStepped:Connect(rowOars)
 	RunService.Heartbeat:Connect(function()
@@ -122,7 +129,8 @@ function BoatController:Start()
 		end
 		local throttle, steer = readInput()
 		local now = os.clock()
-		if throttle ~= lastThrottle or steer ~= lastSteer or now - lastSent > 0.2 then
+		local changed = throttle ~= lastThrottle or steer ~= lastSteer
+		if (changed and now - lastSent >= 0.1) or now - lastSent > 0.2 then
 			lastThrottle, lastSteer, lastSent = throttle, steer, now
 			Net.Client.fire("BoatInput", throttle, steer)
 		end
