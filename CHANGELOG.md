@@ -1,5 +1,15 @@
 # Changelog
 
+## Fun pass: sounds, juice, fair danger, pay, jackpot, co-op catch (2026-12-11)
+- Config/Fun holds every new number.
+- Jackpot: one creature a night is gold (glow + gold outline + "Jackpot Moth Bunny" tag) and runs away from dogs within 16 studs at speed 19 (sprint to catch it; it stays within 40 studs of its spot and never runs off a ledge). Banked it pays x3 and says "Jackpot banked!". A "A gold jackpot pet is loose!" note at the start of each night.
+- Co-op: catching a friend's throw in mid-air gives both dogs +15 coins (max 6 a night each, only during a night).
+- Pay: +25/+50/+100 coins per dog for star 1/2/3, and your first 3 nights pay x1.5 (a perk after night 1).
+- Juice (new Pets/JuiceController): every bank bursts voxel coins that fly to the pool on the top bar, the pool punches and the camera shakes a little; a small bump on grab. Reduce Flashing turns the shake and coins off. JuiceController.coinBurst(count) for other code.
+- Danger: a yellow "?" over the Lamplighter while he checks a noise or searches, a big red "!" for 1.6 s when he spots someone. Hiding barrels: a voxel barrel on its side (tools/blender/make_hide_barrel.py); a dog inside is invisible to him unless he is within 6 studs; a "Hidden" chip shows while you are inside. LamplighterService now finds HideZone parts anywhere under Workspace.Map (barrels go in Workspace.Map.HideSpots, placed by tools/blender/hide_spots_template.lua).
+- Sounds: new Config/Audio slots Spotted, Huh, Jackpot, Squeak and the LanternHum loop; the Lamplighter's 3D footsteps (faster in a chase) and hum are wired. All ids are still empty until picked.
+- Install: run build_remotes (no new remotes, safe), import art/glb/hide_barrel.glb as ServerStorage.HideBarrelArt, fill SPOTS in hide_spots_template.lua and run it. No builder re-run.
+
 ## Declaudify pass: quieter markers, shorter words (2026-12-11)
 - World: no more always-on "Bank Here" / "Bank on the Train" signs; a bobbing voxel coin shows over the boat or train only while you carry something. No "Name (Weight)" label over every loot item; the one you would grab shows its name in its rarity colour. The "Hop!" arrow over the boat is gone.
 - Guide (first 3 nights): a small voxel paw with "42m" instead of a glowing ball with "42 studs"; hidden when you are there or carrying. Lines are 2-4 words, no exclamation marks, and the carnival says "train", not "boat".

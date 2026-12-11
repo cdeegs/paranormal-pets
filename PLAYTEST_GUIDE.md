@@ -129,3 +129,13 @@ For every batch I will post a short "what to test" message like the ones above, 
 
 ## Lobby: haunted pet shelter
 **Try:** spawn in front of the shelter, walk through the front door (dog must fit easily), look at the kennels, rug and benches, the Doghouse counter and portrait wall (press H opens the shop/book), then walk into the glowing arch at the back to start the night. Builder: run `75_lobby` only (not 80_house).
+
+
+## Fun pass (2026-12-11)
+**Built:** the gold jackpot creature, mid-air catch bonus, star bonus pay, flying coins on bank, "?" and "!" over the Lamplighter, hiding barrels, Lamplighter footsteps/hum (once sound ids are in).
+**Try:**
+1. Start a night: a note says a gold jackpot pet is loose. Find the gold creature, walk up: it runs. Sprint to catch it and bank it: "Jackpot banked!", x3 coins.
+2. Bank anything: coins fly from the boat to the pool at the top, the number pops, the screen shakes a little.
+3. Bark near the Lamplighter: a "?" over him. Let him see you: a red "!" and the red edges. Run into a barrel lying on its side: "Hidden" shows, and he loses you.
+4. With a friend: throw something to them, they catch it mid-air: both get "Nice catch! +15".
+5. End a night with a star: your coins include the star bonus (and x1.5 on your first 3 nights).

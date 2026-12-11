@@ -11,6 +11,8 @@ local SoundService = game:GetService("SoundService")
 local Workspace = game:GetService("Workspace")
 
 local AudioConfig = require(ReplicatedStorage.Shared.Config.Audio)
+local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
+local Fun = require(ReplicatedStorage.Shared.Config.Fun)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 
 local AudioController = {}
@@ -19,6 +21,17 @@ local player = Players.LocalPlayer
 local musicSounds: { [string]: any } = {}
 local current = ""
 local lastStep = 0
+local lampStep = 0
+local lampHum: any = nil
+local lastLampState = ""
+
+-- The Lamplighter model while a night runs, and its root part.
+local function lamplighter(): (any, any)
+	local live = Workspace:FindFirstChild("Live")
+	local lamp: any = if live then live:FindFirstChild("Lamplighter") else nil
+	local root: any = if lamp then (lamp.PrimaryPart or lamp:FindFirstChild("HumanoidRootPart")) else nil
+	return lamp, root
+end
 
 -- Makes (once) a looping music Sound for a slot, or nil if the id is empty.
 local function musicFor(slot: string): any?
@@ -82,6 +95,38 @@ local function onFrame(dt: number)
 		current = wanted
 		musicFor(wanted)
 	end
+	-- The Lamplighter: heavy 3D footsteps while he walks, a lantern hum, a "hm?" when he hears you and a sting when he spots you.
+	local _lamp, lampRoot = lamplighter()
+	if lampRoot then
+		if AudioConfig.LanternHum ~= "" and (lampHum == nil or lampHum.Parent ~= lampRoot) then
+			if lampHum then
+				lampHum:Destroy()
+			end
+			lampHum = Instance.new("Sound")
+			lampHum.Name = "LanternHum"
+			lampHum.SoundId = AudioConfig.LanternHum
+			lampHum.Looped = true
+			lampHum.Volume = 0.5 * AudioConfig.Volume.Sfx
+			lampHum.RollOffMaxDistance = 60
+			lampHum.Parent = lampRoot
+			lampHum:Play()
+		end
+		local lampState = Workspace:GetAttribute("LamplighterState") or ""
+		local speed = lampRoot.AssemblyLinearVelocity.Magnitude
+		local every = if lampState == "Chase" then AudioConfig.StepEvery.Chase else AudioConfig.StepEvery.Walk
+		if speed > 2 and os.clock() - lampStep > every then
+			lampStep = os.clock()
+			sfx("LamplighterStep", lampRoot, 1)
+		end
+		if lampState ~= lastLampState then
+			if lampState == "Chase" then
+				sfx("Spotted")
+			elseif lampState == "Investigate" then
+				sfx("Huh", lampRoot)
+			end
+			lastLampState = lampState
+		end
+	end
 	local character = player.Character
 	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
 	local root: any = if character then character:FindFirstChild("HumanoidRootPart") else nil
@@ -100,11 +145,18 @@ function AudioController:Start()
 	Net.Client.on("CarryChanged", function(userId: number, itemId: string?)
 		if userId == player.UserId then
 			sfx(if itemId then "Grab" else "Drop")
+			if itemId and Creatures.ById[itemId] then
+				sfx("Squeak", nil, 0.8)
+			end
 		end
 	end)
-	Net.Client.on("SquadPoolChanged", function(_total: number, delta: number, _itemId: string)
+	Net.Client.on("SquadPoolChanged", function(_total: number, delta: number, itemId: string)
 		if delta > 0 then
 			sfx("Bank")
+		end
+		local creature = Creatures.ById[itemId]
+		if creature and delta >= Fun.Jackpot.Multiplier * creature.BankValue then
+			sfx("Jackpot") -- the combo tops out at x1.5, so only the jackpot creature pays this much
 		end
 	end)
 	Net.Client.on("BecameGhost", function(_userId: number)
