@@ -44,6 +44,7 @@ local lastBankAt = -math.huge
 local nightNumber = 1 -- the squad streak + 1 (shown in the results)
 local runLevel = 0 -- the squad's streak level for the current night (0 = a fresh night)
 local runSquad = 1 -- dogs that went in tonight (the quota scales with it, Config/Progression.SquadScale)
+local starMomentDone = false -- tonight's star pet has appeared (Config/Fun.StarMoment)
 local runFreeStar = false -- a rookie is in the squad: rescuing anything earns star 1 (Config/Onboarding.Rookie.FreeStarNights)
 local endsAt = 0
 local restingSince: { [Instance]: number } = {} -- "Drop" mode: when a loose item first sat in the zone
@@ -125,6 +126,9 @@ local function bankItem(itemId: string, jackpot: boolean?, spiritOf: any?, carri
 			bankSparkle()
 			if carrier and carrier ~= saved and Expedition.Rescue.RescueCoins > 0 then
 				EconomyService.AddMoney(carrier, Expedition.Rescue.RescueCoins, "Rescue")
+			end
+			if carrier and carrier ~= saved then
+				ExtrasService.awardBadge(carrier, "SavedFriend")
 			end
 			for _, p in Players:GetPlayers() do
 				if LobbyService.isInMap(p) then
@@ -249,6 +253,8 @@ local function startRun()
 	CarryService.resetNight()
 	comboCount = 0
 	lastBankAt = -math.huge
+	starMomentDone = false
+	Workspace:SetAttribute("StarPetAt", nil)
 	Workspace:SetAttribute("Combo", 1)
 	-- (The boat is NOT reset here: players are already on the dock or driving by the time the countdown ends. It goes back to its berth when everyone returns to the lobby.)
 	restingSince = {}
@@ -378,6 +384,11 @@ local function endRun(reason: string)
 	local chainBonus = 0
 	if stars > 0 then
 		chainBonus = if finale then Expedition.Week.FinaleBonus else (Expedition.Week.StepBonus[weekNight] or 0)
+		if finale then
+			for _, player in inRun do
+				ExtrasService.awardBadge(player, "FullMoon")
+			end
+		end
 	end
 	local starBonus = 0
 	for i = 1, math.min(stars, #Fun.Pay.StarBonus) do
@@ -462,6 +473,18 @@ local function onFrame()
 	elseif state == "Running" then
 		-- The last minute: he speeds up, so the final trips are a rush.
 		Workspace:SetAttribute("RushMult", if endsAt - now < Expedition.RushSeconds then Expedition.RushSpeed else 1)
+		-- Halfway: the star moment (Config/Fun.StarMoment). The clients see StarPetAt and raise the beam.
+		if not starMomentDone and endsAt - now <= Fun.StarMoment.SecondsLeft then
+			starMomentDone = true
+			if CreatureService.starPet() then
+				Workspace:SetAttribute("StarPetAt", Workspace:GetServerTimeNow())
+				for _, p in Players:GetPlayers() do
+					if LobbyService.isInMap(p) then
+						Net.Server.fire(p, "Notify", "A Star Pet appeared! Follow the golden beam!", "Reward")
+					end
+				end
+			end
+		end
 		if Workspace:GetAttribute("LamplighterState") == "Chase" then
 			comboCount = 0 -- a chase breaks the combo
 			Workspace:SetAttribute("Combo", 1)

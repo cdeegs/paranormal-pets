@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-11: v135 review, Batch 5: pets and wonder (published v145)
+- Your first pet follows you (add 2): the first creature you ever rescue follows you straight away, from night 1, with "<name> is following you!" (ExtrasService.onBanked). The Doghouse Pets tab still opens at night 4 to swap pets.
+- Paw trail (add 4): on your first 3 nights, 8 glowing paw prints on the ground lead from your dog toward the guide's next step (the boat, a cage, the bank), with a bright wave running along them. Hidden while seated or a ghost (GuideController).
+- Star pet (add 7): with 130 s of the night left, one more loose pet turns gold (a jackpot, x3 coins) and a tall golden sparkle beam rises from it. Everyone in the map gets "A Star Pet appeared! Follow the golden beam!" (Config/Fun.StarMoment, CreatureService.starPet, FxController).
+- Badges (add 6): Config/Badges lists First Rescue, Full Moon, Saved a Friend and Pet Collector, and the server awards them (ExtrasService.awardBadge). All ids are 0 for now, so nothing is awarded until each badge is made in the Creator Hub and its id pasted in.
+
 ## 2026-12-11: v135 review, Batch 4: art polish (published v144)
 - Lamps (F13): the dock, stair and start-dock bulbs are voxel lanterns (glowing glass block in an iron frame with cap, knob and base; builder 80_house `lantern`). The lighthouse beam is a soft shaft: a thin core in three fading segments inside a fainter halo (Beam_<dir>_Core1-3 / Halo1-2).
 - Carnival on the horizon (F13): your screen puts Map2.MoonlightCarnival away unless tonight's map is the Carnival (LampController; client only).

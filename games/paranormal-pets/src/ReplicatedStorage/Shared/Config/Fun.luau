@@ -12,6 +12,7 @@ export type FunConfig = {
 	Pay: { StarBonus: { number }, NewPlayerNights: number, NewPlayerMultiplier: number },
 	Juice: { GrabShake: number, BankShake: number, Coins: number, BigBankValue: number },
 	Danger: { AlertSeconds: number },
+	StarMoment: { Enabled: boolean, SecondsLeft: number, Attribute: string, BeamHeight: number },
 }
 
 local Fun: FunConfig = {
@@ -22,6 +23,14 @@ local Fun: FunConfig = {
 		FleeSpeed = 19, -- faster than a walking dog (16), slower than a sprint (24): you have to sprint or corner it
 		Leash = 40, -- studs from its spawn: it never runs further than this (so it can't run into the sea)
 		Attribute = "Jackpot", -- Model attribute (true) on the night's jackpot creature
+	},
+	-- The star moment (v135 review add 7): halfway through a night one more pet turns gold (a jackpot, Jackpot.Multiplier x its
+	-- value) and a tall sparkle beam rises from it, so the middle of the night has a peak. Everyone sees "A Star Pet appeared!".
+	StarMoment = {
+		Enabled = true,
+		SecondsLeft = 130, -- it happens when this many seconds of the night are left (a night is about 4 minutes)
+		Attribute = "StarPet", -- Model attribute (true) on the star pet
+		BeamHeight = 70, -- studs: how high the beam reaches
 	},
 	AirCatch = { Coins = 15, MaxPerNight = 6 }, -- each dog gets this many coins per caught throw, up to MaxPerNight catches a night
 	Pay = {

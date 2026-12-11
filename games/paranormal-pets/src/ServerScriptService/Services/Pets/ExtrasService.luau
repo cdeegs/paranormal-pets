@@ -9,6 +9,7 @@ local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Extras = require(ReplicatedStorage.Shared.Config.Extras)
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
+local Badges = require(ReplicatedStorage.Shared.Config.Badges)
 local Relics = require(ReplicatedStorage.Shared.Config.Relics)
 local DataService = require(script.Parent.Parent.DataService)
 local EconomyService = require(script.Parent.Parent.EconomyService)
@@ -218,6 +219,24 @@ function ExtrasService.weeklyProgress(player: Player, event: string, amount: num
 	DataService.Replicate(player, "Pets")
 end
 
+-- Gives a Roblox badge (Config/Badges) once. A badge with Id 0 is not made yet: nothing happens. Never yields.
+local badgeAsked: { [string]: boolean } = {}
+function ExtrasService.awardBadge(player: Player, key: string)
+	local badge = Badges[key]
+	local tag = `{player.UserId}:{key}`
+	if badge == nil or badge.Id == 0 or badgeAsked[tag] then
+		return
+	end
+	badgeAsked[tag] = true
+	task.spawn(function()
+		local BadgeService: any = game:GetService("BadgeService")
+		local ok, has = pcall(BadgeService.UserHasBadgeAsync, BadgeService, player.UserId, badge.Id)
+		if ok and not has then
+			pcall(BadgeService.AwardBadge, BadgeService, player.UserId, badge.Id)
+		end
+	end)
+end
+
 -- Something was banked: it fills a page of every squad member's collection book and may pay a milestone.
 function ExtrasService.onBanked(players: { Player }, itemId: string)
 	-- Moonlit and Rainbow pages are bonus pages: milestones count the normal pets and relics only, so they stay reachable.
@@ -230,7 +249,27 @@ function ExtrasService.onBanked(players: { Player }, itemId: string)
 	for _, player in players do
 		local pets = petsOf(player)
 		if pets then
+			-- Your first rescued pet follows you straight away, from night 1 (v135 review add 2: the show-off moment). Later you
+			-- pick which one in the Doghouse Pets tab.
+			local creature = Creatures.ById[itemId]
+			local firstPet = creature ~= nil and (pets.Pet or "") == ""
+			if firstPet then
+				for pageId, n in pets.Book do
+					if n > 0 and Creatures.ById[pageId] then
+						firstPet = false -- not your first pet: you chose to have none following
+						break
+					end
+				end
+			end
 			pets.Book[itemId] = (pets.Book[itemId] or 0) + 1
+			if firstPet and creature then
+				pets.Pet = itemId
+				player:SetAttribute("PetId", itemId)
+				notify(player, `{creature.DisplayName} is following you!`, "Reward")
+			end
+			if creature then
+				ExtrasService.awardBadge(player, "FirstRescue")
+			end
 			local found = 0
 			for pageId in pets.Book do
 				if not RosterRules.isBonusPage(pageId) then
@@ -247,6 +286,9 @@ function ExtrasService.onBanked(players: { Player }, itemId: string)
 					end
 					if m.Cosmetic then
 						ExtrasService.grantCosmetic(player, m.Cosmetic)
+					end
+					if m.Percent >= 100 then
+						ExtrasService.awardBadge(player, "BookComplete")
 					end
 				end
 			end

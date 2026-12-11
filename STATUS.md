@@ -2,7 +2,7 @@
 
 Current phase: 1 (MVP)
 
-Latest (2026-12-11): v135 review build, Batch 1 (phone pass) v138 and Batch 2 (first night: Row prompt, free first star, squad-size goals, Next night, kid words) v141 and Batch 3 (monster feel: Caught! beat, thin chase edge, top-floor start, chase lunge, indoor camera) v142 and Batch 4 (art polish: voxel lanterns, soft beam, carnival hidden from the sea, colliders, duplicates, lighting, one clock) v144 published (see CHANGELOG). Batches 5-7 next.
+Latest (2026-12-11): v135 review build, Batch 1 (phone pass) v138 and Batch 2 (first night: Row prompt, free first star, squad-size goals, Next night, kid words) v141 and Batch 3 (monster feel: Caught! beat, thin chase edge, top-floor start, chase lunge, indoor camera) v142 and Batch 4 (art polish: voxel lanterns, soft beam, carnival hidden from the sea, colliders, duplicates, lighting, one clock) v144 and Batch 5 (first pet follows, paw trail, star pet, badge hooks) v145 published (see CHANGELOG). Batches 6-7 next.
 
 Latest (2026-12-11): light cone, friend rescue by carrying the spirit, Moon Week chained nights, hide barrels removed, on branch claude/lamplighter-cone (on top of the simplify pass claude/project-thread-bf3rry; see CHANGELOG).
 

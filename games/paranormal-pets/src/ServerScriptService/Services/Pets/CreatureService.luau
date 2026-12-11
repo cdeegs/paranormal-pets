@@ -263,6 +263,31 @@ function CreatureService.setJackpots(total: number)
 	end
 end
 
+-- The star moment (Config/Fun.StarMoment): one more of tonight's pets that nobody is carrying turns gold, worth a jackpot, and is
+-- marked as the star pet (the clients raise a beam over it). Returns it, or nil if there is none left.
+function CreatureService.starPet(): Instance?
+	local live = Workspace:FindFirstChild("Live")
+	local liveItems = if live then live:FindFirstChild("Items") else nil
+	if not Fun.StarMoment.Enabled or liveItems == nil then
+		return nil
+	end
+	local plain: { Instance } = {}
+	for _, item in liveItems:GetChildren() do
+		local itemId = item:GetAttribute(CarryConfig.ItemIdAttribute)
+		if type(itemId) == "string" and Creatures.ById[itemId] and Creatures.ById[itemId].Rarity ~= "Secret"
+			and item:GetAttribute(Fun.Jackpot.Attribute) ~= true and item:GetAttribute(CarryConfig.CarriedByAttribute) == nil then
+			table.insert(plain, item)
+		end
+	end
+	if #plain == 0 then
+		return nil
+	end
+	local chosen = plain[math.random(#plain)]
+	chosen:SetAttribute(Fun.Jackpot.Attribute, true)
+	chosen:SetAttribute(Fun.StarMoment.Attribute, true)
+	return chosen
+end
+
 -- A brand-new dog's first night (Config/Onboarding.Rookie): one free, uncaged Sheet Pup waits at `position` (the lighthouse dock),
 -- glowing a little so it's the obvious first grab. Returns true if it was placed.
 function CreatureService.spawnGift(position: Vector3): boolean

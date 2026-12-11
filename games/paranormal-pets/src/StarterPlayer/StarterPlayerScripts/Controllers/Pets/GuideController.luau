@@ -32,6 +32,91 @@ local guideLine: any = nil
 local promptsShown: { [Instance]: boolean } = {} -- button prompts on screen now (ProximityPromptService)
 local rowedThisNight = false -- sat at the helm since the night started (then the guide stops saying "Get in the boat!")
 
+-- Paw trail (v135 review add 4): for your first nights, glowing paw prints on the ground lead from your dog toward the next thing to
+-- do (the boat, the nearest cage, the bank), with a wave running along them so the way is clear on a small phone.
+local PAWS = 8
+local PAW_STEP = 4 -- studs between prints
+local PAW_COLOR = Color3.fromRGB(255, 214, 110)
+local trail: any = nil
+local paws: { any } = {}
+local trailParams = RaycastParams.new()
+trailParams.FilterType = Enum.RaycastFilterType.Include
+
+local function buildTrail()
+	trail = Instance.new("Folder")
+	trail.Name = "GuideTrail"
+	for i = 1, PAWS do
+		local paw: any = Instance.new("Model")
+		paw.Name = `Paw{i}`
+		local function bit(name: string, size: Vector3, offset: Vector3)
+			local p: any = Instance.new("Part")
+			p.Name = name
+			p.Size = size
+			p.Color = PAW_COLOR
+			p.Material = Enum.Material.Neon
+			p.Anchored = true
+			p.CanCollide = false
+			p.CanQuery = false
+			p.CanTouch = false
+			p.CastShadow = false
+			p:SetAttribute("Offset", offset)
+			p.Parent = paw
+			if name == "Pad" then
+				paw.PrimaryPart = p
+			end
+		end
+		bit("Pad", Vector3.new(0.9, 0.1, 0.8), Vector3.zero)
+		for t, x in { -0.45, 0, 0.45 } do
+			bit(`Toe{t}`, Vector3.new(0.3, 0.1, 0.3), Vector3.new(x, 0, -0.7 - (if x == 0 then 0.1 else 0)))
+		end
+		paw.Parent = trail
+		paws[i] = paw
+	end
+end
+
+-- Lays the prints from `from` toward `to` (or hides them when `to` is nil).
+local function updateTrail(from: Vector3?, to: Vector3?)
+	if trail == nil then
+		return
+	end
+	if from == nil or to == nil then
+		trail.Parent = nil
+		return
+	end
+	local flat = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
+	local dist = flat.Magnitude
+	if dist < 10 then
+		trail.Parent = nil
+		return
+	end
+	local roots = {}
+	for _, name in { "Map", "Map2" } do
+		local m = Workspace:FindFirstChild(name)
+		if m then
+			table.insert(roots, m)
+		end
+	end
+	trailParams.FilterDescendantsInstances = roots
+	local dir = flat.Unit
+	local side = dir:Cross(Vector3.yAxis)
+	local count = math.min(PAWS, math.floor((dist - 4) / PAW_STEP))
+	local wave = (os.clock() * 6) % (PAWS + 3)
+	for i, paw in paws do
+		local at = from + dir * (2 + i * PAW_STEP) + side * (if i % 2 == 0 then 0.5 else -0.5)
+		local hit = Workspace:Raycast(at + Vector3.new(0, 4, 0), Vector3.new(0, -12, 0), trailParams)
+		local show = i <= count and hit ~= nil
+		local fade = 1 - math.clamp(1 - math.abs(wave - i) / 2, 0, 1) -- the bright wave travels toward the target
+		local cf = if hit then CFrame.lookAt(hit.Position + Vector3.new(0, 0.06, 0), hit.Position + Vector3.new(0, 0.06, 0) + dir) else CFrame.new()
+		for _, p in paw:GetChildren() do
+			p.Transparency = if show then 0.15 + 0.55 * fade else 1
+			if hit then
+				p.CFrame = cf * CFrame.new(p:GetAttribute("Offset"))
+			end
+		end
+	end
+	trail.Parent = Workspace
+end
+
 -- True while OnboardingController's tip is showing (one line in the middle at a time).
 local function tipShowing(): boolean
 	local pg = player:FindFirstChild("PlayerGui")
@@ -262,6 +347,13 @@ local function step()
 	if (pets.Runs or 0) < GUIDE_NIGHTS then
 		pos, text = objective()
 	end
+	local seated = false
+	do
+		local character = player.Character
+		local hum: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
+		seated = hum ~= nil and hum.SeatPart ~= nil
+	end
+	updateTrail(if pos and not seated and player:GetAttribute("Ghost") ~= true then rootPos() else nil, pos)
 	if marker then
 		if pos then
 			marker.Position = pos + Vector3.new(0, 5 + math.sin(os.clock() * 4) * 0.4, 0)
@@ -319,6 +411,7 @@ function GuideController:Init() end
 -- Start: builds the little UI and updates it a few times a second.
 function GuideController:Start()
 	build()
+	buildTrail()
 	ProximityPromptService.PromptShown:Connect(function(prompt: ProximityPrompt)
 		promptsShown[prompt] = true
 	end)
