@@ -17,6 +17,7 @@ local Cages = require(ReplicatedStorage.Shared.Config.Cages)
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local CageRules = require(ReplicatedStorage.Shared.Pets.CageRules)
+local RosterRules = require(ReplicatedStorage.Shared.Pets.RosterRules)
 local NoiseService = require(script.Parent.NoiseService)
 
 local CageService = {}
@@ -50,8 +51,12 @@ local function folder(): any
 	return f
 end
 
-local function template(): any
+local function template(style: string?): any
 	local models = ReplicatedStorage:FindFirstChild("Models")
+	local fancy = if models and style then models:FindFirstChild(style) else nil
+	if fancy and fancy:IsA("Model") then
+		return fancy :: any -- this pet's own cage look (Config/Cages.Styles)
+	end
 	local t = if models then models:FindFirstChild(Cages.TemplateName) else nil
 	if t and t:IsA("Model") then
 		return t :: any
@@ -117,11 +122,12 @@ local function aliveIn(player: Player): any
 	return character.PrimaryPart
 end
 
--- Puts a freshly spawned creature in a cage. Returns the cage, or nil (cages off, template missing, not a creature).
-function CageService.lock(item: any): any
+-- Puts a freshly spawned creature in a cage (the cage style fits its rarity, map and variant: RosterRules.cageStyle). Returns the cage,
+-- or nil (cages off, template missing, not a creature).
+function CageService.lock(item: any, mapId: string?): any
 	local id = item:GetAttribute(CarryConfig.ItemIdAttribute)
 	local creature = if type(id) == "string" then Creatures.ById[id] else nil
-	local t = template()
+	local t = template(if creature then RosterRules.cageStyle(creature.Id, mapId) else nil)
 	local into = folder()
 	if not Cages.Enabled or creature == nil or t == nil or into == nil or item.PrimaryPart == nil then
 		return nil

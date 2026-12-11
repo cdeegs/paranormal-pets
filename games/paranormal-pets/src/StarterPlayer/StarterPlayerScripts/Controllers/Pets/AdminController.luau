@@ -43,10 +43,13 @@ function AdminController:Start()
 	gui.DisplayOrder = 50
 	gui.Parent = player:WaitForChild("PlayerGui")
 
-	local panel: any = Instance.new("Frame")
+	local panel: any = Instance.new("ScrollingFrame") -- 50+ pets: it scrolls
 	panel.Name = "Panel"
-	panel.Position = UDim2.new(0, 8, 0.5, -130)
-	panel.Size = UDim2.fromOffset(170, 40 + 36 * (#Creatures.List + 4))
+	panel.Position = UDim2.new(0, 8, 0.5, -230)
+	panel.Size = UDim2.fromOffset(190, 460)
+	panel.CanvasSize = UDim2.new()
+	panel.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	panel.ScrollBarThickness = 8
 	panel.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
 	panel.BackgroundTransparency = 0.15
 	panel.Parent = gui

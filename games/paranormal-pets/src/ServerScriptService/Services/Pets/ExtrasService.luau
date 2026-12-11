@@ -14,6 +14,7 @@ local DataService = require(script.Parent.Parent.DataService)
 local EconomyService = require(script.Parent.Parent.EconomyService)
 local PurchaseService = require(script.Parent.Parent.PurchaseService)
 local OnboardingRules = require(ReplicatedStorage.Shared.Pets.OnboardingRules)
+local RosterRules = require(ReplicatedStorage.Shared.Pets.RosterRules)
 
 local ExtrasService = {}
 
@@ -219,14 +220,22 @@ end
 
 -- Something was banked: it fills a page of every squad member's collection book and may pay a milestone.
 function ExtrasService.onBanked(players: { Player }, itemId: string)
-	local total = #Creatures.List + #Relics.List
+	-- Moonlit and Rainbow pages are bonus pages: milestones count the normal pets and relics only, so they stay reachable.
+	local total = #Relics.List
+	for _, c in Creatures.List do
+		if c.Variant == nil then
+			total += 1
+		end
+	end
 	for _, player in players do
 		local pets = petsOf(player)
 		if pets then
 			pets.Book[itemId] = (pets.Book[itemId] or 0) + 1
 			local found = 0
-			for _ in pets.Book do
-				found += 1
+			for pageId in pets.Book do
+				if not RosterRules.isBonusPage(pageId) then
+					found += 1
+				end
 			end
 			for _, m in Extras.Milestones do
 				local key = tostring(m.Percent)

@@ -201,7 +201,11 @@ end
 -- A creature / relic / dog portrait (keys in UISkin.Portraits, or a game id from UISkin.PortraitOf).
 function VoxelUI.portrait(key: string, parent: any, size: number, position: UDim2?, anchor: Vector2?): any
 	local image = uri("pets")
-	local cell = UISkin.Portraits[UISkin.PortraitOf[key] or key]
+	local cell: Vector2? = UISkin.Portraits[UISkin.PortraitOf[key] or key]
+	local cellSize = UISkin.PortraitCell
+	if not cell then -- the pets-pass pets live on a second sheet
+		image, cell, cellSize = uri("pets2"), UISkin.Portraits2[key], UISkin.Portrait2Cell
+	end
 	if not image or not cell then
 		return nil
 	end
@@ -210,7 +214,7 @@ function VoxelUI.portrait(key: string, parent: any, size: number, position: UDim
 	i.BackgroundTransparency = 1
 	i.Image = image
 	i.ImageRectOffset = cell
-	i.ImageRectSize = Vector2.new(UISkin.PortraitCell, UISkin.PortraitCell)
+	i.ImageRectSize = Vector2.new(cellSize, cellSize)
 	i.Size = UDim2.fromOffset(size, size)
 	i.Position = position or UDim2.new()
 	i.AnchorPoint = anchor or Vector2.new()

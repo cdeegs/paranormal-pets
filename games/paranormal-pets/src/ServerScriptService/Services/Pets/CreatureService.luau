@@ -19,6 +19,7 @@ local CarryRules = require(ReplicatedStorage.Shared.Pets.CarryRules)
 local BankRules = require(ReplicatedStorage.Shared.Pets.BankRules)
 local TierRules = require(ReplicatedStorage.Shared.Pets.TierRules)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
+local RosterRules = require(ReplicatedStorage.Shared.Pets.RosterRules)
 local Cages = require(ReplicatedStorage.Shared.Config.Cages)
 local CageService = require(script.Parent.CageService)
 
@@ -147,7 +148,8 @@ local function shuffledPoints(folderName: string, mapId: string): { BasePart }
 end
 
 -- Clones `count` models, each a weighted pick from `ids`, onto the first `count` of these points. Returns how many it placed.
-local function fill(points: { BasePart }, count: number, source: Instance?, ids: { string }, weights: { number }, values: { number }): number
+-- `variantOf` (pets only) may turn a picked id into a rare variant; if that variant's art isn't installed the normal pet spawns.
+local function fill(points: { BasePart }, count: number, source: Instance?, ids: { string }, weights: { number }, values: { number }, mapId: string?, variantOf: ((string) -> string)?): number
 	local live = Workspace:FindFirstChild("Live")
 	local items = if live then live:FindFirstChild("Items") else nil
 	if source == nil or items == nil then
@@ -170,18 +172,26 @@ local function fill(points: { BasePart }, count: number, source: Instance?, ids:
 			useWeights = TierRules.weights(values, weights, tier, tiers)
 		end
 		local pick = BankRules.pickWeighted(useWeights, math.random())
-		local template = if pick then source:FindFirstChild(ids[pick]) else nil
-		if template and template:IsA("Model") then
+		local id = if pick then ids[pick] else nil
+		local template = if id then source:FindFirstChild(id) else nil
+		if id and variantOf then
+			local rolled = variantOf(id)
+			local fancy = if rolled ~= id then source:FindFirstChild(rolled) else nil
+			if fancy and fancy:IsA("Model") then
+				id, template = rolled, fancy
+			end
+		end
+		if id and template and template:IsA("Model") then
 			local copy: any = template:Clone()
 			local rotation = (template :: any):GetPivot().Rotation
-			local creature = Creatures.ById[ids[pick :: number]]
+			local creature = Creatures.ById[id]
 			if creature and creature.Scale ~= 1 then
 				copy:ScaleTo(copy:GetScale() * creature.Scale) -- real size (Config/Creatures.Scale); Motor6Ds and attachments scale too
 			end
 			copy:PivotTo(CFrame.new(points[i].Position + Vector3.new(0, 1.5, 0)) * rotation)
 			copy.Parent = items
 			if creature then
-				CageService.lock(copy) -- spooks wait in cages (Config/Cages); relics don't
+				CageService.lock(copy, mapId) -- pets wait in cages (Config/Cages); relics don't
 			end
 			placed += 1
 		end
@@ -196,15 +206,11 @@ function CreatureService.spawnRun(mapId: string?): number
 	local relicCount = if id == "Carnival" then Expedition.Carnival.RelicSpawnsPerRun else Expedition.RelicSpawnsPerRun
 	CreatureService.clearRun()
 	local models = ReplicatedStorage:FindFirstChild("Models")
-	local ids: { string } = {}
-	local weights: { number } = {}
-	local values: { number } = {}
-	for _, c in Creatures.List do
-		table.insert(ids, c.Id)
-		table.insert(weights, c.SpawnWeight)
-		table.insert(values, c.BankValue)
+	local ids, weights, values = RosterRules.pool(id) -- this map's pets (Config/Creatures.Maps)
+	local function variantOf(petId: string): string
+		return RosterRules.rollVariant(petId, math.random()) -- a rare Moonlit or Rainbow pet now and then
 	end
-	local placed = fill(shuffledPoints("Creature", id), creatureCount, if models then models:FindFirstChild("Creatures") else nil, ids, weights, values)
+	local placed = fill(shuffledPoints("Creature", id), creatureCount, if models then models:FindFirstChild("Creatures") else nil, ids, weights, values, id, variantOf)
 	local relicIds: { string } = {}
 	local relicWeights: { number } = {}
 	local relicValues: { number } = {}
@@ -228,7 +234,7 @@ function CreatureService.spawnRun(mapId: string?): number
 			creatures[math.random(#creatures)]:SetAttribute(Fun.Jackpot.Attribute, true)
 		end
 	end
-	placed += fill(shuffledPoints("Relic", id), relicCount, if models then models:FindFirstChild("Relics") else nil, relicIds, relicWeights, relicValues)
+	placed += fill(shuffledPoints("Relic", id), relicCount, if models then models:FindFirstChild("Relics") else nil, relicIds, relicWeights, relicValues, id)
 	return placed
 end
 

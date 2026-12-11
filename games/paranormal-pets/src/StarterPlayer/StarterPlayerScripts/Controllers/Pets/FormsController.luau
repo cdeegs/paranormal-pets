@@ -38,6 +38,8 @@ local function refresh()
 		local banked = pets.Banked[id] or 0
 		card.Status.Text = if unlocked then `Banked x{banked}` else "Bank one to unlock"
 		card.Equip.Visible = unlocked
+		local creature = Creatures.ById[id]
+		card.Visible = unlocked or (creature ~= nil and creature.Variant == nil) -- a Moonlit or Rainbow card shows once you have it
 		local pic: any = card:FindFirstChild("VoxPortrait")
 		if pic then
 			pic.ImageColor3 = if unlocked then Color3.new(1, 1, 1) else Color3.fromRGB(20, 12, 34)
