@@ -44,6 +44,7 @@ local ORDER = {
 	"Pets/LampController", -- spins the lighthouse lamp
 	"Pets/PartyController", -- squad signs over the portals
 	"Pets/GuideController", -- first-night arrow, combo chip, Scout vision
+	"Pets/OnboardingController", -- new players: unlock cards, just-in-time tips, the first catch
 	"Pets/DoghouseController", -- the lobby Doghouse: perks and map stars
 	"Pets/FxController", -- loot sparkle, Golden Bone glow
 	"Pets/MarkerController", -- bank coin while carrying, loot name tag, carry chip

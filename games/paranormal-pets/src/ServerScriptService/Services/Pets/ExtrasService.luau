@@ -13,6 +13,7 @@ local Relics = require(ReplicatedStorage.Shared.Config.Relics)
 local DataService = require(script.Parent.Parent.DataService)
 local EconomyService = require(script.Parent.Parent.EconomyService)
 local PurchaseService = require(script.Parent.Parent.PurchaseService)
+local OnboardingRules = require(ReplicatedStorage.Shared.Pets.OnboardingRules)
 
 local ExtrasService = {}
 
@@ -140,11 +141,11 @@ end
 -- Returns the extra streak levels the vote adds (0 or Config.PushLuck.ExtraLevels).
 function ExtrasService.startNight(going: { Player }): number
 	activeEvent = nil
-	-- Rookies (anyone with fewer than 3 finished nights) get calm nights: no rare event, and the Lamplighter waits longer.
+	-- Rookies (anyone who hasn't unlocked Rare Nights yet, Config/Onboarding) get calm nights: no rare event, and the Lamplighter waits longer.
 	local rookie = false
 	for _, player in going do
 		local pets = petsOf(player)
-		if pets == nil or (pets.Runs or 0) < 3 then
+		if pets == nil or not OnboardingRules.unlocked(pets.Runs, "RareNights") then
 			rookie = true
 		end
 	end
@@ -160,7 +161,8 @@ function ExtrasService.startNight(going: { Player }): number
 	end
 	local votes = 0
 	for _, player in going do
-		if player:GetAttribute("PushLuck") == true then
+		local pp = petsOf(player)
+		if player:GetAttribute("PushLuck") == true and pp ~= nil and OnboardingRules.unlocked(pp.Runs, "PushLuck") then
 			votes += 1
 		end
 		player:SetAttribute("PushLuck", nil)
@@ -207,7 +209,9 @@ function ExtrasService.weeklyProgress(player: Player, event: string, amount: num
 	if pets.Weekly.Progress >= goal.Target then
 		pets.Weekly.Done = true
 		EconomyService.AddMoney(player, goal.Coins, "WeeklyGoal")
-		notify(player, `Weekly goal done! +{goal.Coins} coins`, "Reward")
+		if OnboardingRules.unlocked(pets.Runs, "Today") then
+			notify(player, `Weekly goal done! +{goal.Coins} coins`, "Reward")
+		end
 		ExtrasService.grantCosmetic(player, Extras.WeeklyCosmetic)
 	end
 	DataService.Replicate(player, "Pets")
@@ -229,7 +233,9 @@ function ExtrasService.onBanked(players: { Player }, itemId: string)
 				if not pets.BookClaimed[key] and found * 100 >= m.Percent * total then
 					pets.BookClaimed[key] = true
 					EconomyService.AddMoney(player, m.Coins, "BookMilestone")
-					notify(player, `Book {m.Percent}% done! +{m.Coins} coins`, "Reward")
+					if OnboardingRules.unlocked(pets.Runs, "Book") then
+						notify(player, `Book {m.Percent}% done! +{m.Coins} coins`, "Reward")
+					end
 					if m.Cosmetic then
 						ExtrasService.grantCosmetic(player, m.Cosmetic)
 					end

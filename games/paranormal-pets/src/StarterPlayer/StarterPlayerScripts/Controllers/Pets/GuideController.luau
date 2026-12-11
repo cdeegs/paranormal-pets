@@ -9,10 +9,12 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
+local UserInputService = game:GetService("UserInputService")
 
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
+local OnboardingRules = require(ReplicatedStorage.Shared.Pets.OnboardingRules)
 local DataController = require(script.Parent.Parent.DataController)
 
 local GuideController = {}
@@ -26,6 +28,11 @@ local markerLabel: any = nil
 local comboChip: any = nil
 local highlight: any = nil
 local guideLine: any = nil
+
+-- The words for the device you are playing on right now.
+local function device(): string
+	return OnboardingRules.deviceOf((UserInputService :: any).PreferredInput.Name)
+end
 
 local function rootPos(): Vector3?
 	local character = player.Character
@@ -95,7 +102,9 @@ local function objective(): (Vector3?, string?)
 	end
 	local loot, d = nearestLoot(from)
 	if loot and d < 70 then
-		return loot, (if d < 14 then "Press E to grab" else "Grab it")
+		local dev = device()
+		local press = if dev == "Phone" then "Tap Grab" elseif dev == "Pad" then "Press RB to grab" else "Press E to grab"
+		return loot, (if d < 14 then press else "Grab it")
 	end
 	if carnival then
 		return loot, (if loot then "Find more loot" else nil)
@@ -104,7 +113,7 @@ local function objective(): (Vector3?, string?)
 	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
 	local boatFarFromLoot = loot ~= nil and hullPos ~= nil and (hullPos - loot).Magnitude > 150
 	if humanoid and humanoid.SeatPart == nil and hullPos and (hullPos - from).Magnitude < 40 and boatFarFromLoot then
-		return helmPos, "Hold G to row"
+		return helmPos, (if device() == "Phone" then "Tap and hold Row" else "Hold G to row")
 	end
 	if loot and boatFarFromLoot then
 		return loot, "Row to the lighthouse"
@@ -232,6 +241,7 @@ local function step()
 		local mult = Workspace:GetAttribute("Combo") or 1
 		local ends = Workspace:GetAttribute("ComboEnds") or 0
 		local show = mult > 1.001 and ends > Workspace:GetServerTimeNow() and Workspace:GetAttribute("RunState") == "Running"
+			and OnboardingRules.unlocked(pets.Runs, "Combo")
 		comboChip.Visible = show
 		if show then
 			comboChip.Text = `Combo x{string.format("%.1f", mult)}`

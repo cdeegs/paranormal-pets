@@ -2,7 +2,7 @@
 
 Current phase: 1 (MVP)
 
-Latest (2026-12-11): declaudify pass on branch claude/project-thread-du6nwq (quieter world markers, shorter words, carry chip; see CHANGELOG). Before that (2026-12-09): voxel UI overhaul on branch claude/project-thread-1t9bxu (Config/UISkin ids to fill after the image upload). Before that: the lighthouse is rebuilt as 3 stories with a spinning lamp, a lobby portal and a far start dock (see CHANGELOG).
+Latest (2026-12-11): new-player onboarding on branch claude/project-thread-v06ve5 (unlock ladder in Config/Onboarding, tips, first catch, phone buttons; see CHANGELOG and NEW_PLAYER_TEST.md). Before that: declaudify pass on branch claude/project-thread-du6nwq (quieter world markers, shorter words, carry chip; see CHANGELOG). Before that (2026-12-09): voxel UI overhaul on branch claude/project-thread-1t9bxu (Config/UISkin ids to fill after the image upload). Before that: the lighthouse is rebuilt as 3 stories with a spinning lamp, a lobby portal and a far start dock (see CHANGELOG).
 
 Current batch: 10 - Polish and exploit tests (movement guard, teleport and spam tests built; waiting on Charlie's playtest). MVP batches are all built.
 

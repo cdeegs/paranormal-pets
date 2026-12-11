@@ -1,5 +1,14 @@
 # Changelog
 
+## New players hooked fast (2026-12-11, TizzyRBLX12's advice)
+- Rule of one: side systems hide until you have finished enough nights (Config/Onboarding.Unlocks, Pets/OnboardingRules). Night 1 is only grab, carry, bank. After 1 night: Doghouse (Upgrades), Shop tab, Pet Book. After 2: Today tab (daily jobs, login streak, weekly) and the combo chip. After 3: Pets tab, Role button, rare nights. After 4: Push Your Luck, Wardrobe. Locked systems still pay coins quietly but show no pop-ups ("Contract done", "Day 2 streak", "Weekly goal", "Book 25%", "New Form").
+- Unlock cards: when a night opens something, a "NEW" voxel card shows back in the lobby and the matching button pulses (Pets/OnboardingController).
+- Just-in-time tips (first 3 nights, once per session, words per device): first heavy item, first time he chases you, first time you're caught.
+- First catch ever: gold glow, the item's portrait, "FIRST CATCH!", coins, confetti (no glow/confetti with Reduce Flashing), camera punch; calls JuiceController.coinBurst if that controller exists.
+- Phones: a big gold Send button above Grab when you can send loot to the boat; lobby buttons (Doghouse, Invite, Push Your Luck, Role) stack down the left edge 25% bigger, clear of the thumbstick; guide words say "Tap Grab" / "Tap and hold Row" on phones and RB/Y on gamepads.
+- NEW_PLAYER_TEST.md: the fresh-account / outside-tester checklist.
+- Install: code only (no new remotes, no builder re-run).
+
 ## Declaudify pass: quieter markers, shorter words (2026-12-11)
 - World: no more always-on "Bank Here" / "Bank on the Train" signs; a bobbing voxel coin shows over the boat or train only while you carry something. No "Name (Weight)" label over every loot item; the one you would grab shows its name in its rarity colour. The "Hop!" arrow over the boat is gone.
 - Guide (first 3 nights): a small voxel paw with "42m" instead of a glowing ball with "42 studs"; hidden when you are there or carrying. Lines are 2-4 words, no exclamation marks, and the carnival says "train", not "boat".

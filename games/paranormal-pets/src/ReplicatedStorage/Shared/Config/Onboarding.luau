@@ -1,0 +1,54 @@
+--!strict
+-- Config/Onboarding: how a brand-new player meets the game (TizzyRBLX12's "rule of one": one thing at a time).
+--   * Unlocks: the side systems stay hidden until you have finished this many nights. A new player sees only grab, bring
+--     it back, and bank. Each unlock gets a "New!" card the moment it opens. Numbers are finished nights (Pets.Runs).
+--   * Tips: short just-in-time tips, each shown once per play session, only for your first TipNights nights.
+--   * FirstBank: the big moment the very first time your squad banks something.
+-- Change numbers here only. OnboardingRules reads this; client and server both use it.
+export type Unlock = { Id: string, Nights: number, Title: string, Line: string, Icon: string }
+export type Tip = { Id: string, Pc: string, Phone: string, Pad: string }
+
+export type OnboardingConfig = {
+	Unlocks: { Unlock },
+	ById: { [string]: Unlock },
+	TipNights: number,
+	TipSeconds: number,
+	Tips: { [string]: Tip },
+	FirstBank: { Seconds: number, Coins: number, Title: string },
+	PhoneButtonScale: number,
+}
+
+-- In order. "Nights" = finished nights needed. 0 = from the start.
+local Unlocks: { Unlock } = {
+	{ Id = "Doghouse", Nights = 1, Title = "Doghouse Open", Line = "Spend coins on dog perks", Icon = "house" },
+	{ Id = "Shop", Nights = 1, Title = "Shop Open", Line = "Boosts and Forms", Icon = "coin" },
+	{ Id = "Book", Nights = 1, Title = "Pet Book", Line = "Wear the pets you bank", Icon = "book" },
+	{ Id = "Today", Nights = 2, Title = "Daily Jobs", Line = "Coins for jobs each day", Icon = "check" },
+	{ Id = "Combo", Nights = 2, Title = "Combos", Line = "Bank fast for more coins", Icon = "bolt" },
+	{ Id = "Pets", Nights = 3, Title = "Pets and Roles", Line = "Pick a pet and a role", Icon = "paw" },
+	{ Id = "Role", Nights = 3, Title = "", Line = "", Icon = "paw" }, -- the lobby Role button (shown with Pets)
+	{ Id = "RareNights", Nights = 3, Title = "Rare Nights", Line = "Blood Moon, Fog, Gold", Icon = "moon" },
+	{ Id = "PushLuck", Nights = 4, Title = "Push Your Luck", Line = "Harder night, more coins", Icon = "pumpkin" },
+	{ Id = "Wardrobe", Nights = 4, Title = "Wardrobe", Line = "Collars, hats and trails", Icon = "hat" },
+}
+
+local ById: { [string]: Unlock } = {}
+for _, u in Unlocks do
+	ById[u.Id] = u
+end
+
+local Onboarding: OnboardingConfig = {
+	Unlocks = Unlocks,
+	ById = ById,
+	TipNights = 3,
+	TipSeconds = 5,
+	Tips = {
+		Heavy = { Id = "Heavy", Pc = "Heavy! Hold Q to throw it", Phone = "Heavy! Hold Toss to throw it", Pad = "Heavy! Hold RT to throw it" },
+		Chase = { Id = "Chase", Pc = "He sees you! Run out of his light", Phone = "He sees you! Run out of his light", Pad = "He sees you! Run out of his light" },
+		Caught = { Id = "Caught", Pc = "Caught! Click to point at loot", Phone = "Caught! Tap to point at loot", Pad = "Caught! Press RT to point at loot" },
+	},
+	FirstBank = { Seconds = 3.5, Coins = 24, Title = "FIRST CATCH!" },
+	PhoneButtonScale = 1.25, -- lobby buttons are this much bigger on phones
+}
+
+return Onboarding

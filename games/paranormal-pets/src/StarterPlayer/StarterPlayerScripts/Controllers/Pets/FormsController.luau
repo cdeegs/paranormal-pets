@@ -12,6 +12,7 @@ local FormRules = require(ReplicatedStorage.Shared.Pets.FormRules)
 local DataController = require(script.Parent.Parent.DataController)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
+local OnboardingRules = require(ReplicatedStorage.Shared.Pets.OnboardingRules)
 
 local POPUP_SECONDS = 3
 
@@ -50,8 +51,13 @@ local function refresh()
 end
 
 -- Opens or closes the Book.
+local function bookOpen(): boolean
+	local pets: any = DataController.Get("Pets") or {}
+	return OnboardingRules.unlocked(pets.Runs, "Book")
+end
+
 local function toggle()
-	if book then
+	if book and (book.Visible or bookOpen()) then
 		book.Visible = not book.Visible
 		refresh()
 	end
@@ -61,7 +67,7 @@ end
 local function showNewForm(id: string)
 	local p = popup
 	local creature = Creatures.ById[id]
-	if p == nil or creature == nil then
+	if p == nil or creature == nil or not bookOpen() then
 		return
 	end
 	p.Text = `New Form! {creature.DisplayName}`
@@ -114,6 +120,13 @@ function FormsController:Start()
 	book.Close.Activated:Connect(toggle)
 	local anyGui: any = gui
 	anyGui.BookButton.Activated:Connect(toggle)
+	-- New players meet the Book after their first night (Config/Onboarding); the first-bank moment names the Form instead.
+	local function syncBook()
+		anyGui.BookButton.Visible = bookOpen()
+	end
+	DataController.OnChanged("Pets", syncBook)
+	DataController.OnLoaded(syncBook)
+	syncBook()
 	UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
 		if not processed and input.KeyCode == Enum.KeyCode.B then
 			toggle()

@@ -11,6 +11,7 @@ One section per batch: what was built, what to try in Studio, and which builders
 | Bark | F | X | Bark button |
 | Grab / drop | E | R1 | Grab button (becomes Drop) |
 | Toss | hold Q, let go | hold R2, let go | hold Toss, let go |
+| Send loot to the boat | R | Y | Send button (near the boat) |
 
 The phone buttons only appear on touch devices (use Studio's phone emulator).
 
@@ -129,3 +130,8 @@ For every batch I will post a short "what to test" message like the ones above, 
 
 ## Lobby: haunted pet shelter
 **Try:** spawn in front of the shelter, walk through the front door (dog must fit easily), look at the kennels, rug and benches, the Doghouse counter and portrait wall (press H opens the shop/book), then walk into the glowing arch at the back to start the night. Builder: run `75_lobby` only (not 80_house).
+
+## New players hooked fast (2026-12-11)
+**Built:** side systems unlock one night at a time, "NEW" cards, one-time tips, a big first catch, phone Send button, phone lobby layout.
+**Try:** best on a fresh account (see NEW_PLAYER_TEST.md). On your own account everything is unlocked, so to see night 1 set your Pets.Runs to 0 and Pets.Banked to {} in a Studio test save. Grab a heavy item (tip), get seen (tip), get caught (tip), bank once (FIRST CATCH!). Finish the night: Doghouse, Shop and Pet Book cards in the lobby. Phone emulator: Send button near the boat, lobby buttons on the left.
+**Builders:** none.
