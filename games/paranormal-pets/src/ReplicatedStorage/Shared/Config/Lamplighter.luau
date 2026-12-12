@@ -23,8 +23,9 @@ export type LamplighterConfig = {
 	ReviveDistance: number,
 	RepathEvery: number,
 	Flare: { Hold: number, Seconds: number, Brightness: number, Range: number },
-	Roam: { Enabled: boolean, Every: { number }, Offset: number, NoiseMemory: number, MinNoise: number },
+	Roam: { Enabled: boolean, Every: { number }, Offset: number, NoiseMemory: number, MinNoise: number, MaxDistance: number, Tries: number, MaxStep: number },
 	ModelScale: number,
+	Legs: number,
 	Ringmaster: {
 		StartPoint: number,
 		SafeRing: number,
@@ -33,7 +34,9 @@ export type LamplighterConfig = {
 		BellPitch: number,
 		Music: { Enabled: boolean, Play: { number }, Warn: number, RookieWarn: number, Freeze: number, React: number, MoveSpeed: number, Range: number },
 	},
-	Path: { AgentRadius: number, AgentHeight: number },
+	Path: { AgentRadius: number, AgentHeight: number, CanJump: boolean },
+	InvestigateMax: number,
+	PatrolArrive: number,
 	Cone: {
 		Rays: number,
 		UpdateHz: number,
@@ -60,7 +63,7 @@ local Lamplighter: LamplighterConfig = {
 	-- can always just outrun him), with his own rig (ServerStorage.Monsters.Ringmaster) and patrol (Map2.MoonlightCarnival.Spawns.Patrol).
 	-- He rings a bell when he spots you, and the glowing ring around the train is safe: he can't see or catch a dog inside it.
 	Ringmaster = {
-		StartPoint = 7, -- Patrol_07, the far end of the midway from the train
+		StartPoint = 13, -- Patrol_13, the far end of the midway from the train (the route has 18 points since the v163 walk test)
 		SafeRing = 16, -- studs around the train's bank disc
 		RingColor = Color3.fromRGB(120, 255, 170),
 		GlowColor = Color3.fromRGB(255, 70, 60), -- his eyes' light (his "lantern")
@@ -103,9 +106,26 @@ local Lamplighter: LamplighterConfig = {
 	-- don't get chased"). Every Every[1]..Every[2] seconds on patrol he sets out to look: toward the last loud noise anywhere on the map
 	-- (one he was too far to hear properly, louder than MinNoise, in the last NoiseMemory seconds), else to a spot about Offset studs
 	-- from a random dog. He walks there at Investigate speed and everyone sees "He heard something...", so it is never a surprise.
-	Roam = { Enabled = true, Every = { 22, 34 }, Offset = 14, NoiseMemory = 25, MinNoise = 20 },
+	-- MaxDistance: he only roams toward a dog this close (studs). A dog still at the far start dock is across the sea, he cannot get there.
+	-- Tries: how many spots round the dog he lines up (ground within MaxStep studs of the dog's own floor); if he finds no way to one he
+	-- tries the next, and last of all the spot the dog stood on.
+	Roam = { Enabled = true, Every = { 22, 34 }, Offset = 14, NoiseMemory = 25, MinNoise = 20, MaxDistance = 150, Tries = 4, MaxStep = 3 },
 	ModelScale = 0.9, -- a little shorter so he fits under beams and through doors (he used to get stuck)
-	Path = { AgentRadius = 1.6, AgentHeight = 5 }, -- pathfinding size (matches ModelScale)
+	-- Legs (studs, before ModelScale): both monster rigs have one tall root box that stood flat on the floor, so they had nothing to
+	-- step with and stuttered at the foot of every ramp and on door sills. At spawn the box is shortened from below by this much and the
+	-- humanoid holds it up by the same amount: he stands exactly where he did and walks ramps and small steps cleanly. 0 = off.
+	Legs = 1.5,
+	-- Pathfinding size (matches ModelScale). CanJump false: he never jumps, so his paths must not use jumps or drops (a path with a
+	-- jump made him walk into a rail and stand there). The boat stairs and the top ramp have a PathfindingLink each (Link_Stairs,
+	-- Link_Ramp2 in the map), because the path finder cannot see those two ramps (a Roblox quirk: a sloped part within a few studs of
+	-- the world's x = 0 line gets no walkable mesh); with them he can walk anywhere a dog can. NoGo_UnderRamp2 (a no-collide box with a
+	-- PathfindingModifier, label NoGo) stops his paths cutting through the space under that ramp, which the path finder thinks is open.
+	Path = { AgentRadius = 1.6, AgentHeight = 5, CanJump = false },
+	InvestigateMax = 45, -- seconds: if he has not reached the noise by then he stops and looks around (he used to stand still all night)
+	-- Studs from a patrol point that count as reaching it. It was 3 for everything, which cut every corner of his route by 3 studs: in the
+	-- tower that walked him into the ramp rails and up the side of the top ramp. Route points are placed for this value: check a new
+	-- route with a body-width sweep before changing it.
+	PatrolArrive = 1.5,
 	-- "Stay out of his light" (2026-12-11): every screen draws his vision cone as a beam of lantern light reaching out from his lamp
 	-- onto the floor, cut off by walls. It is exactly Vision.Range and Vision.HalfAngle, so the light IS where he can see you.
 	-- Pets/LightConeController draws it; nothing is sent to the server.

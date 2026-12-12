@@ -48,6 +48,8 @@ local nextRoam = 0 -- os.clock() when he next sets out to roam the map (Config.R
 local farNoise: Vector3? = nil -- a loud noise he was too far away to hear properly
 local farNoiseAt = -math.huge
 local sidestepUntil = 0 -- stuck: he steps sideways until this time
+local roamSpots: { Vector3 } = {} -- roaming: spare spots near the dog, tried in turn when he finds no way to the first
+local roamSpotsAt = 0
 local sidestepTo: Vector3? = nil
 -- The Ringmaster's "music stops, freeze!" game (Config/Lamplighter.Ringmaster.Music): Music, Warn, Freeze, then Music again.
 local ringOn = false
@@ -173,7 +175,7 @@ local function walkTo(point: Vector3, force: boolean?)
 	pathing = true
 	local start = rootPart.Position
 	task.spawn(function()
-		local path: any = PathfindingService:CreatePath({ AgentRadius = Config.Path.AgentRadius, AgentHeight = Config.Path.AgentHeight, AgentCanJump = true, WaypointSpacing = 4, Costs = { Water = math.huge } })
+		local path: any = PathfindingService:CreatePath({ AgentRadius = Config.Path.AgentRadius, AgentHeight = Config.Path.AgentHeight, AgentCanJump = Config.Path.CanJump, WaypointSpacing = 4, Costs = { Water = math.huge, NoGo = math.huge } })
 		local ok = pcall(function()
 			path:ComputeAsync(start, point)
 		end)
@@ -189,6 +191,18 @@ local function walkTo(point: Vector3, force: boolean?)
 			local points = patrolPoints()
 			if math.abs(start.Y - point.Y) < 6 or #points == 0 then
 				list = { point }
+			elseif state == "Investigate" then
+				-- Somewhere he cannot walk to. A roam has spare spots (roamGoal): he tries the next one. With none left (a noise out
+				-- on the sea) he gives up and looks around; he used to shuffle along his route and get put back on it by the stuck check.
+				if destination == point then
+					local spare = if os.clock() - roamSpotsAt < 5 then table.remove(roamSpots, 1) else nil
+					if spare then
+						pathing = false
+						walkTo(spare, true)
+						return
+					end
+					destination = nil
+				end
 			else
 				local selfI, goalI, selfD, goalD = 1, 1, math.huge, math.huge
 				for i, p in points do
@@ -220,7 +234,7 @@ local function follow(humanoid: any, rootPart: BasePart): boolean
 	if dest == nil then
 		return true
 	end
-	if flat(rootPart.Position, dest) < 3 then
+	if flat(rootPart.Position, dest) < (if state == "Patrol" then Config.PatrolArrive else 3) then
 		waypoints = {}
 		return true
 	end
@@ -238,26 +252,6 @@ end
 -- Where he sets out to when he roams (Config.Roam): the last loud far-away noise, else a spot near a random dog, on the ground.
 local function roamGoal(rootPart: BasePart): Vector3?
 	local now = os.clock()
-	local goal: Vector3? = nil
-	if farNoise and now - farNoiseAt <= Config.Roam.NoiseMemory then
-		goal = farNoise
-		farNoise = nil
-	else
-		local dogs: { BasePart } = {}
-		for _, player in Players:GetPlayers() do
-			local root = if player:GetAttribute("InMap") == true then dogRoot(player) else nil
-			if root and flat(root.Position, rootPart.Position) > Config.Vision.Range then
-				table.insert(dogs, root)
-			end
-		end
-		if #dogs == 0 then
-			return nil
-		end
-		local root = dogs[math.random(#dogs)]
-		local angle = math.random() * math.pi * 2
-		goal = root.Position + Vector3.new(math.cos(angle), 0, math.sin(angle)) * Config.Roam.Offset
-	end
-	local g = goal :: Vector3
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local ignore: { Instance } = { model :: any }
@@ -267,11 +261,54 @@ local function roamGoal(rootPart: BasePart): Vector3?
 		end
 	end
 	params.FilterDescendantsInstances = ignore
-	local hit = Workspace:Raycast(g + Vector3.new(0, 6, 0), Vector3.new(0, -30, 0), params)
-	if hit == nil or hit.Instance.Name == "Sea" then
-		return nil -- he does not walk on water: a dog out on the sea is safe from his roaming
+	-- The ground under a spot, or nil over the sea (he does not walk on water: a dog out on the sea is safe from his roaming).
+	local function ground(at: Vector3): Vector3?
+		local hit = Workspace:Raycast(at + Vector3.new(0, 6, 0), Vector3.new(0, -30, 0), params)
+		if hit == nil or hit.Instance.Name == "Sea" then
+			return nil
+		end
+		return hit.Position
 	end
-	return hit.Position + Vector3.new(0, 3, 0)
+	if farNoise and now - farNoiseAt <= Config.Roam.NoiseMemory then
+		local spot = ground(farNoise)
+		farNoise = nil
+		return if spot then spot + Vector3.new(0, 3, 0) else nil
+	end
+	local dogs: { BasePart } = {}
+	for _, player in Players:GetPlayers() do
+		local root = if player:GetAttribute("InMap") == true then dogRoot(player) else nil
+		local away = if root then flat(root.Position, rootPart.Position) else 0
+		if root and away > Config.Vision.Range and away <= Config.Roam.MaxDistance then
+			table.insert(dogs, root)
+		end
+	end
+	if #dogs == 0 then
+		return nil
+	end
+	-- A few spots around the dog, each on ground at about the height the dog stands on. One random try used to land on a wreck wall,
+	-- a cage roof or the shore edge, and then he set out, found no way there and stood looking around instead. He walks to the first;
+	-- the rest are spares for walkTo, and the last spare is where the dog itself stands.
+	local root = dogs[math.random(#dogs)]
+	local under = ground(root.Position)
+	local base = if under then under.Y else root.Position.Y - 2
+	local spots: { Vector3 } = {}
+	for _ = 1, Config.Roam.Tries do
+		local angle = math.random() * math.pi * 2
+		local spot = ground(root.Position + Vector3.new(math.cos(angle), 0, math.sin(angle)) * Config.Roam.Offset)
+		if spot and math.abs(spot.Y - base) <= Config.Roam.MaxStep then
+			table.insert(spots, spot + Vector3.new(0, 3, 0))
+		end
+	end
+	if #spots == 0 then
+		return nil
+	end
+	if under then
+		table.insert(spots, under + Vector3.new(0, 3, 0))
+	end
+	local first = table.remove(spots, 1)
+	roamSpots = spots
+	roamSpotsAt = now
+	return first
 end
 
 -- His lantern flares red-white and settles back: the tell that he has spotted a dog.
@@ -509,7 +546,8 @@ local function onFrame()
 	if seen then
 		targetDistance = seenDistance
 	end
-	local arrived = state == "Investigate" and destination ~= nil and flat(rootPart.Position, destination) < 3
+	-- No destination left counts as arrived (the stuck check clears it when it puts him back on his route), so Investigate always ends.
+	local arrived = state == "Investigate" and (destination == nil or flat(rootPart.Position, destination) < 3)
 	local nextState = Rules.nextState({
 		state = state,
 		stateTime = now - stateSince,
@@ -651,6 +689,14 @@ function LamplighterService.spawn(onMap: string?): boolean
 	end
 	if Config.ModelScale ~= 1 then
 		copy:ScaleTo(copy:GetScale() * Config.ModelScale)
+	end
+	-- Legs to step with (Config.Legs): shorten the root box from below, hold it up by the same amount. He stands where he did.
+	local legs = Config.Legs * copy:GetScale()
+	local legRoot: any = copy:FindFirstChild("HumanoidRootPart")
+	local legHumanoid: any = copy:FindFirstChildOfClass("Humanoid")
+	if legs > 0 and legRoot and legHumanoid and legRoot.Size.Y > legs * 2 + 1 then
+		legRoot.Size -= Vector3.new(0, legs * 2, 0)
+		legHumanoid.HipHeight += legs
 	end
 	-- He starts on story 1 near the door and nothing in him may be anchored, or he cannot walk.
 	local startIndex = math.clamp(if carnival then Config.Ringmaster.StartPoint else Config.StartPoint, 1, #points) -- the top story, far from the door (Config/Lamplighter.StartPoint)

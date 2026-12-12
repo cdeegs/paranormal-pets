@@ -115,6 +115,27 @@ local function nudgeFromWalls(at: Vector3, half: number, ignore: { Instance }): 
 	return at
 end
 
+-- For a FixedFacing marker (Config/Cages): slides a cage centre sideways (left or right of `look`) until the cage's side, `half` studs
+-- out, rests against the nearest wall within reach. No wall in reach: it stays where the marker is.
+local function snugToWall(at: Vector3, look: Vector3, half: number, ignore: { Instance }): Vector3
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignore
+	local right = Vector3.new(-look.Z, 0, look.X)
+	local bestSide: Vector3? = nil
+	local bestDist = math.huge
+	for _, side in { right, -right } do
+		local hit = Workspace:Raycast(at + Vector3.new(0, 1.5, 0), side * (half + Cages.SnugReach), params)
+		if hit and hit.Instance.CanCollide and hit.Distance < bestDist then
+			bestSide, bestDist = side, hit.Distance
+		end
+	end
+	if bestSide == nil then
+		return at
+	end
+	return at + bestSide * (bestDist - half - Cages.SnugGap)
+end
+
 local function aliveIn(player: Player): any
 	local character: any = player.Character
 	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
@@ -125,8 +146,8 @@ local function aliveIn(player: Player): any
 end
 
 -- Puts a freshly spawned creature in a cage (the cage style fits its rarity, map and variant: RosterRules.cageStyle). Returns the cage,
--- or nil (cages off, template missing, not a creature).
-function CageService.lock(item: any, mapId: string?): any
+-- or nil (cages off, template missing, not a creature). `marker` is the spawn marker the pet was put on (for FixedFacing).
+function CageService.lock(item: any, mapId: string?, marker: BasePart?): any
 	local id = item:GetAttribute(CarryConfig.ItemIdAttribute)
 	local creature = if type(id) == "string" then Creatures.ById[id] else nil
 	local t = template(if creature then RosterRules.cageStyle(creature.Id, mapId) else nil)
@@ -145,8 +166,17 @@ function CageService.lock(item: any, mapId: string?): any
 	local cage = t:Clone()
 	local scale = CageRules.scaleFor(ext, t:GetAttribute("InnerWidth") or 5, t:GetAttribute("InnerHeight") or 5)
 	cage:ScaleTo(scale)
-	local look = openDirection(floor, { item, into }, Vector3.new(0, 0, -1))
-	floor = nudgeFromWalls(floor, (t:GetAttribute("InnerWidth") or 5) * scale / 2 + 0.6 * scale, { item, into })
+	local look: Vector3
+	local markerLook = if marker and marker:GetAttribute(Cages.FixedFacingAttribute) == true then marker.CFrame.LookVector else nil
+	if markerLook and Vector3.new(markerLook.X, 0, markerLook.Z).Magnitude > 0.1 then
+		-- a narrow place: stand as the marker points, side-on against the wall (v163 walk test: cages in the middle of the outer deck blocked it)
+		look = Vector3.new(markerLook.X, 0, markerLook.Z).Unit
+		local _, cageSize = cage:GetBoundingBox()
+		floor = snugToWall(floor, look, cageSize.X / 2, { item, into })
+	else
+		look = openDirection(floor, { item, into }, Vector3.new(0, 0, -1))
+		floor = nudgeFromWalls(floor, (t:GetAttribute("InnerWidth") or 5) * scale / 2 + 0.6 * scale, { item, into })
+	end
 	cage:PivotTo(CFrame.lookAt(floor, floor + look))
 	cage.Name = `Cage_{id}`
 	cage:SetAttribute("Rarity", creature.Rarity)

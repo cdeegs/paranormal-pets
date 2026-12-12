@@ -50,6 +50,7 @@ return function(): string
 	check(next("Patrol", function(s) s.heardNoise = true end) == "Investigate", "a noise sends him to investigate")
 	check(next("Patrol", function(s) s.seesTarget = true; s.targetDistance = 30 end) == "Chase", "sees a dog: chase")
 	check(next("Investigate", function(s) s.atDestination = true end) == "Search", "arrived: search")
+	check(next("Investigate", function(s) s.stateTime = Config.InvestigateMax + 1 end) == "Search", "investigating too long: search")
 	check(next("Investigate", function(s) s.seesTarget = true; s.targetDistance = 30 end) == "Chase", "investigate then sees: chase")
 	check(next("Chase", function(s) s.seesTarget = true; s.targetDistance = 30 end) == "Chase", "keeps chasing while he sees you")
 	check(next("Chase", function(s) s.sinceSeen = 1 end) == "Chase", "keeps chasing for a moment after losing sight")

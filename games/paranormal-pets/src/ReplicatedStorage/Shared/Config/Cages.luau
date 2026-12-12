@@ -23,6 +23,9 @@ export type CagesConfig = {
 	HelperBoost: number,
 	Range: number,
 	KeepClear: number,
+	FixedFacingAttribute: string,
+	SnugReach: number,
+	SnugGap: number,
 	ClickEvery: number,
 	ClickNoise: PerRarity,
 	Tumblers: number,
@@ -55,6 +58,11 @@ local Cages: CagesConfig = {
 	HelperBoost = 0.75, -- each extra dog on the same lock adds this much speed (2 dogs = 1.75x)
 	Range = 10, -- studs from the padlock a dog may be while unlocking (further = he stops unlocking)
 	KeepClear = 6, -- studs from a cage's middle: a revived dog is never put down closer than this (it would be inside the bars)
+	-- A spawn marker with this attribute (true) is in a narrow place (the lighthouse's outer deck): the cage stands the way the marker
+	-- points and slides sideways until it rests against the wall beside it, so the walkway on the other side stays as wide as it can.
+	FixedFacingAttribute = "FixedFacing",
+	SnugReach = 4, -- studs past the cage's side to look for that wall
+	SnugGap = 0.1, -- studs left between the cage and the wall (no z-fighting, no clipping)
 
 	ClickEvery = 0.9, -- seconds between lock clicks while someone is unlocking
 	ClickNoise = { Common = 11, Rare = 15, Epic = 20, Legendary = 23, Secret = 26 }, -- noise radius (studs) of one click

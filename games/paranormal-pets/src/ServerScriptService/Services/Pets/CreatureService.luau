@@ -254,7 +254,7 @@ local function fill(points: { BasePart }, count: number, source: Instance?, ids:
 			end
 			copy.Parent = items
 			if creature then
-				CageService.lock(copy, mapId) -- pets wait in cages (Config/Cages); relics don't
+				CageService.lock(copy, mapId, points[i]) -- pets wait in cages (Config/Cages); relics don't
 			end
 			placed += 1
 		end

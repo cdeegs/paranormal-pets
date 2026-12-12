@@ -55,7 +55,7 @@ function LamplighterRules.nextState(s: Senses): State
 	if s.state == "Patrol" then
 		return if s.heardNoise then "Investigate" else "Patrol"
 	elseif s.state == "Investigate" then
-		return if s.atDestination then "Search" else "Investigate"
+		return if s.atDestination or s.stateTime >= Config.InvestigateMax then "Search" else "Investigate"
 	elseif s.state == "Chase" then
 		if s.targetDistance <= Config.CatchDistance and s.canCatch and s.stateTime >= warning then
 			return "Catch"
