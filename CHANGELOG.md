@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-12: Overhaul batch 6, pets worth keeping and coins worth saving
+The review said a rescued pet becomes a line in a list. Growing pets (Big, Glowing, Mega), snacks and coin cosmetics were already in the game, but hidden in a Doghouse tab that opened after four nights. This batch gives pets a name and a daily reason to visit them, and puts the pets in front of the shop.
+- Name your pets. In the Doghouse Pets tab every rescued pet has a "Name it!" button; each tap gives it a new name from a list of 79 (Config/PetNames: Biscuit, Mochi, Pickles...). Names are never typed, so nothing rude can appear and no text filter is needed. The name floats over the pet that follows you and over your pets at home, and the Pets tab shows the name in place of the kind. Free.
+- The daily cuddle. Stand in your Pawprint Hollow plot and hold Cuddle once a day: every kind of pet that lives there gives coins (3 common, 6 rare, 12 epic, 25 legendary, 40 secret; +50% for each time the pet has grown), and with five kinds or more you also get a treat. The pets hop with hearts. So a bigger, more grown collection pays more every day (Config/PetGrow.Cuddle).
+- Pet Pals opens after 3 nights and the shop after 4 (they were the other way round).
+- The results screen points at the next pet you can grow ("120 more coins to grow Peanut Big!") before it mentions dog perks.
+- The Pets tab rows show the level on the second line, so long names fit.
+- Checked in Studio play: server 32 / client 48 modules, 0 problems; Lighthouse and Carnival portals start a night; ProgressionRules spec 104 checks pass. With six kinds of pet at home the cuddle paid 55 coins and a treat, six hearts showed, and a second cuddle the same day said "Your pets are happy today!". Naming put "Peanut" over the following pet and over the pet at home (screenshot).
+
 ## 2026-12-12: Overhaul batch 5, a reason for every night
 The review said a five night Moon Week was the same night five times, and one bad night threw the week away.
 - Every night of the week is a different kind of night (Config/Expedition.Week.Themes): night 1 plain, night 2 Golden Night (three gold pets), night 3 Fog Night, night 4 Red Moon (he is faster, the most coins), night 5 the Full Moon. They used to be rare random rolls that only opened after 8 nights; now they start after one finished night. The start-of-night line says "Night 2 of 5: Golden Night! Three gold pets tonight!" and the corner chip shows the night's name.

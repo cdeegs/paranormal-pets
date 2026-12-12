@@ -234,6 +234,23 @@ function FormService:Init()
 					DataService.Replicate(player, "Pets")
 				end
 			end)
+			-- StudioPets = "SheetPup,MothBunny": marks those pets as rescued (the first one follows you), to look at the pet home.
+			player:GetAttributeChangedSignal("StudioPets"):Connect(function()
+				local pets = petsOf(player)
+				local list = player:GetAttribute("StudioPets")
+				if pets and type(list) == "string" then
+					for _, id in string.split(list, ",") do
+						if Creatures.ById[id] then
+							pets.Book[id] = math.max(pets.Book[id] or 0, 1)
+							if (pets.Pet or "") == "" then
+								pets.Pet = id
+								player:SetAttribute("PetId", id)
+							end
+						end
+					end
+					DataService.Replicate(player, "Pets")
+				end
+			end)
 			player:GetAttributeChangedSignal("StudioCoins"):Connect(function()
 				local n = player:GetAttribute("StudioCoins")
 				if type(n) == "number" and n > 0 then

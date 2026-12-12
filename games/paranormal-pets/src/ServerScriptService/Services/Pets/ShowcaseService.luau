@@ -13,7 +13,11 @@ local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local Relics = require(ReplicatedStorage.Shared.Config.Relics)
 local Hollow = require(ReplicatedStorage.Shared.Config.Hollow)
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
+local PetGrow = require(ReplicatedStorage.Shared.Config.PetGrow)
+local Rules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
+local Net = require(ReplicatedStorage.Shared.Net.Net)
 local DataService = require(script.Parent.Parent.DataService)
+local EconomyService = require(script.Parent.Parent.EconomyService)
 
 local ShowcaseService = {}
 
@@ -94,6 +98,15 @@ local function refresh(player: Player)
 	if plot:GetAttribute("HollowPets") ~= list then
 		plot:SetAttribute("HollowPets", list)
 	end
+	-- their names, in the same order ("" = not named yet): HollowController floats them over the pets
+	local named: { string } = {}
+	for i, id in shown do
+		named[i] = Rules.petName(pets.Names, id) or ""
+	end
+	local names = table.concat(named, ",")
+	if plot:GetAttribute("HollowNames") ~= names then
+		plot:SetAttribute("HollowNames", names)
+	end
 	local sign: any = plot:FindFirstChild("NameSign")
 	local label: any = if sign then sign:FindFirstChildWhichIsA("TextLabel", true) else nil
 	if label then
@@ -139,11 +152,73 @@ local function refresh(player: Player)
 	end
 end
 
+-- The daily cuddle (Config/PetGrow.Cuddle): the owner holds the prompt in the middle of their plot once a day. Every kind of
+-- pet that lives there gives a few coins (more when it has grown), so a bigger collection pays more every day.
+local function onCuddle(plot: any, player: Player)
+	local owner = taken[plot]
+	if owner == nil then
+		return
+	end
+	if owner ~= player then
+		Net.Server.fire(player, "Notify", `These are {owner.DisplayName}'s pets!`, "Info")
+		return
+	end
+	local data: any = DataService.Get(player)
+	local pets: any = if data then data.Pets else nil
+	if pets == nil then
+		return
+	end
+	local coins, kinds = Rules.cuddleCoins(pets.Book, pets.Grow)
+	if kinds == 0 then
+		Net.Server.fire(player, "Notify", "Rescued pets live here!", "Info")
+		return
+	end
+	local today = math.floor(os.time() / 86400)
+	if pets.CuddleDay == today then
+		Net.Server.fire(player, "Notify", "Your pets are happy today!", "Info")
+		return
+	end
+	pets.CuddleDay = today
+	EconomyService.AddMoney(player, coins, "Cuddle")
+	local treats = if kinds >= PetGrow.Cuddle.TreatKinds then PetGrow.Cuddle.Treats else 0
+	if treats > 0 then
+		pets.Treats = (pets.Treats or 0) + treats
+	end
+	DataService.Replicate(player, "Pets")
+	plot:SetAttribute("CuddledAt", Workspace:GetServerTimeNow())
+	-- (the toast fits about 30 letters)
+	Net.Server.fire(player, "Notify", `Pets found {coins} coins{if treats > 0 then " + a treat" else ""}!`, "Reward")
+end
+
+-- The cuddle prompt sits in the middle of the plot, a little above the ground.
+local function addPrompt(plot: any)
+	local ground = plot:FindFirstChild("Ground")
+	if ground == nil or not ground:IsA("BasePart") or ground:FindFirstChild("CuddleSpot") then
+		return
+	end
+	local spot = Instance.new("Attachment")
+	spot.Name = "CuddleSpot"
+	spot.Position = Vector3.new(0, ground.Size.Y / 2 + 2, 0)
+	spot.Parent = ground
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "Cuddle"
+	prompt.ActionText = "Cuddle"
+	prompt.ObjectText = "Your pets"
+	prompt.HoldDuration = PetGrow.Cuddle.Hold
+	prompt.MaxActivationDistance = PetGrow.Cuddle.Distance
+	prompt.RequiresLineOfSight = false
+	prompt.Triggered:Connect(function(player: Player)
+		onCuddle(plot, player)
+	end)
+	prompt.Parent = spot
+end
+
 local function assign(player: Player)
 	for _, plot in plots() do
 		if taken[plot] == nil then
 			taken[plot] = player
 			plotOf[player] = plot
+			addPrompt(plot)
 			player:SetAttribute("Plot", plot.Name)
 			task.spawn(function()
 				for _ = 1, 100 do
@@ -164,6 +239,7 @@ local function release(player: Player)
 	if plot then
 		clearDisplay(plot)
 		plot:SetAttribute("HollowPets", "")
+		plot:SetAttribute("HollowNames", "")
 		local sign: any = plot:FindFirstChild("NameSign")
 		local label: any = if sign then sign:FindFirstChildWhichIsA("TextLabel", true) else nil
 		if label then

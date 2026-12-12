@@ -3,6 +3,8 @@
 local Extras = require(script.Parent.Parent.Config.Extras)
 local Progression = require(script.Parent.Parent.Config.Progression)
 local PetGrow = require(script.Parent.Parent.Config.PetGrow)
+local PetNames = require(script.Parent.Parent.Config.PetNames)
+local Creatures = require(script.Parent.Parent.Config.Creatures)
 
 local ProgressionRules = {}
 
@@ -128,6 +130,34 @@ end
 function ProgressionRules.growStage(grow: { [string]: number }?, petId: string): number
 	local n = if grow then grow[petId] or 0 else 0
 	return math.clamp(math.floor(n), 0, #PetGrow.Stages)
+end
+
+-- The name a player gave a pet (Pets.Names holds a position in Config/PetNames), or nil if it has none.
+function ProgressionRules.petName(names: { [string]: number }?, petId: string): string?
+	local i = if names then names[petId] else nil
+	return if type(i) == "number" then PetNames[i] else nil
+end
+
+-- A new name for a pet: a position in Config/PetNames that is not `current`. `roll` is a random number in [0, 1).
+function ProgressionRules.rollName(current: number?, roll: number): number
+	local n = #PetNames
+	local i = math.clamp(math.floor(roll * n) + 1, 1, n)
+	if i == current then
+		i = i % n + 1
+	end
+	return i
+end
+
+-- The daily cuddle (Config/PetGrow.Cuddle): the coins the pets at home give, and how many kinds live there.
+function ProgressionRules.cuddleCoins(book: { [string]: number }, grow: { [string]: number }?): (number, number)
+	local coins, kinds = 0, 0
+	for _, c in Creatures.List do
+		if (book[c.Id] or 0) > 0 then
+			kinds += 1
+			coins += (PetGrow.Cuddle.Coins[c.Rarity] or 0) * (1 + PetGrow.Cuddle.StageBonus * ProgressionRules.growStage(grow, c.Id))
+		end
+	end
+	return math.floor(coins + 0.5), kinds
 end
 
 -- A pet's next grow stage and whether it is a high enough pet level for it now: (nil, false) once it is fully grown.

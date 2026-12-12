@@ -26,8 +26,9 @@ local Unlocks: { Unlock } = {
 	{ Id = "Book", Nights = 1, Title = "Pet Book", Line = "Wear the pets you rescue", Icon = "book" },
 	{ Id = "Gifts", Nights = 1, Title = "Daily Gifts", Line = "A gift every day!", Icon = "gift" },
 	{ Id = "Doghouse", Nights = 2, Title = "Doghouse Open", Line = "Spend coins on dog perks", Icon = "house" },
-	{ Id = "Shop", Nights = 3, Title = "Shop Open", Line = "Boosts and Forms", Icon = "coin" },
-	{ Id = "Pets", Nights = 4, Title = "Pet Pals", Line = "Pick which pet follows you", Icon = "paw" },
+	-- Pets before the shop (overhaul batch 6): naming and growing your pets is the heart of the game, the Robux shop is not.
+	{ Id = "Pets", Nights = 3, Title = "Pet Pals", Line = "Name and grow your pets", Icon = "paw" },
+	{ Id = "Shop", Nights = 4, Title = "Shop Open", Line = "Boosts and Forms", Icon = "coin" },
 	{ Id = "Today", Nights = 5, Title = "Daily Jobs", Line = "Coins for jobs each day", Icon = "check" },
 	{ Id = "Wardrobe", Nights = 6, Title = "Wardrobe", Line = "Collars, hats and trails", Icon = "hat" },
 	-- RareNights has no card any more (overhaul batch 5): the kinds of night come with the Moon Week (Config/Expedition.Week.Themes).

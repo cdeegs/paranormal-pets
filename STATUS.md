@@ -2,6 +2,12 @@
 
 Current phase: 1 (MVP)
 
+Latest (2026-12-12): overhaul batch 6 (pets worth keeping, coins worth saving) is built, tested in Studio and published. Next: batch 7 (the first five minutes on a phone).
+- Pet names: Config/PetNames (a fixed list, nothing is typed, so no text filter is needed; never reorder it, saved data keeps the position). Saved in Pets.Names. Remote RequestNamePet.
+- Daily cuddle: Config/PetGrow.Cuddle. Saved in Pets.CuddleDay. The prompt is made by ShowcaseService on each plot's Ground.
+- Studio test hook: Player attribute StudioPets = "SheetPup,MothBunny" marks pets as rescued.
+- Not built, on purpose: decorations for the pet home (needs new Blender art), typed pet names (needs the text filter and is a moderation risk for this age).
+
 Latest (2026-12-12): overhaul batch 5 (a reason for every night) is built, tested in Studio and published. Next: batch 6 (pets worth keeping, coins worth saving).
 - The Moon Week now sets the kind of night: Config/Expedition.Week.Themes (night 2 Golden, 3 Fog, 4 Red Moon, 5 Full Moon). The star goal level is the week night, not the streak. A night with no star is played again (Config/Progression.Streak.KeepOnFail).
 - Push your luck is switched off and its button is gone (ExtrasService.startNight always returns 0). The Role rail button is gone; roles are still picked inside the Doghouse from night 15.

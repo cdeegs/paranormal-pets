@@ -362,10 +362,11 @@ local function refresh()
 		end
 		local grown = ProgressionRules.growStage(pets.Grow, c.Id)
 		local grownName = if grown > 0 then `{PetGrow.Stages[grown].Name}!  ` else "" -- shown first on the second line
-		local textW = if n > 0 then 290 else 150
-		label(row, if n > 0 then `{c.DisplayName}  Lv {lv}/{#Extras.PetLevels}` else "???", 19, if n > 0 then Color3.new(1, 1, 1) else Color3.fromRGB(110, 100, 140), UDim2.fromOffset(pad, 8), UDim2.new(1, -textW - pad, 0, 24))
+		local textW = if n > 0 then 366 else 150
+		local given = ProgressionRules.petName(pets.Names, c.Id) -- the name you gave it (Config/PetNames) is shown instead of its kind
+		label(row, if n > 0 then (given or c.DisplayName) else "???", 19, if n > 0 then Color3.new(1, 1, 1) else Color3.fromRGB(110, 100, 140), UDim2.fromOffset(pad, 8), UDim2.new(1, -textW - pad, 0, 24))
 		local nextNeed = Extras.PetLevels[lv + 1]
-		label(row, if n == 0 then "Rescue one to unlock!" elseif bonus then `{grownName}{bonus.Blurb}{if nextNeed then `   Next: {nextNeed} rescued ({n})` else "   MAX"}` else `{grownName}Grow it for more coins!`, 13, Color3.fromRGB(210, 214, 232), UDim2.fromOffset(pad, 34), UDim2.new(1, -textW - pad, 0, 40))
+		label(row, if n == 0 then "Rescue one to unlock!" elseif bonus then `Lv {lv}/{#Extras.PetLevels}  {grownName}{bonus.Blurb}{if nextNeed then `   Next: {nextNeed} rescued ({n})` else "   MAX"}` else `Lv {lv}/{#Extras.PetLevels}  {grownName}Grow it for more coins!`, 13, Color3.fromRGB(210, 214, 232), UDim2.fromOffset(pad, 34), UDim2.new(1, -textW - pad, 0, 40))
 		if n > 0 then
 			local on = pets.Pet == c.Id
 			smallButton(row, if on then "Equipped" else "Equip", if on then Color3.fromRGB(70, 150, 90) else Color3.fromRGB(70, 110, 170), function()
@@ -386,6 +387,16 @@ local function refresh()
 			grow.Size = UDim2.fromOffset(140, 48)
 			grow.TextSize = 14
 			grow.TextWrapped = true
+			-- Name (overhaul batch 6): every tap gives it a new name from Config/PetNames. Free, lobby only.
+			local name = smallButton(row, if given then "New\nname" else "Name\nit!", if given then Color3.fromRGB(70, 74, 90) else Color3.fromRGB(190, 90, 150), function()
+				if inLobby() then
+					Net.Client.fire("RequestNamePet", c.Id)
+				end
+			end)
+			name.Position = UDim2.new(1, -290, 0.5, 0)
+			name.Size = UDim2.fromOffset(70, 48)
+			name.TextSize = 14
+			name.TextWrapped = true
 		end
 	end
 	-- Collection book: every creature and relic you bank is a page.

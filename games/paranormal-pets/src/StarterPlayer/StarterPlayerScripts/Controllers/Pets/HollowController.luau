@@ -10,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 
 local Hollow = require(ReplicatedStorage.Shared.Config.Hollow)
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
+local PetGrow = require(ReplicatedStorage.Shared.Config.PetGrow)
 
 local HollowController = {}
 
@@ -22,6 +23,7 @@ type Pet = {
 	yaw: number,
 	lift: number, -- pivot height above the feet
 	phase: number,
+	joyUntil: number, -- hopping with a heart until this time (the daily cuddle)
 }
 
 type Home = {
@@ -32,6 +34,7 @@ type Home = {
 }
 
 local homes: { [any]: Home } = {}
+local watched: { [any]: boolean } = {} -- plots whose CuddledAt attribute is being listened to
 
 local function plots(): { any }
 	local map = Workspace:FindFirstChild("Map")
@@ -67,7 +70,33 @@ local function randomSpot(plot: any): Vector3?
 	return nil
 end
 
-local function makePet(home: Home, id: string): Pet?
+-- A small floating label over a pet (its name, or a heart after a cuddle).
+local function tag(model: any, name: string, text: string, color: Color3, height: number): any
+	local core: any = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart", true)
+	if core == nil then
+		return nil
+	end
+	local gui = Instance.new("BillboardGui")
+	gui.Name = name
+	gui.Size = UDim2.fromOffset(150, 28)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, height, 0)
+	gui.MaxDistance = PetGrow.NameTagDistance
+	gui.Adornee = core
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 1)
+	label.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+	label.TextSize = 18
+	label.TextColor3 = color
+	label.TextStrokeTransparency = 0.2
+	label.TextStrokeColor3 = Color3.fromRGB(30, 20, 50)
+	label.Text = text
+	label.Parent = gui
+	gui.Parent = core
+	return gui
+end
+
+local function makePet(home: Home, id: string, petName: string?): Pet?
 	local models = ReplicatedStorage:FindFirstChild("Models")
 	local folder = if models then models:FindFirstChild("Creatures") else nil
 	local template = if folder then folder:FindFirstChild(id) else nil
@@ -95,7 +124,10 @@ local function makePet(home: Home, id: string): Pet?
 	local yaw = math.random() * math.pi * 2
 	copy:PivotTo(CFrame.new(start + Vector3.new(0, lift, 0)) * CFrame.Angles(0, yaw, 0))
 	copy.Parent = home.folder
-	return { model = copy, id = id, pos = start, goal = start, waitUntil = os.clock() + math.random() * 2, yaw = yaw, lift = lift, phase = math.random() * 10 }
+	if petName and petName ~= "" then
+		tag(copy, "NameTag", petName, Color3.fromRGB(255, 246, 210), size.Y / 2 + 0.9)
+	end
+	return { model = copy, id = id, pos = start, goal = start, waitUntil = os.clock() + math.random() * 2, yaw = yaw, lift = lift, phase = math.random() * 10, joyUntil = 0 }
 end
 
 local function clearHome(plot: any)
@@ -113,22 +145,44 @@ local function syncHome(plot: any)
 		clearHome(plot)
 		return
 	end
+	local names = plot:GetAttribute("HollowNames")
+	local nameList: { string } = if type(names) == "string" then string.split(names, ",") else {}
+	local key = `{list}|{if type(names) == "string" then names else ""}`
 	local home = homes[plot]
-	if home and home.list == list then
+	if home and home.list == key then
 		return
 	end
 	clearHome(plot)
 	local folder = Instance.new("Folder")
 	folder.Name = `Hollow_{plot.Name}`
 	folder.Parent = Workspace
-	local newHome: Home = { plot = plot, list = list, folder = folder, pets = {} }
-	for id in string.gmatch(list, "[^,]+") do
-		local pet = makePet(newHome, id)
+	local newHome: Home = { plot = plot, list = key, folder = folder, pets = {} }
+	for i, id in string.split(list, ",") do
+		local pet = makePet(newHome, id, nameList[i])
 		if pet then
 			table.insert(newHome.pets, pet)
 		end
 	end
 	homes[plot] = newHome
+end
+
+-- The daily cuddle (plot attribute CuddledAt, set by ShowcaseService): every pet on the plot hops with a heart for a moment.
+local function cuddle(plot: any)
+	local home = homes[plot]
+	if home == nil then
+		return
+	end
+	local now = os.clock()
+	for _, pet in home.pets do
+		pet.joyUntil = now + PetGrow.Cuddle.HopSeconds
+		local _, size = pet.model:GetBoundingBox()
+		local heart = tag(pet.model, "Heart", "\u{2665}", Color3.fromRGB(255, 120, 160), size.Y / 2 + 2.2)
+		if heart then
+			task.delay(PetGrow.Cuddle.HopSeconds, function()
+				heart:Destroy()
+			end)
+		end
+	end
 end
 
 local function step(dt: number)
@@ -137,7 +191,10 @@ local function step(dt: number)
 		for _, pet in home.pets do
 			local offset = Vector3.new(pet.goal.X - pet.pos.X, 0, pet.goal.Z - pet.pos.Z)
 			local hop = 0
-			if now < pet.waitUntil then
+			if now < pet.joyUntil then
+				pet.phase += dt * 12
+				hop = math.abs(math.sin(pet.phase)) * Hollow.HopHeight * 3 -- happy hops on the spot
+			elseif now < pet.waitUntil then
 				-- resting: stands still
 			elseif offset.Magnitude < 0.3 then
 				pet.waitUntil = now + Hollow.Pause[1] + math.random() * (Hollow.Pause[2] - Hollow.Pause[1])
@@ -159,6 +216,12 @@ local function refresh()
 	local camera = Workspace.CurrentCamera
 	local eye = if camera then camera.CFrame.Position else Vector3.zero
 	for _, plot in plots() do
+		if not watched[plot] then
+			watched[plot] = true
+			plot:GetAttributeChangedSignal("CuddledAt"):Connect(function()
+				cuddle(plot)
+			end)
+		end
 		local ground = plot:FindFirstChild("Ground")
 		local near = ground ~= nil and ground:IsA("BasePart") and (ground.Position - eye).Magnitude <= Hollow.ViewDistance
 		if near then

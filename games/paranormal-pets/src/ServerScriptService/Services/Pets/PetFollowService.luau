@@ -9,6 +9,7 @@ local Workspace = game:GetService("Workspace")
 local CollectionService = game:GetService("CollectionService")
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local PetGrow = require(ReplicatedStorage.Shared.Config.PetGrow)
+local Rules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
 local DataService = require(script.Parent.Parent.DataService)
 
 local PetFollowService = {}
@@ -65,6 +66,28 @@ local function spawnFor(player: Player)
 		sparkle.Speed = NumberRange.new(0.5, 1.5)
 		sparkle.SpreadAngle = Vector2.new(180, 180)
 		sparkle.Parent = core
+	end
+	-- its name (Config/PetNames, given in the Doghouse) floats over it
+	local petName = Rules.petName(if data and data.Pets then data.Pets.Names else nil, id :: string)
+	if petName and core then
+		local _, size = copy:GetBoundingBox()
+		local tag = Instance.new("BillboardGui")
+		tag.Name = "NameTag"
+		tag.Size = UDim2.fromOffset(150, 26)
+		tag.StudsOffsetWorldSpace = Vector3.new(0, size.Y / 2 + 0.9, 0)
+		tag.MaxDistance = PetGrow.NameTagDistance
+		tag.Adornee = core
+		local text = Instance.new("TextLabel")
+		text.BackgroundTransparency = 1
+		text.Size = UDim2.fromScale(1, 1)
+		text.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+		text.TextSize = 18
+		text.TextColor3 = Color3.fromRGB(255, 246, 210)
+		text.TextStrokeTransparency = 0.2
+		text.TextStrokeColor3 = Color3.fromRGB(30, 20, 50)
+		text.Text = petName
+		text.Parent = tag
+		tag.Parent = core
 	end
 	copy.Parent = Workspace
 	followers[player] = copy

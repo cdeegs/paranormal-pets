@@ -14,6 +14,7 @@ local Extras = require(ReplicatedStorage.Shared.Config.Extras)
 local Progression = require(ReplicatedStorage.Shared.Config.Progression)
 local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
+local OnboardingRules = require(ReplicatedStorage.Shared.Pets.OnboardingRules)
 local DataController = require(script.Parent.Parent.DataController)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
@@ -184,6 +185,22 @@ local function teaserText(): string
 	end
 	local best: string? = nil
 	local bestGap = math.huge
+	-- a pet that is ready to grow comes first: it is the thing a kid saves up for (overhaul batch 6)
+	if OnboardingRules.unlocked(pets.Runs, "Pets") then
+		for _, c in Creatures.List do
+			if (book[c.Id] or 0) > 0 then
+				local stage, ready = ProgressionRules.nextGrow(book, pets.Grow, c.Id)
+				if stage and ready and (pets.Treats or 0) >= stage.Treats and stage.Coins - money < bestGap then
+					bestGap = stage.Coins - money
+					local who = ProgressionRules.petName(pets.Names, c.Id) or c.DisplayName
+					best = if stage.Coins <= money then `You can grow {who} {stage.Name} in the Doghouse!` else `{stage.Coins - money} more coins to grow {who} {stage.Name}!`
+				end
+			end
+		end
+	end
+	if best then
+		return best
+	end
 	for _, perk in Progression.Perks do
 		local level = (pets.Perks and pets.Perks[perk.Id]) or 0
 		local cost = ProgressionRules.perkCost(perk.Id, level)

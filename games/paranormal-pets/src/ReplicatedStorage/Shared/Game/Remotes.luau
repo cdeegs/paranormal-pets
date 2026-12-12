@@ -217,6 +217,14 @@ local Remotes: { [string]: Def } = {
 		burst = 4,
 		note = "(creatureId: string) lobby only: grow that pet one stage; the server checks you rescued it, its level, your coins and treats",
 	},
+	RequestNamePet = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.keyOf(Creatures.ById) },
+		rate = 3,
+		burst = 6,
+		note = "(creatureId: string) lobby only: give that rescued pet a new name; the server picks it from Config/PetNames (nothing is typed)",
+	},
 	RequestBuySnack = {
 		dir = "ToServer",
 		kind = "Event",

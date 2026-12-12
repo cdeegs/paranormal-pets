@@ -2,6 +2,7 @@
 -- Pets/Tests/ProgressionRules.spec: stars, map unlocks and perks. Studio: require(ReplicatedStorage.Shared.Pets.Tests["ProgressionRules.spec"])()
 local Rules = require(script.Parent.Parent.ProgressionRules)
 local Progression = require(script.Parent.Parent.Parent.Config.Progression)
+local PetGrow = require(script.Parent.Parent.Parent.Config.PetGrow)
 
 return function(): string
 	local failures: { string } = {}
@@ -82,6 +83,11 @@ return function(): string
 	check(Rules.nightStars("Lighthouse", 1, 0, 1, false) == 0, "no free star after the first nights")
 	check(Rules.squadLevel({ 4, 1, 7 }) == 1 and Rules.squadLevel({}) == 0, "the squad plays at its lowest streak")
 	check(Rules.nextStreak(2, 1) == 3 and Rules.nextStreak(2, 0) == (if Progression.Streak.KeepOnFail then 2 else 0), "a star extends the streak, none keeps the night")
+	-- pet names and the daily cuddle (overhaul batch 6)
+	check(Rules.petName(nil, "SheetPup") == nil and Rules.petName({ SheetPup = 1 }, "SheetPup") ~= nil, "a pet has a name once it is given one")
+	check(Rules.rollName(1, 0) == 2 and Rules.rollName(nil, 0) == 1 and Rules.rollName(nil, 0.9999) >= 1, "a new name is never the same name")
+	local cuddle, kinds = Rules.cuddleCoins({ SheetPup = 2, MothBunny = 1 }, { SheetPup = 1 })
+	check(kinds == 2 and cuddle == math.floor(PetGrow.Cuddle.Coins.Common * (1 + PetGrow.Cuddle.StageBonus) + PetGrow.Cuddle.Coins.Rare + 0.5), "grown pets give more at the cuddle")
 	check(Rules.streakBonus(0) == 0 and Rules.streakBonus(99) == Progression.Streak.PayoutPerNight * Progression.Streak.MaxPayoutNights, "payout bonus capped")
 	check(Rules.payoutMultiplier({}, 0, false, false) == 1, "no bonuses, no change")
 	check(Rules.payoutMultiplier({}, 0, true, false) == 1 + Progression.Bonus.VipCoins, "VIP adds coins")

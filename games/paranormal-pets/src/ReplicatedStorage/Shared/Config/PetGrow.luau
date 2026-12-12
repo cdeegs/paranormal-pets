@@ -6,6 +6,9 @@
 --     and sparkles from Glowing.
 --   * Snacks (Doghouse): a Lucky Bone (+Bonus coins on your next night, up to Max saved) and a Treat Bag (treats for coins).
 --   * Coin cosmetics live in Config/Extras.Cosmetics (the ones with Coins).
+--   * Cuddle (overhaul batch 6): once a day, stand in your Pawprint Hollow plot and cuddle your pets. Every kind of pet that
+--     lives there gives Coins[its rarity], and StageBonus more for each time it has grown. With TreatKinds kinds or more you
+--     also get Treats treats. So a bigger, more grown collection pays more every day. Names are in Config/PetNames.
 export type Stage = { Name: string, Coins: number, Treats: number, NeedLevel: number, Scale: number, Sparkle: boolean }
 export type Snack = { Id: string, Name: string, Blurb: string, Coins: number, Icon: string, Treats: number? }
 
@@ -16,6 +19,8 @@ export type PetGrowConfig = {
 	SnackById: { [string]: Snack },
 	Lucky: { Bonus: number, Max: number },
 	SparkleColor: Color3,
+	Cuddle: { Coins: { [string]: number }, StageBonus: number, TreatKinds: number, Treats: number, Hold: number, Distance: number, HopSeconds: number },
+	NameTagDistance: number,
 }
 
 local Snacks: { Snack } = {
@@ -38,6 +43,16 @@ local PetGrow: PetGrowConfig = {
 	SnackById = SnackById,
 	Lucky = { Bonus = 0.25, Max = 3 },
 	SparkleColor = Color3.fromRGB(255, 236, 140),
+	Cuddle = {
+		Coins = { Common = 3, Rare = 6, Epic = 12, Legendary = 25, Secret = 40 },
+		StageBonus = 0.5, -- +50% from a pet for each time it has grown (Mega = 2.5x)
+		TreatKinds = 5, -- this many kinds of pet at home: the daily cuddle also gives treats
+		Treats = 1,
+		Hold = 0.4, -- seconds to hold the prompt
+		Distance = 13, -- studs from the middle of the plot the prompt works
+		HopSeconds = 1.6, -- how long the pets hop with hearts after a cuddle
+	},
+	NameTagDistance = 45, -- studs: how far away a pet's name can be read
 }
 
 return PetGrow

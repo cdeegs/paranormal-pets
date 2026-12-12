@@ -4,6 +4,7 @@
 --     enough. Each stage adds a perk level while it follows you (ProgressionRules.bonusLevels) and makes it bigger.
 --   * RequestBuySnack(id): a Lucky Bone (+25% coins on your next night, up to 3 saved) or a Treat Bag (3 treats).
 --   * RequestBuyCosmetic(id): a coin cosmetic from the Wardrobe (the ones with Coins).
+--   * RequestNamePet(id): gives a rescued pet a new name from Config/PetNames (free; nothing is typed).
 -- useLucky is called by ExpeditionService when it pays a dog for a night.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -110,6 +111,21 @@ local function onCosmetic(player: Player, id: string)
 	ExtrasService.grantCosmetic(player, id)
 end
 
+-- A new name for a rescued pet: the server picks it from Config/PetNames (the player taps until they like one). Free.
+local function onName(player: Player, id: string)
+	local pets = petsOf(player)
+	local creature = Creatures.ById[id]
+	if pets == nil or creature == nil or not inLobby(player) or (pets.Book[id] or 0) < 1 then
+		return
+	end
+	pets.Names = pets.Names or {}
+	pets.Names[id] = Rules.rollName(pets.Names[id], math.random())
+	DataService.Replicate(player, "Pets")
+	if pets.Pet == id then
+		PetFollowService.refresh(player)
+	end
+end
+
 -- Paying a dog for a night: uses one saved Lucky Bone, if any. Returns the coin multiplier (1 = none). Sets the player
 -- attribute LuckyNight so the results screen can say so.
 function GrowService.useLucky(player: Player): number
@@ -128,6 +144,7 @@ end
 function GrowService:Init()
 	Net.Server.on("RequestGrowPet", Remotes.RequestGrowPet, onGrow)
 	Net.Server.on("RequestBuySnack", Remotes.RequestBuySnack, onSnack)
+	Net.Server.on("RequestNamePet", Remotes.RequestNamePet, onName)
 	Net.Server.on("RequestBuyCosmetic", Remotes.RequestBuyCosmetic, onCosmetic)
 end
 
