@@ -347,6 +347,16 @@ local function step(dt: number)
 	end
 end
 
+-- True while this dog is working a lock (LamplighterService: the Ringmaster counts it as moving when the music stops).
+function CageService.isWorking(player: Player): boolean
+	for _, l in locks do
+		if l.holders[player] then
+			return true
+		end
+	end
+	return false
+end
+
 -- Removes every cage (CreatureService.clearRun calls it with the items).
 function CageService.clear()
 	for _, l in locks do

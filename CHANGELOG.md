@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-12: Overhaul batch 4, the Ringmaster rebuild
+His one signature mechanic stays "freeze when the music stops" (approved 2026-12-12), but it is now a game with something at stake. Before, you let go of the stick, he stood still for 4 seconds, and nothing happened.
+- He keeps walking in the silence, slowly (Config/Lamplighter.Ringmaster.Music.ProwlSpeed = 6; his patrol is 8). Who he has a clear line to keeps changing, so you hold still while he walks past you.
+- Working a cage lock counts as moving (LockCounts; new CageService.isWorking). The lock keeps its progress, so you let go, wait, and carry on. The screen says "FREEZE! Let go of the lock!".
+- While the music plays he still notices a dog within 8 studs on his floor (NearNotice), from any side. No dancing round his feet. The usual fair warning before a catch still applies.
+- The rhythm is uneven: music 7 to 16 seconds, silence 3 to 6.5 seconds, and nobody is told how long a silence lasts (the music coming back is the signal).
+- His trick: after two real silences, one warning in five ends with the music picking up again ("Just kidding! Keep going!"). Never twice in a row, never on a rookie night (rookie nights also keep a fixed 3.5 second silence). Pure rule: LamplighterRules.ringFake.
+- "Moving" now means the dog is being steered and is going faster than MoveSpeed. Speed alone used to count, so a dog he bumped into while it held still was "moving" and got chased.
+- Range of his look in the silence is 70 studs (was 80).
+- Checked in Studio play: server 32 / client 48 modules, 0 problems; both portals start a night. Measured on a Carnival night: he walked 23 studs in a 3.8 second silence and 38 in a 6.3 second one; a dog standing still 11 studs from him with a clear line through a whole silence was not chased; a dog walking 18 studs from him was chased 0.4 seconds after the reaction time; a dog 5 studs behind him during the music was chased at once; tricks happened.
+
 ## 2026-12-12: Overhaul batch 3, one screen language (phone first)
 Checked on an iPhone 13 screen (749 x 388) in the Studio device simulator.
 - One message line. Eight controllers each drew their own words at a fixed spot (state hint, guide, tip, rescue banner, monster alert, rare night, freeze countdown, boat rush, Moon Week banner) and on a phone they piled up on the timer. They now hand their words to one plate under the top bar (new Shared/UI/HudLine; channels, priorities and colours in Config/HudLayout.Lines). Only the most important one shows. Loud ones (RUN!, FREEZE!, Get back to the boat!) are bigger. The plate keeps a readable size on phones.

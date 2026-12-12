@@ -2,6 +2,11 @@
 
 Current phase: 1 (MVP)
 
+Latest (2026-12-12): overhaul batch 4 (the Ringmaster rebuild) is built, tested on Carnival nights in Studio and published. Next: batch 5 (a reason for every night).
+- Ringmaster numbers: Config/Lamplighter.Ringmaster.Music (ProwlSpeed, NearNotice, LockCounts, Freeze range, FakeChance, FakeAfter). "Moving" in the silence means steered (Humanoid.MoveDirection) and faster than MoveSpeed, or working a lock; being pushed by him does not count.
+- Not tested live: the lock rule (CageService.isWorking) was read, not played. Worth a look in Charlie's playtest.
+- Test trick: Workspace attribute RunRookie can be set false from the server in Studio play to get non-rookie rhythm; user_keyboard_input holds W to walk the dog (turn the device simulator off first).
+
 Latest (2026-12-12): overhaul batch 3 (one screen language, phone first) is built, checked on an iPhone 13 screen in Studio on both maps, and published. Next: batch 4 (the Ringmaster rebuild; all three design calls are approved: Ringmaster keeps "freeze when the music stops", the story is "grown-ups who could not let go", Map 3 is the Overgrown Greenhouse). Charlie's standing word (2026-12-12): all calls are approved for every batch, keep building and publishing without stopping to ask.
 - Every screen message goes through Shared/UI/HudLine (channels and priorities in Config/HudLayout.Lines). Do not add a new label for words on the night HUD: add a channel.
 - Button rule (Config/UISkin.RailButton and the comment above it): purple opens a menu, gold is the main thing or spends coins, green is yes, red is close, teal is the dog's actions. Button words are always Fredoka; the pixel font is for titles.

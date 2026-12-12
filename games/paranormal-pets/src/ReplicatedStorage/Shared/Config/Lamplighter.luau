@@ -32,7 +32,22 @@ export type LamplighterConfig = {
 		RingColor: Color3,
 		GlowColor: Color3,
 		BellPitch: number,
-		Music: { Enabled: boolean, Play: { number }, Warn: number, RookieWarn: number, Freeze: number, React: number, MoveSpeed: number, Range: number },
+		Music: {
+			Enabled: boolean,
+			Play: { number },
+			Warn: number,
+			RookieWarn: number,
+			Freeze: { number },
+			RookieFreeze: number,
+			React: number,
+			MoveSpeed: number,
+			Range: number,
+			ProwlSpeed: number,
+			NearNotice: number,
+			LockCounts: boolean,
+			FakeChance: number,
+			FakeAfter: number,
+		},
 	},
 	Path: { AgentRadius: number, AgentHeight: number, CanJump: boolean },
 	InvestigateMax: number,
@@ -70,11 +85,35 @@ local Lamplighter: LamplighterConfig = {
 		BellPitch = 1.5, -- his bell is the dawn bell sound, higher
 		-- "When the music stops, freeze!" (Charlie, 2026-12-11): his own pattern, not the Lamplighter's light. The carnival music plays
 		-- (Play seconds, random in the range) and he can't see anyone new: he dances along his route. Then a clear warning (Warn
-		-- seconds: the music slows, "Music stopping... 3 2 1") and the music stops (Freeze seconds): he turns and looks. After React
+		-- seconds: the music slows, "Music stopping... 3 2 1") and the music stops (Freeze seconds): he looks all round. After React
 		-- seconds (time to let go of the stick), any dog within Range studs he has a clear line to that moves faster than MoveSpeed
 		-- studs a second is spotted and chased, with the same fair chase as always (sprint beats him). A dog he is already chasing
 		-- stays chased while he can see it. The safe ring around the train still works. Nothing happens in his calm start.
-		Music = { Enabled = true, Play = { 9, 15 }, Warn = 3, RookieWarn = 4, Freeze = 4, React = 0.6, MoveSpeed = 3, Range = 80 },
+		-- The rebuild (overhaul batch 4, approved 2026-12-12). The old game was solved by letting go of the stick, and he stood still
+		-- while he looked, so nothing was at stake. Now:
+		--   * He keeps walking in the silence (ProwlSpeed, slower than his patrol), so who he has a clear line to keeps changing:
+		--     you hold still while he walks past.
+		--   * Working a cage lock counts as moving (LockCounts). The lock keeps what you did, so you let go and carry on after.
+		--   * While the music plays he still notices a dog within NearNotice studs on his floor: no dancing round his feet.
+		--   * The rhythm is uneven: the music plays Play[1]..Play[2] seconds, the silence lasts Freeze[1]..Freeze[2] seconds and
+		--     nobody is told how long. After FakeAfter real silences, a warning is a trick FakeChance of the time: the music picks
+		--     up again ("Just kidding!"). Never two tricks in a row, never on a rookie night (those use RookieFreeze too).
+		Music = {
+			Enabled = true,
+			Play = { 7, 16 },
+			Warn = 3,
+			RookieWarn = 4,
+			Freeze = { 3, 6.5 },
+			RookieFreeze = 3.5,
+			React = 0.6,
+			MoveSpeed = 3,
+			Range = 70,
+			ProwlSpeed = 6,
+			NearNotice = 8,
+			LockCounts = true,
+			FakeChance = 0.2,
+			FakeAfter = 2,
+		},
 	},
 	GlitchSpeedMultiplier = 1.25, -- during the GL1TCH event (Batch 8)
 

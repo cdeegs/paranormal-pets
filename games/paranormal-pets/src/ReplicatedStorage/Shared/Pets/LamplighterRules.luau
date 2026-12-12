@@ -40,6 +40,13 @@ function LamplighterRules.speedFor(state: State, glitch: boolean?): number
 	return if glitch then base * Config.GlitchSpeedMultiplier else base
 end
 
+-- The Ringmaster's trick: true if this warning should end with the music picking up again instead of stopping.
+-- `freezes` = real silences so far tonight, `lastFake` = the warning before this one was a trick, `roll` = 0 up to 1.
+function LamplighterRules.ringFake(freezes: number, lastFake: boolean, rookie: boolean, roll: number): boolean
+	local music = Config.Ringmaster.Music
+	return not rookie and not lastFake and freezes >= music.FakeAfter and roll < music.FakeChance
+end
+
 -- The state he moves to next (or the same one). Seeing a dog always wins; a noise only matters while he is not already chasing.
 function LamplighterRules.nextState(s: Senses): State
 	if s.state == "Catch" then

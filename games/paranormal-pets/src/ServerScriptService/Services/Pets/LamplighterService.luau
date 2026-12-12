@@ -21,6 +21,7 @@ local Rules = require(ReplicatedStorage.Shared.Pets.LamplighterRules)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 local NoiseService = require(script.Parent.NoiseService)
 local GhostService = require(script.Parent.GhostService)
+local CageService = require(script.Parent.CageService)
 
 local LamplighterService = {}
 
@@ -56,6 +57,8 @@ local ringOn = false
 local phase = "Music"
 local phaseStart = 0 -- os.clock()
 local phaseEnds = 0 -- os.clock()
+local freezes = 0 -- real silences so far this night (the first few are never a trick)
+local lastFake = false -- the last warning was a trick
 
 -- Returns his Humanoid and root, or nil if he isn't spawned.
 local function parts(): (any, BasePart?)
@@ -399,12 +402,23 @@ local function ringStep(now: number)
 		return
 	end
 	phaseStart = now
+	local rookie = Workspace:GetAttribute("RunRookie") == true
 	if phase == "Music" then
 		phase = "Warn"
-		phaseEnds = now + (if Workspace:GetAttribute("RunRookie") == true then music.RookieWarn else music.Warn)
+		phaseEnds = now + (if rookie then music.RookieWarn else music.Warn)
 	elseif phase == "Warn" then
-		phase = "Freeze"
-		phaseEnds = now + music.Freeze
+		if Rules.ringFake(freezes, lastFake, rookie, math.random()) then
+			-- a trick: the music picks up again (RingFakes counts them so every screen can say "Just kidding!")
+			lastFake = true
+			phase = "Music"
+			phaseEnds = now + playSeconds()
+			Workspace:SetAttribute("RingFakes", ((Workspace:GetAttribute("RingFakes") :: number?) or 0) + 1)
+		else
+			lastFake = false
+			freezes += 1
+			phase = "Freeze"
+			phaseEnds = now + (if rookie then music.RookieFreeze else music.Freeze[1] + math.random() * (music.Freeze[2] - music.Freeze[1]))
+		end
 	else
 		phase = "Music"
 		phaseEnds = now + playSeconds()
@@ -412,16 +426,18 @@ local function ringStep(now: number)
 	publishPhase(now)
 end
 
--- What the Ringmaster sees: while the music plays nobody new (only the dog he is already chasing); when it stops, any dog that
--- still moves (after React seconds), the nearest first.
+-- What the Ringmaster sees. The dog he is already chasing stays seen. While the music plays: only a dog right next to him
+-- (NearNotice studs, on his floor). When it stops (after React seconds): any dog in Range he has a clear line to that still moves
+-- or works a lock, the nearest first.
 local function ringLook(rootPart: BasePart, seen: Player?, seenDistance: number, now: number): (Player?, number)
 	local music = Config.Ringmaster.Music
 	if seen and seen == target and state == "Chase" then
 		return seen, seenDistance
 	end
-	if phase ~= "Freeze" or now - phaseStart < music.React or now < safeUntil then
+	if now < safeUntil then
 		return nil, math.huge
 	end
+	local silent = phase == "Freeze" and now - phaseStart >= music.React
 	local best: Player? = nil
 	local bestDistance = math.huge
 	local eye = rootPart.Position + Vector3.new(0, 2, 0)
@@ -434,7 +450,17 @@ local function ringLook(rootPart: BasePart, seen: Player?, seenDistance: number,
 			local v = root.AssemblyLinearVelocity
 			local speed = Vector3.new(v.X, 0, v.Z).Magnitude
 			local distance = flat(root.Position, rootPart.Position)
-			if speed > music.MoveSpeed and distance <= music.Range and distance < bestDistance and (humanoid == nil or humanoid.SeatPart == nil) and clearLine(eye, root) then
+			local noticed = false
+			if silent then
+				-- moving on purpose: the dog is being steered (MoveDirection) and is really going somewhere. Speed alone is not
+				-- enough: he bumps a dog that holds still in his way, and that push must not count as the dog moving.
+				local steering = humanoid ~= nil and humanoid.MoveDirection.Magnitude > 0.1
+				local moving = (steering and speed > music.MoveSpeed) or (music.LockCounts and CageService.isWorking(player))
+				noticed = moving and distance <= music.Range
+			else
+				noticed = distance <= music.NearNotice and math.abs(root.Position.Y - rootPart.Position.Y) <= Config.Vision.MaxHeight
+			end
+			if noticed and distance < bestDistance and (humanoid == nil or humanoid.SeatPart == nil) and clearLine(eye, root) then
 				best = player
 				bestDistance = distance
 			end
@@ -457,7 +483,6 @@ local function onFrame()
 		probeAt = now
 		probePos = rootPart.Position
 		local walking = (state == "Patrol" or state == "Investigate" or state == "Chase") and destination ~= nil
-			and not (ringOn and phase == "Freeze" and state ~= "Chase") -- standing still on purpose while the music is stopped
 		if walking and moved < 0.8 then
 			stuckCount += 1
 			humanoid.Jump = true
@@ -572,6 +597,9 @@ local function onFrame()
 	if state == "Chase" and now - stateSince < Config.ChaseBurst.Seconds then
 		base = math.max(base, Config.ChaseBurst.Speed * (if glitch then Config.GlitchSpeedMultiplier else 1)) -- the lunge
 	end
+	if ringOn and phase == "Freeze" and state ~= "Chase" and base > 0 then
+		base = math.min(base, Config.Ringmaster.Music.ProwlSpeed) -- the music stopped: he prowls on, slowly, and looks
+	end
 	humanoid.WalkSpeed = base * (Workspace:GetAttribute("RunSpeedMult") or 1) * (Workspace:GetAttribute("RushMult") or 1)
 
 	if state == "Patrol" and Config.Roam.Enabled and now >= nextRoam and now >= safeUntil then
@@ -605,10 +633,6 @@ local function onFrame()
 	elseif state == "Search" then
 		humanoid:MoveTo(rootPart.Position) -- stands still and turns on the spot
 		rootPart.CFrame = rootPart.CFrame * CFrame.Angles(0, math.rad(60) / 60, 0)
-	end
-	if ringOn and phase == "Freeze" and state ~= "Chase" then
-		humanoid:MoveTo(rootPart.Position) -- the music stopped: he stands and looks around
-		rootPart.CFrame = rootPart.CFrame * CFrame.Angles(0, math.rad(90) / 60, 0)
 	end
 end
 
@@ -740,6 +764,8 @@ function LamplighterService.spawn(onMap: string?): boolean
 	Workspace:SetAttribute("LamplighterState", "Patrol")
 	ringOn = carnival and Config.Ringmaster.Music.Enabled
 	if ringOn then
+		freezes = 0
+		lastFake = false
 		phase = "Music"
 		phaseStart = os.clock()
 		phaseEnds = safeUntil + playSeconds()
@@ -783,6 +809,7 @@ function LamplighterService.despawn()
 	Workspace:SetAttribute("LamplighterState", "")
 	ringOn = false
 	Workspace:SetAttribute("RingPhase", nil)
+	Workspace:SetAttribute("RingFakes", nil)
 	Workspace:SetAttribute("RingPhaseEnds", nil)
 	glitch = false
 end

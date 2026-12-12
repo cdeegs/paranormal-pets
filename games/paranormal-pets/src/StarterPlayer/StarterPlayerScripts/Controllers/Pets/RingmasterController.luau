@@ -4,7 +4,9 @@
 -- (Shared/UI/HudLine, channel "Freeze"; v163 review: its own headline, count and chip were drawn on top of the timer bar):
 --   * Music: nothing on screen (the music itself says go), except a short green "GO!" when it comes back.
 --   * Warn: "Music stopping... 3", counting down (a click each second). AudioController slows the music down.
---   * Freeze: a red "FREEZE! Don't move!" ("Stop moving!" if your dog is still moving) and a red edge round the screen.
+--   * Freeze: a red "FREEZE! Don't move!" ("Stop moving!" if your dog is still moving, "Let go of the lock!" if it works a
+--     lock) and a red edge round the screen. Nobody is told how long the silence lasts.
+--   * His trick: sometimes the warning ends and the music just picks up again: "Just kidding! Keep going!".
 -- While he chases you the line says "RUN!" instead (channel "Alert" is louder). Nothing flashes: the edge is a still tint.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -64,6 +66,8 @@ function RingmasterController:Start()
 			if phase == "Music" then
 				if lastPhase == "Freeze" then
 					HudLine.flash("Freeze", "GO!", GREEN, 1.2) -- for a moment when the music comes back
+				elseif lastPhase == "Warn" then
+					HudLine.flash("Freeze", "Just kidding! Keep going!", GREEN, 1.8) -- his trick: the music never stopped
 				else
 					HudLine.clear("Freeze")
 				end
@@ -89,7 +93,8 @@ function RingmasterController:Start()
 				local v = root.AssemblyLinearVelocity
 				moving = Vector3.new(v.X, 0, v.Z).Magnitude > Lamplighter.Ringmaster.Music.MoveSpeed
 			end
-			HudLine.set("Freeze", if moving then "FREEZE! Stop moving!" else "FREEZE! Don't move!", RED)
+			local onLock = Lamplighter.Ringmaster.Music.LockCounts and player:GetAttribute("Unlocking") == true
+			HudLine.set("Freeze", if onLock then "FREEZE! Let go of the lock!" elseif moving then "FREEZE! Stop moving!" else "FREEZE! Don't move!", RED)
 		end
 	end)
 end
