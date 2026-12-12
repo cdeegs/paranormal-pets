@@ -54,6 +54,8 @@ local function play(marker: BasePart)
 	if type(start) ~= "number" then
 		return
 	end
+	local warn = marker:GetAttribute("Warning")
+	local warning: number = if type(warn) == "number" then warn else Config.Warning
 	local center = marker.Position
 	local dir = marker.CFrame.LookVector
 	local model = Instance.new("Folder")
@@ -113,8 +115,8 @@ local function play(marker: BasePart)
 			return
 		end
 		local now = Workspace:GetServerTimeNow() - start
-		if now < Config.Warning then
-			local k = now / Config.Warning
+		if now < warning then
+			local k = now / warning
 			local pulse = 0.5 + 0.5 * math.sin(now * (6 + k * 14))
 			ring.Transparency = 0.55 - 0.4 * pulse
 			ring.Size = Vector3.new(0.3, Config.Radius * 2, Config.Radius * 2)
@@ -122,7 +124,7 @@ local function play(marker: BasePart)
 			return
 		end
 		bubbles.Enabled = false
-		local t = (now - Config.Warning) / Config.Leap
+		local t = (now - warning) / Config.Leap
 		ring.Transparency = math.clamp(0.3 + t, 0.3, 1)
 		fill.Transparency = math.clamp(0.4 + t, 0.4, 1)
 		if not splashed1 then
@@ -188,7 +190,8 @@ function SeaEelController:Start()
 		local function watch(f: Instance)
 			f.ChildAdded:Connect(function(child)
 				if child:IsA("BasePart") and child.Name == "EelStrike" then
-					riseUntil = os.clock() + Config.Warning + Config.Leap
+					local w = child:GetAttribute("Warning")
+					riseUntil = os.clock() + (if type(w) == "number" then w else Config.Warning) + Config.Leap
 					task.defer(play, child)
 				end
 			end)

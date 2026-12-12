@@ -97,6 +97,15 @@ local function active(): boolean
 	return type(safe) == "number" and Workspace:GetServerTimeNow() >= safe + Config.StartAfter
 end
 
+local function rookie(): boolean
+	return Workspace:GetAttribute("RunRookie") == true or Workspace:GetAttribute("RunRookieStart") == true
+end
+
+local function every(): number
+	local e = if rookie() then Config.Rookie.Every else Config.Every
+	return math.random(e[1], e[2])
+end
+
 local function splash(center: Vector3)
 	NoiseService.Emit(center, Config.Noise, "SeaEel")
 	for _, player in Players:GetPlayers() do
@@ -138,10 +147,12 @@ local function leap()
 	marker.Transparency = 1
 	marker.Size = Vector3.new(1, 1, 1)
 	marker.CFrame = CFrame.new(spot) * CFrame.Angles(0, math.random() * math.pi * 2, 0)
+	local warning = if rookie() then Config.Rookie.Warning else Config.Warning
 	marker:SetAttribute("Start", Workspace:GetServerTimeNow())
+	marker:SetAttribute("Warning", warning)
 	marker.Parent = into
 	busy = true
-	task.delay(Config.Warning, function()
+	task.delay(warning, function()
 		if marker.Parent ~= nil and active() then
 			splash(spot)
 		end
@@ -160,7 +171,7 @@ function SeaEelService:Start()
 		local now = os.clock()
 		local on = active()
 		if on and not wasActive then
-			nextLeap = now + math.random(Config.Every[1], Config.Every[2]) * 0.5 -- the first one comes a little sooner
+			nextLeap = now + every() * 0.5 -- the first one comes a little sooner
 		end
 		wasActive = on
 		if not on then
@@ -172,7 +183,7 @@ function SeaEelService:Start()
 			return
 		end
 		if not busy and now >= nextLeap then
-			nextLeap = now + math.random(Config.Every[1], Config.Every[2])
+			nextLeap = now + every()
 			leap()
 		end
 	end)

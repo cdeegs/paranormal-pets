@@ -19,6 +19,7 @@ export type SeaEelConfig = {
 	Lift: number, -- upward push of a splash (studs/s)
 	Noise: number, -- noise radius of a splash (calls the Lamplighter: Pets/NoiseService)
 	NoRookie: boolean, -- no eel on a brand-new dog's first night
+	Rookie: { Every: { number }, Warning: number }, -- a first night (when NoRookie is off): rarer, longer warning
 	Color: Color3,
 	EyeColor: Color3,
 	Tentacles: { Path: { string }, Sway: number, SwaySpeed: number, Rise: number }, -- the sea tentacles (map art) sway, and rear up while the eel strikes
@@ -38,7 +39,10 @@ local SeaEel: SeaEelConfig = {
 	Knock = 45,
 	Lift = 35,
 	Noise = 70,
-	NoRookie = true,
+	-- playtest 2026-12-12: "where are the glowing circles?" A first night never had the eel, and every Studio test is a first night.
+	-- Now a first night has it too, after the first pet is home (his calm start), rarer and with a longer warning.
+	NoRookie = false,
+	Rookie = { Every = { 16, 26 }, Warning = 4 },
 	Color = Color3.fromRGB(90, 230, 210),
 	EyeColor = Color3.fromRGB(255, 240, 160),
 	-- playtest 2026-12-12: "the tentacle guys don't do anything": they sway all night and rear up out of the sea at every strike
