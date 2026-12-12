@@ -2,6 +2,8 @@
 
 Current phase: 1 (MVP)
 
+Latest (2026-12-12): v157 playtest fixes published (place v163): dock/ring collision, ~20 checked crate spots per map with rotation, rebuilt shipwreck island, 1-stud sea stacks, drifting pixel water (see CHANGELOG).
+
 Latest (2026-12-11): come back + freeze + friends + coin sinks on branch claude/lamplighter-cone: daily gifts and Pet of the Week, the Ringmaster's "music stops, freeze!", a lobby Friends panel with Join and a Pack bonus, growing pets, snacks and coin cosmetics. Installed and saved in Studio; publish waits on Charlie (see CHANGELOG).
 
 Latest (2026-12-11): v135 review build, Batch 1 (phone pass) v138 and Batch 2 (first night: Row prompt, free first star, squad-size goals, Next night, kid words) v141 and Batch 3 (monster feel: Caught! beat, thin chase edge, top-floor start, chase lunge, indoor camera) v142 and Batch 4 (art polish: voxel lanterns, soft beam, carnival hidden from the sea, colliders, duplicates, lighting, one clock) v144 and Batch 5 (first pet follows, paw trail, star pet, badge hooks) v145 and Batch 6 (Ringmaster at the carnival with a safe ring, send verb and bark noise cut, Combos/Roles at night 15) v147 and Batch 7 (Pawprint Hollow: your rescued pets wander your lobby plot) v148 published (see CHANGELOG). The v135 review build is done except launch items, the Howl button and the kit remotes.

@@ -45,6 +45,7 @@ local ORDER = {
 	"Pets/LightConeController", -- the Lamplighter's light: his vision cone as a beam from his lamp ("stay out of his light")
 	"Pets/WeekController", -- the Moon Week: "Night 3 of 5" chip and the Full Moon banner
 	"Pets/SeaEelController", -- the ghost eel: the warning ring and the leap
+	"Pets/WaterController", -- the pixel sea: drifts the two water textures
 	"Pets/SettingsController", -- the Settings panel (Reduce Flashing)
 	"Pets/BoatController", -- steering the bank boat
 	"Pets/LampController", -- spins the lighthouse lamp

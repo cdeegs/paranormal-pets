@@ -464,7 +464,7 @@ def build_sea():
         fg.ell((x + 6, SEA + 6, z + 3), (rng.uniform(8, 12), 3, rng.uniform(6, 9)), (190, 200, 214), "flat")
 
 
-def export():
+def export(stem="lighthouse_extras"):
     for nm, (x, z) in (("Anchor_A", (-150, -150)), ("Anchor_B", (150, 400))):
         a = new(nm, "Anchors", 1.0)
         a.box((x, 0, z), (x + 1, 1, z + 1), (255, 0, 255), "flat")
@@ -500,7 +500,7 @@ def export():
     index = {col: i for i, col in enumerate(colors)}
     cols, block = 16, 16
     rows = (len(colors) + cols - 1) // cols
-    img = bpy.data.images.new("LighthouseExtrasPalette", width=cols * block, height=rows * block, alpha=False)
+    img = bpy.data.images.new(stem + "_palette", width=cols * block, height=rows * block, alpha=False)
     px = [0.0] * (cols * block * rows * block * 4)
     for i, col in enumerate(colors):
         cx, cy = (i % cols) * block, (i // cols) * block
@@ -569,9 +569,9 @@ def export():
         info[name] = ent
     os.makedirs(os.path.join(ART, "blender"), exist_ok=True)
     os.makedirs(os.path.join(ART, "glb"), exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ART, "blender", "lighthouse_extras.blend"))
-    bpy.ops.export_scene.gltf(filepath=os.path.join(ART, "glb", "lighthouse_extras.glb"), export_format="GLB", export_yup=True)
-    with open(os.path.join(ART, "glb", "lighthouse_extras.json"), "w") as fh:
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ART, "blender", stem + ".blend"))
+    bpy.ops.export_scene.gltf(filepath=os.path.join(ART, "glb", stem + ".glb"), export_format="GLB", export_yup=True)
+    with open(os.path.join(ART, "glb", stem + ".json"), "w") as fh:
         json.dump({"meshes": info, "colliders": COLLIDERS, "lights": LIGHTS, "markers": [list(m) for m in MARKERS],
                    "notes": "Roblox world studs (the lighthouse map is at the origin). Meshes whose name contains Fog are see-through."}, fh, indent=1)
     tot = 0

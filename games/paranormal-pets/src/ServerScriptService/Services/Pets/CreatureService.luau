@@ -130,8 +130,12 @@ local function stepCreature(item: any, now: number)
 	end
 end
 
+-- Rotation: the spots used last night on each map go to the back of the line, so the cages move round all ~20 hand-checked
+-- spots instead of landing on the same few (Charlie's v157 playtest).
+local lastUsed: { [string]: { [Instance]: boolean } } = {}
+
 -- Returns the spawn Parts in <the map's spawns folder>.<folderName>, shuffled (Pets/MapPlaces: Workspace.Spawns for the lighthouse,
--- Map2.MoonlightCarnival.Spawns for the carnival).
+-- Map2.MoonlightCarnival.Spawns for the carnival), last night's spots last.
 local function shuffledPoints(folderName: string, mapId: string): { BasePart }
 	local spawns = MapPlaces.spawns(mapId)
 	local folder = if spawns then spawns:FindFirstChild(folderName) else nil
@@ -147,7 +151,26 @@ local function shuffledPoints(folderName: string, mapId: string): { BasePart }
 		local j = math.random(i)
 		points[i], points[j] = points[j], points[i]
 	end
-	return points
+	local key = mapId .. "/" .. folderName
+	local used = lastUsed[key] or {}
+	local fresh: { BasePart } = {}
+	local stale: { BasePart } = {}
+	for _, p in points do
+		table.insert(if used[p] then stale else fresh, p)
+	end
+	for _, p in stale do
+		table.insert(fresh, p)
+	end
+	return fresh
+end
+
+-- Remembers which spots tonight used (the first `count` of the list fill() was given).
+local function remember(folderName: string, mapId: string, points: { BasePart }, count: number)
+	local set = {}
+	for i = 1, math.min(count, #points) do
+		set[points[i]] = true
+	end
+	lastUsed[mapId .. "/" .. folderName] = set
 end
 
 -- The Pet of the Week's gold glow and "Pet of the Week" tag (Config/Comeback).
@@ -251,7 +274,9 @@ function CreatureService.spawnRun(mapId: string?): number
 		return RosterRules.rollVariant(petId, math.random()) -- a rare Moonlit or Rainbow pet now and then
 	end
 	local weekPet = ComebackRules.eventPet(ComebackRules.week(os.time()))
-	local placed = fill(shuffledPoints("Creature", id), creatureCount, if models then models:FindFirstChild("Creatures") else nil, ids, weights, values, id, variantOf, weekPet)
+	local creaturePoints = shuffledPoints("Creature", id)
+	remember("Creature", id, creaturePoints, creatureCount)
+	local placed = fill(creaturePoints, creatureCount, if models then models:FindFirstChild("Creatures") else nil, ids, weights, values, id, variantOf, weekPet)
 	local relicIds: { string } = {}
 	local relicWeights: { number } = {}
 	local relicValues: { number } = {}
@@ -275,7 +300,9 @@ function CreatureService.spawnRun(mapId: string?): number
 			creatures[math.random(#creatures)]:SetAttribute(Fun.Jackpot.Attribute, true)
 		end
 	end
-	placed += fill(shuffledPoints("Relic", id), relicCount, if models then models:FindFirstChild("Relics") else nil, relicIds, relicWeights, relicValues, id)
+	local relicPoints = shuffledPoints("Relic", id)
+	remember("Relic", id, relicPoints, relicCount)
+	placed += fill(relicPoints, relicCount, if models then models:FindFirstChild("Relics") else nil, relicIds, relicWeights, relicValues, id)
 	return placed
 end
 
