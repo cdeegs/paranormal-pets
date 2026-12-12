@@ -21,8 +21,6 @@ local HudLayout = {
 		{ "Doghouse", "OpenDoghouse" },
 		{ "Comeback", "GiftsButton" },
 		{ "Pack", "FriendsButton" },
-		{ "Doghouse", "PushLuck" },
-		{ "Doghouse", "Role" },
 		{ "Doghouse", "Invite" },
 		{ "SettingsGui", "SettingsButton" },
 	} :: { Item },

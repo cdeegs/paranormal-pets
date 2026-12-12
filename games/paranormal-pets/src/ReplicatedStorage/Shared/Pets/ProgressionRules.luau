@@ -211,9 +211,12 @@ function ProgressionRules.streakBonus(level: number): number
 	return Progression.Streak.PayoutPerNight * math.clamp(math.floor(level), 0, Progression.Streak.MaxPayoutNights)
 end
 
--- After a night: a star keeps the streak going (+1), none resets it. Returns the new streak.
+-- After a night: a star moves the streak on (+1). No star keeps it where it is (Streak.KeepOnFail), or resets it. Returns the new streak.
 function ProgressionRules.nextStreak(streak: number, starsEarned: number): number
-	return if starsEarned >= 1 then streak + 1 else 0
+	if starsEarned >= 1 then
+		return streak + 1
+	end
+	return if Progression.Streak.KeepOnFail then streak else 0
 end
 
 -- Every coin multiplier together: perks (Golden Collar) + streak bonus + VIP are added up, then the 2x boost multiplies.

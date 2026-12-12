@@ -30,8 +30,9 @@ local Unlocks: { Unlock } = {
 	{ Id = "Pets", Nights = 4, Title = "Pet Pals", Line = "Pick which pet follows you", Icon = "paw" },
 	{ Id = "Today", Nights = 5, Title = "Daily Jobs", Line = "Coins for jobs each day", Icon = "check" },
 	{ Id = "Wardrobe", Nights = 6, Title = "Wardrobe", Line = "Collars, hats and trails", Icon = "hat" },
-	{ Id = "RareNights", Nights = 8, Title = "Rare Nights", Line = "Blood Moon, Fog, Gold", Icon = "moon" },
-	{ Id = "PushLuck", Nights = 9, Title = "Push Your Luck", Line = "Harder night, more coins", Icon = "pumpkin" },
+	-- RareNights has no card any more (overhaul batch 5): the kinds of night come with the Moon Week (Config/Expedition.Week.Themes).
+	-- It still marks the end of the calm "rookie" nights (the monster waits longer, the Ringmaster plays no tricks).
+	{ Id = "RareNights", Nights = 8, Title = "", Line = "", Icon = "moon" },
 	-- Outer ring (v135 review cut 5): Combos and Roles are for older, sweatier players, so they wait until night 15.
 	{ Id = "Combo", Nights = 15, Title = "Combos", Line = "Rescue fast for more coins", Icon = "bolt" },
 	{ Id = "Role", Nights = 15, Title = "", Line = "", Icon = "paw" }, -- the lobby Role button: outer-ring extra, no card of its own

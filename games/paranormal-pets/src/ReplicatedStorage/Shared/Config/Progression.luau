@@ -11,7 +11,7 @@ export type PerkDef = { Id: string, Name: string, Blurb: string, MaxLevel: numbe
 export type Contract = { Id: string, Name: string, Event: string, Target: number, Reward: number }
 
 export type ProgressionConfig = {
-	Streak: { QuotaPerNight: number, MaxQuotaNights: number, PayoutPerNight: number, MaxPayoutNights: number }, -- the light days streak
+	Streak: { QuotaPerNight: number, MaxQuotaNights: number, PayoutPerNight: number, MaxPayoutNights: number, KeepOnFail: boolean }, -- the light days streak
 	Daily: { PerDay: number, LoginBonus: number, LoginBonusMaxDays: number, Contracts: { Contract } },
 	Bonus: { VipCoins: number, BoostMultiplier: number }, -- paid perks: VIP +25% coins, the 2x boost
 	Gather: { GatherSeconds: number }, -- party lobby: how long the portal waits for friends after the first dog steps in
@@ -59,7 +59,8 @@ local Contracts: { Contract } = {
 }
 
 local Progression: ProgressionConfig = {
-	Streak = { QuotaPerNight = 0.12, MaxQuotaNights = 8, PayoutPerNight = 0.1, MaxPayoutNights = 5 },
+	-- KeepOnFail (overhaul batch 5): a night with no star is played again instead of sending the week back to night 1.
+	Streak = { QuotaPerNight = 0.12, MaxQuotaNights = 8, PayoutPerNight = 0.1, MaxPayoutNights = 5, KeepOnFail = true },
 	Daily = { PerDay = 3, LoginBonus = 40, LoginBonusMaxDays = 7, Contracts = Contracts },
 	Bonus = { VipCoins = 0.25, BoostMultiplier = 2 },
 	Gather = { GatherSeconds = 20 },

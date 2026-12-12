@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-12: Overhaul batch 5, a reason for every night
+The review said a five night Moon Week was the same night five times, and one bad night threw the week away.
+- Every night of the week is a different kind of night (Config/Expedition.Week.Themes): night 1 plain, night 2 Golden Night (three gold pets), night 3 Fog Night, night 4 Red Moon (he is faster, the most coins), night 5 the Full Moon. They used to be rare random rolls that only opened after 8 nights; now they start after one finished night. The start-of-night line says "Night 2 of 5: Golden Night! Three gold pets tonight!" and the corner chip shows the night's name.
+- Fog Night has fog now. Roblox ignores Lighting.FogEnd while an Atmosphere is in Lighting, so it never showed. The night puts the Atmosphere away and brings it back after (Config/Extras fog distance 110 studs).
+- "Blood Moon" is called "Red Moon" (Mild rating wording).
+- The star goal follows the week, not an endless streak: night 1 is the base goal, each night adds 12%, and every new week starts easy again. Before, the goal climbed for 8 nights and stayed there.
+- A kinder fail (Config/Progression.Streak.KeepOnFail): no star means you play that night again. The week is not thrown away. The results line says how many coins short you were and "Try Night 3 again!", and no longer says "Buy Strong Jaw now!".
+- Push your luck is switched off (the week has its own harder nights) and its side button and unlock card are gone. The Role side button is gone too; roles are still picked inside the Doghouse. The lobby rail is five buttons.
+- The Book button is put away during a night (B still opens it). Settings stays.
+- Doghouse map rows say "Best: 2 of 3 stars" (they drew stars as * and -).
+- Checked in Studio play: server 32 / client 48 modules, 0 problems; Lighthouse and Carnival portals start a night. Golden Night on the Lighthouse had 3 gold pets and the star pet still appeared mid-night; a night 2 with no star came back as night 2 with the line "135 more coins for a star. Try Night 2 again!"; Fog Night seen on both maps (screenshots).
+
 ## 2026-12-12: Overhaul batch 4, the Ringmaster rebuild
 His one signature mechanic stays "freeze when the music stops" (approved 2026-12-12), but it is now a game with something at stake. Before, you let go of the stick, he stood still for 4 seconds, and nothing happened.
 - He keeps walking in the silence, slowly (Config/Lamplighter.Ringmaster.Music.ProwlSpeed = 6; his patrol is 8). Who he has a clear line to keeps changing, so you hold still while he walks past you.

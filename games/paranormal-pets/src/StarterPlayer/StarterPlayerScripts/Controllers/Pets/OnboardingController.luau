@@ -45,8 +45,6 @@ local BUTTON_OF: { [string]: string } = {
 	Wardrobe = "OpenDoghouse",
 	Book = "BookButton",
 	Gifts = "GiftsButton",
-	PushLuck = "PushLuck",
-	Role = "Role",
 }
 
 local gui: any = nil

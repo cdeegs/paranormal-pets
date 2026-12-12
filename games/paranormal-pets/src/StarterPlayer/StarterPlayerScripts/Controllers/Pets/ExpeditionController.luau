@@ -40,6 +40,8 @@ local eventTint: any? = nil
 local popGui: any? = nil
 local lastEvent = ""
 local baseFogEnd: number? = nil
+local baseFogStart: number? = nil
+local parkedAtmosphere: Instance? = nil
 local baseFogColor: Color3? = nil
 
 -- Rare night: a banner, a colour tint and (Fog Night) fog while the night runs. Everything is put back when it ends.
@@ -53,7 +55,7 @@ local function applyEvent()
 	end
 	lastEvent = key
 	local ev = Extras.EventById[id]
-	local text = if ev then `{ev.Name}! {ev.Blurb}` else ""
+	local text = "" -- the kind of night is said by WeekController with the night number ("Night 2 of 5: Golden Night!")
 	if pushed then
 		text ..= (if text ~= "" then "  " else "") .. "Hard night, big pay!"
 	end
@@ -68,12 +70,26 @@ local function applyEvent()
 	end
 	if baseFogEnd == nil then
 		baseFogEnd = Lighting.FogEnd
+		baseFogStart = Lighting.FogStart
 		baseFogColor = Lighting.FogColor
 	end
+	-- Roblox ignores FogEnd while an Atmosphere is in Lighting (so Fog Night never had fog). The fog night puts the Atmosphere away
+	-- for the night and brings it back after. ev.Fog = studs at which things are fully hidden.
 	if ev and ev.Fog then
+		local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
+		if atmosphere then
+			parkedAtmosphere = atmosphere
+			atmosphere.Parent = nil
+		end
+		Lighting.FogStart = 8
 		Lighting.FogEnd = ev.Fog
-		Lighting.FogColor = Color3.fromRGB(150, 165, 180)
+		Lighting.FogColor = Color3.fromRGB(96, 108, 135)
 	elseif baseFogEnd then
+		if parkedAtmosphere then
+			parkedAtmosphere.Parent = Lighting
+			parkedAtmosphere = nil
+		end
+		Lighting.FogStart = baseFogStart or 0
 		Lighting.FogEnd = baseFogEnd
 		Lighting.FogColor = baseFogColor :: Color3
 	end

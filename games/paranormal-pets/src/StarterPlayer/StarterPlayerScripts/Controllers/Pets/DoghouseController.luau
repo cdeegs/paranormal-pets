@@ -242,7 +242,7 @@ local function refresh()
 		local best = stars[map.Id] or 0
 		local open = ProgressionRules.mapOpen(map.Id, stars)
 		local pad = rowIcon(row, if not open then "lock" elseif map.Id == "Lighthouse" then "lantern" else "star", nil, 44)
-		local status = if open then `Best: {string.rep("*", best)}{string.rep("-", 3 - best)}   {map.Quota} coins for a star`
+		local status = if open then `Best: {best} of 3 stars   {map.Quota} coins for a star`
 			elseif not map.Available then `Coming soon. Needs {map.StarsToUnlock} stars ({math.min(total, map.StarsToUnlock)}/{map.StarsToUnlock})`
 			else `Locked: needs {map.StarsToUnlock} stars`
 		label(row, map.Name, 20, if open then Color3.new(1, 1, 1) else Color3.fromRGB(150, 150, 165), UDim2.fromOffset(pad, 6), UDim2.new(1, -12 - pad, 0, 24))
@@ -797,69 +797,7 @@ function DoghouseController:Start()
 			end
 		end)
 	end)
-	local push: any = Instance.new("TextButton")
-	push.Name = "PushLuck"
-	push:SetAttribute("VoxIcon", "pumpkin")
-	push.AnchorPoint = Vector2.new(0, 1)
-	push.Position = UDim2.new(0, 12, 1, -196)
-	push.Size = UDim2.fromOffset(200, 52)
-	push.FontFace = FONT
-	push.TextSize = 16
-	push.TextColor3 = Color3.new(1, 1, 1)
-	round(push, 10)
-	push.Parent = gui
-	phoneLayout(push, 2)
-	local function syncPush()
-		local on = player:GetAttribute("PushLuck") == true
-		push.Text = if on then "Push your luck: ON" else "Push your luck: off"
-		push.BackgroundColor3 = if on then Color3.fromRGB(190, 90, 40) else Color3.fromRGB(60, 64, 90)
-		local st = workspace:GetAttribute("RunState")
-		push.Visible = inLobby() and (st == "Lobby" or st == "Countdown") and isOpen("PushLuck")
-	end
-	push.Activated:Connect(function()
-		Net.Client.fire("RequestPushLuck", player:GetAttribute("PushLuck") ~= true)
-	end)
-	player:GetAttributeChangedSignal("PushLuck"):Connect(syncPush)
-	DataController.OnChanged("Pets", function()
-		task.defer(syncPush)
-	end)
-	player:GetAttributeChangedSignal("InMap"):Connect(syncPush)
-	workspace:GetAttributeChangedSignal("RunState"):Connect(syncPush)
-	syncPush()
-	local roleBtn: any = Instance.new("TextButton")
-	roleBtn.Name = "Role"
-	roleBtn:SetAttribute("VoxIcon", "paw")
-	roleBtn.AnchorPoint = Vector2.new(0, 1)
-	roleBtn.Position = UDim2.new(0, 12, 1, -254)
-	roleBtn.Size = UDim2.fromOffset(200, 52)
-	roleBtn.FontFace = FONT
-	roleBtn.TextSize = 16
-	roleBtn.TextColor3 = Color3.new(1, 1, 1)
-	roleBtn.BackgroundColor3 = Color3.fromRGB(60, 64, 90)
-	round(roleBtn, 6)
-	roleBtn.Parent = gui
-	phoneLayout(roleBtn, 3)
-	local function syncRole()
-		local pd: any = DataController.Get("Pets") or {}
-		roleBtn.Text = `Role: {pd.Role or "Carrier"}`
-		local st = workspace:GetAttribute("RunState")
-		roleBtn.Visible = inLobby() and (st == "Lobby" or st == "Countdown") and isOpen("Role")
-	end
-	roleBtn.Activated:Connect(function()
-		local pd: any = DataController.Get("Pets") or {}
-		local order = Extras.Roles
-		local idx = 1
-		for i, r in order do
-			if r.Id == (pd.Role or "Carrier") then
-				idx = i
-			end
-		end
-		Net.Client.fire("RequestRole", order[idx % #order + 1].Id)
-	end)
-	DataController.OnChanged("Pets", syncRole)
-	player:GetAttributeChangedSignal("InMap"):Connect(syncRole)
-	workspace:GetAttributeChangedSignal("RunState"):Connect(syncRole)
-	syncRole()
+	-- (The "Push your luck" and "Role" rail buttons were cut in overhaul batch 5. Roles are still picked inside the Doghouse.)
 	local revive: any = Instance.new("TextButton")
 	revive.Name = "Revive"
 	revive.AnchorPoint = Vector2.new(0.5, 1)

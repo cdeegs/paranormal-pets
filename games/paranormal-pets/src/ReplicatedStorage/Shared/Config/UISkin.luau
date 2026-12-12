@@ -232,7 +232,7 @@ local UISkin = {
 		Size = Vector2.new(150, 48),
 		TextSize = 22,
 		Color = "purple",
-		Names = { BookButton = true, OpenDoghouse = true, GiftsButton = true, FriendsButton = true, SettingsButton = true, Invite = true, PushLuck = false, Role = false } :: { [string]: boolean },
+		Names = { BookButton = true, OpenDoghouse = true, GiftsButton = true, FriendsButton = true, SettingsButton = true, Invite = true } :: { [string]: boolean },
 	},
 	-- The Pet Book is a grid of picture tiles (it was one pet per row: three pets on a phone screen, now nine).
 	BookGrid = { Columns = 3, Gap = 8, TileHeight = 164, Portrait = 84, NameSize = 18, ButtonHeight = 36 },

@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
+local Extras = require(ReplicatedStorage.Shared.Config.Extras)
 local HudLine = require(ReplicatedStorage.Shared.UI.HudLine)
 
 local WeekController = {}
@@ -92,7 +93,12 @@ end
 
 -- Says it on the one message line for a few seconds (it was a 56 px banner over the top bar).
 local function showBanner(title: string, line: string, color: Color3)
-	HudLine.flash("Week", `{title} {line}`, color, 4)
+	HudLine.flash("Week", `{title} {line}`, color, 5)
+end
+
+-- Tonight's kind of night (Config/Expedition.Week.Themes), or nil on a plain night.
+local function theme(): Extras.EventDef?
+	return Extras.EventById[(Workspace:GetAttribute("RunEvent") :: string?) or ""]
 end
 
 -- Fills the chip from the Workspace attributes.
@@ -106,8 +112,9 @@ local function refresh()
 	local nights = (Workspace:GetAttribute("RunWeekNights") :: number?) or Expedition.Week.Nights
 	local finale = Workspace:GetAttribute("RunFinale") == true
 	f.Visible = inNight
-	t.Text = if finale then "FULL MOON!" else `Night {night} of {nights}`
-	t.TextColor3 = if finale then GOLD else MOON
+	local ev = theme()
+	t.Text = if finale then "FULL MOON!" elseif ev then ev.Name else `Night {night} of {nights}`
+	t.TextColor3 = if finale then GOLD elseif ev then ev.Tint else MOON
 	for i, m in moons do
 		m.BackgroundColor3 = if i < night then GOLD elseif i == night then MOON else DIM
 	end
@@ -128,14 +135,19 @@ function WeekController:Start()
 				local nights = (Workspace:GetAttribute("RunWeekNights") :: number?) or Expedition.Week.Nights
 				if Workspace:GetAttribute("RunFinale") == true then
 					showBanner("FULL MOON!", `{Expedition.Week.FinaleJackpots} gold pets tonight!`, GOLD)
-				elseif night > 1 then
-					showBanner(`Night {night} of {nights}.`, `Full Moon in {nights - night}!`, MOON)
+				else
+					local ev = theme()
+					if ev then
+						showBanner(`Night {night} of {nights}: {ev.Name}!`, ev.Blurb, ev.Tint)
+					elseif night > 1 then
+						showBanner(`Night {night} of {nights}.`, `Full Moon in {nights - night}!`, MOON)
+					end
 				end
 			end)
 		end
 		lastState = state
 	end)
-	for _, name in { "RunWeekNight", "RunFinale" } do
+	for _, name in { "RunWeekNight", "RunFinale", "RunEvent" } do
 		Workspace:GetAttributeChangedSignal(name):Connect(refresh)
 	end
 	Players.LocalPlayer:GetAttributeChangedSignal("InMap"):Connect(refresh)

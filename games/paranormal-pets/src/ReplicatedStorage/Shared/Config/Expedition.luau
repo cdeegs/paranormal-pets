@@ -18,7 +18,7 @@ export type ExpeditionConfig = {
 	Carnival: { CreatureSpawnsPerRun: number, RelicSpawnsPerRun: number, SlotSpacing: number },
 	Ghost: { FloatSpeed: number, FloatHeight: number, Transparency: number, PingCooldown: number, PingLifetime: number },
 	Rescue: { ItemId: string, RescueCoins: number, Color: Color3, LabelDistance: number },
-	Week: { Nights: number, StepBonus: { number }, FinaleBonus: number, FinaleJackpots: number, AutoNextNight: boolean },
+	Week: { Nights: number, StepBonus: { number }, FinaleBonus: number, FinaleJackpots: number, AutoNextNight: boolean, Themes: { string }, ThemesFromNights: number },
 	Glitch: { PortalSeconds: number, SpawnChance: number, PortalRadius: number, AlertRadius: number, FlickerHz: number },
 	Escape: { HomeRadius: number, HomeBonus: number, BannerSeconds: number },
 	Alarm: { Noise: { [string]: number }, JackpotNoise: number, RookieNoiseScale: number, BannerSeconds: number },
@@ -79,7 +79,11 @@ local Expedition: ExpeditionConfig = {
 	},
 
 	-- Chained nights (2026-12-11): a Moon Week of Nights nights. Each night that earns a star moves you one night on; a night with no
-	-- star starts the week over (it is the squad's star streak). Every night pays a bigger chain bonus, and the last night is the
+	-- star is played again (Config/Progression.Streak.KeepOnFail; it used to throw the whole week away).
+	-- Every night of the week is a different kind of night (overhaul batch 5): Themes[n] is the Config/Extras.Events id for night n
+	-- ("" = a plain night; the last night is the Full Moon). Themes start once every dog going in has finished ThemesFromNights nights,
+	-- so a brand new dog's first night is plain. The star goal also follows the week: night 1 is the easiest, the Full Moon the hardest.
+	-- (It is the squad's star streak.) Every night pays a bigger chain bonus, and the last night is the
 	-- Full Moon: two gold jackpot pets and a big FinaleBonus for every dog if you earn a star. After the Full Moon a new week starts.
 	Week = {
 		Nights = 5,
@@ -87,6 +91,8 @@ local Expedition: ExpeditionConfig = {
 		FinaleBonus = 150, -- coins for each dog when the Full Moon earns a star
 		FinaleJackpots = 2, -- gold jackpot pets on the Full Moon (a normal night has 1)
 		AutoNextNight = true, -- after every night you played, "Next night" starts already on (tap to stay in the lobby)
+		Themes = { "", "GoldenNight", "FogNight", "BloodMoon", "" },
+		ThemesFromNights = 1,
 	},
 
 	-- Dawn is an escape (2026-12-11): for the last RushSeconds of a night a horn blows and "Boat leaves 0:59" counts down, with a glowing

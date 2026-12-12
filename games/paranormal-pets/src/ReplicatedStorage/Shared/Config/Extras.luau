@@ -1,12 +1,12 @@
 --!strict
 -- Config/Extras: the replayability layer on top of Config/Progression. Change numbers here only.
---   * Events: rare night modifiers (rolled when a night starts; at most one).
+--   * Events: the kinds of night in a Moon Week (which night gets which is Config/Expedition.Week.Themes). Chance is not used any more.
 --   * PushLuck: the squad can vote in the lobby for a harder, better paying night.
 --   * Friends: payout bonus per extra dog in the squad.
 --   * Book: the collection book (every creature and relic you bank is a page) with milestone rewards.
 --   * Weekly: one big goal per week.
 --   * Cosmetics: collars, hats and trails (some sold for Robux, some earned).
-export type EventDef = { Id: string, Name: string, Blurb: string, Chance: number, Payout: number, LampSpeed: number, Tint: Color3, Fog: number? }
+export type EventDef = { Id: string, Name: string, Blurb: string, Chance: number, Payout: number, LampSpeed: number, Tint: Color3, Fog: number?, Jackpots: number? }
 export type Milestone = { Percent: number, Coins: number, Cosmetic: string? }
 export type WeeklyGoal = { Id: string, Name: string, Event: string, Target: number, Coins: number }
 export type Cosmetic = { Id: string, Name: string, Slot: string, Color: Color3, Earn: string?, Coins: number? } -- Earn set = not sold (milestone or weekly reward); Coins set = bought with coins in the Wardrobe
@@ -33,9 +33,10 @@ export type ExtrasConfig = {
 }
 
 local Events: { EventDef } = {
-	{ Id = "BloodMoon", Name = "Blood Moon", Blurb = "+50% coins. He's faster!", Chance = 0.12, Payout = 1.5, LampSpeed = 1.15, Tint = Color3.fromRGB(255, 110, 110) },
-	{ Id = "FogNight", Name = "Fog Night", Blurb = "Thick fog. +25% coins.", Chance = 0.1, Payout = 1.25, LampSpeed = 1, Tint = Color3.fromRGB(200, 215, 235), Fog = 60 },
-	{ Id = "GoldenNight", Name = "Golden Night", Blurb = "Lucky night! +40% coins.", Chance = 0.06, Payout = 1.4, LampSpeed = 1, Tint = Color3.fromRGB(255, 225, 130) },
+	-- Jackpots = gold pets on that night (a plain night has 1). Payout multiplies the night's coins. LampSpeed is the monster's speed.
+	{ Id = "BloodMoon", Name = "Red Moon", Blurb = "He's faster tonight! Lots more coins.", Chance = 0, Payout = 1.5, LampSpeed = 1.15, Tint = Color3.fromRGB(255, 110, 110) },
+	{ Id = "FogNight", Name = "Fog Night", Blurb = "Thick fog! More coins.", Chance = 0, Payout = 1.25, LampSpeed = 1, Tint = Color3.fromRGB(200, 215, 235), Fog = 110 }, -- Fog = studs at which things are fully hidden
+	{ Id = "GoldenNight", Name = "Golden Night", Blurb = "Three gold pets tonight!", Chance = 0, Payout = 1.25, LampSpeed = 1, Tint = Color3.fromRGB(255, 225, 130), Jackpots = 3 },
 }
 
 local Cosmetics: { Cosmetic } = {

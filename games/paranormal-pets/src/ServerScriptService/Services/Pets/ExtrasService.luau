@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Extras = require(ReplicatedStorage.Shared.Config.Extras)
+local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local Badges = require(ReplicatedStorage.Shared.Config.Badges)
 local Relics = require(ReplicatedStorage.Shared.Config.Relics)
@@ -139,9 +140,9 @@ function ExtrasService.grantCosmetic(player: Player, id: string): boolean
 	return true
 end
 
--- Picks tonight's rare event (nil = a normal night) and tallies the push-your-luck vote among the dogs going in.
--- Returns the extra streak levels the vote adds (0 or Config.PushLuck.ExtraLevels).
-function ExtrasService.startNight(going: { Player }): number
+-- Sets tonight's kind of night from the Moon Week (Config/Expedition.Week.Themes; nil = a plain night).
+-- Push your luck is switched off (overhaul batch 5: the week now has its own harder nights), so this always returns 0 extra levels.
+function ExtrasService.startNight(going: { Player }, weekNight: number): number
 	activeEvent = nil
 	-- Rookies (anyone who hasn't unlocked Rare Nights yet, Config/Onboarding) get calm nights: no rare event, and the Lamplighter waits longer.
 	local rookie = false
@@ -152,24 +153,18 @@ function ExtrasService.startNight(going: { Player }): number
 		end
 	end
 	Workspace:SetAttribute("RunRookie", rookie)
-	local roll = if rookie then 2 else math.random()
-	local acc = 0
-	for _, e in Extras.Events do
-		acc += e.Chance
-		if roll < acc then
-			activeEvent = e
-			break
-		end
-	end
-	local votes = 0
+	local themed = #going > 0
 	for _, player in going do
-		local pp = petsOf(player)
-		if player:GetAttribute("PushLuck") == true and pp ~= nil and OnboardingRules.unlocked(pp.Runs, "PushLuck") then
-			votes += 1
+		local pets = petsOf(player)
+		if pets == nil or (pets.Runs or 0) < Expedition.Week.ThemesFromNights then
+			themed = false
 		end
 		player:SetAttribute("PushLuck", nil)
 	end
-	pushed = #going > 0 and votes * 2 > #going
+	if themed then
+		activeEvent = Extras.EventById[Expedition.Week.Themes[weekNight] or ""]
+	end
+	pushed = false
 	Workspace:SetAttribute("RunEvent", if activeEvent then activeEvent.Id else "")
 	Workspace:SetAttribute("RunPush", pushed)
 	Workspace:SetAttribute("RunSpeedMult", if activeEvent then activeEvent.LampSpeed else 1)

@@ -165,9 +165,11 @@ function FormsController:Start()
 	local anyGui: any = gui
 	anyGui.BookButton.Activated:Connect(toggle)
 	-- New players meet the Book after their first night (Config/Onboarding); the first-bank moment names the Form instead.
+	-- During a night the button is put away (the screen is for the rescue); the B key still opens the Book.
 	local function syncBook()
-		anyGui.BookButton.Visible = bookOpen()
+		anyGui.BookButton.Visible = bookOpen() and Players.LocalPlayer:GetAttribute("InMap") ~= true
 	end
+	Players.LocalPlayer:GetAttributeChangedSignal("InMap"):Connect(syncBook)
 	DataController.OnChanged("Pets", syncBook)
 	DataController.OnLoaded(syncBook)
 	syncBook()

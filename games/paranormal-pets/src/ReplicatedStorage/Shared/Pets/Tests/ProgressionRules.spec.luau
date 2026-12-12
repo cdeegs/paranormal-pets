@@ -81,7 +81,7 @@ return function(): string
 	check(Rules.nightStars("Lighthouse", 0, 0, 1, true) == 0, "nothing rescued is no free star")
 	check(Rules.nightStars("Lighthouse", 1, 0, 1, false) == 0, "no free star after the first nights")
 	check(Rules.squadLevel({ 4, 1, 7 }) == 1 and Rules.squadLevel({}) == 0, "the squad plays at its lowest streak")
-	check(Rules.nextStreak(2, 1) == 3 and Rules.nextStreak(2, 0) == 0, "a star extends the streak, none resets it")
+	check(Rules.nextStreak(2, 1) == 3 and Rules.nextStreak(2, 0) == (if Progression.Streak.KeepOnFail then 2 else 0), "a star extends the streak, none keeps the night")
 	check(Rules.streakBonus(0) == 0 and Rules.streakBonus(99) == Progression.Streak.PayoutPerNight * Progression.Streak.MaxPayoutNights, "payout bonus capped")
 	check(Rules.payoutMultiplier({}, 0, false, false) == 1, "no bonuses, no change")
 	check(Rules.payoutMultiplier({}, 0, true, false) == 1 + Progression.Bonus.VipCoins, "VIP adds coins")

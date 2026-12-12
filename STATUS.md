@@ -2,6 +2,12 @@
 
 Current phase: 1 (MVP)
 
+Latest (2026-12-12): overhaul batch 5 (a reason for every night) is built, tested in Studio and published. Next: batch 6 (pets worth keeping, coins worth saving).
+- The Moon Week now sets the kind of night: Config/Expedition.Week.Themes (night 2 Golden, 3 Fog, 4 Red Moon, 5 Full Moon). The star goal level is the week night, not the streak. A night with no star is played again (Config/Progression.Streak.KeepOnFail).
+- Push your luck is switched off and its button is gone (ExtrasService.startNight always returns 0). The Role rail button is gone; roles are still picked inside the Doghouse from night 15.
+- Studio test hook: set Player attribute StudioWeekNight (1..5) from the server before stepping into a portal.
+- Not tested: the fog being put back after a Fog Night ends (read, not watched), Red Moon and Full Moon nights (same code path as Golden).
+
 Latest (2026-12-12): overhaul batch 4 (the Ringmaster rebuild) is built, tested on Carnival nights in Studio and published. Next: batch 5 (a reason for every night).
 - Ringmaster numbers: Config/Lamplighter.Ringmaster.Music (ProwlSpeed, NearNotice, LockCounts, Freeze range, FakeChance, FakeAfter). "Moving" in the silence means steered (Humanoid.MoveDirection) and faster than MoveSpeed, or working a lock; being pushed by him does not count.
 - Not tested live: the lock rule (CageService.isWorking) was read, not played. Worth a look in Charlie's playtest.

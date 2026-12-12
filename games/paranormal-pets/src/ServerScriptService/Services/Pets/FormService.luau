@@ -225,6 +225,15 @@ function FormService:Init()
 					DataService.Replicate(player, "Pets")
 				end
 			end)
+			-- StudioWeekNight = which night of the Moon Week to play next (1..5), to look at each kind of night.
+			player:GetAttributeChangedSignal("StudioWeekNight"):Connect(function()
+				local pets = petsOf(player)
+				local n = player:GetAttribute("StudioWeekNight")
+				if pets and type(n) == "number" then
+					pets.Streak = math.clamp(math.floor(n) - 1, 0, 999)
+					DataService.Replicate(player, "Pets")
+				end
+			end)
 			player:GetAttributeChangedSignal("StudioCoins"):Connect(function()
 				local n = player:GetAttribute("StudioCoins")
 				if type(n) == "number" and n > 0 then

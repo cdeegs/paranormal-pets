@@ -189,7 +189,7 @@ local function teaserText(): string
 		local cost = ProgressionRules.perkCost(perk.Id, level)
 		if cost and cost - money < bestGap then
 			bestGap = cost - money
-			best = if cost <= money then `Buy {perk.Name} Lv {level + 1} now!` else `{cost - money} more for {perk.Name}`
+			best = if cost <= money then `You can get {perk.Name} in the Doghouse!` else `{cost - money} more coins for {perk.Name}`
 		end
 	end
 	return best or "Rescue more pets!"
@@ -290,12 +290,19 @@ function ResultsController:Start()
 		elseif chained then
 			local nextNight = weekNight + 1
 			local reward = if nextNight >= weekNights then Expedition.Week.FinaleBonus else (Expedition.Week.StepBonus[nextNight] or 0)
+			local nextTheme = Extras.EventById[Expedition.Week.Themes[nextNight] or ""]
 			teaser.Text = if nextNight >= weekNights
-				then `Next: the FULL MOON! 2 jackpot pets, +{reward} coins`
+				then `Next: the FULL MOON! {Expedition.Week.FinaleJackpots} gold pets, +{reward} coins`
+				elseif nextTheme then `Next: {nextTheme.Name}! {nextTheme.Blurb}`
 				else `Next: Night {nextNight} of {weekNights}, +{reward} coins. Full Moon in {weekNights - weekNight}!`
+		elseif wasIn then
+			-- No star: the night is played again (Config/Progression.Streak.KeepOnFail). Say how close it was, sell nothing.
+			local short = math.max(0, (results.quota or 0) - (results.total or 0))
+			local again = if results.finale then "the Full Moon" else `Night {weekNight}`
+			local close = short * 2 <= (results.quota or 0)
+			teaser.Text = if short <= 0 then `Try {again} again!` elseif close then `So close! {short} more coins for a star. Try {again} again!` else `{short} more coins for a star. Try {again} again!`
 		else
-			local tip = teaserText()
-			teaser.Text = if weekNight > 1 then `No star: the week starts over. {tip}` else tip
+			teaser.Text = teaserText()
 		end
 	end)
 	-- The screen stays up for the Results state and goes away when a new run is on its way. "Next run in" counts down.

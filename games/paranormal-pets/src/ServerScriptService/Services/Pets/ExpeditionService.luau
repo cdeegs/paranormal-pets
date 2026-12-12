@@ -285,7 +285,11 @@ local function startRun()
 		end
 	end
 	nightNumber = ProgressionService.levelFor(going) + 1
-	runLevel = nightNumber - 1 + ExtrasService.startNight(going) -- push your luck adds quota levels
+	-- The Moon Week (Config/Expedition.Week): which night of the week this is, and whether it is the Full Moon finale.
+	local weekNight = (nightNumber - 1) % Expedition.Week.Nights + 1
+	local finale = weekNight == Expedition.Week.Nights
+	-- The star goal follows the week (night 1 easiest, Full Moon hardest), not the endless streak: every new week starts easy again.
+	runLevel = weekNight - 1 + ExtrasService.startNight(going, weekNight)
 	PackService.startNight(going) -- the Pack bonus: real friends in the squad
 	runSquad = math.max(1, #going)
 	runFreeStar = false
@@ -296,21 +300,21 @@ local function startRun()
 	end
 	Workspace:SetAttribute("RunSquad", runSquad)
 	Workspace:SetAttribute("RunFreeStar", runFreeStar)
-	-- The Moon Week (Config/Expedition.Week): which night of the week this is, and whether it is the Full Moon finale.
-	local weekNight = (nightNumber - 1) % Expedition.Week.Nights + 1
-	local finale = weekNight == Expedition.Week.Nights
 	Workspace:SetAttribute("RunWeekNight", weekNight)
 	Workspace:SetAttribute("RunWeekNights", Expedition.Week.Nights)
 	Workspace:SetAttribute("RunFinale", finale)
+	local theme = Extras.EventById[(Workspace:GetAttribute("RunEvent") :: string?) or ""]
 	if finale then
 		CreatureService.setJackpots(Expedition.Week.FinaleJackpots)
+	elseif theme and theme.Jackpots then
+		CreatureService.setJackpots(theme.Jackpots)
 	end
 	if Workspace:GetAttribute("RunRookie") == true then
 		LamplighterService.extendSafe(Lamp.RookieSafeSeconds)
 	else
 		-- the jackpot note is for dogs past their first nights (one thing at a time for new dogs)
 		for _, player in going do
-			Net.Server.fire(player, "Notify", "A gold jackpot pet is loose!", "Info")
+			Net.Server.fire(player, "Notify", "A gold pet is loose tonight!", "Info")
 		end
 	end
 	Workspace:SetAttribute("RunMap", mapId)
