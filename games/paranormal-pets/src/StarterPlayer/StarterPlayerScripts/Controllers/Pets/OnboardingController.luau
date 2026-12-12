@@ -317,7 +317,7 @@ local function firstCatch(itemId: string, delta: number)
 		title.TextSize = 40
 	end
 	-- the pet first, the coins second, and honest about when they come (v135 review F5 + change 2)
-	local saved = if Creatures.ById[itemId] then `{nameOf(itemId)} is safe! Added to your Book` else `{nameOf(itemId)} saved!`
+	local saved = if Creatures.ById[itemId] then `{nameOf(itemId)} is safe!` else `{nameOf(itemId)} saved!`
 	text(box, saved, 28, Color3.new(1, 1, 1), UDim2.fromOffset(0, 216), UDim2.new(1, 0, 0, 34))
 	text(box, `+{delta} coins at sunrise`, 22, GOLD, UDim2.fromOffset(0, 252), UDim2.new(1, 0, 0, 28))
 	-- one sub line only: the New Form note comes as its own toast after this moment

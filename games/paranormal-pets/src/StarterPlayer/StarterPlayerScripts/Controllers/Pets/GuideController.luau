@@ -223,7 +223,7 @@ local function objective(): (Vector3?, string?)
 		end
 		local press = if dev == "Phone" then "Tap Grab" elseif dev == "Pad" then "Press RB to grab" else "Press E to grab"
 		-- only say "press" when the press would work (CarryController's reach), else just point at it
-		return loot, (if d < CarryConfig.GrabRange then press else "Grab it")
+		return loot, (if player:GetAttribute("GrabReady") == true then press elseif d < CarryConfig.GrabRange then "Walk up to the pet" else "Grab it")
 	end
 	if carnival then
 		return loot, (if loot then "Find more pets" else nil)

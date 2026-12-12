@@ -28,6 +28,26 @@ local ComebackRules = require(ReplicatedStorage.Shared.Pets.ComebackRules)
 
 local CreatureService = {}
 
+-- A pet that ends up on the sea hops back onto dry land (overhaul batch 7: a dog that walks off a dock is put back on the boat,
+-- but the pet in its mouth was left floating out of reach).
+local SEA_CHECK_BELOW = -0.5 -- only pets lying this low are checked (a pet on a dock or the boat deck lies above 1)
+local SEA_SECONDS = 1.5 -- on the sea this long: back to dry land
+local lastDry: { [Instance]: Vector3 } = {} -- where its carrier last stood on solid ground
+local seaSince: { [Instance]: number } = {}
+
+-- What is under a spot: "Sea", "Land" or nil (nothing within reach).
+local function groundKind(at: Vector3, ignore: Instance): string?
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local live = Workspace:FindFirstChild("Live")
+	params.FilterDescendantsInstances = if live then { ignore, live } else { ignore }
+	local hit = Workspace:Raycast(at + Vector3.new(0, 3, 0), Vector3.new(0, -12, 0), params)
+	if hit == nil then
+		return nil
+	end
+	return if hit.Instance.Name == "Sea" then "Sea" else "Land"
+end
+
 local looseSince: { [Instance]: number } = {} -- when each creature last became loose (os.clock)
 
 -- The jackpot creature runs from the nearest living dog in range (never further than Leash from home, never off a ledge).
@@ -95,9 +115,38 @@ local function stepCreature(item: any, now: number)
 		item:SetAttribute("Home", body.Position) -- first time we see it: here is home
 	end
 	-- Held in a mouth or flying through the air: not loose.
-	if item:GetAttribute(CarryConfig.CarriedByAttribute) ~= nil or item:GetAttribute("Thrown") == true then
+	local carrierId = item:GetAttribute(CarryConfig.CarriedByAttribute)
+	if carrierId ~= nil or item:GetAttribute("Thrown") == true then
 		looseSince[item] = nil
+		seaSince[item] = nil
+		local carrier = if type(carrierId) == "number" then Players:GetPlayerByUserId(carrierId) else nil
+		local character = if carrier then carrier.Character else nil
+		local root: any = if character then character:FindFirstChild("HumanoidRootPart") else nil
+		local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
+		if root and humanoid and humanoid.FloorMaterial ~= Enum.Material.Air and humanoid.SeatPart == nil and root.Position.Y > 0.5 then
+			lastDry[item] = root.Position
+		end
 		return
+	end
+	if body.Position.Y < SEA_CHECK_BELOW then
+		local since = seaSince[item]
+		if since == nil then
+			seaSince[item] = now
+		elseif now - since >= SEA_SECONDS then
+			seaSince[item] = nil
+			if groundKind(body.Position, item) == "Sea" then
+				local dry = lastDry[item]
+				local home = item:GetAttribute("Home")
+				local spot: Vector3? = if dry and groundKind(dry, item) == "Land" then dry elseif typeof(home) == "Vector3" and groundKind(home, item) == "Land" then home else nil
+				if spot then
+					item:PivotTo(CFrame.new(spot + Vector3.new(0, 1.5, 0)) * item:GetPivot().Rotation)
+					body.AssemblyLinearVelocity = Vector3.zero
+					body.AssemblyAngularVelocity = Vector3.zero
+				end
+			end
+		end
+	else
+		seaSince[item] = nil
 	end
 	local jackpot = item:GetAttribute(Fun.Jackpot.Attribute) == true
 	if not CarryConfig.Panic.RunBackEnabled and not jackpot then
@@ -374,6 +423,7 @@ function CreatureService.spawnGift(position: Vector3): boolean
 	end
 	copy:PivotTo(CFrame.new(position) * (template :: any):GetPivot().Rotation)
 	copy:SetAttribute("Gift", true)
+	copy:SetAttribute("Home", position) -- its spot on the dock (it comes back here if it lands in the sea far from land)
 	local glow = Instance.new("PointLight")
 	glow.Color = Color3.fromRGB(150, 245, 230)
 	glow.Range = 10

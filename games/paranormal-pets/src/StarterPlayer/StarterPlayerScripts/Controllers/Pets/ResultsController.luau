@@ -24,6 +24,9 @@ local ResultsController = {}
 type Results = { total: number, share: number, banked: { string }, reason: string, stars: number?, quota: number?, night: number?, event: string?, pushed: boolean?, friends: number?, paid: { [string]: number }?, goals: { [string]: number }?, home: { number }?, left: { number }?, recaged: { string }?, homeBonus: number?, weekNight: number?, weekNights: number?, finale: boolean?, chainBonus: number? }
 
 local frame: any? = nil
+local CARD_HEIGHT = 440 -- px, the voxel card
+local STARS_ABOVE = 64 -- px the star row stands over the card's top edge
+local homePosition = UDim2.fromScale(0.5, 0.45)
 
 -- Returns the display name for a creature or relic id.
 local function nameOf(id: string): string
@@ -91,6 +94,27 @@ local function escapeLine(results: Results): string
 end
 
 -- Fills the screen and shows it.
+-- Phones: the 440 px card (plus the stars over its top edge) is taller than a phone held sideways, so the buttons and the
+-- "Next:" line ran off the bottom (overhaul batch 7). It shrinks to fit and sits in the middle.
+local function fitToScreen()
+	local f = frame
+	local gui = if f then f:FindFirstAncestorOfClass("ScreenGui") else nil
+	if f == nil or gui == nil or not VoxelUI.ready() then
+		return
+	end
+	local scale: any = f:FindFirstChild("FitScale")
+	if scale == nil then
+		scale = Instance.new("UIScale")
+		scale.Name = "FitScale"
+		scale.Parent = f
+	end
+	local outer = f.AbsoluteSize.Y / (CARD_HEIGHT * scale.Scale) -- every scale above the card (the HUD is smaller on phones)
+	local height = gui.AbsoluteSize.Y / (if outer > 0.05 then outer else 1) -- the screen's height in the card's own units
+	local s = math.clamp((height - 8) / (CARD_HEIGHT + STARS_ABOVE), 0.5, 1)
+	scale.Scale = s
+	f.Position = if s < 1 then UDim2.new(0.5, 0, 0.5, STARS_ABOVE * s / 2) else homePosition
+end
+
 local function show(results: Results)
 	local f = frame
 	if f == nil then
@@ -154,6 +178,7 @@ local function show(results: Results)
 		fit.Parent = f.Banked
 		f.Banked.TextScaled = true
 	end
+	fitToScreen()
 	f.Visible = true
 end
 
@@ -224,9 +249,10 @@ function ResultsController:Start()
 		return
 	end
 	if VoxelUI.ready() then
-		frame.Size = UDim2.fromOffset(520, 440)
+		frame.Size = UDim2.fromOffset(520, CARD_HEIGHT)
 		-- sit a little lower so the stars over the top edge clear the run HUD's top bar
 		frame.Position += UDim2.fromOffset(0, 40)
+		homePosition = frame.Position
 		local row: any = Instance.new("Frame")
 		row.Name = "StarRow"
 		row.BackgroundTransparency = 1

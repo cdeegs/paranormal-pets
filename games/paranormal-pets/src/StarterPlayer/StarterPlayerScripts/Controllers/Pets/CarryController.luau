@@ -314,6 +314,9 @@ end
 local function onFrame()
 	updateSendHint()
 	target = findTarget()
+	if (player:GetAttribute("GrabReady") == true) ~= (target ~= nil) then
+		player:SetAttribute("GrabReady", target ~= nil) -- GuideController only says "Tap Grab" while the Grab button is there
+	end
 	if glow then
 		glow.Adornee = target
 		glow.Enabled = target ~= nil

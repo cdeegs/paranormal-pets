@@ -16,6 +16,8 @@ export type LamplighterConfig = {
 	CatchWarning: number, -- seconds he must have been chasing (lantern flared) before he can catch
 	RookieCatchWarning: number, -- CatchWarning on a rookie night: a longer, fairer warning
 	RookieSafeSeconds: number, -- his calm start on a rookie night (fewer than 3 nights finished)
+	FirstNightSafeSeconds: number, -- a brand-new dog's very first night: he sees nobody until the first pet is on the boat (at most this long)
+	FirstNightAfterRescue: number, -- and then this many seconds more before he wakes
 	SafeSeconds: number, -- seconds at the start of a night when he cannot see anyone
 	SoloReviveSeconds: number, -- a lone dog that is caught floats this long, then is back on its paws (the night does not end)
 	ReviveGrace: number,
@@ -134,6 +136,10 @@ local Lamplighter: LamplighterConfig = {
 	CatchWarning = 1.2, -- the red lantern flare is a fair warning: no catch until he has chased you this long
 	RookieCatchWarning = 3, -- rookie nights: 3 s of red lantern before he can catch (the house rule: every threat gets 3 s+)
 	RookieSafeSeconds = 50,
+	-- Overhaul batch 7: on a phone the row alone took longer than the 50 s calm start, and he caught the new dog seconds after
+	-- its first grab. The first rescue is now always a win; he wakes after it.
+	FirstNightSafeSeconds = 600,
+	FirstNightAfterRescue = 12,
 	SafeSeconds = 20, -- a calm start: he cannot see anyone for the first 20 s of a night
 	SoloReviveSeconds = 10,
 	ReviveDistance = 35, -- a dog revived closer than this to him wakes at the nearest loot spot at least this far away

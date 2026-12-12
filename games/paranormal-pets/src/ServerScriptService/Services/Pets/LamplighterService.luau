@@ -786,6 +786,20 @@ function LamplighterService.extendSafe(seconds: number)
 	Workspace:SetAttribute("LamplighterSafeUntil", Workspace:GetServerTimeNow() + (safeUntil - os.clock()))
 end
 
+-- Ends the calm start early: he can see again in `seconds` (the first night's calm lasts until the first rescue).
+function LamplighterService.endSafeIn(seconds: number)
+	local now = os.clock()
+	if safeUntil <= now + seconds then
+		return
+	end
+	safeUntil = now + seconds
+	nextRoam = safeUntil + math.random(Config.Roam.Every[1], Config.Roam.Every[2]) * 0.5
+	Workspace:SetAttribute("LamplighterSafeUntil", Workspace:GetServerTimeNow() + seconds)
+	if phase == "Music" then
+		phaseEnds = safeUntil + playSeconds()
+	end
+end
+
 -- A revived dog gets a few seconds of peace: he cannot catch anyone until the catch cooldown has run again.
 function LamplighterService.grantGrace()
 	lastCatch = os.clock()

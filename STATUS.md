@@ -2,6 +2,13 @@
 
 Current phase: 1 (MVP)
 
+Latest (2026-12-12): overhaul batch 7 (the first five minutes on a phone) is built, tested in Studio's iPhone 13 layout and published. Next: batch 8 (the new story).
+- First night: Config/Lamplighter.FirstNightSafeSeconds and FirstNightAfterRescue. ExpeditionService ends the calm at the first rescue (LamplighterService.endSafeIn).
+- Config/Carry.GrabRange is 9 (was 7.5). CarryController sets the Player attribute GrabReady; GuideController reads it.
+- CreatureService: a pet lying on the part named "Sea" goes back to where its carrier last stood on land, else to its Home.
+- Phone testing: Studio device simulator, iphone_13. Mouse x for HUD buttons = AbsolutePosition + 47 (the notch inset).
+- Known, not fixed: rowing to the lighthouse takes about 40 s of holding the stick with nothing to do (Charlie chose the start-dock start on 2026-12-11); Sprint and Row show behind the results card.
+
 Latest (2026-12-12): overhaul batch 6 (pets worth keeping, coins worth saving) is built, tested in Studio and published. Next: batch 7 (the first five minutes on a phone).
 - Pet names: Config/PetNames (a fixed list, nothing is typed, so no text filter is needed; never reorder it, saved data keeps the position). Saved in Pets.Names. Remote RequestNamePet.
 - Daily cuddle: Config/PetGrow.Cuddle. Saved in Pets.CuddleDay. The prompt is made by ShowcaseService on each plot's Ground.

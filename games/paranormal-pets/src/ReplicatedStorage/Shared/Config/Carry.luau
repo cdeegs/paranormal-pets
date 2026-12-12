@@ -46,7 +46,7 @@ local Carry: CarryConfig = {
 	CarriedDensity = 0.05, -- a carried item is made this light so it swings without yanking the dog's head
 	TargetSlack = 1.5, -- your screen only offers (highlights) items this much closer than GrabRange, so lag can't make the server say "too far"
 	LagGrace = 0.15, -- seconds of movement the server forgives when it measures a grab (the dog and the item both moved since your screen looked)
-	GrabRange = 7.5, -- studs from the Jaw's MouthAttachment to the item; the server rejects anything further
+	GrabRange = 9, -- (was 7.5: on a phone a pet right beside the dog was "too far" because the mouth points forward) studs from the Jaw's MouthAttachment to the item; the server rejects anything further
 	GrabCooldown = 0.35, -- seconds between grab or drop requests
 	MaxCarrySpeedCheck = 40, -- studs/s: a player moving faster than this can't grab (speed-hack guard)
 

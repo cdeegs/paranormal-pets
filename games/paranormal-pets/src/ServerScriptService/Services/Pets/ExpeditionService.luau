@@ -50,6 +50,7 @@ local nightNumber = 1 -- the squad streak + 1 (shown in the results)
 local runLevel = 0 -- the squad's streak level for the current night (0 = a fresh night)
 local runSquad = 1 -- dogs that went in tonight (the quota scales with it, Config/Progression.SquadScale)
 local starMomentDone = false -- tonight's star pet has appeared (Config/Fun.StarMoment)
+local firstNightCalm = false -- a brand-new dog's first night: the Lamplighter sleeps until the first pet is on the boat
 local runFreeStar = false -- a rookie is in the squad: rescuing anything earns star 1 (Config/Onboarding.Rookie.FreeStarNights)
 local endsAt = 0
 local restingSince: { [Instance]: number } = {} -- "Drop" mode: when a loose item first sat in the zone
@@ -174,6 +175,13 @@ local function bankItem(itemId: string, jackpot: boolean?, spiritOf: any?, carri
 			end
 		end
 		ProgressionService.onBanked(inRun, itemId, value)
+		if firstNightCalm then
+			firstNightCalm = false
+			LamplighterService.endSafeIn(Lamp.FirstNightAfterRescue)
+			for _, player in inRun do
+				Net.Server.fire(player, "Notify", "The Lamplighter woke up!", "Info")
+			end
+		end
 		SquadPoolService.add(value, itemId)
 		FormService.onBanked(itemId, inRun)
 	end
@@ -269,7 +277,9 @@ local function startRun()
 	end
 	spawnMonster(mapId)
 	local rookieStart = Workspace:GetAttribute("RunRookieStart") == true and mapId == "Lighthouse"
+	firstNightCalm = rookieStart
 	if rookieStart then
+		LamplighterService.extendSafe(Lamp.FirstNightSafeSeconds)
 		local dock = BoatService.lighthouseDock()
 		if dock then
 			CreatureService.spawnGift(dock.Position + Onboarding.Rookie.GiftOffset) -- night 1: a free Sheet Pup right by the boat

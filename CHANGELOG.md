@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-12: Overhaul batch 7, the first five minutes on a phone
+I played a brand-new dog's first night in Studio's iPhone 13 layout, from the intro to the results card, and fixed what got in the way.
+- The Lamplighter caught the new dog about two seconds after its first grab. His calm start was 50 seconds, and on a phone the row alone takes longer. On your very first night he now sees nobody until your first pet is on the boat, then wakes 12 seconds later with a "The Lamplighter woke up!" note. The first rescue is always a win (Config/Lamplighter.FirstNightSafeSeconds, FirstNightAfterRescue).
+- The guide said "Tap Grab" while no Grab button was on screen (the guide measured from the dog's body, the button from its mouth). It now says "Tap Grab" only when the button is there, and "Walk up to the pet" when you are close but not close enough. Grabbing also reaches further (9 studs, was 7.5), so a pet right beside the dog can be picked up.
+- A pet dropped in the sea was left floating out of reach when the dog was put back on the boat. It now hops back onto the dock where you last stood (or to its own spot).
+- The results card was taller than a phone: the buttons and the "Next:" line ran off the bottom. It now shrinks to fit.
+- The first-rescue banner's second line ran under the Row button. It now just says "Sheet Pup is safe!".
+- Checked in Studio play (iPhone 13 layout): server 32 / client 48 modules, 0 problems; both portals start a night; the first night showed the Lamplighter asleep for 594 s, the first rescue cut that to 12 s; a pup carried off the dock came back to the dock.
+
 ## 2026-12-12: Overhaul batch 6, pets worth keeping and coins worth saving
 The review said a rescued pet becomes a line in a list. Growing pets (Big, Glowing, Mega), snacks and coin cosmetics were already in the game, but hidden in a Doghouse tab that opened after four nights. This batch gives pets a name and a daily reason to visit them, and puts the pets in front of the shop.
 - Name your pets. In the Doghouse Pets tab every rescued pet has a "Name it!" button; each tap gives it a new name from a list of 79 (Config/PetNames: Biscuit, Mochi, Pickles...). Names are never typed, so nothing rude can appear and no text filter is needed. The name floats over the pet that follows you and over your pets at home, and the Pets tab shows the name in place of the kind. Free.
