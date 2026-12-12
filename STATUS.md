@@ -2,6 +2,13 @@
 
 Current phase: 1 (MVP)
 
+Latest (2026-12-12): overhaul batch 8 (the new story) is built, tested in Studio and published. Next: batch 9 (Map 3, the Overgrown Greenhouse and the Gardener).
+- The story is in STORY.md (it replaces story-script.md). Every story line is in Config/Story; the intro and Old Wick's how-to lines are in Config/Intro.
+- New client controller Pets/StoryController (the monsters' speech bubbles). The client now boots 49 modules.
+- Old Wick's memories need no saved data: memory N is earned by N finished nights (Pets.Runs).
+- Studio note: screen_capture does not draw BillboardGuis with AlwaysOnTop (Old Wick's bubble, the monsters' bubbles). They do show in the real game. To see one in a capture, turn AlwaysOnTop off on a copy.
+- Not built: the ending (see STORY.md), a memories page in the Pet Book, the Gardener.
+
 Latest (2026-12-12): overhaul batch 7 (the first five minutes on a phone) is built, tested in Studio's iPhone 13 layout and published. Next: batch 8 (the new story).
 - First night: Config/Lamplighter.FirstNightSafeSeconds and FirstNightAfterRescue. ExpeditionService ends the calm at the first rescue (LamplighterService.endSafeIn).
 - Config/Carry.GrabRange is 9 (was 7.5). CarryController sets the Player attribute GrabReady; GuideController reads it.

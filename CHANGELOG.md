@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-12: Overhaul batch 8, the new story, told while you play
+The old story was "the Lamplighter steals pets". The new one (approved 2026-12-12): Pawprint Hollow is where loved pets rest, and the grown-ups who looked after them could not say goodbye. Nobody is wicked. The full story is in STORY.md.
+- Old Wick remembers. After every night you finish he has one new memory, and it is the first thing he says when you come home. Fifteen in order, from "You did it! That pet is home now." to "One day he will see me. Keep going, pup."
+- The monsters talk. A speech bubble over the Lamplighter says "Wick? Where are you, boy?" on his round, "Wick?! Is that you?" when he sees a dog and "There now. Safe and sound." when he catches one. The Ringmaster has his own lines ("The show must go on!", "Take a bow, little star!"). New controller Pets/StoryController.
+- The intro now says "The Lamplighter locks them up." and "Tonight, we bring them home."
+- Each map is a chapter: the loading screen says "Chapter 1: The Keeper's Light" or "Chapter 2: The Show That Never Ends" on the way in, "Home to Pawprint Hollow..." on the way back, and repeats one of Wick's memories you have earned. The tip "Press H for upgrades" (wrong on phones) is gone.
+- Old Wick's first lines for a new dog explain the premise: "Woof! I'm Old Wick. I'm a ghost!" and "Only dogs can see me. Lucky you!"
+- All story words are in one file, Config/Story.
+- Checked in Studio play: server 32 / client 49 modules, 0 problems; both portals start a night. Old Wick told memories 1, 2, 3 in order; the Lamplighter said two round lines in 40 s and a catch line; the Ringmaster said two round lines in 32 s; the Carnival loading screen said "Chapter 2: The Show That Never Ends" with a memory under it. The bubble itself was checked on a copy (Studio's capture does not draw always-on-top bubbles).
+
 ## 2026-12-12: Overhaul batch 7, the first five minutes on a phone
 I played a brand-new dog's first night in Studio's iPhone 13 layout, from the intro to the results card, and fixed what got in the way.
 - The Lamplighter caught the new dog about two seconds after its first grab. His calm start was 50 seconds, and on a phone the row alone takes longer. On your very first night he now sees nobody until your first pet is on the boat, then wakes 12 seconds later with a "The Lamplighter woke up!" note. The first rescue is always a win (Config/Lamplighter.FirstNightSafeSeconds, FirstNightAfterRescue).

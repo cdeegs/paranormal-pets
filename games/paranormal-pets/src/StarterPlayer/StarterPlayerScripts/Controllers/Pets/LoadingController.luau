@@ -10,6 +10,8 @@ local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
+local Story = require(ReplicatedStorage.Shared.Config.Story)
+local DataController = require(script.Parent.Parent.DataController)
 local UISkin = require(ReplicatedStorage.Shared.Config.UISkin)
 
 local LoadingController = {}
@@ -22,14 +24,34 @@ local GOLD = Color3.fromRGB(255, 214, 90)
 local MIN_SHOW = 1.2 -- seconds the cover stays up at least (so a fast load does not flash)
 local MAX_WAIT = 20 -- never hold the screen longer than this at the start
 
-local TIPS = { -- Old Wick's tips (story-script.md)
-	"Dogs can see ghosts. He can't.",
-	"Bring pets to the boat.",
-	"Run! You're faster than he is.",
-	"The basement has the rarest pets.",
-	"Press H for upgrades.",
-	"Heavy pets slow you down.",
-}
+local TIPS = Story.Tips -- before the save is read; after that the cover repeats Old Wick's memories you have earned
+local statusLabel: any = nil
+local beenOut = false -- this dog has been through a portal since joining
+
+-- The story so far: the memories this dog has earned (one for each finished night), or the tips for a brand-new dog.
+local function storyLines(): { string }
+	local pets: any = DataController.Get("Pets")
+	local runs = if type(pets) == "table" and type(pets.Runs) == "number" then pets.Runs else 0
+	local n = math.min(runs, #Story.Beats)
+	if n < 2 then
+		return TIPS
+	end
+	local out = {}
+	for i = 2, n do -- the first one ("You did it!") only makes sense on the night it is earned
+		table.insert(out, Story.Beats[i])
+	end
+	return out
+end
+
+-- The line over the bar: the chapter on the way into a map, home on the way back.
+local function statusText(): string
+	if player:GetAttribute("InMap") == true then
+		beenOut = true
+		local chapter = Story.Chapters[tostring(Workspace:GetAttribute("RunMap"))]
+		return if chapter then chapter.Title else "Waking the ghosts..."
+	end
+	return if beenOut then Story.HomeTitle else "Waking the ghosts..."
+end
 
 local cover: any = nil
 local bar: any = nil
@@ -113,6 +135,7 @@ local function buildVoxel(): boolean
 	ss.Thickness = 2
 	ss.Parent = status
 	status.Parent = panel
+	statusLabel = status
 	VoxelUI.icon("ghost", panel, 52, UDim2.fromOffset(24, 76), Vector2.new(0, 0.5))
 	local track: any = Instance.new("Frame")
 	track.Position = UDim2.fromOffset(80, 58)
@@ -216,8 +239,12 @@ local function show()
 	if cover == nil then
 		return
 	end
-	tipIndex = tipIndex % #TIPS + 1
-	tipLabel.Text = TIPS[tipIndex]
+	local tips = storyLines()
+	tipIndex = tipIndex % #tips + 1
+	tipLabel.Text = tips[tipIndex]
+	if statusLabel then
+		statusLabel.Text = statusText()
+	end
 	setProgress(0.05)
 	cover.Visible = true
 	if group then

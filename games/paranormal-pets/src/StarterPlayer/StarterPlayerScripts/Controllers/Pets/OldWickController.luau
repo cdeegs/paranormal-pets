@@ -13,6 +13,7 @@ local Workspace = game:GetService("Workspace")
 local IntroConfig = require(ReplicatedStorage.Shared.Config.Intro)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
 local DataController = require(script.Parent.Parent.DataController)
+local Story = require(ReplicatedStorage.Shared.Config.Story)
 local Onboarding = require(ReplicatedStorage.Shared.Config.Onboarding)
 local OnboardingRules = require(ReplicatedStorage.Shared.Pets.OnboardingRules)
 
@@ -30,6 +31,7 @@ local lines: { string } = {}
 local lineIndex = 0
 local lineAt = -100
 local talking = false
+local heard: number? = nil -- how many of his memories (Config/Story.Beats) you have heard; nil until the save is read
 local linesForNew: boolean? = nil -- the lines were picked for a new dog (they are picked again if that changes, e.g. the save arrived late)
 
 local function child(parent: Instance?, ...: string): any
@@ -48,9 +50,23 @@ local function nightsDone(): number
 	return if type(pets) == "table" and type(pets.Runs) == "number" then pets.Runs else 0
 end
 
--- New dogs hear the how-to-play lines in order, then the tips; everyone else hears the tips, shuffled.
+-- How many memories this dog has earned: one for each finished night.
+local function beatsEarned(): number
+	return math.min(nightsDone(), #Story.Beats)
+end
+
+-- A memory you have not heard comes first (one new one for each night you finish: the story, overhaul batch 8). Then new dogs
+-- hear the how-to-play lines in order, then the tips; everyone else hears the tips, shuffled.
 local function pickLines()
 	table.clear(lines)
+	local earned = beatsEarned()
+	if heard == nil then
+		heard = math.max(0, earned - 1) -- on joining he tells the newest one again
+	end
+	for i = (heard :: number) + 1, earned do
+		table.insert(lines, Story.Beats[i])
+	end
+	heard = earned
 	linesForNew = nightsDone() < Config.NewNights
 	if linesForNew then
 		for _, l in Config.NewLines do
@@ -223,7 +239,7 @@ local function step()
 	wick:PivotTo(CFrame.new(pos) * facing)
 	if near and not talking then
 		talking = true
-		if #lines == 0 or lineIndex >= #lines or linesForNew ~= (nightsDone() < Config.NewNights) then
+		if #lines == 0 or lineIndex >= #lines or linesForNew ~= (nightsDone() < Config.NewNights) or (heard or 0) < beatsEarned() then
 			pickLines()
 		end
 		lineAt = -100

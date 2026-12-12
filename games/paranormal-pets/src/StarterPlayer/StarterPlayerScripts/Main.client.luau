@@ -50,6 +50,7 @@ local ORDER = {
 	"Pets/BoatController", -- steering the bank boat
 	"Pets/LampController", -- spins the lighthouse lamp
 	"Pets/PartyController", -- squad signs over the portals
+	"Pets/StoryController", -- the monsters talk: speech bubbles over the Lamplighter and the Ringmaster (Config/Story.Barks)
 	"Pets/OldWickController", -- Old Wick, the ghost dog by the lobby spawn who tells new dogs how to play
 	"Pets/GuideController", -- first-night arrow, combo chip, Scout vision
 	"Pets/OnboardingController", -- new players: unlock cards, just-in-time tips, the first catch

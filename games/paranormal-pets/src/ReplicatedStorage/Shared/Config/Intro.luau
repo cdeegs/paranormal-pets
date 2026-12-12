@@ -1,5 +1,5 @@
 --!strict
--- Config/Intro: the first-join intro cutscene (IntroController). Story: story-script.md in the project files.
+-- Config/Intro: the first-join intro cutscene (IntroController). Story: STORY.md and Config/Story (overhaul batch 8).
 -- Four short shots, about 15 s, with a Skip button from the first frame. It plays for a dog that has never finished a night
 -- (Pets.Runs == 0), once per server visit. Units: seconds and studs.
 -- Data only.
@@ -51,8 +51,8 @@ local Intro: IntroConfig = {
 	MaxRuns = 1,
 	Shots = {
 		{ Kind = "Lamp", Seconds = 3.5, Line = "Dogs can see ghosts." },
-		{ Kind = "Steal", Seconds = 4, Line = "The Lamplighter steals them." },
-		{ Kind = "Dog", Seconds = 3.5, Line = "Tonight, we rescue them." },
+		{ Kind = "Steal", Seconds = 4, Line = "The Lamplighter locks them up." },
+		{ Kind = "Dog", Seconds = 3.5, Line = "Tonight, we bring them home." },
 		{ Kind = "Boat", Seconds = 4.5, Line = "" },
 	},
 	TitleLine = "Don't get caught.",
@@ -75,16 +75,17 @@ local Intro: IntroConfig = {
 		BobHeight = 0.5,
 		BobSpeed = 1.6,
 		NewLines = {
-			"Woof! I'm Old Wick.",
-			"The Lamplighter took our pets.",
+			"Woof! I'm Old Wick. I'm a ghost!",
+			"Only dogs can see me. Lucky you!",
+			"The Lamplighter locked our pets up.",
 			"Go through the glowing gate.",
 			"Row",
 			"Grab",
 			"Bring it back to the boat.",
-			"Don't let his light find you!",
+			"Stay out of his light!",
 		},
 		Lines = {
-			"Dogs can see ghosts. He can't.",
+			"Dogs can see ghosts. Grown-ups can't.",
 			"Run! You're faster than he is.",
 			"The basement has the rarest pets.",
 			"Toss",
@@ -92,6 +93,7 @@ local Intro: IntroConfig = {
 			"Upgrades are in the Doghouse.",
 			"Caught? A friend can save you.",
 			"Every pet you rescue comes home.",
+			"Cuddle your pets at home each day.",
 		},
 		Words = {
 			Row = { Pc = "Hold G to row the boat.", Phone = "Hold Row to row the boat.", Pad = "Hop in the boat and row." },
