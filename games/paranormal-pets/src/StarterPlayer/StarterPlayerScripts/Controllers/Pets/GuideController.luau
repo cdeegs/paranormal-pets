@@ -17,6 +17,7 @@ local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
 local OnboardingRules = require(ReplicatedStorage.Shared.Pets.OnboardingRules)
 local DataController = require(script.Parent.Parent.DataController)
+local HudLine = require(ReplicatedStorage.Shared.UI.HudLine)
 
 local GuideController = {}
 
@@ -28,7 +29,6 @@ local marker: any = nil
 local markerLabel: any = nil
 local comboChip: any = nil
 local highlight: any = nil
-local guideLine: any = nil
 local promptsShown: { [Instance]: boolean } = {} -- button prompts on screen now (ProximityPromptService)
 local rowedThisNight = false -- sat at the helm since the night started (then the guide stops saying "Get in the boat!")
 
@@ -115,14 +115,6 @@ local function updateTrail(from: Vector3?, to: Vector3?)
 		end
 	end
 	trail.Parent = Workspace
-end
-
--- True while OnboardingController's tip is showing (one line in the middle at a time).
-local function tipShowing(): boolean
-	local pg = player:FindFirstChild("PlayerGui")
-	local g = if pg then pg:FindFirstChild("Onboarding") else nil
-	local tip: any = if g then g:FindFirstChild("Tip") else nil
-	return tip ~= nil and tip.Visible == true
 end
 
 -- The words for the device you are playing on right now.
@@ -312,20 +304,7 @@ local function build()
 	l.TextStrokeTransparency = 0.2
 	l.Parent = bb
 	markerLabel = l
-	-- The words live on a HUD line (never hidden behind the top bar); the marker only shows the distance.
-	local line: any = Instance.new("TextLabel")
-	line.Name = "Line" -- HudLayoutController finds it by name
-	line.BackgroundTransparency = 1
-	line.AnchorPoint = Vector2.new(0.5, 0)
-	line.Position = UDim2.new(0.5, 0, 0, 216)
-	line.Size = UDim2.new(0.8, 0, 0, 30)
-	line.FontFace = FONT
-	line.TextSize = 24
-	line.TextColor3 = Color3.fromRGB(255, 240, 150)
-	line.TextStrokeTransparency = 0.2
-	line.Visible = false
-	line.Parent = gui
-	guideLine = line
+	-- The words go to the one message line (Shared/UI/HudLine, channel "Guide"); the marker only shows the distance.
 end
 
 local function ensureHighlight(): any
@@ -363,23 +342,13 @@ local function step()
 			local carrying = player:GetAttribute(CarryConfig.MouthAttribute) ~= nil
 			marker.Parent = if dist < 10 or carrying then nil else Workspace
 			markerLabel.Text = if dist < 15 then "" else `{dist}m`
-			guideLine.Text = text
-			guideLine.Visible = true
 		else
 			marker.Parent = nil
-			guideLine.Text = text or ""
-			guideLine.Visible = text ~= nil
 		end
-		-- one line at a time: while the Lamplighter alert shows ("RUN!", "He heard something..."), the guide line waits
-		local lamp = Workspace:GetAttribute("LamplighterState")
-		if (Workspace:GetAttribute("RunState") == "Running" and (lamp == "Investigate" or lamp == "Chase" or lamp == "Search"))
-			or player:GetAttribute("WickTalking") == true then
-			guideLine.Visible = false
-		end
-		-- ...and while a tip or a button prompt is on screen, which already say what to press (v135 review F3)
-		if next(promptsShown) ~= nil or tipShowing() then
-			guideLine.Visible = false
-		end
+		-- The message line shows one thing at a time, so louder words (the alert, a tip) cover this by themselves. The guide only
+		-- steps back while Old Wick talks or a button prompt on screen already says what to press (v135 review F3).
+		local quiet = player:GetAttribute("WickTalking") == true or next(promptsShown) ~= nil
+		HudLine.set("Guide", if quiet then nil else text)
 	end
 	-- Combo chip.
 	if comboChip then

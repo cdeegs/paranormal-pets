@@ -4,8 +4,10 @@
 --     (below the top bar when the bar reaches that far), shrink to fit, and wrap into a second column before they reach
 --     the thumbstick. Hidden buttons take no room.
 --   * Right rail: the carry chip and the combo chip sit under the coin chip, clear of Sprint and Grab.
---   * Centre line: the tip and the guide line share one slot under the top bar (GuideController hides its line while a
---     tip shows).
+--   * Windows (the Pet Book, the Doghouse, Gifts, Friends, Settings) are fitted to the screen on every device, and while
+--     one is open on a small screen the side buttons step off screen so nothing sits on top of it.
+--   * The top bar is made bigger on touch screens (the kit's automatic scale left its words 13 px tall on an iPhone).
+-- The one message line under the bar places itself (Shared/UI/HudLine).
 -- Big screens are left exactly as they are. Numbers in Config/HudLayout. Client only: it moves and scales other
 -- controllers' screens.
 local Players = game:GetService("Players")
@@ -15,6 +17,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Layout = require(ReplicatedStorage.Shared.Config.HudLayout)
+local UIController = require(script.Parent.Parent.UIController)
 
 local HudLayoutController = {}
 
@@ -69,6 +72,26 @@ local function place(o: any, x: number, y: number, right: boolean)
 	end
 end
 
+-- Fits an open window to the screen: never bigger than the screen, and on a small screen as big as it was made.
+local function fitWindow(o: any, screen: Vector2)
+	local gui: any = o.Parent
+	local s = railScale(o)
+	local natural: Vector2 = o.AbsoluteSize / math.max(s.Scale, 0.01) -- its size with only the screen's own scale
+	if natural.X < 1 or natural.Y < 1 then
+		return
+	end
+	local gs: any = gui:FindFirstChildOfClass("UIScale")
+	local guiK = if gs then math.max(gs.Scale, 0.01) else 1
+	local m = 2 * Layout.WindowMargin
+	local want = math.min((screen.X - m) / natural.X, (screen.Y - m) / natural.Y, math.max(1, 1 / guiK))
+	if math.abs(s.Scale - want) > 0.005 then
+		s.Scale = want
+	end
+	if gui:IsA("ScreenGui") and gui.DisplayOrder < Layout.WindowOrder then
+		gui.DisplayOrder = Layout.WindowOrder
+	end
+end
+
 local function step()
 	local pg = player:FindFirstChild("PlayerGui")
 	if pg == nil then
@@ -79,10 +102,19 @@ local function step()
 		return
 	end
 	local screen: Vector2 = probe.AbsoluteSize -- the HUD's own space (the top inset taken off)
+	local windowOpen = false
+	for _, item in Layout.Windows do
+		local o = find(pg, item[1], item[2])
+		if o then
+			windowOpen = true
+			fitWindow(o, screen)
+		end
+	end
 	local compact = UserInputService.TouchEnabled or screen.Y < Layout.CompactHeight
 	if not compact then
 		return
 	end
+	local away = if windowOpen then 4000 else 0 -- the side buttons step off screen while a window is open
 	local h = math.clamp(math.floor(screen.Y * Layout.RowShare), Layout.MinRow, Layout.MaxRow)
 	local gap = Layout.Gap
 	-- the top bar: anything that would sit under it starts below it instead
@@ -118,7 +150,7 @@ local function step()
 				colW = 0
 				y = if barLeft < x + size.X + 4 then math.max(Layout.Edge, barBottom) else Layout.Edge
 			end
-			place(o, x, y, false)
+			place(o, x - away, y, false)
 			y += size.Y + gap
 			colW = math.max(colW, size.X)
 		end
@@ -135,20 +167,8 @@ local function step()
 		local o = find(pg, item[1], item[2])
 		if o then
 			local size = fitHeight(o, h)
-			place(o, right, ry, true)
+			place(o, right + away, ry, true)
 			ry += size.Y + gap
-		end
-	end
-
-	-- Centre line: the tip and the guide line, one slot under the top bar
-	local slotY = math.max(barBottom, Layout.Edge)
-	for _, item in Layout.CentreLine do
-		local o = find(pg, item[1], item[2], true) -- hidden too, so it never pops in at the old spot
-		if o then
-			-- placed, never scaled: the tip pops in with its own scale
-			local parent: any = o.Parent
-			o.AnchorPoint = Vector2.new(0.5, 0)
-			o.Position = UDim2.new(0.5, 0, 0, slotY - parent.AbsolutePosition.Y)
 		end
 	end
 end
@@ -158,6 +178,15 @@ function HudLayoutController:Init() end
 
 -- Start: lays the HUD out a few times a second (buttons come and go as nights unlock them).
 function HudLayoutController:Start()
+	-- touch screens: a bigger top bar (the kit reads ScaleMult from the UIScale's parent)
+	if UserInputService.TouchEnabled then
+		local pg = player:WaitForChild("PlayerGui")
+		local run = pg:FindFirstChild("RunHUD")
+		if run then
+			run:SetAttribute("ScaleMult", Layout.TouchBarMult)
+			UIController.refresh()
+		end
+	end
 	local acc = 0
 	RunService.RenderStepped:Connect(function(dt: number)
 		acc += dt

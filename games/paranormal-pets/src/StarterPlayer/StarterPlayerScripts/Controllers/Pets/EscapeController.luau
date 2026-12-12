@@ -19,6 +19,7 @@ local Safety = require(ReplicatedStorage.Shared.Config.Safety)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 local DataController = require(script.Parent.Parent.DataController)
 local AudioController = require(script.Parent.AudioController)
+local HudLine = require(ReplicatedStorage.Shared.UI.HudLine)
 
 local EscapeController = {}
 
@@ -28,17 +29,13 @@ local RED = Color3.fromRGB(255, 80, 80)
 local GREEN = Color3.fromRGB(110, 235, 130)
 local ORANGE = Color3.fromRGB(255, 170, 70)
 
-local banner: any = nil
-local bannerSub: any = nil
-local bannerScale: any = nil
-local countdown: any = nil
+local rushOn = false -- the "Get back to the boat!" line is up
 local edges: any = nil
 local beam: any = nil
 local dogEnd: any = nil
 local boatEnd: any = nil
 local boatTag: any = nil
 local boatTagText: any = nil
-local bannerUntil = 0
 local hornFor = -1
 local flashing = false
 
@@ -50,37 +47,10 @@ local function reduceFlashing(): boolean
 	return Safety.ReduceFlashingDefault
 end
 
-local function label(parent: any, name: string, pos: UDim2, size: UDim2, textSize: number, color: Color3): any
-	local l: any = Instance.new("TextLabel")
-	l.Name = name
-	l.BackgroundTransparency = 1
-	l.AnchorPoint = Vector2.new(0.5, 0)
-	l.Position = pos
-	l.Size = size
-	l.FontFace = FONT
-	l.TextSize = textSize
-	l.TextColor3 = color
-	l.TextStrokeTransparency = 0.15
-	l.Text = ""
-	l.Visible = false
-	l:SetAttribute("Vox", "none")
-	l.Parent = parent
-	return l
-end
-
--- The big centre line ("RUN!", "The boat leaves at dawn!") with a smaller line under it.
+-- The loud line ("RUN! Get the Fog Fox to the boat!", "Sunrise is coming!") on the one message line. It had its own 64 px
+-- banner in the middle of the screen, which covered the dog on a phone.
 local function showBanner(title: string, line: string, color: Color3, seconds: number)
-	if banner == nil then
-		return
-	end
-	banner.Text = title
-	banner.TextColor3 = color
-	banner.Visible = true
-	bannerSub.Text = line
-	bannerSub.Visible = line ~= ""
-	bannerUntil = os.clock() + seconds
-	bannerScale.Scale = 1.4
-	TweenService:Create(bannerScale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	HudLine.flash("Alert", if line ~= "" then `{title} {line}` else title, color, seconds)
 end
 
 -- Red screen edges: two quick pulses (well under Config/Safety.MaxFlashesPerSecond), or one slow fade with Reduce Flashing.
@@ -121,11 +91,11 @@ local function onAlarm()
 	local creature = if type(itemId) == "string" then Creatures.ById[itemId] else nil
 	local name = if creature then creature.DisplayName else "pet"
 	if Workspace:GetAttribute("AlarmJackpot") == true then
-		name = "Jackpot " .. name
+		name = "Golden " .. name -- "jackpot" is a gambling word; the pet is gold all over, so kids call it golden
 	end
 	local by = Workspace:GetAttribute("AlarmBy")
 	if by == player.UserId then
-		showBanner("RUN!", `Get the {name} to the boat!`, RED, Expedition.Alarm.BannerSeconds)
+		showBanner("RUN!", `Get the {name} to the {if MapPlaces.runMap() == "Carnival" then "train" else "boat"}!`, RED, Expedition.Alarm.BannerSeconds)
 	else
 		local who = if type(by) == "number" then Players:GetPlayerByUserId(by) else nil
 		showBanner("RUN!", `{if who then who.DisplayName else "A friend"} grabbed a {name}!`, RED, Expedition.Alarm.BannerSeconds)
@@ -145,8 +115,9 @@ local function onBoat(root: any, humanoid: any, zone: BasePart): boolean
 end
 
 local function hideEscape()
-	if countdown then
-		countdown.Visible = false
+	if rushOn then
+		rushOn = false
+		HudLine.clear("Rush")
 	end
 	if beam then
 		beam.Enabled = false
@@ -157,10 +128,6 @@ local function hideEscape()
 end
 
 local function onFrame()
-	if banner and banner.Visible and os.clock() > bannerUntil then
-		banner.Visible = false
-		bannerSub.Visible = false
-	end
 	local state = Workspace:GetAttribute("RunState")
 	local endsAt = Workspace:GetAttribute("RunEndsAt")
 	if state ~= "Running" or player:GetAttribute("InMap") ~= true or type(endsAt) ~= "number" then
@@ -177,7 +144,7 @@ local function onFrame()
 	if hornFor ~= endsAt then
 		hornFor = endsAt
 		AudioController.play("Horn")
-		showBanner(`The {string.lower(ride)} leaves at dawn!`, "Get back aboard!", ORANGE, Expedition.Escape.BannerSeconds)
+		HudLine.flash("Alert", "Sunrise is coming!", ORANGE, Expedition.Escape.BannerSeconds)
 	end
 	local character = player.Character
 	local root: any = if character then character:FindFirstChild("HumanoidRootPart") else nil
@@ -185,19 +152,12 @@ local function onFrame()
 	local zone = MapPlaces.bankZone()
 	local ghost = player:GetAttribute("Ghost") == true
 	local home = root ~= nil and zone ~= nil and not ghost and onBoat(root, humanoid, zone :: BasePart)
-	if countdown then
-		countdown.Visible = true
-		if home then
-			countdown.Text = `On the {string.lower(ride)}!` -- the time is on the top bar: one clock (v135 review change 4)
-			countdown.TextColor3 = GREEN
-			countdown.TextTransparency = 0
-		else
-			countdown.Text = `Get back to the {string.lower(ride)}!`
-			countdown.TextColor3 = RED
-			-- a gentle pulse that speeds up in the last 15 s (text only, never the screen)
-			local speed = if left < 15 then 6 else 3
-			countdown.TextTransparency = 0.25 + 0.25 * math.sin(os.clock() * speed)
-		end
+	-- the time is on the top bar: one clock (v135 review change 4). The line only says where to be.
+	rushOn = true
+	if home then
+		HudLine.set("Rush", `On the {string.lower(ride)}!`, GREEN)
+	else
+		HudLine.set("Rush", `Get back to the {string.lower(ride)}!`, RED)
 	end
 	local showWay = not home and not ghost and root ~= nil and zone ~= nil
 	if beam and dogEnd and boatEnd then
@@ -256,20 +216,6 @@ function EscapeController:Start()
 		f.Parent = e
 	end
 	edges = e
-
-	banner = label(gui, "Banner", UDim2.new(0.5, 0, 0.3, 0), UDim2.new(0.9, 0, 0, 70), 64, RED)
-	local stroke: any = Instance.new("UIStroke")
-	stroke.Thickness = 4
-	stroke.Color = Color3.fromRGB(30, 10, 30)
-	stroke.Parent = banner
-	bannerScale = Instance.new("UIScale")
-	bannerScale.Parent = banner
-	bannerSub = label(gui, "BannerLine", UDim2.new(0.5, 0, 0.3, 74), UDim2.new(0.9, 0, 0, 34), 28, Color3.fromRGB(255, 240, 200))
-	countdown = label(gui, "Countdown", UDim2.new(0.5, 0, 0.19, 44), UDim2.new(0.8, 0, 0, 44), 38, RED)
-	local cstroke: any = Instance.new("UIStroke")
-	cstroke.Thickness = 3
-	cstroke.Color = Color3.fromRGB(30, 10, 30)
-	cstroke.Parent = countdown
 
 	-- the glowing line from your dog to the boat (both ends are made here; they are parented while the escape runs)
 	local a0: any = Instance.new("Attachment")

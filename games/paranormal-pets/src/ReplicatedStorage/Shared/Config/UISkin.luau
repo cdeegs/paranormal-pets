@@ -169,6 +169,8 @@ local PortraitOf: { [string]: string } = {
 -- Icons the skin puts on buttons found by name (builders and kit screens keep their names).
 local ButtonIcons: { [string]: string } = {
 	BookButton = "book",
+	GiftsButton = "gift",
+	FriendsButton = "friends",
 	SettingsButton = "gear",
 	OpenDoghouse = "house",
 	Invite = "friends",
@@ -218,10 +220,26 @@ local UISkin = {
 	ButtonIcons = ButtonIcons,
 	PerkIcons = PerkIcons,
 	ButtonColors = ButtonColors,
+	-- One button language (overhaul batch 3). A colour means the same thing on every screen:
+	--   purple = opens a menu (the lobby's side buttons)      gold = the main thing to do here, or spend coins
+	--   green = yes / claim / equip                            red = close or leave
+	--   teal = the dog's own actions (Grab, Toss, Sprint)      slate = cannot be pressed now
+	-- Words on buttons are always the round body font (the pixel font is for titles only: it was on some buttons and not on
+	-- others, by how wide the button happened to be).
+	-- The lobby's side buttons are found by name and all get this size; true = also this colour, false = the code picks the
+	-- colour (the on/off buttons).
+	RailButton = {
+		Size = Vector2.new(150, 48),
+		TextSize = 22,
+		Color = "purple",
+		Names = { BookButton = true, OpenDoghouse = true, GiftsButton = true, FriendsButton = true, SettingsButton = true, Invite = true, PushLuck = false, Role = false } :: { [string]: boolean },
+	},
+	-- The Pet Book is a grid of picture tiles (it was one pet per row: three pets on a phone screen, now nine).
+	BookGrid = { Columns = 3, Gap = 8, TileHeight = 164, Portrait = 84, NameSize = 18, ButtonHeight = 36 },
 	LogoSize = Vector2.new(1024, 446),
 	BackdropSize = Vector2.new(1024, 576),
 	TileSize = 32, -- on-screen px of one night-texture tile (64 px image at half size)
-	-- Fonts: titles and buttons use the built-in pixel font, small text stays Fredoka (easy to read).
+	-- Fonts: titles use the built-in pixel font; buttons and all other words are Fredoka (easy to read at 7).
 	PixelFont = "rbxasset://fonts/families/PressStart2P.json",
 	BodyFont = "rbxasset://fonts/families/FredokaOne.json",
 	Ink = Color3.fromRGB(13, 8, 24),

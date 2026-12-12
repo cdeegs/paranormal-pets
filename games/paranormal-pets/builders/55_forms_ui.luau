@@ -84,7 +84,7 @@ local book = make("Frame", {
 }, gui)
 make("UICorner", { CornerRadius = UDim.new(0, 4) }, book)
 make("UIStroke", { Color = GLOW, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, book)
-label(book, "Title", UDim2.fromOffset(20, 10), UDim2.fromOffset(300, 44), "Collection Book", 32, SUN)
+label(book, "Title", UDim2.fromOffset(20, 10), UDim2.fromOffset(300, 44), "Pet Book", 32, SUN)
 label(book, "Progress", UDim2.fromOffset(20, 56), UDim2.fromOffset(300, 30), "", 22, Color3.new(1, 1, 1))
 label(book, "Coins", UDim2.fromOffset(320, 56), UDim2.fromOffset(220, 30), "", 22, LEAF)
 button(book, "Close", "Close", UDim2.new(1, -130, 0, 10), UDim2.fromOffset(110, 44), Color3.fromHex("FF6B6B"))

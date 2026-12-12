@@ -69,7 +69,7 @@ end
 local function info(id: string, jackpot: boolean?): (string, number, Color3)
 	local name, value, color = baseInfo(id)
 	if jackpot then
-		return `Jackpot {name}`, value * Fun.Jackpot.Multiplier, GOLD
+		return `Golden {name}`, value * Fun.Jackpot.Multiplier, GOLD
 	end
 	return name, value, color
 end

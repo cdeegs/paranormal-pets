@@ -213,6 +213,25 @@ function FormService:Init()
 				applyLook(player) -- after DogService has built the dog
 			end)
 		end)
+		if RunService:IsStudio() then
+			-- Studio testing only (never on a live server): set these attributes on your Player from the server side to skip ahead,
+			-- e.g. to look at the lobby menus that open after a few nights. StudioNights = finished nights, StudioCoins = coins to add.
+			-- Only the server can set an attribute the server reads, so a player cannot do this.
+			player:GetAttributeChangedSignal("StudioNights"):Connect(function()
+				local pets = petsOf(player)
+				local n = player:GetAttribute("StudioNights")
+				if pets and type(n) == "number" then
+					pets.Runs = math.clamp(math.floor(n), 0, 999)
+					DataService.Replicate(player, "Pets")
+				end
+			end)
+			player:GetAttributeChangedSignal("StudioCoins"):Connect(function()
+				local n = player:GetAttribute("StudioCoins")
+				if type(n) == "number" and n > 0 then
+					EconomyService.AddMoney(player, math.floor(n), "StudioTest")
+				end
+			end)
+		end
 	end
 	Players.PlayerAdded:Connect(track)
 	for _, player in Players:GetPlayers() do

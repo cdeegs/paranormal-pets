@@ -41,6 +41,9 @@ export type WickConfig = {
 	BobSpeed: number,
 	NewLines: { string }, -- for new dogs, in order
 	Lines: { string }, -- for everyone after that, shuffled
+	-- A line that is one of these keys is said in the words for the device in your paws (v163 review: he told phone players
+	-- to "Press Q").
+	Words: { [string]: { Pc: string, Phone: string, Pad: string } },
 }
 
 local Intro: IntroConfig = {
@@ -75,8 +78,8 @@ local Intro: IntroConfig = {
 			"Woof! I'm Old Wick.",
 			"The Lamplighter took our pets.",
 			"Go through the glowing gate.",
-			"Hold G to row the boat.",
-			"Press E to grab a pet.",
+			"Row",
+			"Grab",
 			"Bring it back to the boat.",
 			"Don't let his light find you!",
 		},
@@ -84,11 +87,16 @@ local Intro: IntroConfig = {
 			"Dogs can see ghosts. He can't.",
 			"Run! You're faster than he is.",
 			"The basement has the rarest pets.",
-			"Heavy? Press Q to throw it.",
+			"Toss",
 			"Walk into the boat to bring pets home.",
 			"Upgrades are in the Doghouse.",
 			"Caught? A friend can save you.",
 			"Every pet you rescue comes home.",
+		},
+		Words = {
+			Row = { Pc = "Hold G to row the boat.", Phone = "Hold Row to row the boat.", Pad = "Hop in the boat and row." },
+			Grab = { Pc = "Press E to grab a pet.", Phone = "Tap Grab to pick up a pet.", Pad = "Press RB to grab a pet." },
+			Toss = { Pc = "Heavy? Hold Q to throw it.", Phone = "Heavy? Hold Toss to throw it.", Pad = "Heavy? Hold RT to throw it." },
 		},
 	},
 }

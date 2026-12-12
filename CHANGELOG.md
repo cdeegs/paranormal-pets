@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-12: Overhaul batch 3, one screen language (phone first)
+Checked on an iPhone 13 screen (749 x 388) in the Studio device simulator.
+- One message line. Eight controllers each drew their own words at a fixed spot (state hint, guide, tip, rescue banner, monster alert, rare night, freeze countdown, boat rush, Moon Week banner) and on a phone they piled up on the timer. They now hand their words to one plate under the top bar (new Shared/UI/HudLine; channels, priorities and colours in Config/HudLayout.Lines). Only the most important one shows. Loud ones (RUN!, FREEZE!, Get back to the boat!) are bigger. The plate keeps a readable size on phones.
+- One clock name. The top bar always says "Sunrise in" during a night (it was Sunrise in / Boat leaves in / Gates open in / Train leaves in by turns), "Night starts in" or "Join at the portal" in the countdown, and "Pawprint Hollow" in the lobby (was "Waiting...").
+- The Ringmaster's warning no longer covers the timer: "Music stopping... 3", "FREEZE! Don't move!" and a short green "GO!" are on the message line.
+- Bigger top bar on touch screens (Config/HudLayout.TouchBarMult = 1.3; its words were 13 px tall).
+- One button language (Config/UISkin.RailButton): every lobby side button is the same size, purple, with an icon and Fredoka words. Button words are never the pixel font now (Friends was pixel and Settings was not, by button width). Smallest side button is 44 px (was 34).
+- Windows fit the screen (Config/HudLayout.Windows): the Doghouse was 640 x 560 on a 388 px tall phone and ran off the top and bottom. Every window is now shrunk to fit and, on small screens, grown to use the space. While a window is open on a phone the side buttons step off screen (they used to draw on top of it).
+- The Pet Book is a grid of picture tiles, three across (it was "Collection Book", one pet per row, three pets on a phone screen; now six to nine). Equip / Unequip are "Wear" / "Take off".
+- Old Wick talks in the words for your device ("Tap Grab to pick up a pet" on a phone, not "Press E"; Config/Intro.OldWick.Words).
+- The phone action button says "Row" at the boat (it said "Open").
+- "Jackpot" is "Golden" in the words players see (the gold pet's marker and the alarm line).
+- The first-rescue box and the unlock card shrink to fit a phone.
+- Studio only: Player attributes StudioNights and StudioCoins (set from the server) skip ahead for testing menus.
+- Checked in Studio play: server 32 / client 48 modules, 0 problems; the Lighthouse portal and the Carnival portal each start a night; the guide line, the lock tip and the freeze countdown show on the line; all five windows fit inside the phone screen.
+
 ## 2026-12-12: Overhaul batch 2, walk every path (Studio save 177, not published yet)
 Every route below was walked by a real body in Studio play (the real monsters, and copies of the dog and monster rigs), not judged by eye.
 - Both monsters have "legs". Their rigs were one tall root box standing flat on the floor with HipHeight 0, so they stalled at the foot of every ramp, on door sills and on lips, and only got on by the stuck-jump. At spawn the box is now shortened from below and the humanoid holds it up by the same amount (Config/Lamplighter.Legs = 1.5 before ModelScale): he stands exactly where he did (root centre 2.70 above the floor before and after) and walks ramps and small steps without stopping. Six test routes that failed without legs (5 to 10 s stuck each) all pass with 0.0 to 0.2 s.

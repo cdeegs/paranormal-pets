@@ -7,12 +7,14 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local IntroConfig = require(ReplicatedStorage.Shared.Config.Intro)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
 local DataController = require(script.Parent.Parent.DataController)
 local Onboarding = require(ReplicatedStorage.Shared.Config.Onboarding)
+local OnboardingRules = require(ReplicatedStorage.Shared.Pets.OnboardingRules)
 
 local OldWickController = {}
 
@@ -28,6 +30,7 @@ local lines: { string } = {}
 local lineIndex = 0
 local lineAt = -100
 local talking = false
+local linesForNew: boolean? = nil -- the lines were picked for a new dog (they are picked again if that changes, e.g. the save arrived late)
 
 local function child(parent: Instance?, ...: string): any
 	local at: any = parent
@@ -48,7 +51,8 @@ end
 -- New dogs hear the how-to-play lines in order, then the tips; everyone else hears the tips, shuffled.
 local function pickLines()
 	table.clear(lines)
-	if nightsDone() < Config.NewNights then
+	linesForNew = nightsDone() < Config.NewNights
+	if linesForNew then
 		for _, l in Config.NewLines do
 			table.insert(lines, l)
 		end
@@ -219,7 +223,7 @@ local function step()
 	wick:PivotTo(CFrame.new(pos) * facing)
 	if near and not talking then
 		talking = true
-		if #lines == 0 or lineIndex >= #lines then
+		if #lines == 0 or lineIndex >= #lines or linesForNew ~= (nightsDone() < Config.NewNights) then
 			pickLines()
 		end
 		lineAt = -100
@@ -237,7 +241,12 @@ local function step()
 			pickLines()
 			lineIndex = 1
 		end
-		text.Text = lines[lineIndex] or ""
+		local line = lines[lineIndex] or ""
+		local words = Config.Words[line]
+		if words then
+			line = (words :: any)[OnboardingRules.deviceOf((UserInputService :: any).PreferredInput.Name)] or words.Pc
+		end
+		text.Text = line
 	end
 end
 

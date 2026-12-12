@@ -2,14 +2,14 @@
 -- WeekController: the Moon Week on screen (Config/Expedition.Week). Each night that earns a star is one night further into the week;
 -- the last night is the Full Moon finale (two gold jackpot pets and a big bonus).
 --   * During a night: a small chip at the top left, "Night 3 of 5", with one moon per night (done ones lit, the Full Moon bigger).
---   * At the start of a night: a short banner ("Night 3 of 5", or "FULL MOON!" with what it pays).
+--   * At the start of a night: a few seconds on the one message line ("Night 3 of 5. Full Moon in 2!", or "FULL MOON!" with what it pays).
 -- Reads the Workspace attributes ExpeditionService sets (RunWeekNight, RunWeekNights, RunFinale). Client only.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
+local HudLine = require(ReplicatedStorage.Shared.UI.HudLine)
 
 local WeekController = {}
 
@@ -21,8 +21,6 @@ local MOON = Color3.fromRGB(255, 246, 210)
 local chip: Frame? = nil
 local chipText: TextLabel? = nil
 local moons: { Frame } = {}
-local banner: TextLabel? = nil
-local bannerLine: TextLabel? = nil
 
 local function label(parent: Instance, name: string, size: number, color: Color3): TextLabel
 	local t = Instance.new("TextLabel")
@@ -88,45 +86,13 @@ local function build()
 		table.insert(moons, m)
 	end
 	f.Parent = gui
-	local b = label(gui, "WeekBanner", 56, MOON)
-	b.AnchorPoint = Vector2.new(0.5, 0.5)
-	b.Position = UDim2.fromScale(0.5, 0.22)
-	b.Size = UDim2.new(0.9, 0, 0, 64)
-	b.TextTransparency = 1
-	b.TextStrokeTransparency = 1
-	b.TextScaled = true
-	local bl = label(gui, "WeekBannerLine", 26, Color3.fromRGB(255, 240, 200))
-	bl.AnchorPoint = Vector2.new(0.5, 0)
-	bl.Position = UDim2.new(0.5, 0, 0.22, 36)
-	bl.Size = UDim2.new(0.9, 0, 0, 32)
-	bl.TextTransparency = 1
-	bl.TextStrokeTransparency = 1
-	bl.TextScaled = true
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	chip, chipText, banner, bannerLine = f, t, b, bl
+	chip, chipText = f, t
 end
 
--- Shows the big line for a few seconds, then fades it out.
+-- Says it on the one message line for a few seconds (it was a 56 px banner over the top bar).
 local function showBanner(title: string, line: string, color: Color3)
-	local b, bl = banner, bannerLine
-	if b == nil or bl == nil then
-		return
-	end
-	b.Text, bl.Text = title, line
-	b.TextColor3 = color
-	for _, t in { b, bl } do
-		t.TextTransparency = 0
-		t.TextStrokeTransparency = 0.3
-	end
-	task.delay(3, function()
-		if b.Text ~= title then
-			return
-		end
-		local info = TweenInfo.new(0.8)
-		for _, t in { b, bl } do
-			TweenService:Create(t, info, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
-		end
-	end)
+	HudLine.flash("Week", `{title} {line}`, color, 4)
 end
 
 -- Fills the chip from the Workspace attributes.
@@ -161,9 +127,9 @@ function WeekController:Start()
 				local night = (Workspace:GetAttribute("RunWeekNight") :: number?) or 1
 				local nights = (Workspace:GetAttribute("RunWeekNights") :: number?) or Expedition.Week.Nights
 				if Workspace:GetAttribute("RunFinale") == true then
-					showBanner("FULL MOON!", `{Expedition.Week.FinaleJackpots} jackpot pets tonight. Earn a star for +{Expedition.Week.FinaleBonus}!`, GOLD)
+					showBanner("FULL MOON!", `{Expedition.Week.FinaleJackpots} gold pets tonight!`, GOLD)
 				elseif night > 1 then
-					showBanner(`Night {night} of {nights}`, `Full Moon in {nights - night}!`, MOON)
+					showBanner(`Night {night} of {nights}.`, `Full Moon in {nights - night}!`, MOON)
 				end
 			end)
 		end

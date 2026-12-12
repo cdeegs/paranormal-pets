@@ -281,6 +281,18 @@ function VoxelUI.button(btn: any, color: string?, iconName: string?)
 	end
 	siblingOrder(btn)
 	stripBorder(btn)
+	-- the lobby's side buttons: one size and one colour (Config/UISkin.RailButton)
+	local rail = UISkin.RailButton.Names[btn.Name]
+	local parent = btn.Parent
+	if rail ~= nil and parent ~= nil and parent:IsA("LayerCollector") then
+		btn.Size = UDim2.fromOffset(UISkin.RailButton.Size.X, UISkin.RailButton.Size.Y)
+		if btn:IsA("TextButton") then
+			btn.TextSize = UISkin.RailButton.TextSize
+		end
+		if rail and color == nil then
+			color = UISkin.RailButton.Color
+		end
+	end
 	local function apply()
 		local name = color or btn:GetAttribute("VoxColor") or VoxelUI.colorName(btn.BackgroundColor3)
 		VoxelUI.image("btn_" .. name, btn, UISkin.SliceScale.button)
@@ -313,6 +325,8 @@ function VoxelUI.button(btn: any, color: string?, iconName: string?)
 			label.Position = UDim2.new(0, iconSize + 12, 0, 0)
 			label.Size = UDim2.new(1, -(iconSize + 16), 1, -6)
 			label.ZIndex = 4
+			label.FontFace = BODY -- button words are never the pixel font (the label restyle would give big ones that)
+			label:SetAttribute("VoxDone", "label")
 			if not label.TextScaled then
 				local cap: any = Instance.new("UITextSizeConstraint")
 				cap.MaxTextSize = math.max(label.TextSize, 14)
@@ -323,7 +337,7 @@ function VoxelUI.button(btn: any, color: string?, iconName: string?)
 		end
 	end
 	if btn:IsA("TextButton") then
-		mirrorText(btn, 8, 8, true, if ic and ownText then iconSize + 4 else 0)
+		mirrorText(btn, 8, 8, false, if ic and ownText then iconSize + 4 else 0)
 	end
 	-- press feedback (the skin darkens while held)
 	local skin = btn:FindFirstChild("VoxSkin")

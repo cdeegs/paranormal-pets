@@ -21,6 +21,7 @@ local Relics = require(ReplicatedStorage.Shared.Config.Relics)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
 local DataController = require(script.Parent.Parent.DataController)
+local HudLine = require(ReplicatedStorage.Shared.UI.HudLine)
 
 local OnboardingController = {}
 
@@ -49,8 +50,6 @@ local BUTTON_OF: { [string]: string } = {
 }
 
 local gui: any = nil
-local tipLabel: any = nil
-local tipUntil = 0
 local shownTips: { [string]: boolean } = {}
 local cardQueue: { string } = {}
 local cardBusy = false
@@ -126,7 +125,7 @@ end
 -- ===== Tips =====
 
 local function showTip(tipId: string)
-	if shownTips[tipId] or tipLabel == nil or not OnboardingRules.tipsOn(pets().Runs) then
+	if shownTips[tipId] or gui == nil or not OnboardingRules.tipsOn(pets().Runs) then
 		return
 	end
 	local line = OnboardingRules.tipText(tipId, OnboardingRules.deviceOf((UserInputService :: any).PreferredInput.Name))
@@ -134,14 +133,7 @@ local function showTip(tipId: string)
 		return
 	end
 	shownTips[tipId] = true
-	tipLabel.Text = line
-	tipLabel.Visible = true
-	tipUntil = os.clock() + Onboarding.TipSeconds
-	local s: any = tipLabel:FindFirstChildOfClass("UIScale")
-	if s then
-		s.Scale = 0.6
-		TweenService:Create(s, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-	end
+	HudLine.flash("Tip", line, nil, Onboarding.TipSeconds) -- the one message line (it had its own plate near the bottom of the screen)
 end
 
 local function watchTips()
@@ -184,6 +176,8 @@ local function showCard(id: string)
 	local s: any = Instance.new("UIScale")
 	s.Scale = 0.3
 	s.Parent = card
+	local view = Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
+	local fit = math.clamp(view.X / 620, 0.7, 1) -- narrow phones: the 440 px card keeps clear of the side buttons
 	if VoxelUI.icon(u.Icon, card, 72, UDim2.new(0, 22, 0.5, 0), Vector2.new(0, 0.5)) == nil then
 		text(card, "!", 48, GOLD, UDim2.fromOffset(22, 24), UDim2.fromOffset(72, 72))
 	end
@@ -200,7 +194,7 @@ local function showCard(id: string)
 	local line = text(card, u.Line, 20, Color3.new(1, 1, 1), UDim2.fromOffset(110, 76), UDim2.new(1, -124, 0, 28))
 	line.TextXAlignment = Enum.TextXAlignment.Left
 	line.ZIndex = 4
-	TweenService:Create(s, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	TweenService:Create(s, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = fit }):Play()
 	local btn = BUTTON_OF[id]
 	if btn then
 		pulse(btn)
@@ -307,6 +301,11 @@ local function firstCatch(itemId: string, delta: number)
 	box.Size = UDim2.fromOffset(520, 300)
 	box:SetAttribute("Vox", "none")
 	box.Parent = layer
+	-- Phones: the 300 px box was taller than the space under the top bar (the portrait sat on the timer). It shrinks to fit and
+	-- sits in the middle of the screen below the bar.
+	local view = Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
+	local fit = math.clamp((view.Y - 90) / 330, 0.55, 1)
+	box.Position = UDim2.new(0.5, 0, 0.5, 30)
 	local s: any = Instance.new("UIScale")
 	s.Scale = 0.2
 	s.Parent = box
@@ -324,7 +323,7 @@ local function firstCatch(itemId: string, delta: number)
 	text(box, saved, 28, Color3.new(1, 1, 1), UDim2.fromOffset(0, 216), UDim2.new(1, 0, 0, 34))
 	text(box, `+{delta} coins at sunrise`, 22, GOLD, UDim2.fromOffset(0, 252), UDim2.new(1, 0, 0, 28))
 	-- one sub line only: the New Form note comes as its own toast after this moment
-	TweenService:Create(s, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	TweenService:Create(s, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = fit }):Play()
 	if not reduceFlashing() then
 		confetti(layer)
 	end
@@ -357,25 +356,6 @@ local function build()
 	g.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	g.Parent = player:WaitForChild("PlayerGui")
 	gui = g
-	local tip: any = Instance.new("TextLabel")
-	tip.Name = "Tip"
-	tip.AnchorPoint = Vector2.new(0.5, 1)
-	tip.Position = UDim2.fromScale(0.5, 0.74)
-	tip.Size = UDim2.fromOffset(460, 52)
-	tip.BackgroundColor3 = PANEL
-	tip.FontFace = FONT
-	tip.TextSize = 24
-	tip.TextColor3 = GOLD
-	tip.TextStrokeTransparency = 0.3
-	tip.Visible = false
-	tip:SetAttribute("Vox", "chip")
-	local corner: any = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 6)
-	corner.Parent = tip
-	local sc: any = Instance.new("UIScale")
-	sc.Parent = tip
-	tip.Parent = g
-	tipLabel = tip
 end
 
 -- Init: nothing to set up. Must not yield.
@@ -407,9 +387,6 @@ function OnboardingController:Start()
 		acc = 0
 		watchCards()
 		watchTips()
-		if tipLabel and tipLabel.Visible and os.clock() > tipUntil then
-			tipLabel.Visible = false
-		end
 	end)
 end
 

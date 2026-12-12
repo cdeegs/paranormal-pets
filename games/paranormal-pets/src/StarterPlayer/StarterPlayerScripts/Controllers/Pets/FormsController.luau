@@ -1,6 +1,7 @@
 --!strict
--- FormsController: the Collection Book, the equip screen and the "New Form!" pop-up (Batch 7).
---   Open the Book with the B key or the Book button. Each creature has a card: Locked until your squad banks it, then Equip / Unequip.
+-- FormsController: the Pet Book and the "New in your Book!" pop-up (Batch 7; a grid of picture tiles since overhaul batch 3).
+--   Open the Book with the B key or the Book button. Each pet has a tile: dark with a lock until your squad rescues one, then its
+--   picture, how many you rescued, and Wear / Take off (your dog wears the pet's colours).
 --   The server decides everything: RequestEquipForm only asks, and the saved list comes from the profile (DataController key "Pets").
 --   Screen built by builders/55_forms_ui (FormsGui). The cards are clones of the authored CardTemplate.
 local Players = game:GetService("Players")
@@ -12,6 +13,7 @@ local FormRules = require(ReplicatedStorage.Shared.Pets.FormRules)
 local DataController = require(script.Parent.Parent.DataController)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
+local UISkin = require(ReplicatedStorage.Shared.Config.UISkin)
 local OnboardingRules = require(ReplicatedStorage.Shared.Pets.OnboardingRules)
 
 local POPUP_SECONDS = 3
@@ -22,6 +24,7 @@ local book: any? = nil
 local cards: { [string]: any } = {}
 local popup: any? = nil
 local popupUntil = 0
+local tiles = false -- the Book is the tile grid (the voxel kit is loaded)
 
 -- Redraws the cards, the progress and the coin count from the saved data.
 local function refresh()
@@ -36,7 +39,16 @@ local function refresh()
 	for id, card in cards do
 		local unlocked = FormRules.canEquip(pets.Forms, id)
 		local banked = pets.Banked[id] or 0
-		card.Status.Text = if unlocked then `Rescued x{banked}` else "Rescue one to unlock"
+		if tiles then
+			-- found: the count is a small badge in the corner; not found: the words sit where the button would be
+			local g = UISkin.BookGrid
+			card.Status.Text = if unlocked then `x{banked}` else "Not found yet"
+			card.Status.TextXAlignment = if unlocked then Enum.TextXAlignment.Right else Enum.TextXAlignment.Center
+			card.Status.Position = if unlocked then UDim2.new(0, 6, 0, 6) else UDim2.new(0, 6, 1, -g.ButtonHeight - 8)
+			card.Status.Size = if unlocked then UDim2.new(1, -14, 0, 18) else UDim2.new(1, -12, 0, g.ButtonHeight)
+		else
+			card.Status.Text = if unlocked then `Rescued x{banked}` else "Rescue one to unlock"
+		end
 		card.Equip.Visible = unlocked
 		local creature = Creatures.ById[id]
 		card.Visible = unlocked or (creature ~= nil and creature.Variant == nil) -- a Moonlit or Rainbow card shows once you have it
@@ -48,7 +60,7 @@ local function refresh()
 				lock.Visible = not unlocked
 			end
 		end
-		card.Equip.Text = if pets.Equipped == id then "Unequip" else "Equip"
+		card.Equip.Text = if pets.Equipped == id then "Take off" else "Wear"
 	end
 end
 
@@ -96,6 +108,23 @@ function FormsController:Start()
 		warn("[FormsController] FormsGui is missing: run builder 55_forms_ui")
 		return
 	end
+	tiles = VoxelUI.ready()
+	local g = UISkin.BookGrid
+	if tiles then
+		local list: any = (book :: any).List
+		local old = list:FindFirstChildWhichIsA("UIListLayout")
+		if old then
+			old:Destroy()
+		end
+		local grid: any = Instance.new("UIGridLayout")
+		grid.CellSize = UDim2.new(1 / g.Columns, -g.Gap - 2, 0, g.TileHeight)
+		grid.CellPadding = UDim2.fromOffset(g.Gap, g.Gap)
+		grid.SortOrder = Enum.SortOrder.LayoutOrder
+		grid.Parent = list
+		list.CanvasSize = UDim2.new()
+		list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		list.ScrollingDirection = Enum.ScrollingDirection.Y
+	end
 	for i, creature in Creatures.List do
 		local card: any = template:Clone()
 		card.Name = `Card_{creature.Id}`
@@ -104,14 +133,27 @@ function FormsController:Start()
 		card.CreatureName.Text = creature.DisplayName
 		local rc: Color3 = Creatures.RarityColors[creature.Rarity]
 		card.CreatureName.TextColor3 = if rc.R + rc.G + rc.B < 0.9 then rc:Lerp(Color3.new(1, 1, 1), 0.55) else rc -- dark rarity colours stay readable
-		if VoxelUI.ready() then
-			card.Size = UDim2.new(1, -10, 0, 100)
-			local pic = VoxelUI.portrait(creature.Id, card, 88, UDim2.new(0, 10, 0.5, 0), Vector2.new(0, 0.5))
+		if tiles then
+			-- a tile: picture on top, name under it, the button (or "Not found yet") at the bottom
+			local pic = VoxelUI.portrait(creature.Id, card, g.Portrait, UDim2.new(0.5, 0, 0, 8), Vector2.new(0.5, 0))
 			if pic then
 				VoxelUI.icon("lock", pic, 36, UDim2.fromScale(0.5, 0.55), Vector2.new(0.5, 0.5))
-				card.CreatureName.Position = UDim2.fromOffset(108, 14)
-				card.Status.Position = UDim2.fromOffset(108, 54)
 			end
+			local name: any = card.CreatureName
+			name.Position = UDim2.new(0, 6, 0, g.Portrait + 10)
+			name.Size = UDim2.new(1, -12, 0, g.NameSize + 6)
+			name.TextXAlignment = Enum.TextXAlignment.Center
+			name.TextScaled = true
+			local cap: any = Instance.new("UITextSizeConstraint")
+			cap.MaxTextSize = g.NameSize
+			cap.MinTextSize = 10
+			cap.Parent = name
+			card.Status.TextSize = 15
+			card.Status.ZIndex = 5
+			card.Equip.AnchorPoint = Vector2.new(0.5, 1)
+			card.Equip.Position = UDim2.new(0.5, 0, 1, -8)
+			card.Equip.Size = UDim2.new(1, -20, 0, g.ButtonHeight)
+			card.Equip.TextSize = 20
 		end
 		card.Equip.Activated:Connect(function()
 			Net.Client.fire("RequestEquipForm", creature.Id)

@@ -12,11 +12,11 @@ local Workspace = game:GetService("Workspace")
 local Safety = require(ReplicatedStorage.Shared.Config.Safety)
 local GlitchRules = require(ReplicatedStorage.Shared.Pets.GlitchRules)
 local DataController = require(script.Parent.Parent.DataController)
+local HudLine = require(ReplicatedStorage.Shared.UI.HudLine)
 
 local GlitchController = {}
 
 local tint: any? = nil
-local banner: any? = nil
 
 -- True if this player turned Reduce Flashing on (the default is Config/Safety.ReduceFlashingDefault).
 local function reduceFlashing(): boolean
@@ -50,16 +50,13 @@ local function onFrame()
 		local open = portal:GetAttribute("Open") == true
 		portal.Transparency = if open then GlitchRules.portalAlpha(t, reduce) else 1
 	end
-	if banner then
-		if active then
-			local left = GlitchRules.secondsLeft(Workspace:GetAttribute("GlitchEndsAt") or 0, Workspace:GetServerTimeNow())
-			banner.Text = `Portal! Run! {math.ceil(left)}`
-			banner.Visible = true
-		else
-			local result = Workspace:GetAttribute("GlitchResult")
-			banner.Text = if result == "Escaped" then "The Kitten escaped! +500 coins" elseif result == "Lost" then "The glitch swallowed the Kitten..." else ""
-			banner.Visible = banner.Text ~= ""
-		end
+	-- the words go to the one message line (Shared/UI/HudLine)
+	if active then
+		local left = GlitchRules.secondsLeft(Workspace:GetAttribute("GlitchEndsAt") or 0, Workspace:GetServerTimeNow())
+		HudLine.set("Glitch", `Portal! Run! {math.ceil(left)}`)
+	else
+		local result = Workspace:GetAttribute("GlitchResult")
+		HudLine.set("Glitch", if result == "Escaped" then "The Kitten escaped! +500 coins" elseif result == "Lost" then "The glitch took the Kitten..." else nil)
 	end
 end
 
@@ -70,8 +67,7 @@ function GlitchController:Init() end
 function GlitchController:Start()
 	local gui = Players.LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("RunHUD", 15)
 	tint = if gui then gui:FindFirstChild("GlitchFx") else nil
-	banner = if gui then gui:FindFirstChild("Glitch") else nil
-	if tint == nil or banner == nil then
+	if tint == nil then
 		warn("[GlitchController] RunHUD.GlitchFx / Glitch is missing: run builder 45_run_hud")
 		return
 	end

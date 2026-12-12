@@ -320,8 +320,12 @@ local function onFrame()
 	end
 	if grabButton then
 		local mode = actionMode()
-		if mode and grabButton.Label.Text ~= mode then
-			grabButton.Label.Text = mode
+		local word = mode
+		if mode == "Open" and holdPrompt and holdPrompt.Enabled and holdPrompt.ActionText ~= "" then
+			word = holdPrompt.ActionText -- the boat's prompt is "Row": the button said "Open" on the dock
+		end
+		if word and grabButton.Label.Text ~= word then
+			grabButton.Label.Text = word
 		end
 		grabButton.Visible = mode ~= nil or heldPrompt ~= nil or askedHold
 	end

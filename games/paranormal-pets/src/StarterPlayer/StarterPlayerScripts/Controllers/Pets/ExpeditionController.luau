@@ -1,7 +1,8 @@
 --!strict
--- ExpeditionController: the run info bar at the top of the screen (Batch 4): the state, the Dawn timer, the squad pool and a warning while the Lamplighter hunts,
--- plus a short "+60 Moth Bunny banked" line. It only reads: the server owns the run (Workspace attributes RunState, RunEndsAt,
--- SquadPool, and the SquadPoolChanged remote). Screen built by builders/45_run_hud.
+-- ExpeditionController: the run info bar at the top of the screen (Batch 4): the state, the Sunrise timer, the night's stars and the
+-- goal bar. Its words about the night (the Lamplighter alert, "Moth Bunny is safe!", a rare night's name) go to the one message line
+-- (Shared/UI/HudLine). It only reads: the server owns the run (Workspace attributes RunState, RunEndsAt, SquadPool, and the
+-- SquadPoolChanged remote). Screen built by builders/45_run_hud.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -18,8 +19,10 @@ local Extras = require(ReplicatedStorage.Shared.Config.Extras)
 local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local DataController = require(script.Parent.Parent.DataController)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
+local HudLine = require(ReplicatedStorage.Shared.UI.HudLine)
 
 local BANNER_SECONDS = 3
+local EVENT_SECONDS = 6 -- a rare night says its name once, then the colour of the night carries it
 
 local ExpeditionController = {}
 
@@ -32,12 +35,7 @@ local poolLabel: any? = nil
 local goalBar: any? = nil
 local goalFill: any? = nil
 local goalText: any? = nil
-local banner: any? = nil
-local alert: any? = nil
 local chaseEdges: any? = nil
-local bannerUntil = 0
-local eventLabel: any? = nil
-local hintLabel: any? = nil
 local eventTint: any? = nil
 local popGui: any? = nil
 local lastEvent = ""
@@ -55,14 +53,14 @@ local function applyEvent()
 	end
 	lastEvent = key
 	local ev = Extras.EventById[id]
-	if eventLabel then
-		local text = if ev then `{ev.Name}! {ev.Blurb}` else ""
-		if pushed then
-			text ..= (if text ~= "" then "  " else "") .. "Hard night, big pay!"
-		end
-		eventLabel.Text = text
-		eventLabel.Visible = text ~= ""
-		eventLabel.TextColor3 = if ev then ev.Tint else Color3.fromRGB(255, 190, 120)
+	local text = if ev then `{ev.Name}! {ev.Blurb}` else ""
+	if pushed then
+		text ..= (if text ~= "" then "  " else "") .. "Hard night, big pay!"
+	end
+	if text ~= "" then
+		HudLine.flash("Event", text, if ev then ev.Tint else nil, EVENT_SECONDS)
+	else
+		HudLine.clear("Event")
 	end
 	if eventTint then
 		eventTint.TintColor = if ev then ev.Tint else Color3.new(1, 1, 1)
@@ -123,18 +121,15 @@ local function refresh()
 	local state = Workspace:GetAttribute("RunState") or "Lobby"
 	local endsAt = Workspace:GetAttribute("RunEndsAt") or 0
 	local left = endsAt - Workspace:GetServerTimeNow()
-	-- The last minute: the top bar itself becomes the boat clock, in red (one clock: v135 review change 4; Pets/EscapeController
-	-- only says "Get back to the boat!" under it).
+	-- One clock with one name (v163 review: it was "Sunrise in", "Boat leaves in", "Gates open in" and "Train leaves in" by turns).
+	-- A night ends at sunrise on every map. In the last minute the same clock turns red, and Pets/EscapeController says
+	-- "Get back to the boat!" on the message line.
 	local rushing = state == "Running" and left > 0 and left <= Expedition.RushSeconds and Players.LocalPlayer:GetAttribute("InMap") == true
 	if stateLabel then
-		stateLabel.Text = if rushing then (if MapPlaces.runMap() == "Carnival" then "Train leaves in" else "Boat leaves in")
-			elseif state == "Running"
-			then "Sunrise in"
-			elseif state == "Countdown" then (if Players.LocalPlayer:GetAttribute("InMap") == true
-				then (if MapPlaces.runMap() == "Carnival" then "Gates open in" else "Boat leaves in")
-				else "Join at the portal")
+		stateLabel.Text = if state == "Running" then "Sunrise in"
+			elseif state == "Countdown" then (if Players.LocalPlayer:GetAttribute("InMap") == true then "Night starts in" else "Join at the portal")
 			elseif state == "Results" then "Night over"
-			else "Waiting..."
+			else "Pawprint Hollow"
 	end
 	if timerLabel then
 		timerLabel.Text = if (state == "Running" or state == "Countdown" or state == "Results") then clock(left) else ""
@@ -174,50 +169,22 @@ local function refresh()
 			end
 		end
 	end
-	if hintLabel then
-		local inMap = Players.LocalPlayer:GetAttribute("InMap") == true
-		local sitting = false
-		local char = Players.LocalPlayer.Character
-		local hum: any = if char then char:FindFirstChildOfClass("Humanoid") else nil
-		if hum then
-			sitting = hum.SeatPart ~= nil
-		end
-		local text = ""
-		if inMap and (state == "Countdown" or (state == "Running" and (Workspace:GetServerTimeNow() - (Workspace:GetAttribute("RunEndsAt") or 0) + Expedition.DawnSeconds) < 90)) then
-			-- first nights only, and never what a prompt on screen already says
-			local newbie = (((DataController.Get("Pets") or {}) :: any).Runs or 0) < 3
-			text = if not newbie then ""
-				elseif MapPlaces.runMap() == "Carnival" then "Bring pets to the train"
-				elseif sitting then "" -- the guide line says "WASD to row"
-				else "" -- the guide line already says it
-		end
-		if inMap and state == "Running" and (Workspace:GetAttribute("RushMult") or 1) > 1 then
-			text = "" -- the last minute has its own big "Boat leaves 0:59" line (Pets/EscapeController)
-		end
-		hintLabel.Text = text
-		-- one line at a time: the Lamplighter alert ("RUN!", "He's searching...") wins over the hint
-		local lampNow = Workspace:GetAttribute("LamplighterState")
-		local alertOn = state == "Running" and (lampNow == "Investigate" or lampNow == "Chase" or lampNow == "Search")
-		hintLabel.Visible = text ~= "" and not alertOn
-	end
-	if alert then
+	do
 		local lamp = Workspace:GetAttribute("LamplighterState")
 		local text = if lamp == "Investigate" then "He heard something..."
 			elseif lamp == "Chase" then "RUN!"
 			elseif lamp == "Search" then "He's searching..."
 			else ""
-		alert.Text = text
 		local ghost = Players.LocalPlayer:GetAttribute("Ghost") == true -- caught: the "Caught!" beat says what happened, not "He's searching..."
-		alert.Visible = text ~= "" and state == "Running" and not ghost
+		local show = text ~= "" and state == "Running" and not ghost and Players.LocalPlayer:GetAttribute("InMap") == true
+		-- "RUN!" is red; the two quieter warnings are amber so red always means run
+		HudLine.set("Alert", if show then text else nil, if lamp == "Chase" then nil else Color3.fromRGB(255, 190, 90))
 		local ce: any = chaseEdges
 		if ce then
-			ce.Visible = lamp == "Chase" and state == "Running" and not ghost
+			ce.Visible = lamp == "Chase" and show
 		end
 	end
 	applyEvent()
-	if banner and os.clock() > bannerUntil then
-		banner.Visible = false
-	end
 end
 
 -- Init: runs once when the client starts, before any Start. Must not yield.
@@ -273,8 +240,7 @@ function ExpeditionController:Start()
 		g.Parent = bar
 		goalBar, goalFill, goalText = g, f, t
 	end
-	banner = if gui then gui:FindFirstChild("Banner") else nil
-	alert = if gui then gui:FindFirstChild("Alert") else nil
+	HudLine.start()
 	local evGui: any = Instance.new("ScreenGui")
 	evGui.Name = "NightEvent"
 	evGui.ResetOnSpawn = false
@@ -307,42 +273,16 @@ function ExpeditionController:Start()
 		TweenService:Create(f, TweenInfo.new(0.45, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { BackgroundTransparency = 0.55 }):Play()
 	end
 	chaseEdges = vig
-	local evText: any = Instance.new("TextLabel")
-	evText.BackgroundTransparency = 1
-	evText.AnchorPoint = Vector2.new(0.5, 0)
-	evText.Position = UDim2.new(0.5, 0, 0, 134)
-	evText.Size = UDim2.new(0.8, 0, 0, 30)
-	evText.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
-	evText.TextSize = 22
-	evText.TextStrokeTransparency = 0.4
-	evText.Visible = false
-	evText:SetAttribute("Vox", "none")
-	evText.Parent = evGui
-	eventLabel = evText
 	popGui = evGui
-	local hint: any = Instance.new("TextLabel")
-	hint.BackgroundTransparency = 1
-	hint.AnchorPoint = Vector2.new(0.5, 0)
-	hint.Position = UDim2.new(0.5, 0, 0, 176)
-	hint.Size = UDim2.new(0.8, 0, 0, 32)
-	hint.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
-	hint.TextSize = 26
-	hint.TextColor3 = Color3.fromRGB(255, 240, 200)
-	hint.TextStrokeTransparency = 0.3
-	hint.Visible = false
-	hint:SetAttribute("Vox", "none")
-	hint.Parent = evGui
-	hintLabel = hint
 	local cc: any = Instance.new("ColorCorrectionEffect")
 	cc.Name = "NightEventTint"
 	cc.Enabled = false
 	cc.Parent = Lighting
 	eventTint = cc
 	Net.Client.on("SquadPoolChanged", function(_total: number, delta: number, itemId: string)
-		if banner and delta > 0 then
-			banner.Text = `+{delta} {nameOf(itemId)}`
-			banner.Visible = true
-			bannerUntil = os.clock() + BANNER_SECONDS
+		if delta > 0 then
+			-- the pet first, the number second (the first rescue of all has its own big moment: the line waits for it)
+			HudLine.flash("Rescue", if Creatures.ById[itemId] then `{nameOf(itemId)} is safe!  +{delta}` else `+{delta}  {nameOf(itemId)}`, nil, BANNER_SECONDS)
 		end
 		if delta > 0 and popGui then
 			-- Juice: a big gold "+N" rises from the middle of the screen and the pool label bumps.
