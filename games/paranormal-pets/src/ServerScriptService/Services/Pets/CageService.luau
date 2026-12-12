@@ -18,6 +18,8 @@ local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local CageRules = require(ReplicatedStorage.Shared.Pets.CageRules)
 local RosterRules = require(ReplicatedStorage.Shared.Pets.RosterRules)
+local Net = require(ReplicatedStorage.Shared.Net.Net)
+local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local NoiseService = require(script.Parent.NoiseService)
 
 local CageService = {}
@@ -338,6 +340,29 @@ function CageService:Start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		for _, l in locks do
 			l.holders[player] = nil
+		end
+	end)
+	-- The phone Action button, and E when the padlock is off screen: Roblox only takes a hold on a prompt it is showing, so the client
+	-- asks and the server picks the nearest closed lock in reach (v163 review: a cage behind the camera could not be opened). The
+	-- lock loop above still checks the distance every frame.
+	Net.Server.on("RequestCageHold", Remotes.RequestCageHold, function(player: Player, hold: boolean)
+		for _, l in locks do
+			l.holders[player] = nil
+		end
+		local root = if hold then aliveIn(player) else nil
+		if root == nil then
+			return
+		end
+		local best: Lock? = nil
+		local bestD = Cages.Range
+		for _, l in locks do
+			local d = if l.spot then (root.Position - l.spot.Position).Magnitude else math.huge
+			if d <= bestD and l.progress < 1 then
+				best, bestD = l, d
+			end
+		end
+		if best then
+			best.holders[player] = true
 		end
 	end)
 end

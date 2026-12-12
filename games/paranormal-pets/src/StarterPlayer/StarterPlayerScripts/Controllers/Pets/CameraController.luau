@@ -36,8 +36,8 @@ end
 
 -- Walls are art meshes with collision off, so Roblox's camera flies through them (and its own camera ignores see-through parts, so the
 -- invisible collision boxes beside the art don't stop it either). Every frame we look from the dog's head to the camera; if a solid
--- (CanCollide) part of the lobby, the lighthouse, the sea props, the barrels or the carnival is in between, the camera moves in front
--- of it. Art meshes have CanQuery off, so rays only meet their collision boxes. Triggers and zones (CanCollide off) are skipped.
+-- (CanCollide) part of the lobby, the lighthouse, the sea props, a cage or the carnival is in between, the camera moves in front of it.
+-- Art meshes have CanQuery off, so rays only meet their collision boxes. Triggers and zones (CanCollide off) are skipped.
 local function wallRoots(): { any }
 	local roots: { any } = {}
 	for _, name in { "Map", "Map2" } do
@@ -49,9 +49,28 @@ local function wallRoots(): { any }
 	local live = workspace:FindFirstChild("Live")
 	local cages = if live then live:FindFirstChild("Cages") else nil
 	if cages then
-		table.insert(roots, cages) -- the camera stops in front of a cage, never inside its bars (v135 review F7)
+		-- the camera stops in front of a cage, never inside its bars (v135 review F7). Tried without in the v163 overhaul: the camera then
+		-- sits inside the cage and all you see is bars. A cage right behind the dog pulls the camera in close, so the dog fades (below).
+		table.insert(roots, cages)
 	end
 	return roots
+end
+
+-- The dog turns see-through while the camera is very close to it (Config/Dog.Camera.FadeDistance), and solid again when it backs off.
+local faded = false
+local function fadeDog(character: any, distance: number)
+	local cam = DogConfig.Camera
+	local close = distance < cam.FadeDistance
+	if not close and not faded then
+		return
+	end
+	local amount = if close then math.clamp(1 - (distance - 1) / (cam.FadeDistance - 1), 0, 1) * cam.FadeMost else 0
+	for _, d in character:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.LocalTransparencyModifier = amount
+		end
+	end
+	faded = close
 end
 
 local params = RaycastParams.new()
@@ -94,6 +113,9 @@ local function clipCamera()
 	local character = player.Character
 	local head: any = if character then character:FindFirstChild("Head") else nil
 	if cam == nil or head == nil or cam.CameraType ~= Enum.CameraType.Custom then
+		if faded and character then
+			fadeDog(character, math.huge) -- a cutscene shows the dog solid
+		end
 		return -- a cutscene (Scriptable camera) must not be pulled to the dog
 	end
 	if os.clock() - cacheAt > 5 then
@@ -109,15 +131,17 @@ local function clipCamera()
 	local camPos: Vector3 = cam.CFrame.Position
 	local offset = camPos - from
 	if offset.Magnitude < 0.5 then
+		fadeDog(character, offset.Magnitude)
 		return
 	end
 	local dir = offset.Unit
 	local start = from
 	local left = offset.Magnitude
+	local distance = left -- how far the camera ends up from the dog's head
 	for _ = 1, 6 do
 		local hit = (workspace :: any):Raycast(start, dir * left, params)
 		if hit == nil then
-			return
+			break
 		end
 		if hit.Instance.CanCollide then
 			local pos = hit.Position - dir * 0.6
@@ -125,16 +149,18 @@ local function clipCamera()
 				pos = from + dir * 0.5 -- never in front of the dog's head
 			end
 			cam.CFrame = CFrame.new(pos.X, pos.Y, pos.Z) * cam.CFrame.Rotation
-			return
+			distance = (pos - from).Magnitude
+			break
 		end
 		-- a trigger or zone: look past it
 		local stepped = (hit.Position - start).Magnitude + 0.05
 		start = hit.Position + dir * 0.05
 		left -= stepped
 		if left <= 0 then
-			return
+			break
 		end
 	end
+	fadeDog(character, distance)
 end
 
 -- Start: applies it once for the character that already exists.

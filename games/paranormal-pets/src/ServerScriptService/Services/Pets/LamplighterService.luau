@@ -98,20 +98,6 @@ local function clearLine(from: Vector3, root: BasePart): boolean
 	return result == nil or (root.Parent ~= nil and result.Instance:IsDescendantOf(root.Parent))
 end
 
-local hideZones: { BasePart } = {} -- invisible HideZone parts in the hiding barrels (found once at Start)
-
--- True if this point is inside a closet's hiding zone.
-local function isHidden(position: Vector3): boolean
-	for _, zone in hideZones do
-		local local_ = zone.CFrame:PointToObjectSpace(position)
-		local half = zone.Size / 2
-		if math.abs(local_.X) <= half.X and math.abs(local_.Y) <= half.Y and math.abs(local_.Z) <= half.Z then
-			return true
-		end
-	end
-	return false
-end
-
 -- Returns the dog he sees right now (the nearest in the cone with a clear line) and how far it is, or nil.
 local function look(rootPart: BasePart): (Player?, number)
 	local best: Player? = nil
@@ -130,8 +116,8 @@ local function look(rootPart: BasePart): (Player?, number)
 		if root then
 			local offset = Vector3.new(root.Position.X - rootPart.Position.X, 0, root.Position.Z - rootPart.Position.Z)
 			local distance = offset.Magnitude
-			local hiding = isHidden(root.Position) and distance > Config.HideNoticeDistance
-			if distance < bestDistance and not hiding then
+			local sameFloor = math.abs(root.Position.Y - rootPart.Position.Y) <= Config.Vision.MaxHeight -- never through a floor (v163 review)
+			if distance < bestDistance and sameFloor then
 				local angle = if distance < 0.1 then 0 else math.deg(math.acos(math.clamp(flatFacing:Dot(offset.Unit), -1, 1)))
 				if Rules.inVision(distance, angle) and clearLine(eye, root) then
 					best = player
@@ -496,7 +482,8 @@ local function onFrame()
 			model2:PivotTo(CFrame.new(points[patrolIndex] + Vector3.new(0, 4, 0)))
 			rootPart.AssemblyLinearVelocity = Vector3.zero
 		end
-		state = "Patrol"
+		target = nil
+		setState("Patrol") -- publishes it too: "RUN!" must go off on every screen (v163 review: it stayed on for the rest of the night)
 		destination = nil
 		waypoints = {}
 		pathing = false
@@ -790,14 +777,6 @@ function LamplighterService:Start()
 						break
 					end
 				end
-			end
-		end
-	end
-	-- Hiding spots: an invisible part named HideZone anywhere in the map (the voxel barrels are in Workspace.Map.HideSpots).
-	if map then
-		for _, d in map:GetDescendants() do
-			if d:IsA("BasePart") and d.Name == "HideZone" then
-				table.insert(hideZones, d :: BasePart)
 			end
 		end
 	end

@@ -187,11 +187,6 @@ function ProgressionRules.speed(perks: { [string]: number }): number
 	return 1 + perLevel("FastPaws") * lvl(perks, "FastPaws")
 end
 
--- Long Reach: extra studs for the R button (send your mouthful to the boat).
-function ProgressionRules.reach(perks: { [string]: number }): number
-	return perLevel("LongReach") * lvl(perks, "LongReach")
-end
-
 -- Quick Revive: seconds off the lone-dog revive time.
 function ProgressionRules.quickRevive(perks: { [string]: number }): number
 	return perLevel("QuickRevive") * lvl(perks, "QuickRevive")

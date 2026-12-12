@@ -23,6 +23,7 @@ export type ProgressionConfig = {
 	CurrentMap: string, -- the default map (the lighthouse portal). Each lobby portal names its own map: see Pets/MapPlaces
 	Perks: { PerkDef },
 	PerkById: { [string]: PerkDef },
+	RetiredPerks: { [string]: { number } }, -- perks taken out of the shop: what each level cost, paid back once when the dog next joins
 }
 
 local Maps: { MapDef } = {
@@ -35,7 +36,6 @@ local Perks: { PerkDef } = {
 	{ Id = "StrongJaw", Name = "Strong Jaw", Blurb = "Heavy pets slow you less.", MaxLevel = 5, Costs = { 60, 150, 300, 700, 1500 }, PerLevel = 0.2 },
 	{ Id = "SneakyPaws", Name = "Sneaky Paws", Blurb = "Make less noise.", MaxLevel = 5, Costs = { 60, 150, 300, 700, 1500 }, PerLevel = 0.08 },
 	{ Id = "FastPaws", Name = "Fast Paws", Blurb = "Run faster!", MaxLevel = 5, Costs = { 80, 200, 400, 900, 1800 }, PerLevel = 0.02 },
-	{ Id = "LongReach", Name = "Long Reach", Blurb = "Send to the boat from farther away.", MaxLevel = 5, Costs = { 80, 200, 400, 900, 1800 }, PerLevel = 2.5 },
 	{ Id = "QuickRevive", Name = "Quick Revive", Blurb = "Get revived faster.", MaxLevel = 4, Costs = { 100, 250, 500, 1000 }, PerLevel = 1.5 },
 	{ Id = "GoldenCollar", Name = "Golden Collar", Blurb = "Earn more coins!", MaxLevel = 5, Costs = { 100, 250, 500, 1000, 2000 }, PerLevel = 0.05 },
 }
@@ -50,11 +50,11 @@ end
 
 local Contracts: { Contract } = {
 	{ Id = "BankCreatures", Name = "Rescue 3 pets", Event = "creature", Target = 3, Reward = 80 },
-	{ Id = "BankRelics", Name = "Bank 5 relics", Event = "relic", Target = 5, Reward = 80 },
-	{ Id = "BankCoins", Name = "Bank 400 coins", Event = "coins", Target = 400, Reward = 100 },
+	{ Id = "BankRelics", Name = "Bring home 5 treasures", Event = "relic", Target = 5, Reward = 80 },
+	{ Id = "BankCoins", Name = "Bring home 400 coins", Event = "coins", Target = 400, Reward = 100 },
 	{ Id = "ClearNight", Name = "Clear a night (earn a star)", Event = "clear", Target = 1, Reward = 100 },
 	{ Id = "ClearTwo", Name = "Clear 2 nights", Event = "clear", Target = 2, Reward = 160 },
-	{ Id = "Golden", Name = "Bank a Golden Bone", Event = "golden", Target = 1, Reward = 120 },
+	{ Id = "Golden", Name = "Bring home a Golden Bone", Event = "golden", Target = 1, Reward = 120 },
 	{ Id = "Survivor", Name = "Finish a night without being caught", Event = "survive", Target = 1, Reward = 100 },
 }
 
@@ -74,6 +74,8 @@ local Progression: ProgressionConfig = {
 	CurrentMap = "Lighthouse",
 	Perks = Perks,
 	PerkById = index(Perks, "Id"),
+	-- Long Reach (send to the boat from further away) did nothing once the send button was switched off: cut in the v163 overhaul.
+	RetiredPerks = { LongReach = { 80, 200, 400, 900, 1800 } },
 }
 
 return Progression

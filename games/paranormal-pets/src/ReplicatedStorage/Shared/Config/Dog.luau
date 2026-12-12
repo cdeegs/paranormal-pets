@@ -27,6 +27,8 @@ export type DogConfig = {
 		OffsetY: number,
 		IndoorDistance: number,
 		CeilingCheck: number,
+		FadeDistance: number,
+		FadeMost: number,
 	},
 }
 
@@ -66,6 +68,10 @@ local Dog: DogConfig = {
 		-- the room instead of sitting inside the walls, the stairs or a cage (v135 review F7). Outside it goes back to the normal distance.
 		IndoorDistance = 9,
 		CeilingCheck = 16,
+		-- When a wall pushes the camera closer than FadeDistance studs to the dog's head, the dog turns see-through (up to FadeMost),
+		-- so you look past your dog instead of into it (v163 review).
+		FadeDistance = 6,
+		FadeMost = 0.8,
 	},
 }
 

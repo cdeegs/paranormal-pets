@@ -51,6 +51,15 @@ local function notify(player: Player, text: string, kind: string)
 	Net.Server.fire(player, "Notify", text, kind)
 end
 
+local goalCoins: { [Player]: number } = {} -- daily goal coins paid since the last results card (the card adds them up for you)
+
+-- Returns the daily goal coins this player earned since the last call, and starts the count again.
+function ProgressionService.takeGoalCoins(player: Player): number
+	local n = goalCoins[player] or 0
+	goalCoins[player] = nil
+	return n
+end
+
 -- Adds progress to today's contracts and pays any that finish.
 local function progress(player: Player, event: string, amount: number)
 	local pets = petsOf(player)
@@ -60,8 +69,9 @@ local function progress(player: Player, event: string, amount: number)
 	ExtrasService.weeklyProgress(player, event, amount)
 	for _, c in Rules.addProgress(pets.Daily, event, amount) do
 		EconomyService.AddMoney(player, c.Reward, "Contract")
+		goalCoins[player] = (goalCoins[player] or 0) + c.Reward
 		if OnboardingRules.unlocked(pets.Runs, "Today") then -- new players don't hear about jobs they can't see yet (Config/Onboarding)
-			notify(player, `Contract done! +{c.Reward} coins`, "Reward")
+			notify(player, `Daily goal done! +{c.Reward} coins`, "Reward")
 		end
 	end
 	DataService.Replicate(player, "Pets")
@@ -205,6 +215,29 @@ function ProgressionService:Start()
 	for _, player in Players:GetPlayers() do
 		track(player)
 	end
+	Players.PlayerRemoving:Connect(function(player: Player)
+		goalCoins[player] = nil
+	end)
+	-- A perk that left the shop (Config/Progression.RetiredPerks) pays back every coin spent on it, once.
+	DataService.OnLoaded(function(player: Player)
+		local pets = petsOf(player)
+		if pets == nil or pets.Perks == nil then
+			return
+		end
+		for perkId, costs in Progression.RetiredPerks do
+			local level = pets.Perks[perkId]
+			if type(level) == "number" and level > 0 then
+				local back = 0
+				for i = 1, math.min(math.floor(level), #costs) do
+					back += costs[i]
+				end
+				pets.Perks[perkId] = nil
+				EconomyService.AddMoney(player, back, "PerkRefund")
+				DataService.Replicate(player, "Pets")
+				notify(player, `An old upgrade was retired: +{back} coins back!`, "Reward")
+			end
+		end
+	end)
 end
 
 -- The map every lobby portal currently leads to.

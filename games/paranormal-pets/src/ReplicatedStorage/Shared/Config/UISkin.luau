@@ -186,7 +186,6 @@ local PerkIcons: { [string]: string } = {
 	StrongJaw = "bone",
 	SneakyPaws = "paw",
 	FastPaws = "bolt",
-	LongReach = "lantern",
 	QuickRevive = "ghost",
 	GoldenCollar = "coin",
 	Carrier = "bone",

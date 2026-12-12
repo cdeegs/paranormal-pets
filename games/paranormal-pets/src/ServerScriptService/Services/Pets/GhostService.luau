@@ -21,6 +21,7 @@ local DataService = require(script.Parent.Parent.DataService)
 
 local CollectionService = game:GetService("CollectionService")
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
+local CagesConfig = require(ReplicatedStorage.Shared.Config.Cages)
 
 local GhostService = {}
 
@@ -265,8 +266,40 @@ function GhostService.canBuyRevive(player: Player): boolean
 	return dogs > 1
 end
 
+-- Returns the cage standing over this point, or nil. Cages stand on the same pet spots a revived dog wakes at, and a ghost can float
+-- into one, so a dog must be checked before it is back on its paws (v163 review: a dog woke up locked inside a cage until sunrise).
+local function cageOver(position: Vector3): any
+	local live = Workspace:FindFirstChild("Live")
+	local cages = if live then live:FindFirstChild(CagesConfig.FolderName) else nil
+	if cages == nil then
+		return nil
+	end
+	for _, cage in cages:GetChildren() do
+		if cage:IsA("Model") then
+			local at = cage:GetPivot().Position
+			if Vector3.new(position.X - at.X, 0, position.Z - at.Z).Magnitude < CagesConfig.KeepClear and math.abs(position.Y - at.Y) < 12 then
+				return cage
+			end
+		end
+	end
+	return nil
+end
+
+-- If the dog is inside a cage, puts it down in front of the cage door instead.
+local function stepOutOfCage(character: any)
+	local root: any = character.PrimaryPart
+	local cage: any = if root then cageOver(root.Position) else nil
+	if cage == nil then
+		return
+	end
+	local front: CFrame = cage:GetPivot()
+	local width = (cage:GetAttribute("InnerWidth") or 5) * cage:GetScale()
+	local spot = front.Position + front.LookVector * (width / 2 + CagesConfig.KeepClear)
+	character:PivotTo(CFrame.new(spot.X, front.Position.Y + 3, spot.Z) * root.CFrame.Rotation)
+end
+
 -- A revived dog that floats right next to the Lamplighter wakes up at the nearest loot spot at least ReviveDistance from him
--- (so it isn't caught again on the spot). Loot spots are on real floors inside the map (Pets/MapPlaces).
+-- (so it isn't caught again on the spot). Loot spots are on real floors inside the map (Pets/MapPlaces). Spots with a cage on them are skipped.
 local function moveAwayFromHim(character: any)
 	local live = Workspace:FindFirstChild("Live")
 	local lamp: any = if live then live:FindFirstChild("Lamplighter") else nil
@@ -286,7 +319,7 @@ local function moveAwayFromHim(character: any)
 				if p:IsA("BasePart") then
 					local fromHim = (p.Position - lampRoot.Position).Magnitude
 					local fromMe = (p.Position - root.Position).Magnitude
-					if fromHim >= LampConfig.ReviveDistance and fromMe < bestD then
+					if fromHim >= LampConfig.ReviveDistance and fromMe < bestD and cageOver(p.Position) == nil then
 						best, bestD = p.Position, fromMe
 					end
 				end
@@ -321,6 +354,7 @@ function GhostService.reviveOne(player: Player): boolean
 	end
 	player:SetAttribute("GraceUntil", Workspace:GetServerTimeNow() + LampConfig.ReviveGrace) -- he can't see you for a few seconds
 	moveAwayFromHim(character)
+	stepOutOfCage(character)
 	Net.Server.fire(player, "Notify", "Back on your paws!", "Good")
 	return true
 end

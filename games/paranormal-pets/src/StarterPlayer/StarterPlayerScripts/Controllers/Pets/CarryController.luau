@@ -23,6 +23,7 @@ local Toasts = require(script.Parent.Parent.Toasts)
 local AudioController = require(script.Parent.AudioController)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 local OnboardingRules = require(ReplicatedStorage.Shared.Pets.OnboardingRules)
+local CageController = require(script.Parent.CageController)
 
 local CarryController = {}
 
@@ -41,6 +42,19 @@ local sendHint: TextLabel? = nil -- "R: send to boat" shown while you carry some
 local canSendNow = false -- carrying, within send range of the boat, outside the auto-bank zone
 local holdPrompt: any = nil -- a hold prompt (cage lock) shown to you on touch right now
 local heldPrompt: any = nil -- the prompt the Action button is holding down
+local askedHold = false -- we asked the server to work the lock we stand at (RequestCageHold): its prompt is off screen
+local keyHold = false -- ...and it was the E key (or R1) that asked
+local shownPrompts: { [any]: boolean } = {} -- prompts Roblox is showing right now (a hold only counts on those)
+
+-- Works (or lets go of) the cage lock you are standing at. Roblox only takes a hold on a prompt it is showing, so when the padlock is
+-- off screen the server is asked instead: it picks the nearest closed lock in reach (CageService).
+local function askHold(on: boolean)
+	if on ~= askedHold then
+		askedHold = on
+		Net.Client.fire("RequestCageHold", on)
+		CageController.setAsked(on)
+	end
+end
 local chargeStart: number? = nil -- os.clock() when you began holding toss; nil when not charging
 
 -- Returns your dog's MouthAttachment, or nil while you have no dog.
@@ -265,7 +279,7 @@ local function actionMode(): string?
 	if carrying() then
 		return if canSendNow then "Send" else "Drop"
 	end
-	if holdPrompt and holdPrompt.Enabled then
+	if (holdPrompt and holdPrompt.Enabled) or CageController.nearPrompt() then
 		return "Open"
 	end
 	return if target ~= nil then "Grab" else nil
@@ -274,8 +288,12 @@ end
 local function actionBegan()
 	local mode = actionMode()
 	if mode == "Open" then
-		heldPrompt = holdPrompt
-		holdPrompt:InputHoldBegin()
+		if holdPrompt and holdPrompt.Enabled and shownPrompts[holdPrompt] then
+			heldPrompt = holdPrompt
+			holdPrompt:InputHoldBegin()
+		else
+			askHold(true)
+		end
 	elseif mode == "Send" then
 		sendToBoat()
 	elseif mode ~= nil then
@@ -287,6 +305,9 @@ local function actionEnded()
 	if heldPrompt then
 		heldPrompt:InputHoldEnd()
 		heldPrompt = nil
+	end
+	if not keyHold then
+		askHold(false)
 	end
 end
 
@@ -302,7 +323,7 @@ local function onFrame()
 		if mode and grabButton.Label.Text ~= mode then
 			grabButton.Label.Text = mode
 		end
-		grabButton.Visible = mode ~= nil or heldPrompt ~= nil
+		grabButton.Visible = mode ~= nil or heldPrompt ~= nil or askedHold
 	end
 	if tossButton then
 		tossButton.Visible = carrying() and player:GetAttribute("Ghost") ~= true -- nothing to throw: no Toss button in the way
@@ -393,9 +414,26 @@ function CarryController:Start()
 		return Enum.ContextActionResult.Pass
 	end, false, 2000, Enum.KeyCode.Q, Enum.KeyCode.ButtonR2)
 
+	-- Every prompt Roblox shows (any input): E on those is Roblox's own; E on a lock that is off screen is ours (below).
+	ProximityPromptService.PromptShown:Connect(function(prompt: any)
+		shownPrompts[prompt] = true
+	end)
+	ProximityPromptService.PromptHidden:Connect(function(prompt: any)
+		shownPrompts[prompt] = nil
+	end)
+
 	ContextActionService:BindActionAtPriority("DogGrab", function(_name: string, inputState: EnumItem): EnumItem?
 		if inputState == Enum.UserInputState.Begin then
-			grabOrDrop()
+			local lock: any = if carrying() or target ~= nil then nil else CageController.nearPrompt()
+			if lock and not shownPrompts[lock] then
+				keyHold = true -- the lock is off screen: ask the server to work it
+				askHold(true)
+			else
+				grabOrDrop()
+			end
+		elseif keyHold and (inputState == Enum.UserInputState.End or inputState == Enum.UserInputState.Cancel) then
+			keyHold = false
+			askHold(false)
 		end
 		return Enum.ContextActionResult.Pass
 	end, false, 2000, Enum.KeyCode.E, Enum.KeyCode.ButtonR1)

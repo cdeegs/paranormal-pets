@@ -8,7 +8,7 @@ export type LamplighterConfig = {
 	ChaseBurst: { Speed: number, Seconds: number },
 	StartPoint: number,
 	GlitchSpeedMultiplier: number,
-	Vision: { Range: number, HalfAngle: number, LoseSightAfter: number },
+	Vision: { Range: number, HalfAngle: number, LoseSightAfter: number, MaxHeight: number },
 	Hearing: { Multiplier: number },
 	SearchTime: number,
 	CatchDistance: number,
@@ -22,7 +22,6 @@ export type LamplighterConfig = {
 	SavedReviveDelay: number, -- seconds before a saved (paid earlier) Revive puts a caught dog back on its paws
 	ReviveDistance: number,
 	RepathEvery: number,
-	HideNoticeDistance: number,
 	Flare: { Hold: number, Seconds: number, Brightness: number, Range: number },
 	Roam: { Enabled: boolean, Every: { number }, Offset: number, NoiseMemory: number, MinNoise: number },
 	ModelScale: number,
@@ -80,6 +79,7 @@ local Lamplighter: LamplighterConfig = {
 		Range = 45, -- studs
 		HalfAngle = 40, -- degrees each side of where he faces (an 80 degree cone)
 		LoseSightAfter = 2.5, -- seconds without line of sight before Chase becomes Search
+		MaxHeight = 9, -- studs up or down: he never spots a dog on another floor (the stories are 14 to 16 studs apart)
 	},
 
 	Hearing = {
@@ -98,7 +98,6 @@ local Lamplighter: LamplighterConfig = {
 	SavedReviveDelay = 1.5,
 	ReviveGrace = 6, -- seconds a revived dog is invisible to him (so you are not caught again on the spot)
 	RepathEvery = 0.5, -- seconds between path recomputes while chasing
-	HideNoticeDistance = 6, -- studs: a dog hiding in a closet is invisible to him unless he is this close
 	Flare = { Hold = 0.7, Seconds = 1.2, Brightness = 4, Range = 28 }, -- his lantern flares red the moment he spots you (a fair warning to run)
 	-- He roams the whole map (Charlie, 2026-12-11: "you can just go to the underside of the lighthouse or the shipwreck island and you
 	-- don't get chased"). Every Every[1]..Every[2] seconds on patrol he sets out to look: toward the last loud noise anywhere on the map

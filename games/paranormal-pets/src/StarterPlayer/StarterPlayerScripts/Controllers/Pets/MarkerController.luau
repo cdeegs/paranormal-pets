@@ -5,7 +5,6 @@
 --   * Carry chip: a small chip at the bottom of the screen with the portrait, name and value of what you carry.
 --   * Jackpot: the night's gold jackpot creature says "Jackpot" in gold; its chip shows the bigger value (Config/Fun.Jackpot).
 --   * Lamplighter: a "?" over him while he checks a noise, a big red "!" for a moment when he spots someone (fair warning).
---   * Hidden: a small chip while your dog is inside a hiding barrel (a HideZone part in Workspace.Map).
 -- It also switches off the old always-on labels ("Bank Here", "Bank on the Train", "Name (Weight)" over loot) in case a place
 -- still has them. Client only reads.
 local CollectionService = game:GetService("CollectionService")
@@ -50,8 +49,6 @@ local lampGui: any = nil
 local lampLabel: any = nil
 local lastLampState = ""
 local alertUntil = 0
-local hiddenChip: any = nil
-local hideZones: { BasePart } = {}
 local GOLD = Color3.fromRGB(255, 214, 90)
 
 local function baseInfo(id: string): (string, number, Color3)
@@ -200,21 +197,6 @@ local function build()
 	value:SetAttribute("Vox", "none")
 	value.Parent = f
 	f.Parent = gui
-	local hid: any = Instance.new("TextLabel")
-	hid.Name = "Hidden"
-	hid.AnchorPoint = Vector2.new(0.5, 1)
-	hid.Position = UDim2.new(0.5, 0, 1, -74)
-	hid.Size = UDim2.fromOffset(120, 34)
-	hid.BackgroundColor3 = Color3.fromRGB(34, 22, 57)
-	hid.BackgroundTransparency = 0.15
-	hid.FontFace = FONT
-	hid.TextSize = 18
-	hid.TextColor3 = Color3.fromRGB(60, 255, 208)
-	hid.Text = "Hidden"
-	hid.Visible = false
-	hid:SetAttribute("Vox", "chip")
-	hid.Parent = gui
-	hiddenChip = hid
 	gui.Parent = player:WaitForChild("PlayerGui")
 	chip, chipName, chipValue = f, name, value
 end
@@ -308,19 +290,6 @@ local function step()
 	lampLabel.TextSize = if os.clock() < alertUntil then 56 else 40
 	lampGui.Adornee = if lamp then (lamp.PrimaryPart or lamp) else nil
 	lampGui.Enabled = mark ~= "" and lamp ~= nil
-	-- Hidden chip
-	local hidden = false
-	if running and from then
-		for _, zone in hideZones do
-			local p = zone.CFrame:PointToObjectSpace(from)
-			local half = zone.Size / 2
-			if math.abs(p.X) <= half.X and math.abs(p.Y) <= half.Y and math.abs(p.Z) <= half.Z then
-				hidden = true
-				break
-			end
-		end
-	end
-	hiddenChip.Visible = hidden
 end
 
 -- Init: nothing to set up. Must not yield.
@@ -337,14 +306,6 @@ function MarkerController:Start()
 		end
 	end)
 	build()
-	local map = Workspace:FindFirstChild("Map")
-	if map then
-		for _, d in map:GetDescendants() do
-			if d:IsA("BasePart") and d.Name == "HideZone" then
-				table.insert(hideZones, d :: BasePart)
-			end
-		end
-	end
 	local acc = 0
 	RunService.RenderStepped:Connect(function(dt: number)
 		local zone = bankZone

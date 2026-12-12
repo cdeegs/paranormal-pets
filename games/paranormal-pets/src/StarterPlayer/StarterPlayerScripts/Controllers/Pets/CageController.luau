@@ -36,6 +36,8 @@ type View = {
 }
 
 local views: { [any]: View } = {}
+local nearPrompt: any = nil -- the lock prompt of the closed cage you are standing at right now (step sets it every frame)
+local asked = false -- CarryController asked the server to work that lock for you (its prompt is off screen)
 
 -- Cage sounds go through AudioController (Config/Audio slots, Tune, and the player's Sounds switch).
 local function sfx(slot: string, at: any, pitch: number?)
@@ -135,6 +137,7 @@ local function step(dt: number)
 	local character: any = player.Character
 	local root: any = if character then character.PrimaryPart else nil
 	local near, mine = false, false
+	local best: any, bestD = nil, Cages.Range - 1.5 -- a little inside the server's range, so a hold never starts out of reach
 	for model, v in views do
 		local progress = model:GetAttribute("Progress") or 0
 		local dogs = model:GetAttribute("Dogs") or 0
@@ -166,6 +169,13 @@ local function step(dt: number)
 				v.gem.Transparency = if dogs > 0 and math.floor(now * 6) % 2 == 0 then 0.6 else 0
 			end
 		end
+		local spot: any = if v.prompt and v.prompt.Parent then v.prompt.Parent else nil
+		if root and not open and spot and spot:IsA("BasePart") and v.prompt.Enabled then
+			local d = (root.Position - spot.Position).Magnitude
+			if d < bestD then
+				best, bestD = v.prompt, d
+			end
+		end
 		if root and not open and v.lock0 and (root.Position - v.lock0.Position).Magnitude < 14 then
 			near = true
 			if v.holding then
@@ -173,12 +183,28 @@ local function step(dt: number)
 			end
 		end
 	end
+	if asked and best then
+		mine = true
+	end
+	nearPrompt = best
 	if player:GetAttribute("NearCage") ~= near then
 		player:SetAttribute("NearCage", near)
 	end
 	if player:GetAttribute("Unlocking") ~= mine then
 		player:SetAttribute("Unlocking", mine)
 	end
+end
+
+-- The lock you are standing at (a closed cage within reach), or nil. CarryController's Action button and the E key work it from here,
+-- wherever the camera points: Roblox only shows a ProximityPrompt while it is on screen, so a cage behind the camera could not be
+-- opened at all (v163 review).
+function CageController.nearPrompt(): any
+	return nearPrompt
+end
+
+-- CarryController says it asked the server to work the lock you stand at (RequestCageHold), or let go of it.
+function CageController.setAsked(on: boolean)
+	asked = on
 end
 
 -- Init: nothing to set up. Must not yield.

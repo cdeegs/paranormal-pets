@@ -147,7 +147,7 @@ local function bankItem(itemId: string, jackpot: boolean?, spiritOf: any?, carri
 		value *= Fun.Jackpot.Multiplier
 		for _, player in Players:GetPlayers() do
 			if LobbyService.isInMap(player) then
-				Net.Server.fire(player, "Notify", "Jackpot banked!", "Reward")
+				Net.Server.fire(player, "Notify", "Jackpot pet rescued!", "Reward")
 			end
 		end
 	end
@@ -413,6 +413,11 @@ local function endRun(reason: string)
 		paid[tostring(player.UserId)] = amount
 		FormService.onRunFinished(player, amount)
 	end
+	-- daily goals pay on their own during the night: the results card shows them too, so the coins add up (v163 review)
+	local goals: { [string]: number } = {}
+	for _, player in inRun do
+		goals[tostring(player.UserId)] = ProgressionService.takeGoalCoins(player)
+	end
 	CreatureService.clearRun()
 	setState("Results", Expedition.ResultsSeconds)
 	Net.Server.fireAll("ResultsShown", {
@@ -427,6 +432,7 @@ local function endRun(reason: string)
 		pushed = Workspace:GetAttribute("RunPush") == true,
 		friends = math.max(0, #inRun - 1),
 		paid = paid,
+		goals = goals,
 		home = home,
 		left = left,
 		recaged = recaged,
@@ -569,8 +575,7 @@ local function onRequestBank(player: Player)
 		return
 	end
 	local distance = flatDistance(root.Position, center)
-	local reach = ProgressionRules.reach(ProgressionService.perksOf(player))
-	if not BankRules.canSendFromRange(state == "Running", true, distance - reach) then
+	if not BankRules.canSendFromRange(state == "Running", true, distance) then
 		return
 	end
 	if math.abs(root.Position.Y - center.Y) > Expedition.Bank.VerticalReach + 10 then

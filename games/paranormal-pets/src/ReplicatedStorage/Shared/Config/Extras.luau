@@ -97,8 +97,8 @@ local Extras: ExtrasConfig = {
 		{ Percent = 100, Coins = 800, Cosmetic = "CollectorCollar" },
 	},
 	Weekly = {
-		{ Id = "Golden3", Name = "Bank 3 Golden Bones", Event = "golden", Target = 3, Coins = 500 },
-		{ Id = "Relics25", Name = "Bank 25 relics", Event = "relic", Target = 25, Coins = 500 },
+		{ Id = "Golden3", Name = "Bring home 3 Golden Bones", Event = "golden", Target = 3, Coins = 500 },
+		{ Id = "Relics25", Name = "Bring home 25 treasures", Event = "relic", Target = 25, Coins = 500 },
 		{ Id = "Clear5", Name = "Clear 5 nights", Event = "clear", Target = 5, Coins = 500 },
 	},
 	WeeklyCosmetic = "WeeklyMedal",

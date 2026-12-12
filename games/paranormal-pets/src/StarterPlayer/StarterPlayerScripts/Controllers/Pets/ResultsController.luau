@@ -20,7 +20,7 @@ local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 
 local ResultsController = {}
 
-type Results = { total: number, share: number, banked: { string }, reason: string, stars: number?, quota: number?, night: number?, event: string?, pushed: boolean?, friends: number?, paid: { [string]: number }?, home: { number }?, left: { number }?, recaged: { string }?, homeBonus: number?, weekNight: number?, weekNights: number?, finale: boolean?, chainBonus: number? }
+type Results = { total: number, share: number, banked: { string }, reason: string, stars: number?, quota: number?, night: number?, event: string?, pushed: boolean?, friends: number?, paid: { [string]: number }?, goals: { [string]: number }?, home: { number }?, left: { number }?, recaged: { string }?, homeBonus: number?, weekNight: number?, weekNights: number?, finale: boolean?, chainBonus: number? }
 
 local frame: any? = nil
 
@@ -37,7 +37,7 @@ end
 -- Turns a list of ids into "Sheet Pup x2, Bone Treat x1".
 local function summary(banked: { string }): string
 	if #banked == 0 then
-		return "Nothing banked."
+		return "No pets made it home this time."
 	end
 	local counts: { [string]: number } = {}
 	local order: { string } = {}
@@ -71,12 +71,13 @@ local function escapeLine(results: Results): string
 	end
 	local home, left = names(results.home), names(results.left)
 	local parts: { string } = {}
+	local ride = if MapPlaces.runMap() == "Carnival" then "train" else "boat"
 	if #home > 0 then
 		local bonus = results.homeBonus or 0
-		table.insert(parts, `Made the {if MapPlaces.runMap() == "Carnival" then "train" else "boat"}: {table.concat(home, ", ")}{if bonus > 0 then ` (+{bonus} each)` else ""}`)
+		table.insert(parts, `Made the {ride}: {table.concat(home, ", ")}{if bonus > 0 then ` (+{bonus} each)` else ""}`)
 	end
 	if #left > 0 then
-		table.insert(parts, `Left behind: {table.concat(left, ", ")}`)
+		table.insert(parts, `Missed the {ride}: {table.concat(left, ", ")}`)
 	end
 	if results.recaged and #results.recaged > 0 then
 		local back: { string } = {}
@@ -109,12 +110,18 @@ local function show(results: Results)
 	end
 	-- plain words for kids (v135 review change 1): no "pool", no "quota"
 	local starText = if stars > 0 then `{if starRow then "" else string.rep("*", stars) .. " "}{stars} star{if stars == 1 then "" else "s"}!`
-		else `{results.total} of {results.quota or 0} for a star`
+		else `{results.total} of {results.quota or 0} coins for a star`
 	-- The Moon Week (Config/Expedition.Week): "Night 3 of 5" (the squad's star streak, wrapped into weeks), the Full Moon is the last.
 	local weekNight, weekNights = results.weekNight or 1, results.weekNights or 5
 	local nightLabel = if results.finale then "Full Moon" else `Night {weekNight} of {weekNights}`
 	f.Pool.Text = `{nightLabel}: {starText}`
 	local tags = ""
+	-- daily goals pay on their own during the night: they are part of what you earned, so the card adds up to your coin count
+	local me = tostring(Players.LocalPlayer.UserId)
+	local goals = (results.goals and results.goals[me]) or 0
+	if goals > 0 then
+		tags ..= `  Daily goals +{goals}`
+	end
 	local ev = Extras.EventById[results.event or ""]
 	if ev then
 		tags ..= `  {ev.Name}!`
@@ -135,7 +142,7 @@ local function show(results: Results)
 	if Players.LocalPlayer:GetAttribute("LuckyNight") == true then
 		tags ..= "  Lucky Bone!"
 	end
-	f.Share.Text = `You earned {(results.paid and results.paid[tostring(Players.LocalPlayer.UserId)]) or results.share} coins{tags}`
+	f.Share.Text = `You earned {((results.paid and results.paid[me]) or results.share) + goals} coins{tags}`
 	f.Banked.Text = summary(results.banked) .. escapeLine(results)
 	if f.Banked:FindFirstChild("FitText") == nil then
 		-- the escape lines can make this four lines: shrink to fit, never bigger than the builder's 22
@@ -222,28 +229,30 @@ function ResultsController:Start()
 			end
 		end
 	end
-	-- "Next night": ask to go straight back in when the results end, plus a teaser of what you are close to.
-	local nextBtn: any = Instance.new("TextButton")
-	nextBtn.AnchorPoint = Vector2.new(0.5, 0)
-	-- big enough to hit with a thumb on a phone (research/game-audit/06-D)
-	nextBtn.Position = if VoxelUI.ready() then UDim2.new(0.5, 0, 1, -128) else UDim2.new(0.5, 0, 1, 12)
-	nextBtn.Size = UDim2.fromOffset(300, 64)
-	nextBtn.BackgroundColor3 = Color3.fromRGB(255, 138, 43)
-	nextBtn.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
-	nextBtn.TextSize = 30
-	nextBtn.TextColor3 = Color3.new(1, 1, 1)
-	nextBtn.Text = "Next night!"
-	nextBtn.Name = "NextNight"
-	nextBtn:SetAttribute("VoxIcon", "moon")
-	local nc: any = Instance.new("UICorner")
-	nc.CornerRadius = UDim.new(0, 4)
-	nc.Parent = nextBtn
-	local ns: any = Instance.new("UIStroke")
-	ns.Color = Color3.fromRGB(60, 255, 208)
-	ns.Thickness = 3
-	ns.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	ns.Parent = nextBtn
-	nextBtn.Parent = frame
+	-- Two clear choices (v163 review: one button that read "Going again!" did not look like a choice at all): "Next night" goes
+	-- straight back in when the results end, "Go home" walks you back to the Hollow. The one you picked is lit; the other is dark.
+	local PICKED, DARK = Color3.fromRGB(91, 203, 91), Color3.fromRGB(74, 63, 107)
+	local function choice(name: string, words: string, icon: string, side: number): any
+		local b: any = Instance.new("TextButton")
+		b.Name = name
+		b.AnchorPoint = Vector2.new(0.5, 0)
+		-- big enough to hit with a thumb on a phone (research/game-audit/06-D)
+		b.Position = if VoxelUI.ready() then UDim2.new(0.5, side * 124, 1, -128) else UDim2.new(0.5, side * 124, 1, 12)
+		b.Size = UDim2.fromOffset(236, 64)
+		b.BackgroundColor3 = DARK
+		b.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+		b.TextSize = 24
+		b.TextColor3 = Color3.new(1, 1, 1)
+		b.Text = words
+		b:SetAttribute("VoxIcon", icon)
+		local nc: any = Instance.new("UICorner")
+		nc.CornerRadius = UDim.new(0, 4)
+		nc.Parent = b
+		b.Parent = frame
+		return b
+	end
+	local nextBtn = choice("NextNight", "Next night", "moon", -1)
+	local homeBtn = choice("GoHome", "Go home", "house", 1)
 	local teaser: any = Instance.new("TextLabel")
 	teaser.BackgroundTransparency = 1
 	teaser.AnchorPoint = Vector2.new(0.5, 0)
@@ -256,22 +265,25 @@ function ResultsController:Start()
 	teaser.TextStrokeTransparency = 0.4
 	teaser.Parent = frame
 	local wanting = false
-	nextBtn.Activated:Connect(function()
-		wanting = not wanting
+	local function pick(want: boolean)
+		wanting = want
 		Net.Client.fire("RequestNextNight", wanting)
-		nextBtn.Text = if wanting then "Going again!" else "Next night!"
-		nextBtn.BackgroundColor3 = if wanting then Color3.fromRGB(70, 170, 90) else Color3.fromRGB(255, 138, 43)
+		nextBtn.BackgroundColor3 = if wanting then PICKED else DARK
+		homeBtn.BackgroundColor3 = if wanting then DARK else PICKED
+	end
+	nextBtn.Activated:Connect(function()
+		pick(true)
 	end)
-	-- A fresh results screen: "Next night" starts on for every dog that played, starred or not (v135 review F6: a kid who missed a star
+	homeBtn.Activated:Connect(function()
+		pick(false)
+	end)
+	-- A fresh results screen: "Next night" starts picked for every dog that played, starred or not (v135 review F6: a kid who missed a star
 	-- isn't dumped in the lobby); tap it to stay. Only a starred night moves the Moon Week on. The teaser says what the chain is worth.
 	Net.Client.on("ResultsShown", function(results: Results)
 		show(results)
 		local wasIn = results.paid ~= nil and results.paid[tostring(Players.LocalPlayer.UserId)] ~= nil -- dogs that stayed in the lobby are never sent in
 		local chained = (results.stars or 0) > 0 and wasIn
-		wanting = wasIn and Expedition.Week.AutoNextNight
-		Net.Client.fire("RequestNextNight", wanting)
-		nextBtn.Text = if wanting then "Going again!" else "Next night!"
-		nextBtn.BackgroundColor3 = if wanting then Color3.fromRGB(70, 170, 90) else Color3.fromRGB(255, 138, 43)
+		pick(wasIn and Expedition.Week.AutoNextNight)
 		local weekNight, weekNights = results.weekNight or 1, results.weekNights or Expedition.Week.Nights
 		if results.finale and chained then
 			teaser.Text = `Full Moon cleared! +{results.chainBonus or 0} coins. A new week starts.`
@@ -298,7 +310,7 @@ function ResultsController:Start()
 			local f = frame
 			if f and f.Visible then
 				local left = math.max(0, math.ceil((Workspace:GetAttribute("RunEndsAt") or 0) - Workspace:GetServerTimeNow()))
-				f.Next.Text = `Next night in {left}`
+				f.Next.Text = if wanting then `Next night in {left}` else `Going home in {left}`
 			end
 		end
 	end)

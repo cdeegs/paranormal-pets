@@ -2,6 +2,8 @@
 
 Current phase: 1 (MVP)
 
+Latest (2026-12-11): the v163 overhaul has started (lead designer job: full playtest review, then 9 batches). Review doc: https://claude.ai/artifact/RbgyKjGmR9jBEv71NMmuu5. Batch 1 (stop the bleeding: revive outside cages, RUN! clears, no sight through floors, cages open off screen, camera fade, Next night / Go home, rescue words, Long Reach cut) is built and checked in Studio play (see CHANGELOG). Next: batch 2 (walk every path, monster routes), 3 (one UI language), 4 (Ringmaster rebuild), 5 to 7 (a reason for every night, pet depth, first 5 minutes), 8 (story), 9 (Map 3).
+
 Latest (2026-12-12): v157 playtest fixes published (place v163): dock/ring collision, ~20 checked crate spots per map with rotation, rebuilt shipwreck island, 1-stud sea stacks, drifting pixel water (see CHANGELOG).
 
 Latest (2026-12-11): come back + freeze + friends + coin sinks on branch claude/lamplighter-cone: daily gifts and Pet of the Week, the Ringmaster's "music stops, freeze!", a lobby Friends panel with Join and a Pack bonus, growing pets, snacks and coin cosmetics. Installed and saved in Studio; publish waits on Charlie (see CHANGELOG).

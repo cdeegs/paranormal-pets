@@ -31,12 +31,12 @@ local function refresh()
 		return
 	end
 	local have, total = FormRules.progress(pets.Forms)
-	b.Progress.Text = `{have} / {total} Forms`
+	b.Progress.Text = `{have} / {total} pets rescued`
 	b.Coins.Text = `Coins: {DataController.Get("Money") or 0}`
 	for id, card in cards do
 		local unlocked = FormRules.canEquip(pets.Forms, id)
 		local banked = pets.Banked[id] or 0
-		card.Status.Text = if unlocked then `Banked x{banked}` else "Bank one to unlock"
+		card.Status.Text = if unlocked then `Rescued x{banked}` else "Rescue one to unlock"
 		card.Equip.Visible = unlocked
 		local creature = Creatures.ById[id]
 		card.Visible = unlocked or (creature ~= nil and creature.Variant == nil) -- a Moonlit or Rainbow card shows once you have it
@@ -72,7 +72,7 @@ local function showNewForm(id: string)
 	if p == nil or creature == nil or not bookOpen() then
 		return
 	end
-	p.Text = `New Form! {creature.DisplayName}`
+	p.Text = `New in your Book! {creature.DisplayName}`
 	p.Visible = true
 	popupUntil = os.clock() + POPUP_SECONDS
 	task.delay(POPUP_SECONDS, function()

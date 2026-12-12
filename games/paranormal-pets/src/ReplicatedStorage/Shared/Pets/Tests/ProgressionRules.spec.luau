@@ -66,7 +66,7 @@ return function(): string
 	local bonus = Rules.bonusLevels({ SheetPup = 8 }, "SheetPup", "Decoy")
 	check(bonus.FastPaws == 3 + 2, "pet level 3 + decoy role add Fast Paws levels")
 	check(Rules.merge({ FastPaws = 2 }, bonus).FastPaws == 7, "merge adds bonus levels to shop levels")
-	check(Rules.reach({ LongReach = 2 }) == 5 and Rules.quickRevive({}) == 0, "long reach adds studs")
+	check(Rules.quickRevive({}) == 0 and Rules.quickRevive({ QuickRevive = 2 }) == 3, "quick revive takes seconds off")
 
 	-- streak and payouts
 	check(Rules.starTarget("Lighthouse", 1, 0) == quota, "level 0 is the base quota")

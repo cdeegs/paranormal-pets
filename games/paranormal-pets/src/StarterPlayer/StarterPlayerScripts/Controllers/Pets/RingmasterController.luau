@@ -92,11 +92,15 @@ function RingmasterController:Start()
 		for _, f in edge do
 			f.Visible = phase == "Freeze"
 		end
-		chip.Visible = phase == "Music"
-		chip.Text = "Music on: GO!"
-		count.Visible = phase == "Warn"
-		sub.Visible = phase == "Freeze"
-		headline.Visible = phase ~= "Music" or os.clock() < goUntil
+		-- One big line at a time (v163 review: "FREEZE!" and "RUN!" sat on top of each other). While he chases, the run HUD's "RUN!"
+		-- is the big line and the music moves up into the small chip.
+		local chased = Workspace:GetAttribute("LamplighterState") == "Chase"
+		chip.Visible = phase == "Music" or chased
+		chip.Text = if phase == "Music" then "Music on: GO!" elseif phase == "Warn" then `Music stopping... {math.max(1, math.ceil(left))}` else "Music off: FREEZE!"
+		chip.TextColor3 = if phase == "Music" then GREEN elseif phase == "Warn" then YELLOW else RED
+		count.Visible = phase == "Warn" and not chased
+		sub.Visible = phase == "Freeze" and not chased
+		headline.Visible = (phase ~= "Music" or os.clock() < goUntil) and not chased
 		if phase == "Music" then
 			headline.Text = "GO!"
 			headline.TextColor3 = GREEN

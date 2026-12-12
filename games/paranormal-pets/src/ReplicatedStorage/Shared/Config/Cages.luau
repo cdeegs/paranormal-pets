@@ -22,6 +22,7 @@ export type CagesConfig = {
 	UnlockSeconds: PerRarity,
 	HelperBoost: number,
 	Range: number,
+	KeepClear: number,
 	ClickEvery: number,
 	ClickNoise: PerRarity,
 	Tumblers: number,
@@ -53,6 +54,7 @@ local Cages: CagesConfig = {
 	UnlockSeconds = { Common = 4, Rare = 6, Epic = 9, Legendary = 10, Secret = 12 },
 	HelperBoost = 0.75, -- each extra dog on the same lock adds this much speed (2 dogs = 1.75x)
 	Range = 10, -- studs from the padlock a dog may be while unlocking (further = he stops unlocking)
+	KeepClear = 6, -- studs from a cage's middle: a revived dog is never put down closer than this (it would be inside the bars)
 
 	ClickEvery = 0.9, -- seconds between lock clicks while someone is unlocking
 	ClickNoise = { Common = 11, Rare = 15, Epic = 20, Legendary = 23, Secret = 26 }, -- noise radius (studs) of one click

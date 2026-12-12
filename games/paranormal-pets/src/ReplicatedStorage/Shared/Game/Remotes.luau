@@ -116,6 +116,14 @@ local Remotes: { [string]: Def } = {
 		burst = 4,
 		note = "(want: boolean) on the results screen: go straight into the next night when the results end",
 	},
+	RequestCageHold = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.boolean() },
+		rate = 6,
+		burst = 10,
+		note = "(hold: boolean) work (or let go of) the nearest closed cage lock in reach: the Action button, and E when the padlock is off screen",
+	},
 
 	RequestBuyPerk = {
 		dir = "ToServer",
