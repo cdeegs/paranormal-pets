@@ -187,14 +187,20 @@ function SeaEelController:Start()
 	task.spawn(tentacles)
 	task.spawn(function()
 		local live = Workspace:WaitForChild("Live")
+		local function strike(child: Instance)
+			if child:IsA("BasePart") and child.Name == "EelStrike" and child:FindFirstChild("EelFx") == nil then
+				local w = child:GetAttribute("Warning")
+				riseUntil = os.clock() + (if type(w) == "number" then w else Config.Warning) + Config.Leap
+				task.defer(play, child)
+			end
+		end
 		local function watch(f: Instance)
-			f.ChildAdded:Connect(function(child)
-				if child:IsA("BasePart") and child.Name == "EelStrike" then
-					local w = child:GetAttribute("Warning")
-					riseUntil = os.clock() + (if type(w) == "number" then w else Config.Warning) + Config.Leap
-					task.defer(play, child)
-				end
-			end)
+			f.ChildAdded:Connect(strike)
+			-- the folder arrives together with the first ring of the night (playtest 2026-12-12: "where are the glowing circles?"),
+			-- so a ring already inside it is drawn too
+			for _, child in f:GetChildren() do
+				strike(child)
+			end
 		end
 		local f = live:FindFirstChild("SeaEel")
 		if f then
