@@ -42,7 +42,8 @@ local function show(model: Instance, instant: boolean)
 				goal = {
 					Size = Vector3.new(was.size.X, low, was.size.Z),
 					CFrame = was.cframe + Vector3.new(0, floor + low / 2 - was.cframe.Position.Y, 0),
-					Transparency = if bottom - floor < 0.5 then 0.35 else 1,
+					-- a block hidden under the Blender art (transparency 1 at rest) stays hidden
+					Transparency = if was.transparency >= 1 then 1 elseif bottom - floor < 0.5 then 0.35 else 1,
 				}
 			else
 				goal = { Size = was.size, CFrame = was.cframe, Transparency = was.transparency }

@@ -596,46 +596,89 @@ local function buildGardener(): Model
 end
 
 -- ---------------------------------------------------------------- Blender art (tools/blender/make_greenhouse.py)
--- The voxel meshes made in Blender and uploaded as three models. ServerStorage.GreenhouseMeshes holds the three imports
+-- The voxel meshes made in Blender and uploaded as four models. ServerStorage.GreenhouseMeshes holds the imports
 -- (any nesting; meshes are found by name). Each mesh's centre is in studs from its root's origin (art/glb/greenhouse/greenhouse.json).
-local MESHES: { [string]: { Root: string, Center: Vector3, Size: Vector3, Limb: string? } } = {
-	GH_Beds = { Root = "G", Center = Vector3.new(0, 2.45, 0), Size = Vector3.new(92, 4.9, 92) },
-	GH_Cart = { Root = "G", Center = Vector3.new(8, 1.7, 96), Size = Vector3.new(8.8, 3.4, 10) },
-	GH_Fence = { Root = "G", Center = Vector3.new(8, 5.25, 77.9), Size = Vector3.new(48.4, 10.5, 54.2) },
-	GH_Grounds_1 = { Root = "G", Center = Vector3.new(0, 0.0525, 23.9), Size = Vector3.new(120, 0.105, 147.8) },
-	GH_Grounds_2 = { Root = "G", Center = Vector3.new(36, 0.08, -2), Size = Vector3.new(47.4, 0.05, 95.4) },
-	GH_Hedges = { Root = "G", Center = Vector3.new(0, 4, 0), Size = Vector3.new(120, 8, 100) },
-	GH_Props = { Root = "G", Center = Vector3.new(0.15, 3.5, 27.15), Size = Vector3.new(113.7, 7, 135.7) },
-	GH_Roof = { Root = "G", Center = Vector3.new(0, 18.975, 0), Size = Vector3.new(120.8, 15.05, 100.147) },
-	GH_Tree = { Root = "G", Center = Vector3.new(-11.5, 18, -40), Size = Vector3.new(19, 36, 20) },
-	GH_Walls = { Root = "G", Center = Vector3.new(0, 8.4, 0), Size = Vector3.new(122, 16.8, 102) },
-	GHPortal_Portal = { Root = "P", Center = Vector3.new(0.25, 14.55, -1.2), Size = Vector3.new(27.5, 29.1, 7.6) },
-	Gardener_Art_ArmL = { Root = "M", Center = Vector3.new(-1.75, 3.9, -0.5), Size = Vector3.new(1.5, 5, 2.4), Limb = "Art_ArmL" },
-	Gardener_Art_ArmR = { Root = "M", Center = Vector3.new(1.75, 4.6, 0), Size = Vector3.new(0.9, 3.6, 0.9), Limb = "Art_ArmR" },
-	Gardener_Art_Head = { Root = "M", Center = Vector3.new(0, 8.1, 0), Size = Vector3.new(4.8, 3.4, 4.8), Limb = "Art_Head" },
-	Gardener_Art_LegL = { Root = "M", Center = Vector3.new(-0.65, 1.5, -0.2), Size = Vector3.new(1, 3, 1.4), Limb = "Art_LegL" },
-	Gardener_Art_LegR = { Root = "M", Center = Vector3.new(0.65, 1.5, -0.2), Size = Vector3.new(1, 3, 1.4), Limb = "Art_LegR" },
-	Gardener_Art_Torso = { Root = "M", Center = Vector3.new(0, 4.3, 0.025), Size = Vector3.new(3, 5.4, 2.35), Limb = "Art_Torso" },
+local MESHES: { [string]: { Root: string, Center: Vector3, Size: Vector3, Glow: string?, Limb: string?, Vine: string? } } = {
+	BedPlants = { Root = "G", Center = Vector3.new(-0.75, 3.375, -0.75), Size = Vector3.new(89.5, 3.25, 90) },
+	Beds = { Root = "G", Center = Vector3.new(0, 1, 0), Size = Vector3.new(92, 2, 92) },
+	Blooms_Glow_78f0e6 = { Root = "G", Center = Vector3.new(-7, 5.25, 24.25), Size = Vector3.new(97, 7.5, 134.5), Glow = "78f0e6" },
+	Blooms_Glow_be8cff = { Root = "G", Center = Vector3.new(2.75, 14, 25.5), Size = Vector3.new(91.5, 24, 142), Glow = "be8cff" },
+	Blooms_Glow_f0f0ff = { Root = "G", Center = Vector3.new(0, 12.25, 9), Size = Vector3.new(97, 20.5, 115), Glow = "f0f0ff" },
+	Blooms_Glow_ff82be = { Root = "G", Center = Vector3.new(9.5, 10.75, 23.5), Size = Vector3.new(60, 18.5, 144), Glow = "ff82be" },
+	Blooms_Glow_ffdc6e = { Root = "G", Center = Vector3.new(-5, 14.5, 22.5), Size = Vector3.new(107, 26, 142), Glow = "ffdc6e" },
+	Bushes = { Root = "G", Center = Vector3.new(7, 1.25, 77.25), Size = Vector3.new(43, 3.5, 46.5) },
+	Cart = { Root = "G", Center = Vector3.new(8, 1.75, 95.875), Size = Vector3.new(9.5, 3.5, 10.25) },
+	Fence = { Root = "G", Center = Vector3.new(8, 3.5, 77.5), Size = Vector3.new(49, 7, 54) },
+	GHPortal_Arch = { Root = "P", Center = Vector3.new(0, 16.75, 0), Size = Vector3.new(28, 33.5, 4) },
+	GHPortal_Blooms_Glow_78f0e6 = { Root = "P", Center = Vector3.new(9.75, 20.25, 2.25), Size = Vector3.new(0.5, 0.5, 0.5), Glow = "78f0e6" },
+	GHPortal_Blooms_Glow_be8cff = { Root = "P", Center = Vector3.new(2, 20.25, -2), Size = Vector3.new(21, 9.5, 2), Glow = "be8cff" },
+	GHPortal_Blooms_Glow_f0f0ff = { Root = "P", Center = Vector3.new(1, 22, 0.25), Size = Vector3.new(22, 7, 4.5), Glow = "f0f0ff" },
+	GHPortal_Blooms_Glow_ff82be = { Root = "P", Center = Vector3.new(-0.5, 18, -2), Size = Vector3.new(21, 16, 2), Glow = "ff82be" },
+	GHPortal_Blooms_Glow_ffdc6e = { Root = "P", Center = Vector3.new(0.25, 16.5, -2.75), Size = Vector3.new(25.5, 17, 0.5), Glow = "ffdc6e" },
+	GHPortal_Ivy = { Root = "P", Center = Vector3.new(0.25, 13.25, 0), Size = Vector3.new(28.5, 27.5, 5) },
+	GHPortal_Step = { Root = "P", Center = Vector3.new(0, 0.125, -3), Size = Vector3.new(22, 0.25, 4) },
+	GHPortal_Swirl_Glow_96ff8c = { Root = "P", Center = Vector3.new(0, 11, -0.75), Size = Vector3.new(18, 20, 0.5), Glow = "96ff8c" },
+	Gardener_Art_ArmL = { Root = "M", Center = Vector3.new(-1.75, 3.85, -0.55), Size = Vector3.new(1.5, 4.9, 2.7), Limb = "Art_ArmL" },
+	Gardener_Art_ArmR = { Root = "M", Center = Vector3.new(1.75, 4.55, 0), Size = Vector3.new(1.1, 3.5, 1), Limb = "Art_ArmR" },
+	Gardener_Art_Head = { Root = "M", Center = Vector3.new(0, 8.1, 0), Size = Vector3.new(5, 3.4, 5), Limb = "Art_Head" },
+	Gardener_Art_Head_Glow_96ff8c = { Root = "M", Center = Vector3.new(0, 7.55, -1), Size = Vector3.new(1.4, 0.5, 0.2), Glow = "96ff8c", Limb = "Art_Head" },
+	Gardener_Art_Head_Glow_ffdc6e = { Root = "M", Center = Vector3.new(0.9, 9.2, -1.3), Size = Vector3.new(0.6, 0.6, 0.4), Glow = "ffdc6e", Limb = "Art_Head" },
+	Gardener_Art_LegL = { Root = "M", Center = Vector3.new(-0.65, 1.5, -0.25), Size = Vector3.new(1.1, 3, 1.7), Limb = "Art_LegL" },
+	Gardener_Art_LegR = { Root = "M", Center = Vector3.new(0.65, 1.5, -0.25), Size = Vector3.new(1.1, 3, 1.7), Limb = "Art_LegR" },
+	Gardener_Art_Torso = { Root = "M", Center = Vector3.new(0, 4.2, -0.05), Size = Vector3.new(4, 5.2, 3.5), Limb = "Art_Torso" },
+	Gardener_Art_Torso_Glow_ff82be = { Root = "M", Center = Vector3.new(-1.05, 7, -0.05), Size = Vector3.new(0.5, 0.4, 0.5), Glow = "ff82be", Limb = "Art_Torso" },
+	Gate = { Root = "G", Center = Vector3.new(8, 7, 104), Size = Vector3.new(14, 14, 4) },
+	Ground = { Root = "G", Center = Vector3.new(0, -1, 15), Size = Vector3.new(320, 2, 330) },
+	Hedge_01 = { Root = "G", Center = Vector3.new(-20, 4.25, 0.25), Size = Vector3.new(3, 8.5, 100.5) },
+	Hedge_02 = { Root = "G", Center = Vector3.new(20, 4.25, 0), Size = Vector3.new(3, 8.5, 100) },
+	Hedge_03 = { Root = "G", Center = Vector3.new(0, 4.5, 0), Size = Vector3.new(120, 9, 3) },
+	Hedge_04 = { Root = "G", Center = Vector3.new(-54, 3, 38), Size = Vector3.new(12, 6, 3) },
+	Hedge_05 = { Root = "G", Center = Vector3.new(-48, 4.25, 44), Size = Vector3.new(3, 8.5, 12) },
+	Hedge_06 = { Root = "G", Center = Vector3.new(54, 3, 38), Size = Vector3.new(12, 6, 3) },
+	Hedge_07 = { Root = "G", Center = Vector3.new(48, 4.25, 44), Size = Vector3.new(3, 8.5, 12) },
+	Hedge_08 = { Root = "G", Center = Vector3.new(-54, 3, -38), Size = Vector3.new(12, 6, 3) },
+	Hedge_09 = { Root = "G", Center = Vector3.new(-48, 4.25, -44), Size = Vector3.new(3, 8.5, 12) },
+	Hedge_10 = { Root = "G", Center = Vector3.new(54, 3, -38), Size = Vector3.new(12, 6, 3) },
+	Hedge_11 = { Root = "G", Center = Vector3.new(48, 4.25, -44), Size = Vector3.new(3, 8.5, 12) },
+	Hedge_12 = { Root = "G", Center = Vector3.new(2, 4.25, -44), Size = Vector3.new(3, 8.5, 12) },
+	Hedge_13 = { Root = "G", Center = Vector3.new(14, 4.25, -44), Size = Vector3.new(3, 8.5, 12) },
+	Hedge_14 = { Root = "G", Center = Vector3.new(8, 3, -38), Size = Vector3.new(12, 6, 3) },
+	LanternChains = { Root = "G", Center = Vector3.new(0.625, 5, 8.5), Size = Vector3.new(81.75, 3, 67.5) },
+	LanternPosts = { Root = "G", Center = Vector3.new(1, 4, 8.5), Size = Vector3.new(83, 8, 69) },
+	Mushrooms = { Root = "G", Center = Vector3.new(-0.5, 0.5, 0.375), Size = Vector3.new(110.5, 1, 94.25) },
+	Mushrooms_Glow_78f0e6 = { Root = "G", Center = Vector3.new(-0.5, 1, 0.375), Size = Vector3.new(111, 1, 94.75), Glow = "78f0e6" },
+	Pond = { Root = "G", Center = Vector3.new(0, 2.25, 25), Size = Vector3.new(10, 4.5, 10) },
+	Pond_Glow_46c8be = { Root = "G", Center = Vector3.new(0, 0.75, 25), Size = Vector3.new(8, 0.5, 8), Glow = "46c8be" },
+	Roof = { Root = "G", Center = Vector3.new(0, 21.25, 0), Size = Vector3.new(121, 10.5, 101) },
+	RoofVines = { Root = "G", Center = Vector3.new(1.75, 18.75, -6.25), Size = Vector3.new(114.5, 15.5, 82.5) },
+	RoofVines_Glow_78f0e6 = { Root = "G", Center = Vector3.new(-17.75, 19.25, 0.75), Size = Vector3.new(66.5, 1.5, 31.5), Glow = "78f0e6" },
+	RoofVines_Glow_be8cff = { Root = "G", Center = Vector3.new(-11.25, 14.5, -22.75), Size = Vector3.new(63.5, 7, 48.5), Glow = "be8cff" },
+	RoofVines_Glow_f0f0ff = { Root = "G", Center = Vector3.new(-10.75, 15.5, -3.25), Size = Vector3.new(42.5, 7, 67.5), Glow = "f0f0ff" },
+	RoofVines_Glow_ff82be = { Root = "G", Center = Vector3.new(0.25, 20.75, -1.75), Size = Vector3.new(0.5, 0.5, 0.5), Glow = "ff82be" },
+	RoofVines_Glow_ffdc6e = { Root = "G", Center = Vector3.new(-10.25, 15.5, -11.75), Size = Vector3.new(89.5, 10, 62.5), Glow = "ffdc6e" },
+	Tree = { Root = "G", Center = Vector3.new(-12, 13.25, -42), Size = Vector3.new(16, 27.5, 11) },
+	TreeLeaves = { Root = "G", Center = Vector3.new(-12.25, 26.5, -41.75), Size = Vector3.new(22.5, 17, 18.5) },
+	Vine_NookN = { Root = "G", Center = Vector3.new(8, 4.25, -38), Size = Vector3.new(6, 8.5, 3), Vine = "Vine_NookN" },
+	Vine_NookNE = { Root = "G", Center = Vector3.new(54, 4, -38), Size = Vector3.new(6, 8, 3), Vine = "Vine_NookNE" },
+	Vine_NookNW = { Root = "G", Center = Vector3.new(-54, 4, -38), Size = Vector3.new(6, 9, 3), Vine = "Vine_NookNW" },
+	Vine_NookSE = { Root = "G", Center = Vector3.new(54, 4, 38), Size = Vector3.new(6, 8, 3), Vine = "Vine_NookSE" },
+	Vine_NookSW = { Root = "G", Center = Vector3.new(-54, 4, 38), Size = Vector3.new(6, 8, 3), Vine = "Vine_NookSW" },
+	Vine_WestDoor = { Root = "G", Center = Vector3.new(-40, 3.75, 0), Size = Vector3.new(8, 8.5, 3), Vine = "Vine_WestDoor" },
+	Walls_1 = { Root = "G", Center = Vector3.new(-41, 8.5, 0), Size = Vector3.new(41, 17, 103) },
+	Walls_2 = { Root = "G", Center = Vector3.new(0, 9.25, 0), Size = Vector3.new(41, 18.5, 103) },
+	Walls_3 = { Root = "G", Center = Vector3.new(41, 8.5, 0), Size = Vector3.new(41, 17, 103) },
 }
 
--- True for a block the Blender meshes replace (the same rule make_greenhouse.py's parts dump used): solid, not glowing, not glass,
--- not a vine wall (those move), not the lawn, not the sign.
+-- The plain blocks the Blender meshes stand in for are made invisible (they stay as collision, as the rig and as the vine walls the
+-- server opens). These keep their own look: the glass panes, the cart's green disc, the portal's glowing pane and its sign.
+local KEEP = { Glass = true, BankZone = true, PortalTrigger = true, PortalSign = true, HumanoidRootPart = true }
+
 local function replaced(p: Instance): boolean
-	if not p:IsA("BasePart") or p:IsA("MeshPart") then
-		return false
-	end
-	local part = p :: BasePart
-	if part.Transparency > 0.05 or part.Material == Enum.Material.Neon or (part:IsA("Part") and (part :: Part).Shape ~= Enum.PartType.Block) then
-		return false
-	end
-	local parent = part.Parent
-	if parent and string.find(parent.Name, "^Vine_") then
-		return false
-	end
-	return part.Name ~= "Ground" and part.Name ~= "HumanoidRootPart" and part.Name ~= "PortalSign"
+	return p:IsA("BasePart") and not p:IsA("MeshPart") and (p :: BasePart).Transparency < 1 and not KEEP[p.Name]
 end
 
--- Swaps the plain blocks for the Blender meshes: the blocks stay (collision, the rig), invisible; the meshes are only looks.
+-- Swaps the plain blocks for the Blender meshes: the meshes are only looks (no collision). A Gardener mesh is welded to its limb,
+-- a vine wall's mesh goes inside that wall's model (Pets/VineController shrinks every part in it), the rest sit in a BlenderArt folder.
 -- Returns how many meshes were placed (0 = ServerStorage.GreenhouseMeshes is missing: the plain blocks stay visible).
 function M.applyMeshes(): number
 	local store = ServerStorage:FindFirstChild("GreenhouseMeshes")
@@ -655,14 +698,15 @@ function M.applyMeshes(): number
 	end
 	local roots: { [string]: { model: Instance, origin: Vector3 } } = {
 		G = { model = map, origin = ORIGIN },
-		P = { model = portal, origin = PORTAL },
+		P = { model = portal, origin = Vector3.new(PORTAL.X, 0, PORTAL.Z) },
 		M = { model = gardener, origin = Vector3.zero }, -- the rig is built standing on the origin
 	}
 	local placed = 0
 	for key, root in roots do
-		local old = root.model:FindFirstChild("BlenderArt")
-		if old then
-			old:Destroy()
+		for _, d in root.model:GetDescendants() do
+			if d:IsA("MeshPart") or (d:IsA("Folder") and d.Name == "BlenderArt") then
+				d:Destroy()
+			end
 		end
 		local into = Instance.new("Folder")
 		into.Name = "BlenderArt"
@@ -678,8 +722,15 @@ function M.applyMeshes(): number
 				mesh.CanQuery = false
 				mesh.CanTouch = false
 				mesh.Massless = true
-				mesh.CastShadow = key ~= "G" or name ~= "GH_Grounds_1"
-				mesh.Material = Enum.Material.SmoothPlastic
+				mesh.CastShadow = info.Glow == nil and name ~= "Ground"
+				if info.Glow then
+					mesh.Material = Enum.Material.Neon
+					mesh.Color = Color3.fromHex(info.Glow)
+					mesh.TextureID = ""
+				else
+					mesh.Material = Enum.Material.SmoothPlastic
+				end
+				local parent: Instance = into
 				if info.Limb then
 					local limb = root.model:FindFirstChild(info.Limb)
 					if limb and limb:IsA("BasePart") then
@@ -688,8 +739,16 @@ function M.applyMeshes(): number
 						weld.Part1 = mesh
 						weld.Parent = mesh
 					end
+				elseif info.Vine then
+					local vines = root.model:FindFirstChild("Vines")
+					local wall = if vines then vines:FindFirstChild(info.Vine) else nil
+					if wall then
+						mesh.Name = "Art"
+						mesh.CollisionGroup = "Vine"
+						parent = wall
+					end
 				end
-				mesh.Parent = into
+				mesh.Parent = parent
 				any = true
 				placed += 1
 			end

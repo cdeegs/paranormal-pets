@@ -1,246 +1,1058 @@
 {
- "GH_Beds": {
+ "Blooms_Glow_78f0e6": {
   "root": "G",
+  "section": "Blooms",
+  "center": [
+   -7.0,
+   5.25,
+   24.25
+  ],
+  "size": [
+   97.0,
+   7.5,
+   134.5
+  ],
+  "tris": 252,
+  "glow": "78f0e6"
+ },
+ "Blooms_Glow_be8cff": {
+  "root": "G",
+  "section": "Blooms",
+  "center": [
+   2.75,
+   14.0,
+   25.5
+  ],
+  "size": [
+   91.5,
+   24.0,
+   142.0
+  ],
+  "tris": 276,
+  "glow": "be8cff"
+ },
+ "Blooms_Glow_f0f0ff": {
+  "root": "G",
+  "section": "Blooms",
   "center": [
    0.0,
-   2.45,
+   12.25,
+   9.0
+  ],
+  "size": [
+   97.0,
+   20.5,
+   115.0
+  ],
+  "tris": 244,
+  "glow": "f0f0ff"
+ },
+ "Blooms_Glow_ff82be": {
+  "root": "G",
+  "section": "Blooms",
+  "center": [
+   9.5,
+   10.75,
+   23.5
+  ],
+  "size": [
+   60.0,
+   18.5,
+   144.0
+  ],
+  "tris": 280,
+  "glow": "ff82be"
+ },
+ "Blooms_Glow_ffdc6e": {
+  "root": "G",
+  "section": "Blooms",
+  "center": [
+   -5.0,
+   14.5,
+   22.5
+  ],
+  "size": [
+   107.0,
+   26.0,
+   142.0
+  ],
+  "tris": 252,
+  "glow": "ffdc6e"
+ },
+ "Ground": {
+  "root": "G",
+  "section": "Grounds",
+  "center": [
+   0.0,
+   -1.0,
+   15.0
+  ],
+  "size": [
+   320.0,
+   2.0,
+   330.0
+  ],
+  "tris": 6622
+ },
+ "Walls_1": {
+  "root": "G",
+  "section": "Walls",
+  "center": [
+   -41.0,
+   8.5,
+   0.0
+  ],
+  "size": [
+   41.0,
+   17.0,
+   103.0
+  ],
+  "tris": 15042
+ },
+ "Walls_2": {
+  "root": "G",
+  "section": "Walls",
+  "center": [
+   0.0,
+   9.25,
+   0.0
+  ],
+  "size": [
+   41.0,
+   18.5,
+   103.0
+  ],
+  "tris": 6386
+ },
+ "Walls_3": {
+  "root": "G",
+  "section": "Walls",
+  "center": [
+   41.0,
+   8.5,
+   0.0
+  ],
+  "size": [
+   41.0,
+   17.0,
+   103.0
+  ],
+  "tris": 15060
+ },
+ "Roof": {
+  "root": "G",
+  "section": "Roof",
+  "center": [
+   0.0,
+   21.25,
+   0.0
+  ],
+  "size": [
+   121.0,
+   10.5,
+   101.0
+  ],
+  "tris": 13022
+ },
+ "RoofVines": {
+  "root": "G",
+  "section": "Roof",
+  "center": [
+   1.75,
+   18.75,
+   -6.25
+  ],
+  "size": [
+   114.5,
+   15.5,
+   82.5
+  ],
+  "tris": 4510
+ },
+ "RoofVines_Glow_78f0e6": {
+  "root": "G",
+  "section": "Roof",
+  "center": [
+   -17.75,
+   19.25,
+   0.75
+  ],
+  "size": [
+   66.5,
+   1.5,
+   31.5
+  ],
+  "tris": 36,
+  "glow": "78f0e6"
+ },
+ "RoofVines_Glow_be8cff": {
+  "root": "G",
+  "section": "Roof",
+  "center": [
+   -11.25,
+   14.5,
+   -22.75
+  ],
+  "size": [
+   63.5,
+   7.0,
+   48.5
+  ],
+  "tris": 36,
+  "glow": "be8cff"
+ },
+ "RoofVines_Glow_f0f0ff": {
+  "root": "G",
+  "section": "Roof",
+  "center": [
+   -10.75,
+   15.5,
+   -3.25
+  ],
+  "size": [
+   42.5,
+   7.0,
+   67.5
+  ],
+  "tris": 60,
+  "glow": "f0f0ff"
+ },
+ "RoofVines_Glow_ff82be": {
+  "root": "G",
+  "section": "Roof",
+  "center": [
+   0.25,
+   20.75,
+   -1.75
+  ],
+  "size": [
+   0.5,
+   0.5,
+   0.5
+  ],
+  "tris": 12,
+  "glow": "ff82be"
+ },
+ "RoofVines_Glow_ffdc6e": {
+  "root": "G",
+  "section": "Roof",
+  "center": [
+   -10.25,
+   15.5,
+   -11.75
+  ],
+  "size": [
+   89.5,
+   10.0,
+   62.5
+  ],
+  "tris": 84,
+  "glow": "ffdc6e"
+ },
+ "Hedge_01": {
+  "root": "G",
+  "section": "Hedges",
+  "center": [
+   -20.0,
+   4.25,
+   0.25
+  ],
+  "size": [
+   3.0,
+   8.5,
+   100.5
+  ],
+  "tris": 9032
+ },
+ "Hedge_02": {
+  "root": "G",
+  "section": "Hedges",
+  "center": [
+   20.0,
+   4.25,
+   0.0
+  ],
+  "size": [
+   3.0,
+   8.5,
+   100.0
+  ],
+  "tris": 8988
+ },
+ "Hedge_03": {
+  "root": "G",
+  "section": "Hedges",
+  "center": [
+   0.0,
+   4.5,
+   0.0
+  ],
+  "size": [
+   120.0,
+   9.0,
+   3.0
+  ],
+  "tris": 9704
+ },
+ "Hedge_04": {
+  "root": "G",
+  "section": "Hedges",
+  "center": [
+   -54.0,
+   3.0,
+   38.0
+  ],
+  "size": [
+   12.0,
+   6.0,
+   3.0
+  ],
+  "tris": 500
+ },
+ "Hedge_05": {
+  "root": "G",
+  "section": "Hedges",
+  "center": [
+   -48.0,
+   4.25,
+   44.0
+  ],
+  "size": [
+   3.0,
+   8.5,
+   12.0
+  ],
+  "tris": 1248
+ },
+ "Hedge_06": {
+  "root": "G",
+  "section": "Hedges",
+  "center": [
+   54.0,
+   3.0,
+   38.0
+  ],
+  "size": [
+   12.0,
+   6.0,
+   3.0
+  ],
+  "tris": 490
+ },
+ "Hedge_07": {
+  "root": "G",
+  "section": "Hedges",
+  "center": [
+   48.0,
+   4.25,
+   44.0
+  ],
+  "size": [
+   3.0,
+   8.5,
+   12.0
+  ],
+  "tris": 1202
+ },
+ "Hedge_08": {
+  "root": "G",
+  "section": "Hedges",
+  "center": [
+   -54.0,
+   3.0,
+   -38.0
+  ],
+  "size": [
+   12.0,
+   6.0,
+   3.0
+  ],
+  "tris": 538
+ },
+ "Hedge_09": {
+  "root": "G",
+  "section": "Hedges",
+  "center": [
+   -48.0,
+   4.25,
+   -44.0
+  ],
+  "size": [
+   3.0,
+   8.5,
+   12.0
+  ],
+  "tris": 1198
+ },
+ "Hedge_10": {
+  "root": "G",
+  "section": "Hedges",
+  "center": [
+   54.0,
+   3.0,
+   -38.0
+  ],
+  "size": [
+   12.0,
+   6.0,
+   3.0
+  ],
+  "tris": 512
+ },
+ "Hedge_11": {
+  "root": "G",
+  "section": "Hedges",
+  "center": [
+   48.0,
+   4.25,
+   -44.0
+  ],
+  "size": [
+   3.0,
+   8.5,
+   12.0
+  ],
+  "tris": 1302
+ },
+ "Hedge_12": {
+  "root": "G",
+  "section": "Hedges",
+  "center": [
+   2.0,
+   4.25,
+   -44.0
+  ],
+  "size": [
+   3.0,
+   8.5,
+   12.0
+  ],
+  "tris": 1246
+ },
+ "Hedge_13": {
+  "root": "G",
+  "section": "Hedges",
+  "center": [
+   14.0,
+   4.25,
+   -44.0
+  ],
+  "size": [
+   3.0,
+   8.5,
+   12.0
+  ],
+  "tris": 1324
+ },
+ "Hedge_14": {
+  "root": "G",
+  "section": "Hedges",
+  "center": [
+   8.0,
+   3.0,
+   -38.0
+  ],
+  "size": [
+   12.0,
+   6.0,
+   3.0
+  ],
+  "tris": 516
+ },
+ "Vine_WestDoor": {
+  "root": "G",
+  "section": "Vines",
+  "center": [
+   -40.0,
+   3.75,
+   0.0
+  ],
+  "size": [
+   8.0,
+   8.5,
+   3.0
+  ],
+  "tris": 1208,
+  "vine": "Vine_WestDoor"
+ },
+ "Vine_NookSW": {
+  "root": "G",
+  "section": "Vines",
+  "center": [
+   -54.0,
+   4.0,
+   38.0
+  ],
+  "size": [
+   6.0,
+   8.0,
+   3.0
+  ],
+  "tris": 896,
+  "vine": "Vine_NookSW"
+ },
+ "Vine_NookSE": {
+  "root": "G",
+  "section": "Vines",
+  "center": [
+   54.0,
+   4.0,
+   38.0
+  ],
+  "size": [
+   6.0,
+   8.0,
+   3.0
+  ],
+  "tris": 876,
+  "vine": "Vine_NookSE"
+ },
+ "Vine_NookNW": {
+  "root": "G",
+  "section": "Vines",
+  "center": [
+   -54.0,
+   4.0,
+   -38.0
+  ],
+  "size": [
+   6.0,
+   9.0,
+   3.0
+  ],
+  "tris": 932,
+  "vine": "Vine_NookNW"
+ },
+ "Vine_NookNE": {
+  "root": "G",
+  "section": "Vines",
+  "center": [
+   54.0,
+   4.0,
+   -38.0
+  ],
+  "size": [
+   6.0,
+   8.0,
+   3.0
+  ],
+  "tris": 876,
+  "vine": "Vine_NookNE"
+ },
+ "Vine_NookN": {
+  "root": "G",
+  "section": "Vines",
+  "center": [
+   8.0,
+   4.25,
+   -38.0
+  ],
+  "size": [
+   6.0,
+   8.5,
+   3.0
+  ],
+  "tris": 966,
+  "vine": "Vine_NookN"
+ },
+ "Beds": {
+  "root": "G",
+  "section": "Beds",
+  "center": [
+   0.0,
+   1.0,
    0.0
   ],
   "size": [
    92.0,
-   4.9,
+   2.0,
    92.0
   ],
-  "tris": 4108
+  "tris": 4560
  },
- "GH_Cart": {
+ "BedPlants": {
   "root": "G",
+  "section": "Beds",
   "center": [
-   8.0,
-   1.7,
-   96.0
+   -0.75,
+   3.375,
+   -0.75
   ],
   "size": [
-   8.8,
-   3.4,
-   10.0
+   89.5,
+   3.25,
+   90.0
   ],
-  "tris": 346
+  "tris": 15484
  },
- "GH_Fence": {
+ "Pond": {
   "root": "G",
-  "center": [
-   8.0,
-   5.25,
-   77.9
-  ],
-  "size": [
-   48.4,
-   10.5,
-   54.2
-  ],
-  "tris": 2378
- },
- "GH_Grounds_1": {
-  "root": "G",
+  "section": "Props",
   "center": [
    0.0,
-   0.0525,
-   23.9
+   2.25,
+   25.0
   ],
   "size": [
-   120.0,
-   0.105,
-   147.8
+   10.0,
+   4.5,
+   10.0
   ],
-  "tris": 18932
+  "tris": 702
  },
- "GH_Grounds_2": {
+ "Pond_Glow_46c8be": {
   "root": "G",
+  "section": "Props",
   "center": [
-   36.0,
-   0.08,
+   0.0,
+   0.75,
+   25.0
+  ],
+  "size": [
+   8.0,
+   0.5,
+   8.0
+  ],
+  "tris": 72,
+  "glow": "46c8be"
+ },
+ "Tree": {
+  "root": "G",
+  "section": "Props",
+  "center": [
+   -12.0,
+   13.25,
+   -42.0
+  ],
+  "size": [
+   16.0,
+   27.5,
+   11.0
+  ],
+  "tris": 3834
+ },
+ "TreeLeaves": {
+  "root": "G",
+  "section": "Props",
+  "center": [
+   -12.25,
+   26.5,
+   -41.75
+  ],
+  "size": [
+   22.5,
+   17.0,
+   18.5
+  ],
+  "tris": 9750
+ },
+ "LanternPosts": {
+  "root": "G",
+  "section": "Props",
+  "center": [
+   1.0,
+   4.0,
+   8.5
+  ],
+  "size": [
+   83.0,
+   8.0,
+   69.0
+  ],
+  "tris": 532
+ },
+ "LanternChains": {
+  "root": "G",
+  "section": "Props",
+  "center": [
+   0.625,
+   5.0,
+   8.5
+  ],
+  "size": [
+   81.75,
+   3.0,
+   67.5
+  ],
+  "tris": 224
+ },
+ "Mushrooms": {
+  "root": "G",
+  "section": "Props",
+  "center": [
+   -0.5,
+   0.5,
+   0.375
+  ],
+  "size": [
+   110.5,
+   1.0,
+   94.25
+  ],
+  "tris": 1368
+ },
+ "Mushrooms_Glow_78f0e6": {
+  "root": "G",
+  "section": "Props",
+  "center": [
+   -0.5,
+   1.0,
+   0.375
+  ],
+  "size": [
+   111.0,
+   1.0,
+   94.75
+  ],
+  "tris": 2166,
+  "glow": "78f0e6"
+ },
+ "Fence": {
+  "root": "G",
+  "section": "Garden",
+  "center": [
+   8.0,
+   3.5,
+   77.5
+  ],
+  "size": [
+   49.0,
+   7.0,
+   54.0
+  ],
+  "tris": 6080
+ },
+ "Gate": {
+  "root": "G",
+  "section": "Garden",
+  "center": [
+   8.0,
+   7.0,
+   104.0
+  ],
+  "size": [
+   14.0,
+   14.0,
+   4.0
+  ],
+  "tris": 1312
+ },
+ "Cart": {
+  "root": "G",
+  "section": "Garden",
+  "center": [
+   8.0,
+   1.75,
+   95.875
+  ],
+  "size": [
+   9.5,
+   3.5,
+   10.25
+  ],
+  "tris": 1780
+ },
+ "Bushes": {
+  "root": "G",
+  "section": "Garden",
+  "center": [
+   7.0,
+   1.25,
+   77.25
+  ],
+  "size": [
+   43.0,
+   3.5,
+   46.5
+  ],
+  "tris": 4728
+ },
+ "GHPortal_Arch": {
+  "root": "P",
+  "section": "Portal",
+  "center": [
+   0.0,
+   16.75,
+   0.0
+  ],
+  "size": [
+   28.0,
+   33.5,
+   4.0
+  ],
+  "tris": 2578
+ },
+ "GHPortal_Step": {
+  "root": "P",
+  "section": "Portal",
+  "center": [
+   0.0,
+   0.125,
+   -3.0
+  ],
+  "size": [
+   22.0,
+   0.25,
+   4.0
+  ],
+  "tris": 1374
+ },
+ "GHPortal_Ivy": {
+  "root": "P",
+  "section": "Portal",
+  "center": [
+   0.25,
+   13.25,
+   0.0
+  ],
+  "size": [
+   28.5,
+   27.5,
+   5.0
+  ],
+  "tris": 5540
+ },
+ "GHPortal_Blooms_Glow_78f0e6": {
+  "root": "P",
+  "section": "Portal",
+  "center": [
+   9.75,
+   20.25,
+   2.25
+  ],
+  "size": [
+   0.5,
+   0.5,
+   0.5
+  ],
+  "tris": 12,
+  "glow": "78f0e6"
+ },
+ "GHPortal_Blooms_Glow_be8cff": {
+  "root": "P",
+  "section": "Portal",
+  "center": [
+   2.0,
+   20.25,
    -2.0
   ],
   "size": [
-   47.4,
-   0.05,
-   95.4
+   21.0,
+   9.5,
+   2.0
   ],
-  "tris": 2896
+  "tris": 48,
+  "glow": "be8cff"
  },
- "GH_Hedges": {
-  "root": "G",
-  "center": [
-   0.0,
-   4.0,
-   0.0
-  ],
-  "size": [
-   120.0,
-   8.0,
-   100.0
-  ],
-  "tris": 17024
- },
- "GH_Props": {
-  "root": "G",
-  "center": [
-   0.15,
-   3.5,
-   27.15
-  ],
-  "size": [
-   113.7,
-   7.0,
-   135.7
-  ],
-  "tris": 1146
- },
- "GH_Roof": {
-  "root": "G",
-  "center": [
-   0.0,
-   18.975,
-   0.0
-  ],
-  "size": [
-   120.8,
-   15.05,
-   100.1474
-  ],
-  "tris": 3812
- },
- "GH_Tree": {
-  "root": "G",
-  "center": [
-   -11.5,
-   18.0,
-   -40.0
-  ],
-  "size": [
-   19.0,
-   36.0,
-   20.0
-  ],
-  "tris": 5448
- },
- "GH_Walls": {
-  "root": "G",
-  "center": [
-   0.0,
-   8.4,
-   0.0
-  ],
-  "size": [
-   122.0,
-   16.8,
-   102.0
-  ],
-  "tris": 8274
- },
- "GHPortal_Portal": {
+ "GHPortal_Blooms_Glow_f0f0ff": {
   "root": "P",
+  "section": "Portal",
+  "center": [
+   1.0,
+   22.0,
+   0.25
+  ],
+  "size": [
+   22.0,
+   7.0,
+   4.5
+  ],
+  "tris": 48,
+  "glow": "f0f0ff"
+ },
+ "GHPortal_Blooms_Glow_ff82be": {
+  "root": "P",
+  "section": "Portal",
+  "center": [
+   -0.5,
+   18.0,
+   -2.0
+  ],
+  "size": [
+   21.0,
+   16.0,
+   2.0
+  ],
+  "tris": 48,
+  "glow": "ff82be"
+ },
+ "GHPortal_Blooms_Glow_ffdc6e": {
+  "root": "P",
+  "section": "Portal",
   "center": [
    0.25,
-   14.55,
-   -1.2
+   16.5,
+   -2.75
   ],
   "size": [
-   27.5,
-   29.1,
-   7.6
+   25.5,
+   17.0,
+   0.5
   ],
-  "tris": 2550
+  "tris": 60,
+  "glow": "ffdc6e"
  },
- "Gardener_Art_ArmL": {
-  "root": "M",
+ "GHPortal_Swirl_Glow_96ff8c": {
+  "root": "P",
+  "section": "Portal",
   "center": [
-   -1.75,
-   3.9,
-   -0.5
+   0.0,
+   11.0,
+   -0.75
   ],
   "size": [
+   18.0,
+   20.0,
+   0.5
+  ],
+  "tris": 1312,
+  "glow": "96ff8c"
+ },
+ "Gardener_Art_LegL": {
+  "root": "M",
+  "section": "Gardener",
+  "center": [
+   -0.65,
    1.5,
-   5.0,
-   2.4
-  ],
-  "tris": 176,
-  "limb": "Art_ArmL"
- },
- "Gardener_Art_ArmR": {
-  "root": "M",
-  "center": [
-   1.75,
-   4.6,
-   0.0
+   -0.25
   ],
   "size": [
-   0.9,
-   3.6,
-   0.9
+   1.1,
+   3.0,
+   1.7
   ],
-  "tris": 78,
-  "limb": "Art_ArmR"
+  "tris": 716,
+  "limb": "Art_LegL"
+ },
+ "Gardener_Art_LegR": {
+  "root": "M",
+  "section": "Gardener",
+  "center": [
+   0.65,
+   1.5,
+   -0.25
+  ],
+  "size": [
+   1.1,
+   3.0,
+   1.7
+  ],
+  "tris": 796,
+  "limb": "Art_LegR"
+ },
+ "Gardener_Art_Torso": {
+  "root": "M",
+  "section": "Gardener",
+  "center": [
+   0.0,
+   4.2,
+   -0.05
+  ],
+  "size": [
+   4.0,
+   5.2,
+   3.5
+  ],
+  "tris": 7198,
+  "limb": "Art_Torso"
+ },
+ "Gardener_Art_Torso_Glow_ff82be": {
+  "root": "M",
+  "section": "Gardener",
+  "center": [
+   -1.05,
+   7.0,
+   -0.05
+  ],
+  "size": [
+   0.5,
+   0.4,
+   0.5
+  ],
+  "tris": 52,
+  "glow": "ff82be",
+  "limb": "Art_Torso"
  },
  "Gardener_Art_Head": {
   "root": "M",
+  "section": "Gardener",
   "center": [
    0.0,
    8.1,
    0.0
   ],
   "size": [
-   4.8,
+   5.0,
    3.4,
-   4.8
+   5.0
   ],
-  "tris": 494,
+  "tris": 7408,
   "limb": "Art_Head"
  },
- "Gardener_Art_LegL": {
+ "Gardener_Art_Head_Glow_96ff8c": {
   "root": "M",
-  "center": [
-   -0.65,
-   1.5,
-   -0.2
-  ],
-  "size": [
-   1.0,
-   3.0,
-   1.4
-  ],
-  "tris": 80,
-  "limb": "Art_LegL"
- },
- "Gardener_Art_LegR": {
-  "root": "M",
-  "center": [
-   0.65,
-   1.5,
-   -0.2
-  ],
-  "size": [
-   1.0,
-   3.0,
-   1.4
-  ],
-  "tris": 82,
-  "limb": "Art_LegR"
- },
- "Gardener_Art_Torso": {
-  "root": "M",
+  "section": "Gardener",
   "center": [
    0.0,
-   4.3,
-   0.025
+   7.55,
+   -1.0
   ],
   "size": [
-   3.0,
-   5.4,
-   2.35
+   1.4,
+   0.5,
+   0.2
   ],
-  "tris": 434,
-  "limb": "Art_Torso"
+  "tris": 64,
+  "glow": "96ff8c",
+  "limb": "Art_Head"
+ },
+ "Gardener_Art_Head_Glow_ffdc6e": {
+  "root": "M",
+  "section": "Gardener",
+  "center": [
+   0.9,
+   9.2,
+   -1.3
+  ],
+  "size": [
+   0.6,
+   0.6,
+   0.4
+  ],
+  "tris": 56,
+  "glow": "ffdc6e",
+  "limb": "Art_Head"
+ },
+ "Gardener_Art_ArmL": {
+  "root": "M",
+  "section": "Gardener",
+  "center": [
+   -1.75,
+   3.85,
+   -0.55
+  ],
+  "size": [
+   1.5,
+   4.9,
+   2.7
+  ],
+  "tris": 2110,
+  "limb": "Art_ArmL"
+ },
+ "Gardener_Art_ArmR": {
+  "root": "M",
+  "section": "Gardener",
+  "center": [
+   1.75,
+   4.55,
+   0.0
+  ],
+  "size": [
+   1.1,
+   3.5,
+   1.0
+  ],
+  "tris": 832,
+  "limb": "Art_ArmR"
  }
 }
