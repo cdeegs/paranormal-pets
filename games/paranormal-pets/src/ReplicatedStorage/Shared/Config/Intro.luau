@@ -1,6 +1,6 @@
 --!strict
 -- Config/Intro: the first-join intro cutscene (IntroController). Story: STORY.md and Config/Story (overhaul batch 8).
--- Four short shots, about 15 s, with a Skip button from the first frame. It plays for a dog that has never finished a night
+-- Four short shots, about 15 s, with two buttons from the first frame: Next (skip this shot) and Skip all. It plays for a dog that has never finished a night
 -- (Pets.Runs == 0), once per server visit. Units: seconds and studs.
 -- Data only.
 
@@ -23,6 +23,8 @@ export type IntroConfig = {
 	Dog: { StartDistance: number, EndDistance: number, Height: number },
 	Boat: { Back: number, Up: number, Push: number },
 	DataWaitSeconds: number, -- how long to wait for the save to load before deciding
+	-- the two buttons, top right (pixels; 52 high is a comfortable thumb target on a phone)
+	Buttons: { NextText: string, LastText: string, SkipAllText: string, Height: number, NextWidth: number, SkipAllWidth: number, Gap: number },
 	OldWick: WickConfig,
 }
 
@@ -62,6 +64,7 @@ local Intro: IntroConfig = {
 	Dog = { StartDistance = 11, EndDistance = 7.5, Height = 1.2 },
 	Boat = { Back = 26, Up = 11, Push = 10 },
 	DataWaitSeconds = 3,
+	Buttons = { NextText = "Next", LastText = "Play!", SkipAllText = "Skip all", Height = 52, NextWidth = 120, SkipAllWidth = 130, Gap = 10 },
 	OldWick = {
 		Enabled = true,
 		Offset = Vector3.new(11, 0, -14), -- on the grass beside the path, clear of the lamp posts (2026-12-11: was inside one)

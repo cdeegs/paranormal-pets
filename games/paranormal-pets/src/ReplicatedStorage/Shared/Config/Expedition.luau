@@ -21,7 +21,7 @@ export type ExpeditionConfig = {
 	Rescue: { ItemId: string, RescueCoins: number, Color: Color3, LabelDistance: number },
 	Week: { Nights: number, StepBonus: { number }, FinaleBonus: number, FinaleJackpots: number, AutoNextNight: boolean, Themes: { string }, ThemesFromNights: number },
 	Glitch: { PortalSeconds: number, SpawnChance: number, PortalRadius: number, AlertRadius: number, FlickerHz: number },
-	Escape: { HomeRadius: number, HomeBonus: number, BannerSeconds: number },
+	Escape: { HomeRadius: number, HomeBonus: number, BannerSeconds: number, AllRescued: boolean, AllRescuedText: string },
 	Alarm: { Noise: { [string]: number }, JackpotNoise: number, RookieNoiseScale: number, BannerSeconds: number },
 	PortalWaitRadius: number,
 }
@@ -99,7 +99,8 @@ local Expedition: ExpeditionConfig = {
 		StepBonus = { 0, 10, 20, 35 }, -- coins for each dog when nights 1..4 earn a star
 		FinaleBonus = 150, -- coins for each dog when the Full Moon earns a star
 		FinaleJackpots = 2, -- gold jackpot pets on the Full Moon (a normal night has 1)
-		AutoNextNight = true, -- after every night you played, "Next night" starts already on (tap to stay in the lobby)
+		-- playtest 2026-12-12: "I should be able to go back home after the first night": Go home is the default, Next night is a tap
+		AutoNextNight = false,
 		Themes = { "", "GoldenNight", "FogNight", "BloodMoon", "" },
 		ThemesFromNights = 1,
 	},
@@ -111,6 +112,9 @@ local Expedition: ExpeditionConfig = {
 		HomeRadius = 10, -- flat studs from the bank disc's centre that count as "on the boat" (the boat is 8 x 18)
 		HomeBonus = 15,
 		BannerSeconds = 3, -- the big "The boat leaves at dawn!" line
+		-- playtest 2026-12-12: once every pet on the map is rescued (or in a dog's mouth), dawn comes early: the escape starts now
+		AllRescued = true,
+		AllRescuedText = "Every pet is rescued! Get to the {ride}!",
 	},
 
 	-- Grabbing a rare spook sets off an alarm (2026-12-11, Steal-an-Egg style): a "RUN!" banner and a bell for the squad, and a noise

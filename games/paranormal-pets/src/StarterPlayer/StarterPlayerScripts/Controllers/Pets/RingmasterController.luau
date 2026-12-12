@@ -1,30 +1,42 @@
 --!strict
--- RingmasterController: the carnival's "music stops, freeze!" game on your screen (Config/Lamplighter.Ringmaster.Music).
--- The server runs the phases (Workspace RingPhase / RingPhaseEnds); this only shows them, on the one message line
--- (Shared/UI/HudLine, channel "Freeze"; v163 review: its own headline, count and chip were drawn on top of the timer bar):
---   * Music: nothing on screen (the music itself says go), except a short green "GO!" when it comes back.
---   * Warn: "Music stopping... 3", counting down (a click each second). AudioController slows the music down.
---   * Freeze: a red "FREEZE! Don't move!" ("Stop moving!" if your dog is still moving, "Let go of the lock!" if it works a
---     lock) and a red edge round the screen. Nobody is told how long the silence lasts.
---   * His trick: sometimes the warning ends and the music just picks up again: "Just kidding! Keep going!".
--- While he chases you the line says "RUN!" instead (channel "Alert" is louder). Nothing flashes: the edge is a still tint.
+-- RingmasterController: the Ringmaster's spotlight on your screen (Config/Lamplighter.Ringmaster.Spotlight, playtest 2026-12-12:
+-- the music game is gone). The server moves the light (Workspace attributes RingSpot, RingSpotOn) and says when your dog is in it
+-- (Player attribute InSpotlight); this draws it:
+--   * A big circle of warm light on the ground, gliding after the nearest dog. While he sleeps
+--     (his calm start) it is faint and stays at his feet.
+--   * Your dog in the light: the circle turns red, a red edge shows round the screen and the line says "In the spotlight! Get out!".
+--     Stay in it and he knows where you are (the bell rings and he chases, Pets/LamplighterService).
+-- Nothing flashes: the edge is a still tint.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Lamplighter = require(ReplicatedStorage.Shared.Config.Lamplighter)
-local AudioController = require(script.Parent.AudioController)
 local HudLine = require(ReplicatedStorage.Shared.UI.HudLine)
 
 local RingmasterController = {}
 
 local player = Players.LocalPlayer
-local GREEN = Color3.fromRGB(90, 230, 120)
-local YELLOW = Color3.fromRGB(255, 214, 90)
 local RED = Color3.fromRGB(255, 80, 70)
+local SP = Lamplighter.Ringmaster.Spotlight
 
--- Start: builds the banner and follows the phase every frame. May yield.
+local function part(name: string, shape: Enum.PartType, size: Vector3, parent: Instance): BasePart
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Shape = shape
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Material = Enum.Material.Neon
+	p.Size = size
+	p.Parent = parent
+	return p
+end
+
+-- Start: builds the light and the screen edge, then follows the server every frame. May yield.
 function RingmasterController:Start()
 	local gui: any = Instance.new("ScreenGui")
 	gui.Name = "RingPhase"
@@ -33,69 +45,69 @@ function RingmasterController:Start()
 	gui.DisplayOrder = 15
 	gui.Enabled = false
 	gui.Parent = player:WaitForChild("PlayerGui")
-
 	local edge: { any } = {}
 	for _, spec in { { UDim2.new(0, 0, 0, 0), UDim2.new(1, 0, 0, 24) }, { UDim2.new(0, 0, 1, -24), UDim2.new(1, 0, 0, 24) }, { UDim2.new(0, 0, 0, 0), UDim2.new(0, 24, 1, 0) }, { UDim2.new(1, -24, 0, 0), UDim2.new(0, 24, 1, 0) } } do
 		local f: any = Instance.new("Frame")
 		f.Name = "Edge"
 		f.BorderSizePixel = 0
 		f.BackgroundColor3 = RED
-		f.BackgroundTransparency = 0.35
+		f.BackgroundTransparency = 0.4
 		f.Position = spec[1]
 		f.Size = spec[2]
 		f:SetAttribute("Vox", "none")
 		f.Parent = gui
 		table.insert(edge, f)
 	end
-	local lastPhase: string? = nil
-	local lastTick = -1
-	RunService.RenderStepped:Connect(function()
-		local phase = Workspace:GetAttribute("RingPhase")
-		local on = type(phase) == "string" and player:GetAttribute("InMap") == true and Workspace:GetAttribute("RunState") == "Running"
-			and player:GetAttribute("Ghost") ~= true
-		gui.Enabled = on
+
+	-- the light: a flat glowing disc on the ground with a real light in it (made once, hidden when not in use). No beam from the sky:
+	-- the camera sits inside it when your dog is in the light, and the whole screen went white.
+	local holder = Instance.new("Folder")
+	holder.Name = "RingSpotlight"
+	local disc = part("Disc", Enum.PartType.Cylinder, Vector3.new(0.3, SP.Radius * 2, SP.Radius * 2), holder)
+	local light = Instance.new("SpotLight")
+	light.Face = Enum.NormalId.Left -- the disc is turned on its side (its axis points up), so its Left face points down
+	light.Angle = 60
+	light.Range = 30
+	light.Brightness = 3
+	light.Parent = disc
+
+	local shown: Vector3? = nil
+	local wasIn = false
+	RunService.RenderStepped:Connect(function(dt: number)
+		local target = Workspace:GetAttribute("RingSpot")
+		local on = typeof(target) == "Vector3" and SP.Enabled and player:GetAttribute("InMap") == true
+			and Workspace:GetAttribute("RunState") == "Running"
 		if not on then
-			if lastPhase ~= nil then
+			holder.Parent = nil
+			gui.Enabled = false
+			shown = nil
+			if wasIn then
 				HudLine.clear("Freeze")
+				wasIn = false
 			end
-			lastPhase = nil
 			return
 		end
-		local left = ((Workspace:GetAttribute("RingPhaseEnds") :: number?) or 0) - Workspace:GetServerTimeNow()
-		if phase ~= lastPhase then
-			if phase == "Music" then
-				if lastPhase == "Freeze" then
-					HudLine.flash("Freeze", "GO!", GREEN, 1.2) -- for a moment when the music comes back
-				elseif lastPhase == "Warn" then
-					HudLine.flash("Freeze", "Just kidding! Keep going!", GREEN, 1.8) -- his trick: the music never stopped
-				else
-					HudLine.clear("Freeze")
-				end
-			end
-			lastPhase = phase
-			lastTick = -1
-		end
+		local goal = target :: Vector3
+		local at: Vector3 = if shown then (shown :: Vector3):Lerp(goal, math.min(1, dt * 10)) else goal
+		shown = at
+		local awake = Workspace:GetAttribute("RingSpotOn") == true
+		local inIt = player:GetAttribute("InSpotlight") == true and player:GetAttribute("Ghost") ~= true
+		local color = if inIt then SP.HuntColor else SP.Color
+		disc.Color = color
+		light.Color = color
+		disc.Transparency = if awake then 0.6 else 0.88
+		disc.CFrame = CFrame.new(at + Vector3.new(0, 0.2, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		holder.Parent = Workspace
+		gui.Enabled = inIt
 		for _, f in edge do
-			f.Visible = phase == "Freeze"
+			f.Visible = inIt
 		end
-		if phase == "Warn" then
-			local n = math.max(1, math.ceil(left))
-			HudLine.set("Freeze", `Music stopping... {n}`, YELLOW)
-			if n ~= lastTick then
-				lastTick = n
-				AudioController.play("CageClick", nil, 0.8, 1.2)
-			end
-		elseif phase == "Freeze" then
-			local character = player.Character
-			local root: any = if character then character:FindFirstChild("HumanoidRootPart") else nil
-			local moving = false
-			if root then
-				local v = root.AssemblyLinearVelocity
-				moving = Vector3.new(v.X, 0, v.Z).Magnitude > Lamplighter.Ringmaster.Music.MoveSpeed
-			end
-			local onLock = Lamplighter.Ringmaster.Music.LockCounts and player:GetAttribute("Unlocking") == true
-			HudLine.set("Freeze", if onLock then "FREEZE! Let go of the lock!" elseif moving then "FREEZE! Stop moving!" else "FREEZE! Don't move!", RED)
+		if inIt then
+			HudLine.set("Freeze", "In the spotlight! Get out!", RED)
+		elseif wasIn then
+			HudLine.clear("Freeze")
 		end
+		wasIn = inIt
 	end)
 end
 

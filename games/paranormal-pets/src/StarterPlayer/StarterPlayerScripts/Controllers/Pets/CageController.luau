@@ -171,7 +171,8 @@ local function step(dt: number)
 		end
 		local spot: any = if v.prompt and v.prompt.Parent then v.prompt.Parent else nil
 		if root and not open and spot and spot:IsA("BasePart") and v.prompt.Enabled then
-			local d = (root.Position - spot.Position).Magnitude
+			-- any side of the cage counts, not only the padlock side (playtest 2026-12-12; CageService measures the same way)
+			local d = math.min((root.Position - spot.Position).Magnitude, (root.Position - model:GetPivot().Position).Magnitude)
 			if d < bestD then
 				best, bestD = v.prompt, d
 			end

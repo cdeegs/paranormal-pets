@@ -110,11 +110,9 @@ local function step()
 			fitWindow(o, screen)
 		end
 	end
+	-- The left rail is packed on every screen (playtest 2026-12-12: on PC the buttons were spread out); the rest only on small ones.
 	local compact = UserInputService.TouchEnabled or screen.Y < Layout.CompactHeight
-	if not compact then
-		return
-	end
-	local away = if windowOpen then 4000 else 0 -- the side buttons step off screen while a window is open
+	local away = if windowOpen and compact then 4000 else 0 -- on a small screen the side buttons step off screen while a window is open
 	local h = math.clamp(math.floor(screen.Y * Layout.RowShare), Layout.MinRow, Layout.MaxRow)
 	local gap = Layout.Gap
 	-- the top bar: anything that would sit under it starts below it instead
@@ -154,6 +152,9 @@ local function step()
 			y += size.Y + gap
 			colW = math.max(colW, size.X)
 		end
+	end
+	if not compact then
+		return
 	end
 
 	-- Right rail: under the coin chip

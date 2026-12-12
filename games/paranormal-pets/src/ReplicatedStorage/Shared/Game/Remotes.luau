@@ -199,6 +199,48 @@ local Remotes: { [string]: Def } = {
 		burst = 3,
 		note = "(on: boolean) sound effects on/off, saved in your profile (Settings.Sfx)",
 	},
+	RequestSquadAnswer = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.number({ min = 1, max = 1e13, integer = true }), Validate.boolean() },
+		rate = 2,
+		burst = 4,
+		note = "(fromUserId: number, yes: boolean) answer a lobby squad invite",
+	},
+	RequestSquadLeave = {
+		dir = "ToServer",
+		kind = "Event",
+		args = {},
+		rate = 1,
+		burst = 3,
+		note = "() leave your lobby squad",
+	},
+	SquadInvite = {
+		dir = "ToClient",
+		kind = "Event",
+		note = "(fromUserId: number, fromName: string) a dog asked you to join its squad",
+	},
+	SquadChanged = {
+		dir = "ToClient",
+		kind = "Event",
+		note = "({ names: {string}, ready: {boolean} }) your squad, and who is in the map (ready); empty = no squad",
+	},
+	RequestSetMouseTurn = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.boolean() },
+		rate = 2,
+		burst = 4,
+		note = "(on: boolean) PC camera: the mouse turns the camera during a night (Settings.MouseTurn)",
+	},
+	RequestSetVolume = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.enum({ "Music", "Sfx" }), Validate.number({ min = 0, max = 1 }) },
+		rate = 4,
+		burst = 8,
+		note = "(key: 'Music' | 'Sfx', level: 0..1) the Settings sliders, saved in your profile (Settings.Music / Settings.Sfx)",
+	},
 
 	-- Come back tomorrow, pet growing, snacks and friends (2026-12-11)
 	RequestClaimGift = {

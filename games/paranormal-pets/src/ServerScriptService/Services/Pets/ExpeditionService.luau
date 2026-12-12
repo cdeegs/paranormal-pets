@@ -11,6 +11,9 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
+local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
+local SquadConfig = require(ReplicatedStorage.Shared.Config.Squad)
+local SquadService = require(script.Parent.SquadService)
 local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local Lamp = require(ReplicatedStorage.Shared.Config.Lamplighter)
 local BankRules = require(ReplicatedStorage.Shared.Pets.BankRules)
@@ -52,6 +55,7 @@ local nightNumber = 1 -- the squad streak + 1 (shown in the results)
 local runLevel = 0 -- the squad's streak level for the current night (0 = a fresh night)
 local runSquad = 1 -- dogs that went in tonight (the quota scales with it, Config/Progression.SquadScale)
 local starMomentDone = false -- tonight's star pet has appeared (Config/Fun.StarMoment)
+local allRescuedDone = false -- every pet is out: dawn came early tonight (Config/Expedition.Escape.AllRescued)
 local firstNightCalm = false -- a brand-new dog's first night: the Lamplighter sleeps until the first pet is on the boat
 local runFreeStar = false -- a rookie is in the squad: rescuing anything earns star 1 (Config/Onboarding.Rookie.FreeStarNights)
 local endsAt = 0
@@ -278,6 +282,7 @@ local function startRun()
 	comboCount = 0
 	lastBankAt = -math.huge
 	starMomentDone = false
+	allRescuedDone = false
 	Workspace:SetAttribute("StarPetAt", nil)
 	Workspace:SetAttribute("Combo", 1)
 	-- (The boat is NOT reset here: players are already on the dock or driving by the time the countdown ends. It goes back to its berth when everyone returns to the lobby.)
@@ -492,6 +497,23 @@ local function friendsNearPortal(): number
 end
 
 -- Advances the run clock once a frame: the lobby waits for players, the others wait for their timer.
+-- Pets still waiting on the map: in a cage or loose and not in anyone's mouth. Relics don't count.
+local function creaturesLeft(): number
+	local live = Workspace:FindFirstChild("Live")
+	local items = if live then live:FindFirstChild("Items") else nil
+	if items == nil then
+		return 0
+	end
+	local n = 0
+	for _, item in items:GetChildren() do
+		local id = item:GetAttribute(CarryConfig.ItemIdAttribute)
+		if type(id) == "string" and Creatures.ById[id] and item:GetAttribute(CarryConfig.CarriedByAttribute) == nil then
+			n += 1
+		end
+	end
+	return n
+end
+
 local function onFrame()
 	local now = Workspace:GetServerTimeNow()
 	local count = LobbyService.inMapCount() -- only dogs that went through the lobby portal
@@ -500,14 +522,16 @@ local function onFrame()
 			-- A lone dog does not wait for friends that are not coming (nobody else near the portal), and a brand-new dog's first
 			-- night starts even sooner.
 			local solo = if Workspace:GetAttribute("RunRookieStart") == true then Onboarding.Rookie.Countdown else Expedition.SoloCountdownSeconds
-			setState("Countdown", if friendsNearPortal() == 0 then solo else Expedition.CountdownSeconds)
+			setState("Countdown", if friendsNearPortal() == 0 and SquadService.waiting() == 0 then solo else Expedition.CountdownSeconds)
 		end
 	elseif state == "Countdown" then
 		if count < Expedition.MinPlayersToStart then
 			setState("Lobby", 0)
+		elseif now >= endsAt and SquadService.holdCountdown() then
+			setState("Countdown", SquadConfig.HoldSeconds) -- a squad mate is not in yet: wait for them (Config/Squad.MaxWait at most)
 		elseif now >= endsAt then
 			startRun()
-		elseif endsAt - now > Expedition.SoloCountdownSeconds + 0.1 and friendsNearPortal() == 0 then
+		elseif endsAt - now > Expedition.SoloCountdownSeconds + 0.1 and friendsNearPortal() == 0 and SquadService.waiting() == 0 then
 			setState("Countdown", Expedition.SoloCountdownSeconds) -- the friends it was waiting for are in (or walked off): go soon
 		end
 	elseif state == "Running" then
@@ -522,6 +546,19 @@ local function onFrame()
 					if LobbyService.isInMap(p) then
 						Net.Server.fire(p, "Notify", "A Star Pet appeared! Follow the golden beam!", "Reward")
 					end
+				end
+			end
+		end
+		-- Every pet rescued (none left in a cage or on the ground; one in a dog's mouth still counts as out): the escape starts now.
+		if Expedition.Escape.AllRescued and not allRescuedDone and endsAt - now > Expedition.RushSeconds and creaturesLeft() == 0 then
+			allRescuedDone = true
+			endsAt = now + Expedition.RushSeconds
+			Workspace:SetAttribute("RunEndsAt", endsAt)
+			Net.Server.fireAll("ExpeditionStateChanged", state, endsAt)
+			local text = string.gsub(Expedition.Escape.AllRescuedText, "{ride}", MapPlaces.ride())
+			for _, p in Players:GetPlayers() do
+				if LobbyService.isInMap(p) then
+					Net.Server.fire(p, "Notify", text, "Reward")
 				end
 			end
 		end

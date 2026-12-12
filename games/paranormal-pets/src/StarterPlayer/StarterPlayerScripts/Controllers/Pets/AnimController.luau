@@ -78,6 +78,31 @@ local function animateDog(character: Model, dt: number)
 	if defaultAnimate then
 		defaultAnimate:Destroy()
 	end
+	-- a worn pet skin hops along: bob with each step, waddle side to side, lean in when running, tip up and down in a jump
+	local skin = character:FindFirstChild("FormSkin")
+	local joint: any = skin and skin:FindFirstChild("FormJoint", true)
+	if joint then
+		local s = AnimConfig.Skin
+		local a = blendAlpha(dt, s.Blend)
+		local sp = flatSpeed(root)
+		local ph = (phases[joint] or 0) + sp * dt * s.StrideRate
+		phases[joint] = ph
+		local k = math.clamp(sp / s.RunSpeed, 0, 1)
+		local bob = math.abs(math.sin(ph)) * (s.WalkBob + (s.RunBob - s.WalkBob) * k) * math.min(1, sp / 4)
+		local roll = math.sin(ph) * s.Waddle * math.min(1, sp / 4)
+		local pitch = -s.Lean * k
+		local air = humanoid and humanoid.FloorMaterial == Enum.Material.Air
+		if air then
+			local vy = root.AssemblyLinearVelocity.Y
+			pitch = math.clamp(-vy / 40, -1, 1) * s.JumpTilt
+			bob = 0
+			roll = 0
+		elseif sp < 1 then
+			bob = (math.sin(os.clock() * s.BreathSpeed) * 0.5 + 0.5) * s.Breath
+		end
+		-- the skin is turned round (it faces the dog's -Z), so a forward lean is a positive pitch on its joint
+		pose(joint, CFrame.new(0, bob, 0) * CFrame.Angles(-pitch, 0, roll), a)
+	end
 	local m = motorsOf(character)
 	if m.Leg_FL == nil then
 		return

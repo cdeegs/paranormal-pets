@@ -3,7 +3,8 @@
 --   * Plays once per visit for a dog that has not finished a night yet (Config/Intro.MaxRuns), right as the loading screen lifts.
 --   * Four shots from Config/Intro.Shots: a push in on the lighthouse lamp, a voxel panel where the Lamplighter's lantern takes a
 --     Sheet Pup, a close-up of your own dog in the lobby, and a shot over the boat with the logo. One short line per shot.
---   * A Skip button is there from the first frame. While it plays, the dog can't move and the other screens are hidden.
+--   * Two buttons are there from the first frame: Next (jump to the next shot) and Skip all (end the intro). While it plays, the dog
+--     can't move and the other screens are hidden.
 -- Purely visual: nothing is sent to the server.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -24,7 +25,10 @@ local GOLD = Color3.fromRGB(255, 214, 90)
 local NIGHT = Color3.fromRGB(10, 6, 22)
 
 local played = false
-local skipped = false
+local skipped = false -- Skip all was pressed: end the intro
+local advance = false -- Next was pressed: end this shot only
+local current = 0 -- which shot is on screen (late lines check it, so a skipped shot's line never shows over the next one)
+local nextButton: any = nil
 local gui: any = nil
 local line: any = nil
 local dip: any = nil -- full-screen black used to cut between shots
@@ -144,21 +148,30 @@ local function build()
 	dip:SetAttribute("Vox", "none")
 	dip.Parent = gui
 	line = makeLabel(gui, "", 30, UDim2.new(0.5, 0, 1 - Config.LetterboxScale - 0.08, 0), true)
-	local skip: any = Instance.new("TextButton")
-	skip.Name = "Skip"
-	skip.Text = "Skip"
-	skip.AnchorPoint = Vector2.new(1, 0)
-	skip.Position = UDim2.new(1, -16, 0, 12)
-	skip.Size = UDim2.fromOffset(120, 48)
-	skip.BackgroundColor3 = Color3.fromRGB(70, 70, 90)
-	skip.TextColor3 = Color3.new(1, 1, 1)
-	skip.FontFace = BODY
-	skip.TextSize = 22
-	skip.ZIndex = 30
-	skip.Parent = gui
-	VoxelUI.button(skip, "slate")
+	-- Two buttons, top right, big enough for a thumb: Next ends this shot, Skip all ends the intro.
+	local function button(name: string, text: string, right: number, width: number, style: string): any
+		local b: any = Instance.new("TextButton")
+		b.Name = name
+		b.Text = text
+		b.AnchorPoint = Vector2.new(1, 0)
+		b.Position = UDim2.new(1, -right, 0, 12)
+		b.Size = UDim2.fromOffset(width, Config.Buttons.Height)
+		b.BackgroundColor3 = Color3.fromRGB(70, 70, 90)
+		b.TextColor3 = Color3.new(1, 1, 1)
+		b.FontFace = BODY
+		b.TextSize = 22
+		b.ZIndex = 30
+		b.Parent = gui
+		VoxelUI.button(b, style)
+		return b
+	end
+	local skip = button("SkipAll", Config.Buttons.SkipAllText, 16, Config.Buttons.SkipAllWidth, "slate")
 	skip.Activated:Connect(function()
 		skipped = true
+	end)
+	nextButton = button("Next", Config.Buttons.NextText, 16 + Config.Buttons.SkipAllWidth + Config.Buttons.Gap, Config.Buttons.NextWidth, "green")
+	nextButton.Activated:Connect(function()
+		advance = true
 	end)
 	gui.Parent = player:WaitForChild("PlayerGui")
 end
@@ -173,7 +186,7 @@ end
 
 local function waitOrSkip(seconds: number)
 	local t0 = os.clock()
-	while os.clock() - t0 < seconds and not skipped do
+	while os.clock() - t0 < seconds and not skipped and not advance do
 		task.wait(0.05)
 	end
 end
@@ -246,11 +259,11 @@ local function shotSteal(seconds: number)
 	pup.ZIndex = 5
 	task.spawn(function()
 		local t0 = os.clock()
-		while os.clock() - t0 < seconds * 0.4 and not skipped and pup.Parent do
+		while os.clock() - t0 < seconds * 0.4 and not skipped and not advance and pup.Parent do
 			pup.Rotation = math.sin((os.clock() - t0) * 40) * 6 -- shivering
 			task.wait()
 		end
-		if skipped or pup.Parent == nil then
+		if skipped or advance or pup.Parent == nil then
 			return
 		end
 		pup.Rotation = 0
@@ -309,8 +322,9 @@ local function shotBoat(seconds: number)
 		title.TextColor3 = GOLD
 		fade(title, { TextTransparency = 0 }, 0.6)
 	end
+	local shot = current
 	task.delay(0.9, function()
-		if not skipped then
+		if not skipped and current == shot and gui.Parent then
 			say(Config.TitleLine)
 		end
 	end)
@@ -384,14 +398,20 @@ local function play()
 			break
 		end
 		local run = SHOTS[shot.Kind]
+		current = i
 		if i > 1 then
 			cut(function()
+				advance = false -- a Next press ends one shot; the new shot starts fresh
 				run(shot.Seconds)
 			end)
 		end
+		advance = false
+		if nextButton and i == #Config.Shots then
+			nextButton.Text = Config.Buttons.LastText
+		end
 		if shot.Line ~= "" then
 			task.delay(Config.FadeSeconds, function()
-				if not skipped then
+				if not skipped and current == i then
 					say(shot.Line)
 				end
 			end)
@@ -426,6 +446,7 @@ local function onFirstReveal(): boolean
 	played = true
 	build()
 	local first = Config.Shots[1]
+	current = 1
 	if first then
 		SHOTS[first.Kind](first.Seconds) -- the first frame is ready under the cover
 	end

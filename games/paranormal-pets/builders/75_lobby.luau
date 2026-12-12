@@ -206,6 +206,12 @@ for n = 1, 8 do
 	part(folder, "FenceS", Vector3.new(24, 5, 1), at(px, 2.5, pz - 14), IRON, Enum.Material.Metal)
 	local s = sign(folder, "NameSign", "Free plot", Vector3.new(10, 2.5, 0.5), at(px, 8, pz - 14.6), Color3.fromRGB(255, 214, 120))
 	s.Name = "NameSign"
+	-- The sign stands over the open side, facing the path (playtest 2026-12-12: it was on the side fence), on two iron posts.
+	local signAt = at(px + openSide * 12.6, 8, pz)
+	s.CFrame = CFrame.lookAt(signAt, signAt + Vector3.new(openSide, 0, 0))
+	for i, dz in { -5.4, 5.4 } do
+		part(folder, if i == 1 then "SignPost_A" else "SignPost_B", Vector3.new(0.5, 9.5, 0.5), at(px + openSide * 12.15, 4.75, pz + dz), IRON, Enum.Material.SmoothPlastic)
+	end
 end
 
 -- Lamp posts along the paths, and a few gravestones and dead-tree stand-ins for the mood.

@@ -20,6 +20,7 @@ export type AnimConfig = {
 	},
 	Creature: { [string]: CreatureAnim },
 	CreatureDefault: CreatureAnim,
+	Skin: { StrideRate: number, WalkBob: number, RunBob: number, Waddle: number, Lean: number, RunSpeed: number, JumpTilt: number, Breath: number, BreathSpeed: number, Blend: number },
 	CreatureRange: number, -- studs from your camera: further ones are not animated
 	Lamplighter: {
 		WalkSwing: number,
@@ -43,8 +44,10 @@ local Anim: AnimConfig = {
 		JawOpen = 0.45,
 		JawSeconds = 0.18,
 		HeadBob = 0.06,
-		Blend = 16,
+		Blend = 11, -- playtest 2026-12-12: "make the animations a little better... blocky and weird" (was 16: snappy, now eased)
 	},
+	-- A worn pet skin (Forms): the whole pet hops along as you move (studs and radians). Playtest 2026-12-12.
+	Skin = { StrideRate = 0.8, WalkBob = 0.35, RunBob = 0.6, Waddle = 0.12, Lean = 0.12, RunSpeed = 20, JumpTilt = 0.3, Breath = 0.05, BreathSpeed = 2, Blend = 12 },
 	Creature = {
 		SheetPup = { BobHeight = 0.18, BobSpeed = 2.4, Roll = 0.08, RollSpeed = 1.6, Hop = 0, StruggleScale = 2.5 },
 		MothBunny = { BobHeight = 0.35, BobSpeed = 3.5, Roll = 0.12, RollSpeed = 5, Hop = 0.6, StruggleScale = 2 },

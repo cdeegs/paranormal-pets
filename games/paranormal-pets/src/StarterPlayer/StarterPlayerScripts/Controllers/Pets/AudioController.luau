@@ -32,11 +32,12 @@ local lampHum: any = nil
 local lastLampState = ""
 local bellRungFor = -1
 
--- The player's Music / Sounds switches as a 0..1+ multiplier (1 = the default mix).
-local function settingScale(key: string, default: number): number
+-- 0 while the player's Music / Sounds slider is all the way down, else 1. The sliders themselves act on the Music and Sfx
+-- SoundGroups (SoundMixController), so a quiet setting is not applied twice.
+local function settingScale(key: string, _default: number): number
 	local settings: any = DataController.Get("Settings")
 	local v = if settings then settings[key] else nil
-	return if type(v) == "number" then math.clamp(v / default, 0, 2) else 1
+	return if type(v) == "number" and v <= 0 then 0 else 1
 end
 
 -- The Lamplighter model while a night runs, and its root part.

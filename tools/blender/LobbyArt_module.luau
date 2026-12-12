@@ -46,7 +46,7 @@ function M.apply()
 	local plots = lobby:FindFirstChild("Plots")
 	if plots then
 		for _, plot in plots:GetChildren() do
-			local sign = plot:FindFirstChild("NameSign")
+			local sign = plot:FindFirstChild("Ground") -- the plot's middle (the NameSign moved to the open side, 2026-12-12)
 			if sign and sign:IsA("BasePart") then
 				local x = sign.Position.X
 				local lamp = Instance.new("Part")
@@ -57,7 +57,7 @@ function M.apply()
 				lamp.CanTouch = false
 				lamp.Transparency = 1
 				lamp.Size = Vector3.new(1, 1, 1)
-				lamp.Position = Vector3.new(x, 14, sign.Position.Z + 14.6)
+				lamp.Position = Vector3.new(x, 14, sign.Position.Z)
 				local l = Instance.new("PointLight")
 				l.Color = Color3.fromRGB(190, 205, 255)
 				l.Brightness = 1.6

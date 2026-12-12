@@ -136,6 +136,17 @@ local function snugToWall(at: Vector3, look: Vector3, half: number, ignore: { In
 	return at + bestSide * (bestDist - half - Cages.SnugGap)
 end
 
+-- How far a dog is from a lock: from the padlock or from the middle of the cage, whichever is nearer, so you can work it from any
+-- side (playtest 2026-12-12: "you shouldn't have to face the lock every time, if you're next to the crate it should just prompt you").
+local function reach(l: any, position: Vector3): number
+	local d = (position - l.spot.Position).Magnitude
+	local cage = l.cage
+	if cage and cage.Parent then
+		d = math.min(d, (position - cage:GetPivot().Position).Magnitude)
+	end
+	return d
+end
+
 local function aliveIn(player: Player): any
 	local character: any = player.Character
 	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
@@ -189,7 +200,7 @@ function CageService.lock(item: any, mapId: string?, marker: BasePart?): any
 	local plinth = (t:GetAttribute("Plinth") or 0.5) * scale
 	local itemPivot = item:GetPivot()
 	local bottomToPivot = itemPivot.Position.Y - (cf.Position.Y - ext.Y / 2)
-	local yaw = math.atan2(-look.X, -look.Z) -- turns -Z (a model's front) toward `look`
+	local yaw = math.atan2(look.X, look.Z) -- turns +Z (where the pet art's face is, pets_template.lua) toward `look`, the door
 	item:PivotTo(CFrame.new(floor + Vector3.new(0, plinth + bottomToPivot + 0.05, 0)) * CFrame.Angles(0, yaw, 0) * itemPivot.Rotation)
 	item.PrimaryPart.Anchored = true
 	item:SetAttribute(Cages.CagedAttribute, true)
@@ -315,7 +326,7 @@ local function step(dt: number)
 		local dogs = 0
 		for player in l.holders do
 			local root = if player.Parent then aliveIn(player) else nil
-			if root and (root.Position - l.spot.Position).Magnitude <= Cages.Range then
+			if root and reach(l, root.Position) <= Cages.Range then
 				dogs += 1
 			else
 				l.holders[player] = nil -- caught, left, or wandered off: they stop unlocking
@@ -396,7 +407,7 @@ function CageService:Start()
 		local best: Lock? = nil
 		local bestD = Cages.Range
 		for _, l in locks do
-			local d = if l.spot then (root.Position - l.spot.Position).Magnitude else math.huge
+			local d = if l.spot then reach(l, root.Position) else math.huge
 			if d <= bestD and l.progress < 1 then
 				best, bestD = l, d
 			end

@@ -1,7 +1,7 @@
 --!strict
 -- 55_forms_ui: EDIT-TIME BUILDER for Paranormal Pets (Batch 7). Run in Studio EDIT mode, then save.
 -- Builds StarterGui.FormsGui, the Collection Book and the equip screen. FormsController finds everything by name:
---   BookButton (TextButton): small "Book" button, top-left (below the Roblox menu), opens and closes the Book (also the B key)
+--   BookButton (TextButton): small "Pet Book" button, top-left (below the Roblox menu), opens and closes the Book (also the B key)
 --   Book (Frame, hidden): Title, Coins (TextLabel), Progress (TextLabel "2 / 4 Forms"), List (ScrollingFrame with a UIListLayout),
 --     Close (TextButton); inside List a hidden CardTemplate (Frame) with CreatureName, Status (TextLabel) and Equip (TextButton)
 --   NewForm (TextLabel): the big "New Form!" pop-up, hidden
@@ -72,7 +72,7 @@ end
 local gui = make("ScreenGui", { Name = "FormsGui", ResetOnSpawn = false }, StarterGui)
 make("UIScale", { Name = "AutoScale" }, gui)
 
-button(gui, "BookButton", "Book", UDim2.new(0.01, 0, 0.12, 0), UDim2.fromOffset(110, 56), SKY)
+button(gui, "BookButton", "Pet Book", UDim2.new(0.01, 0, 0.12, 0), UDim2.fromOffset(110, 56), SKY)
 
 local book = make("Frame", {
 	Name = "Book",

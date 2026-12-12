@@ -157,12 +157,38 @@ end
 
 function SeaEelController:Init() end
 
+-- The sea tentacles (map art, Config/SeaEel.Tentacles): a slow sway all night, and they rear up while a strike is on. Your screen only.
+local riseUntil = 0
+local function tentacles()
+	local t = Config.Tentacles
+	local node: Instance? = Workspace
+	for _, name in t.Path do
+		node = if node then node:WaitForChild(name, 20) else nil
+	end
+	if node == nil or not node:IsA("BasePart") then
+		return
+	end
+	local mesh = node :: BasePart
+	local home = mesh.CFrame
+	local base = home * CFrame.new(0, -mesh.Size.Y / 2, 0) -- sway round the bottom, like something under the water
+	local up = 0
+	RunService.RenderStepped:Connect(function(dt: number)
+		local now = os.clock()
+		up += ((if now < riseUntil then 1 else 0) - up) * math.min(1, dt * 3)
+		local a = math.rad(t.Sway) * math.sin(now * t.SwaySpeed * math.pi * 2)
+		local b = math.rad(t.Sway * 0.6) * math.sin(now * t.SwaySpeed * 1.7 + 1.3)
+		mesh.CFrame = (base * CFrame.Angles(a, 0, b) * CFrame.new(0, mesh.Size.Y / 2, 0)) + Vector3.new(0, up * t.Rise, 0)
+	end)
+end
+
 function SeaEelController:Start()
+	task.spawn(tentacles)
 	task.spawn(function()
 		local live = Workspace:WaitForChild("Live")
 		local function watch(f: Instance)
 			f.ChildAdded:Connect(function(child)
 				if child:IsA("BasePart") and child.Name == "EelStrike" then
+					riseUntil = os.clock() + Config.Warning + Config.Leap
 					task.defer(play, child)
 				end
 			end)

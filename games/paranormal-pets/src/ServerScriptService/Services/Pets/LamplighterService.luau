@@ -58,6 +58,13 @@ local phase = "Music"
 local phaseStart = 0 -- os.clock()
 local phaseEnds = 0 -- os.clock()
 local freezes = 0 -- real silences so far this night (the first few are never a trick)
+-- The Ringmaster's spotlight (Config/Lamplighter.Ringmaster.Spotlight): where it is, who it is after, and since when each dog is in it.
+local spotPos: Vector3? = nil
+local spotFor: Player? = nil
+local spotPickAt = 0
+local spotLast = 0
+local spotSentAt = 0
+local inSpot: { [Player]: number } = {}
 local lastFake = false -- the last warning was a trick
 
 -- Returns his Humanoid and root, or nil if he isn't spawned.
@@ -386,8 +393,67 @@ local function playSeconds(): number
 	return range[1] + math.random() * (range[2] - range[1])
 end
 
+-- Moves the spotlight toward the dog it is after (the nearest in reach, picked again every Repick seconds). During his calm start it
+-- rests at his feet. Every SendEvery seconds the screens get its place (RingSpot) and whether it is awake (RingSpotOn).
+local function spotStep(now: number)
+	local sp = Config.Ringmaster.Spotlight
+	local _, rootPart = parts()
+	if rootPart == nil then
+		return
+	end
+	if phase ~= "Spot" then
+		phase = "Spot"
+		phaseStart = now
+		phaseEnds = now + 1e6
+		publishPhase(now)
+	end
+	local pos = spotPos or rootPart.Position
+	local dt = math.clamp(now - spotLast, 0, 0.2)
+	spotLast = now
+	local goal = rootPart.Position
+	local awake = now >= safeUntil
+	if awake then
+		local current = spotFor
+		if now >= spotPickAt or current == nil or dogRoot(current) == nil or current:GetAttribute("InMap") ~= true then
+			spotPickAt = now + sp.Repick
+			local best, bestD = nil, math.huge
+			for _, player in Players:GetPlayers() do
+				local r = if player:GetAttribute("InMap") == true then dogRoot(player) else nil
+				if r and flat(r.Position, rootPart.Position) <= sp.Reach then
+					local d = flat(r.Position, pos)
+					if d < bestD then
+						best, bestD = player, d
+					end
+				end
+			end
+			spotFor = best
+		end
+		local r = if spotFor then dogRoot(spotFor :: Player) else nil
+		if r then
+			goal = r.Position
+		end
+	end
+	local rookie = Workspace:GetAttribute("RunRookie") == true
+	local speed = (if rookie then sp.RookieSpeed else sp.Speed) * (Workspace:GetAttribute("RushMult") or 1)
+	local to = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)
+	local step = speed * dt
+	local move = if to.Magnitude <= step then to else to.Unit * step
+	-- the height follows the ground it is over: snap to the goal's floor (one story at a time)
+	pos = Vector3.new(pos.X + move.X, pos.Y + (goal.Y - pos.Y) * math.min(1, dt * 4), pos.Z + move.Z)
+	spotPos = pos
+	if now - spotSentAt >= sp.SendEvery then
+		spotSentAt = now
+		Workspace:SetAttribute("RingSpot", pos - Vector3.new(0, 3, 0))
+		Workspace:SetAttribute("RingSpotOn", awake)
+	end
+end
+
 -- Moves the music game on when a phase is over. During his calm start the music just plays.
 local function ringStep(now: number)
+	if Config.Ringmaster.Spotlight.Enabled then
+		spotStep(now)
+		return
+	end
 	local music = Config.Ringmaster.Music
 	if now < safeUntil then
 		if phase ~= "Music" or phaseEnds < safeUntil then
@@ -438,6 +504,8 @@ local function ringLook(rootPart: BasePart, seen: Player?, seenDistance: number,
 		return nil, math.huge
 	end
 	local silent = phase == "Freeze" and now - phaseStart >= music.React
+	local sp = Config.Ringmaster.Spotlight
+	local lit = sp.Enabled and spotPos ~= nil
 	local best: Player? = nil
 	local bestDistance = math.huge
 	local eye = rootPart.Position + Vector3.new(0, 2, 0)
@@ -451,7 +519,20 @@ local function ringLook(rootPart: BasePart, seen: Player?, seenDistance: number,
 			local speed = Vector3.new(v.X, 0, v.Z).Magnitude
 			local distance = flat(root.Position, rootPart.Position)
 			local noticed = false
-			if silent then
+			local spotted = false
+			local sPos = spotPos
+			if lit and sPos and flat(root.Position, sPos) <= sp.Radius and math.abs(root.Position.Y - sPos.Y) <= Config.Vision.MaxHeight then
+				local since = inSpot[player] or now
+				inSpot[player] = since
+				spotted = now - since >= sp.React
+				player:SetAttribute("InSpotlight", true)
+			elseif lit then
+				inSpot[player] = nil
+				player:SetAttribute("InSpotlight", nil)
+			end
+			if spotted then
+				noticed = true
+			elseif silent then
 				-- moving on purpose: the dog is being steered (MoveDirection) and is really going somewhere. Speed alone is not
 				-- enough: he bumps a dog that holds still in his way, and that push must not count as the dog moving.
 				local steering = humanoid ~= nil and humanoid.MoveDirection.Magnitude > 0.1
@@ -460,7 +541,8 @@ local function ringLook(rootPart: BasePart, seen: Player?, seenDistance: number,
 			else
 				noticed = distance <= music.NearNotice and math.abs(root.Position.Y - rootPart.Position.Y) <= Config.Vision.MaxHeight
 			end
-			if noticed and distance < bestDistance and (humanoid == nil or humanoid.SeatPart == nil) and clearLine(eye, root) then
+			-- the spotlight is light from above: it needs no clear line from his eyes
+			if noticed and distance < bestDistance and (humanoid == nil or humanoid.SeatPart == nil) and (spotted or clearLine(eye, root)) then
 				best = player
 				bestDistance = distance
 			end
@@ -762,8 +844,18 @@ function LamplighterService.spawn(onMap: string?): boolean
 	sidestepUntil = 0
 	Workspace:SetAttribute("LamplighterSafeUntil", Workspace:GetServerTimeNow() + Config.SafeSeconds) -- his light is faint until then
 	Workspace:SetAttribute("LamplighterState", "Patrol")
-	ringOn = carnival and Config.Ringmaster.Music.Enabled
-	if ringOn then
+	ringOn = carnival and (Config.Ringmaster.Music.Enabled or Config.Ringmaster.Spotlight.Enabled)
+	spotPos = nil
+	spotFor = nil
+	spotPickAt = 0
+	spotLast = os.clock()
+	inSpot = {}
+	if ringOn and Config.Ringmaster.Spotlight.Enabled then
+		phase = "Spot"
+		phaseStart = os.clock()
+		phaseEnds = os.clock() + 1e6
+		publishPhase(os.clock())
+	elseif ringOn then
 		freezes = 0
 		lastFake = false
 		phase = "Music"
@@ -825,6 +917,11 @@ function LamplighterService.despawn()
 	Workspace:SetAttribute("RingPhase", nil)
 	Workspace:SetAttribute("RingFakes", nil)
 	Workspace:SetAttribute("RingPhaseEnds", nil)
+	Workspace:SetAttribute("RingSpot", nil)
+	Workspace:SetAttribute("RingSpotOn", nil)
+	for _, p in Players:GetPlayers() do
+		p:SetAttribute("InSpotlight", nil)
+	end
 	glitch = false
 end
 

@@ -27,7 +27,7 @@ local Audio: AudioConfig = {
 		Yard = "rbxassetid://111631783838916", -- "Spooky cartoon music": cozy-spooky lobby
 		Chase = "rbxassetid://1839622618", -- APM "Fighting Fear": faster while he chases you
 		Glitch = "rbxassetid://9125636146", -- PSE magic force field hum during the GL1TCH event
-		Carnival = "rbxassetid://113866405561573", -- "Moonlit Masquerade": the carnival's night
+		Carnival = "rbxassetid://129369550234275", -- "Haunting Lullaby" (free, Creator Store): the carnival's night. Playtest 2026-12-12: "scary, not exciting" (was "Moonlit Masquerade" 113866405561573)
 	},
 	Sfx = {
 		Footstep = "", -- your dog's own paws: left off (Roblox's character sounds already play, and quiet paws keep the Lamplighter's steps readable)

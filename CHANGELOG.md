@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-12: playtest notes
+- Intro Next/Skip all, volume sliders, PC camera mode, centred pickup prompt, Pet Book, signs, pets face forward, skin animations.
+- Go home by default, 1 and 2 stars open maps 2 and 3, all pets rescued starts the escape.
+- Sea tentacles move, sea monster reaches the bottom floor, Lamplighter a bit faster.
+- Ringmaster spotlight rule, scarier carnival music, hunted heartbeat tint, monster rule card, first-night checklist, cages from any side, lobby squads.
+
 ## 2026-12-12: The greenhouse rebuilt in the Carnival's voxel style
 Charlie said the first greenhouse art did not match the other maps. It is rebuilt from scratch in Blender with the same engine, voxel size and painting as the Carnival.
 - Half-stud voxels everywhere (the Gardener uses the same tiny voxels as the Lamplighter and the Ringmaster).

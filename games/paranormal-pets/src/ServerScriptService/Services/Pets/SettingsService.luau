@@ -33,6 +33,24 @@ function SettingsService:Init()
 	end
 	volumeSwitch("RequestSetMusic", "Music", 0.5)
 	volumeSwitch("RequestSetSfx", "Sfx", 0.8)
+	-- The PC camera mode (playtest 2026-12-12): the mouse turns the camera, Ctrl frees the cursor.
+	Net.Server.on("RequestSetMouseTurn", (Remotes :: any).RequestSetMouseTurn, function(player: Player, on: boolean)
+		local data: any = DataService.Get(player)
+		if data == nil then
+			return
+		end
+		data.Settings.MouseTurn = on
+		DataService.Replicate(player, "Settings")
+	end)
+	-- The Music and Sounds sliders (playtest 2026-12-12): a level from 0 to 1.
+	Net.Server.on("RequestSetVolume", (Remotes :: any).RequestSetVolume, function(player: Player, key: string, level: number)
+		local data: any = DataService.Get(player)
+		if data == nil then
+			return
+		end
+		data.Settings[key] = math.clamp(math.floor(level * 100 + 0.5) / 100, 0, 1)
+		DataService.Replicate(player, "Settings")
+	end)
 end
 
 -- Start: nothing to start.

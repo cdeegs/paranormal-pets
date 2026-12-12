@@ -41,12 +41,16 @@ local ORDER = {
 	"Pets/GlitchController", -- the GL1TCH event: screen flicker, portal glow, countdown
 	"Pets/AudioController", -- music and sound effects (ids in Config/Audio)
 	"Pets/EscapeController", -- the rare-grab alarm and the "boat leaves at dawn" escape
-	"Pets/RingmasterController", -- the carnival's "music stops, freeze!" banner (Config/Lamplighter.Ringmaster.Music)
+	"Pets/RingmasterController", -- the carnival Ringmaster's spotlight (Config/Lamplighter.Ringmaster.Spotlight)
+	"Pets/HuntedController", -- a soft red heartbeat on screen while a monster is after you (Config/Hunted)
+	"Pets/MonsterCardController", -- who the monster is and his one rule, when a night starts (Config/Hunted.Card)
+	"Pets/TutorialController", -- the first-night checklist with the exact buttons (Config/Tutorial)
 	"Pets/LightConeController", -- the Lamplighter's light: his vision cone as a beam from his lamp ("stay out of his light")
 	"Pets/WeekController", -- the Moon Week: "Night 3 of 5" chip and the Full Moon banner
 	"Pets/SeaEelController", -- the ghost eel: the warning ring and the leap
 	"Pets/WaterController", -- the pixel sea: drifts the two water textures
-	"Pets/SettingsController", -- the Settings panel (Reduce Flashing)
+	"Pets/SettingsController", -- the Settings panel (Reduce Flashing, Music and Sounds sliders)
+	"Pets/SoundMixController", -- every Sound in the Music or Sfx group, set from the sliders
 	"Pets/BoatController", -- steering the bank boat
 	"Pets/LampController", -- spins the lighthouse lamp
 	"Pets/PartyController", -- squad signs over the portals
@@ -58,6 +62,7 @@ local ORDER = {
 	"Pets/DoghouseController", -- the lobby Doghouse: perks and map stars
 	"Pets/ComebackController", -- the lobby Gifts button: daily gifts, Pet of the Week (Config/Comeback)
 	"Pets/PackController", -- the lobby Friends button: invite, join a friend, the Pack bonus
+	"Pets/SquadController", -- lobby squads: the invite card and the squad chip (Config/Squad)
 	"Pets/FxController", -- loot sparkle, Golden Bone glow
 	"Pets/MarkerController", -- bank coin while carrying, loot name tag, carry chip
 	"Pets/HudLayoutController", -- phones: packs the HUD buttons into rails, one centre line (Config/HudLayout)

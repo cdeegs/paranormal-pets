@@ -95,7 +95,8 @@ local function setCostume(character: any, id: string)
 	-- Stand it on the ground under the dog, facing the same way, centered on the dog's body.
 	local groundY = rootPart.Position.Y - rootPart.Size.Y / 2 - humanoid.HipHeight
 	local rootCf: CFrame = rootPart.CFrame
-	copy:PivotTo(CFrame.new(rootCf.Position) * rootCf.Rotation)
+	-- pet art faces +Z and a dog's front is -Z: turn the skin round so it walks forward (playtest 2026-12-12: the Moon Seal walked backwards)
+	copy:PivotTo(CFrame.new(rootCf.Position) * rootCf.Rotation * CFrame.Angles(0, math.pi, 0))
 	local cf, size = copy:GetBoundingBox()
 	copy:PivotTo(copy:GetPivot() + Vector3.new(rootCf.Position.X - cf.Position.X, groundY + size.Y / 2 - cf.Position.Y, rootCf.Position.Z - cf.Position.Z))
 	local primary: any = copy.PrimaryPart
@@ -108,10 +109,15 @@ local function setCostume(character: any, id: string)
 		end
 	end
 	if primary then
-		local weld: any = Instance.new("WeldConstraint")
-		weld.Part0 = rootPart
-		weld.Part1 = primary
-		weld.Parent = primary
+		-- a Motor6D, not a weld: every screen bobs, waddles and tips the skin as the dog walks, runs and jumps (AnimController,
+		-- Config/Anim.Skin; playtest 2026-12-12: "each of the skins should have an animation, right now they're just blocks")
+		local joint: any = Instance.new("Motor6D")
+		joint.Name = "FormJoint"
+		joint.Part0 = rootPart
+		joint.Part1 = primary
+		joint.C0 = rootPart.CFrame:ToObjectSpace(primary.CFrame)
+		joint.C1 = CFrame.identity
+		joint.Parent = primary
 	end
 	copy.Parent = character
 	for _, d in dogParts do

@@ -21,17 +21,19 @@ export type SeaEelConfig = {
 	NoRookie: boolean, -- no eel on a brand-new dog's first night
 	Color: Color3,
 	EyeColor: Color3,
+	Tentacles: { Path: { string }, Sway: number, SwaySpeed: number, Rise: number }, -- the sea tentacles (map art) sway, and rear up while the eel strikes
 }
 
 local SeaEel: SeaEelConfig = {
 	Enabled = true,
 	Maps = { "Lighthouse" },
 	StartAfter = 15,
-	Every = { 14, 24 },
+	Every = { 9, 16 }, -- playtest 2026-12-12: the lower floors were free, nothing happened down there (was 14..24)
 	Warning = 3,
 	Leap = 1.8,
 	Radius = 7,
-	SeaLevel = 11, -- the shipwreck rock tops out near 9, the house floor starts at 14
+	-- playtest 2026-12-12: "there should be a reason not to go down": the bottom floor of the house (floor at 14) is in reach now
+	SeaLevel = 17, -- the shipwreck rock tops out near 9, the house floor starts at 14
 	BoatSafe = 14,
 	Knock = 45,
 	Lift = 35,
@@ -39,6 +41,8 @@ local SeaEel: SeaEelConfig = {
 	NoRookie = true,
 	Color = Color3.fromRGB(90, 230, 210),
 	EyeColor = Color3.fromRGB(255, 240, 160),
+	-- playtest 2026-12-12: "the tentacle guys don't do anything": they sway all night and rear up out of the sea at every strike
+	Tentacles = { Path = { "Map", "SeaExtras", "Sea", "Sea_Tentacles" }, Sway = 6, SwaySpeed = 0.7, Rise = 4 },
 }
 
 return SeaEel

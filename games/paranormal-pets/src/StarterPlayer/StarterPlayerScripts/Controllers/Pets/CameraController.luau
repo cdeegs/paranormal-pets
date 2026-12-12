@@ -27,11 +27,78 @@ local function apply()
 	end
 end
 
+-- PC camera mode (Config/Dog.Camera.MouseTurn): true while the mouse should turn the camera right now.
+local function mouseTurnNow(): boolean
+	if UserInputService.TouchEnabled or not UserInputService.MouseEnabled then
+		return false
+	end
+	local ok, Data = pcall(require, script.Parent.Parent.DataController)
+	local settings: any = if ok then Data.Get("Settings") else nil
+	if settings == nil or settings.MouseTurn ~= true then
+		return false
+	end
+	if player:GetAttribute("InMap") ~= true or workspace:GetAttribute("RunState") ~= "Running" then
+		return false -- the lobby and the results always have a free cursor
+	end
+	if UserInputService:IsKeyDown(DogConfig.Camera.MouseTurn.FreeKey) then
+		return false
+	end
+	local gui = player:FindFirstChild("PlayerGui")
+	local settingsGui: any = gui and gui:FindFirstChild("SettingsGui")
+	if settingsGui and settingsGui:FindFirstChild("Panel") and settingsGui.Panel.Visible then
+		return false
+	end
+	return true
+end
+
+local hint: any = nil
+local function buildHint()
+	local g = Instance.new("ScreenGui")
+	g.Name = "MouseTurnHint"
+	g.ResetOnSpawn = false
+	g.DisplayOrder = 6
+	local t = Instance.new("TextLabel")
+	t.AnchorPoint = Vector2.new(0, 1)
+	t.Position = UDim2.new(0, 12, 1, -12)
+	t.Size = UDim2.fromOffset(250, 30)
+	t.BackgroundColor3 = Color3.fromRGB(20, 12, 36)
+	t.BackgroundTransparency = 0.3
+	t.TextColor3 = Color3.new(1, 1, 1)
+	t.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+	t.TextSize = 18
+	t.Text = DogConfig.Camera.MouseTurn.Hint
+	t:SetAttribute("Vox", "none")
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 6)
+	c.Parent = t
+	t.Parent = g
+	g.Enabled = false
+	g.Parent = player:WaitForChild("PlayerGui")
+	hint = g
+end
+
 -- Init: re-applies the camera whenever you spawn. Must not yield.
 function CameraController:Init()
 	player.CharacterAdded:Connect(function()
 		task.defer(apply)
 	end)
+	-- before the camera updates: with the cursor locked in the middle, Roblox's camera turns with the mouse
+	local was = false
+	RunService:BindToRenderStep("PetsMouseTurn", Enum.RenderPriority.Camera.Value - 1, function()
+		local on = mouseTurnNow()
+		if on then
+			UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+			UserInputService.MouseIconEnabled = false
+		elseif was then
+			UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+			UserInputService.MouseIconEnabled = true
+		end
+		was = on
+		if hint then
+			hint.Enabled = on
+		end
+	end)
+	task.spawn(buildHint)
 end
 
 -- Walls are art meshes with collision off, so Roblox's camera flies through them (and its own camera ignores see-through parts, so the

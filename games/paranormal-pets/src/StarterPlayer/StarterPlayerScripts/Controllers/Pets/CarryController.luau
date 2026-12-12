@@ -24,6 +24,8 @@ local AudioController = require(script.Parent.AudioController)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 local OnboardingRules = require(ReplicatedStorage.Shared.Pets.OnboardingRules)
 local CageController = require(script.Parent.CageController)
+local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
+local PromptConfig = require(ReplicatedStorage.Shared.Config.ActionPrompt)
 
 local CarryController = {}
 
@@ -36,7 +38,7 @@ local lastRequest = -math.huge
 local lastGrabAt = -math.huge -- when you last asked to grab: for a moment after it, the server hasn't told you the mouth is full yet
 local chargeBar: any? = nil
 local dots: { BasePart } = {} -- the aim arc shown while you charge
-local sendHint: TextLabel? = nil -- "R: send to boat" shown while you carry something within reach of the boat
+local sendHint: any = nil -- the action prompt in the middle of the screen: what to press right now (built in Start)
 -- Phones have 3 buttons: Action, Toss, Sprint (core player = kids on phones, research/core-player.md). The Action button
 -- (DogHUD.Grab) does whatever fits: Send near the boat, Open a cage lock you're standing at, Drop, or Grab.
 local canSendNow = false -- carrying, within send range of the boat, outside the auto-bank zone
@@ -254,21 +256,52 @@ local function sendToBoat()
 end
 
 local function updateSendHint()
-	local label = sendHint
-	if label == nil then
+	local distance = if carrying() then distanceToBank() else nil
+	canSendNow = distance ~= nil and BankRules.canSendFromRange(Workspace:GetAttribute("RunState") == "Running", true, distance)
+		and distance > Expedition.BankZoneRadius
+end
+
+-- The pet's name for the prompt ("Moon Seal"), or "it".
+local function nameOf(item: Model?): string
+	local id = if item then item:GetAttribute(CarryConfig.ItemIdAttribute) else nil
+	local creature = if type(id) == "string" then Creatures.ById[id] else nil
+	return if creature then creature.DisplayName else "it"
+end
+
+-- The action prompt in the middle of the screen (playtest 2026-12-12: "the UI for picking up should be in the middle of the
+-- screen, clear and obvious"): one line that names the exact button for your device. Words in Config/ActionPrompt.
+local function updatePrompt()
+	local plate = sendHint
+	if plate == nil then
 		return
 	end
-	local distance = if carrying() then distanceToBank() else nil
-	local dev = OnboardingRules.deviceOf((UserInputService :: any).PreferredInput.Name)
-	local want = if dev == "Pad" then "Press Y to send" else "Press R to send"
-	if label.Text ~= want then
-		label.Text = want
+	local key: string? = nil
+	local name = "it"
+	if player:GetAttribute("Ghost") ~= true and player:GetAttribute("BigMoment") ~= true then
+		if carrying() then
+			key = if canSendNow then "Send" else "Carry"
+		elseif CageController.nearPrompt() then
+			key = "Open"
+		elseif target ~= nil then
+			key = "Grab"
+			name = nameOf(target)
+		end
 	end
-	local canSend = distance ~= nil and BankRules.canSendFromRange(Workspace:GetAttribute("RunState") == "Running", true, distance)
-		and distance > Expedition.BankZoneRadius
-	canSendNow = canSend
-	-- phones: the Action button says "Send" instead of the words
-	label.Visible = canSend and dev ~= "Phone"
+	if key == nil or Workspace:GetAttribute("RunState") == "Results" then
+		plate.Visible = false
+		return
+	end
+	local dev = OnboardingRules.deviceOf((UserInputService :: any).PreferredInput.Name)
+	local words = (PromptConfig.Words :: any)[key]
+	local line = words and (words[dev] or words.Pc) or ""
+	line = string.gsub(line, "{name}", name)
+	local map = Workspace:GetAttribute("RunMap")
+	line = string.gsub(line, "{home}", (type(map) == "string" and PromptConfig.Home[map]) or "boat")
+	local badgeText, rest = string.match(line, "^%[(.-)%]%s*(.*)$")
+	plate.Badge.Visible = badgeText ~= nil
+	plate.Badge.Key.Text = badgeText or ""
+	plate.Words.Text = rest or line
+	plate.Visible = true
 end
 
 -- What the Action button does right now (nil = hidden).
@@ -313,6 +346,7 @@ end
 
 local function onFrame()
 	updateSendHint()
+	updatePrompt()
 	target = findTarget()
 	if (player:GetAttribute("GrabReady") == true) ~= (target ~= nil) then
 		player:SetAttribute("GrabReady", target ~= nil) -- GuideController only says "Tap Grab" while the Grab button is there
@@ -452,29 +486,83 @@ function CarryController:Start()
 		return Enum.ContextActionResult.Pass
 	end, false, 2000, Enum.KeyCode.R, Enum.KeyCode.ButtonY)
 
-	-- The hint (made here so no builder has to run for it).
+	-- The action prompt (made here so no builder has to run for it): a key badge and the words, above the middle of the bottom edge.
 	local playerGui = player:WaitForChild("PlayerGui")
 	local hudGui = Instance.new("ScreenGui")
 	hudGui.Name = "BankHint"
 	hudGui.ResetOnSpawn = false
 	hudGui.IgnoreGuiInset = true
-	local label = Instance.new("TextLabel")
-	label.AnchorPoint = Vector2.new(0.5, 1)
-	label.Position = UDim2.fromScale(0.5, 0.82)
-	label.Size = UDim2.fromOffset(280, 40)
-	label.BackgroundColor3 = Color3.fromRGB(20, 26, 40)
-	label.BackgroundTransparency = 0.25
-	label.TextColor3 = Color3.fromRGB(255, 226, 120)
-	label.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
-	label.TextSize = 20
-	label.Text = "Press R to send"
-	label.Visible = false
+	hudGui.DisplayOrder = 8
+	local plate: any = Instance.new("Frame")
+	plate.Name = "Prompt"
+	plate:SetAttribute("Vox", "none")
+	plate.AnchorPoint = Vector2.new(0.5, 0.5)
+	plate.Position = UDim2.fromScale(0.5, PromptConfig.Height)
+	plate.Size = UDim2.fromOffset(0, PromptConfig.PlateHeight)
+	plate.AutomaticSize = Enum.AutomaticSize.X
+	plate.BackgroundColor3 = Color3.fromRGB(20, 12, 36)
+	plate.BackgroundTransparency = 0.15
+	plate.BorderSizePixel = 0
+	plate.Visible = false
 	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 10)
-	corner.Parent = label
-	label.Parent = hudGui
+	corner.CornerRadius = UDim.new(0, 6)
+	corner.Parent = plate
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = PromptConfig.Rim
+	stroke.Thickness = 3
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Parent = plate
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 10)
+	pad.PaddingRight = UDim.new(0, 16)
+	pad.Parent = plate
+	local list = Instance.new("UIListLayout")
+	list.FillDirection = Enum.FillDirection.Horizontal
+	list.VerticalAlignment = Enum.VerticalAlignment.Center
+	list.Padding = UDim.new(0, 10)
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Parent = plate
+	local badge: any = Instance.new("Frame")
+	badge.Name = "Badge"
+	badge:SetAttribute("Vox", "none")
+	badge.LayoutOrder = 1
+	badge.Size = UDim2.fromOffset(0, PromptConfig.PlateHeight - 14)
+	badge.AutomaticSize = Enum.AutomaticSize.X
+	badge.BackgroundColor3 = PromptConfig.KeyColor
+	badge.BorderSizePixel = 0
+	local bc = Instance.new("UICorner")
+	bc.CornerRadius = UDim.new(0, 4)
+	bc.Parent = badge
+	local bpad = Instance.new("UIPadding")
+	bpad.PaddingLeft = UDim.new(0, 10)
+	bpad.PaddingRight = UDim.new(0, 10)
+	bpad.Parent = badge
+	local key: any = Instance.new("TextLabel")
+	key.Name = "Key"
+	key:SetAttribute("Vox", "none")
+	key.BackgroundTransparency = 1
+	key.Size = UDim2.new(0, 0, 1, 0)
+	key.AutomaticSize = Enum.AutomaticSize.X
+	key.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+	key.TextSize = PromptConfig.TextSize
+	key.TextColor3 = Color3.fromRGB(20, 12, 36)
+	key.Parent = badge
+	badge.Parent = plate
+	local words: any = Instance.new("TextLabel")
+	words.Name = "Words"
+	words:SetAttribute("Vox", "none")
+	words.LayoutOrder = 2
+	words.BackgroundTransparency = 1
+	words.Size = UDim2.new(0, 0, 1, 0)
+	words.AutomaticSize = Enum.AutomaticSize.X
+	words.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+	words.TextSize = PromptConfig.TextSize
+	words.TextColor3 = Color3.new(1, 1, 1)
+	words.TextStrokeTransparency = 0.4
+	words.Parent = plate
+	plate.Parent = hudGui
 	hudGui.Parent = playerGui
-	sendHint = label
+	sendHint = plate
 
 	RunService.Heartbeat:Connect(onFrame)
 end

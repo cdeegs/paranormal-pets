@@ -20,6 +20,7 @@ export type DogConfig = {
 	},
 	Bark: { Cooldown: number, Loudness: number, SoundId: string },
 	Camera: {
+		MouseTurn: { FreeKey: Enum.KeyCode, Hint: string, OffText: string, OnText: string },
 		Distance: number,
 		PhoneDistance: number,
 		MinZoom: number,
@@ -59,6 +60,10 @@ local Dog: DogConfig = {
 	},
 
 	Camera = {
+		-- PC only (playtest 2026-12-12: "an option to get off right-click mode... make it clear so people don't get stuck"). Settings has
+		-- "Camera: Hold right-click" (Roblox's way) and "Camera: Mouse turns". In Mouse turns, during a night the mouse turns the camera
+		-- and the cursor is hidden; holding FreeKey (or any window or the results being up, or the lobby) gives the cursor back.
+		MouseTurn = { FreeKey = Enum.KeyCode.LeftControl, Hint = "Hold Ctrl for your cursor", OffText = "Camera: Hold right-click to turn", OnText = "Camera: Mouse turns (Ctrl = cursor)" },
 		Distance = 12, -- starting third-person distance behind the dog on PC
 		PhoneDistance = 14, -- a bit further on phones so you can see around you
 		MinZoom = 6, -- closest zoom: never first person

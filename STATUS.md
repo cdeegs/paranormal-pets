@@ -2,6 +2,18 @@
 
 Current phase: 1 (MVP)
 
+Latest (2026-12-12): Charlie's playtest notes (long voice transcript) are built, installed and tested in Studio, saved as place version 204. Not yet published (see the reply in the thread).
+- Intro: every slide has Next and Skip all (Config/Intro). Settings: Music and Sounds sliders (Config/Mix, SoundMixController puts every sound in a group), Reduce Flashing works, PC camera mode (Settings button, Config/Dog.Camera.MouseTurn: the mouse turns the camera during a night, hold Ctrl for the cursor).
+- Middle-of-screen pickup prompt (Config/ActionPrompt), "Pet Book", plot signs face the path, pets and worn skins face forward (pet art faces +Z, dog front is -Z), skins hop/waddle/lean on a Motor6D "FormJoint" (Config/Anim.Skin).
+- Nights: Go home is the default after a night (Week.AutoNextNight=false); 1 star opens the carnival, 2 the greenhouse; every pet rescued starts the escape early (Escape.AllRescued).
+- Lighthouse: sea tentacles sway and rear up at strikes; the sea monster reaches the house's bottom floor (SeaLevel 17) and strikes more often; Lamplighter speeds 10/14/18.5, roams every 13-22 s.
+- Carnival: the music game is off. New rule "stay out of the spotlight" (Config/Lamplighter.Ringmaster.Spotlight): server moves Workspace RingSpot toward the nearest dog, sets Player InSpotlight; 0.8 s in it and he chases. RingmasterController draws the disc. Music is now "Haunting Lullaby" 129369550234275.
+- New: red heartbeat tint when hunted (Config/Hunted, HuntedController), a monster rule card at the start of each night (MonsterCardController), first-night checklist with the exact buttons (Config/Tutorial), cages open from any side (CageService reach()).
+- Squads (Config/Squad, SquadService, SquadController): "Squad up" prompt (F) on lobby dogs, invite card, squad chip; the countdown holds up to 60 s for squad mates who are not in yet.
+- New RemoteEvents made in ReplicatedStorage.Remotes: RequestSetVolume, RequestSquadAnswer, RequestSquadLeave, SquadInvite, SquadChanged, RequestSetMouseTurn. Server boots 35 modules, client 55, 0 problems.
+- Studio test notes: screen_capture shows a blank 3D view during Play while Studio is behind other windows (not a game bug). A server execute_luau that waits more than ~20 s returns "Target is not reachable" but the code still runs; keep server calls short and wait from the client.
+- Not done from the notes: make the UI look cooler and less generic, make the lobby clearer (left rail is packed, nothing more).
+
 Latest (2026-12-12): Map 3 art rebuilt in the Carnival's voxel style after Charlie's note ("build map 3 in blender voxel like the rest ... keep exact style and shape size of pixels in other map"). The first try (plain blocks voxelized at 1 stud) is gone. Built, tested in Studio and published.
 - tools/blender/make_greenhouse.py now AUTHORS the map with make_carnival.py's engine (imported): 0.5 stud cells for the map, 2 for the ground, 0.25 for small things, 0.1 for the Gardener; three tones per colour, painted bricks, planks, rust, leaf clumps. 68 meshes, 188,572 triangles. Previews: tools/blender/render_greenhouse.py writes art/renders/greenhouse.
 - Files: art/blender/greenhouse/{greenhouse,greenhouse_portal,gardener}.blend, art/glb/greenhouse/{greenhouse_a,greenhouse_b,greenhouse_portal,gardener}.glb + greenhouse.json. Same files in the main project art folder (Desktop/Paranormal Pets/art), the only folder approved for uploads in Studio's MCP Permissions.

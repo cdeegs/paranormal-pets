@@ -50,6 +50,18 @@ export type LamplighterConfig = {
 			FakeChance: number,
 			FakeAfter: number,
 		},
+		Spotlight: {
+			Enabled: boolean,
+			Radius: number,
+			Speed: number,
+			RookieSpeed: number,
+			React: number,
+			Repick: number,
+			Reach: number,
+			SendEvery: number,
+			Color: Color3,
+			HuntColor: Color3,
+		},
 	},
 	Path: { AgentRadius: number, AgentHeight: number, CanJump: boolean },
 	InvestigateMax: number,
@@ -67,9 +79,10 @@ export type LamplighterConfig = {
 }
 
 local Lamplighter: LamplighterConfig = {
-	PatrolSpeed = 8,
-	InvestigateSpeed = 12,
-	ChaseSpeed = 17.5, -- slower than a sprinting dog (24), a little faster than a walking one (16)
+	-- playtest 2026-12-12: "slightly too easy... a little bit faster, don't go too crazy": 8 / 12 / 17.5 before
+	PatrolSpeed = 10,
+	InvestigateSpeed = 14,
+	ChaseSpeed = 18.5, -- slower than a sprinting dog (24), a little faster than a walking one (16)
 	-- The first seconds of a chase he lunges (v135 review, change 5): a walking dog gets closer, a sprinting dog (24) still gets away.
 	-- So the chase is a real "run!" moment and kids learn Sprint, and the "just outrun him" rule holds (no hiding spots).
 	ChaseBurst = { Speed = 19, Seconds = 2 },
@@ -100,8 +113,9 @@ local Lamplighter: LamplighterConfig = {
 		--   * The rhythm is uneven: the music plays Play[1]..Play[2] seconds, the silence lasts Freeze[1]..Freeze[2] seconds and
 		--     nobody is told how long. After FakeAfter real silences, a warning is a trick FakeChance of the time: the music picks
 		--     up again ("Just kidding!"). Never two tricks in a row, never on a rookie night (those use RookieFreeze too).
+		-- The music game is off (playtest 2026-12-12: "I don't even like the music idea, change it"). Kept for reference.
 		Music = {
-			Enabled = true,
+			Enabled = false,
 			Play = { 7, 16 },
 			Warn = 3,
 			RookieWarn = 4,
@@ -115,6 +129,23 @@ local Lamplighter: LamplighterConfig = {
 			LockCounts = true,
 			FakeChance = 0.2,
 			FakeAfter = 2,
+		},
+		-- "Stay out of the spotlight!" (playtest 2026-12-12: a new, clear, suspenseful rule). His big circus spotlight glides over the
+		-- ground after the nearest dog, slower than a walking dog, so you can always step out of it. Stand in it for React seconds and
+		-- he knows where you are: the bell rings and he chases (sprint still beats him). The train's safe ring is still safe, the
+		-- spotlight sleeps through his calm start, and while it hunts one dog it re-picks the nearest every Repick seconds.
+		-- He has no lantern cone: the spotlight is how he sees. Pets/RingmasterController draws it from Workspace attribute RingSpot.
+		Spotlight = {
+			Enabled = true,
+			Radius = 8, -- studs: the circle of light
+			Speed = 9.5, -- studs a second (a walking dog does 16)
+			RookieSpeed = 6,
+			React = 0.8, -- seconds in the light before he knows (the light turns red at once: that is the warning)
+			Repick = 5,
+			Reach = 140, -- studs from him: a dog further than this is not hunted
+			SendEvery = 0.1, -- seconds between position updates sent to the screens
+			Color = Color3.fromRGB(255, 240, 190),
+			HuntColor = Color3.fromRGB(255, 70, 60),
 		},
 	},
 	GlitchSpeedMultiplier = 1.25, -- during the GL1TCH event (Batch 8)
@@ -154,7 +185,8 @@ local Lamplighter: LamplighterConfig = {
 	-- MaxDistance: he only roams toward a dog this close (studs). A dog still at the far start dock is across the sea, he cannot get there.
 	-- Tries: how many spots round the dog he lines up (ground within MaxStep studs of the dog's own floor); if he finds no way to one he
 	-- tries the next, and last of all the spot the dog stood on.
-	Roam = { Enabled = true, Every = { 22, 34 }, Offset = 14, NoiseMemory = 25, MinNoise = 20, MaxDistance = 150, Tries = 4, MaxStep = 3 },
+	-- playtest 2026-12-12: he stayed up top too long (Every was 22..34, MaxDistance 150)
+	Roam = { Enabled = true, Every = { 13, 22 }, Offset = 14, NoiseMemory = 25, MinNoise = 20, MaxDistance = 200, Tries = 4, MaxStep = 3 },
 	ModelScale = 0.9, -- a little shorter so he fits under beams and through doors (he used to get stuck)
 	-- Legs (studs, before ModelScale): both monster rigs have one tall root box that stood flat on the floor, so they had nothing to
 	-- step with and stuttered at the foot of every ramp and on door sills. At spawn the box is shortened from below by this much and the

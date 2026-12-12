@@ -132,7 +132,8 @@ function PetFollowService:Start()
 			local from: Vector3 = current.Position
 			local alpha = math.clamp(dt * 6, 0, 1)
 			local nextPos = from:Lerp(goal, alpha)
-			local face = CFrame.lookAt(nextPos, nextPos + look)
+			-- pet art faces +Z (pets_template.lua): point +Z where the dog is going (playtest 2026-12-12: the Moon Seal walked backwards)
+			local face = CFrame.lookAt(nextPos, nextPos - look)
 			pet:PivotTo(face)
 		end
 	end)
