@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-12: The greenhouse gets its Blender art
+The greenhouse, its lobby portal and the Gardener were plain blocks. They are now voxel models made in Blender, so they match the other two maps and can be edited.
+- Hedges have ragged tops and a few flowers, the stone is brick with moss, the iron frame has rust, the cart and tree are planked wood, the Gardener has shaded cloth and a straw hat.
+- Three .blend files (greenhouse, portal, Gardener) are in art/blender/greenhouse, made by tools/blender/make_greenhouse.py.
+- Three models were uploaded to Charlie's Roblox account. The plain blocks are still there, invisible, as the walls you bump into.
+- Checked in Studio play: server 33 / client 50 modules, 0 problems; all three portals start a night; the Gardener walks her round with the new body.
+- Not changed: glass, vine walls, glowing flowers and lanterns are still parts. No new pets yet.
+
 ## 2026-12-12: Overhaul batch 9, Map 3: the Overgrown Greenhouse and the Gardener
 A third map with a monster that plays differently from the other two. The Lamplighter looks for you, the Ringmaster listens for you, and the Gardener does not care about you at all: she follows her lanterns.
 - A green portal in the lobby (left of the Lighthouse one) opens at 8 stars. Chapter 3: "The Garden That Grew Too Much". You bring pets to a garden cart at the gate.

@@ -1,0 +1,246 @@
+{
+ "GH_Beds": {
+  "root": "G",
+  "center": [
+   0.0,
+   2.45,
+   0.0
+  ],
+  "size": [
+   92.0,
+   4.9,
+   92.0
+  ],
+  "tris": 4108
+ },
+ "GH_Cart": {
+  "root": "G",
+  "center": [
+   8.0,
+   1.7,
+   96.0
+  ],
+  "size": [
+   8.8,
+   3.4,
+   10.0
+  ],
+  "tris": 346
+ },
+ "GH_Fence": {
+  "root": "G",
+  "center": [
+   8.0,
+   5.25,
+   77.9
+  ],
+  "size": [
+   48.4,
+   10.5,
+   54.2
+  ],
+  "tris": 2378
+ },
+ "GH_Grounds_1": {
+  "root": "G",
+  "center": [
+   0.0,
+   0.0525,
+   23.9
+  ],
+  "size": [
+   120.0,
+   0.105,
+   147.8
+  ],
+  "tris": 18932
+ },
+ "GH_Grounds_2": {
+  "root": "G",
+  "center": [
+   36.0,
+   0.08,
+   -2.0
+  ],
+  "size": [
+   47.4,
+   0.05,
+   95.4
+  ],
+  "tris": 2896
+ },
+ "GH_Hedges": {
+  "root": "G",
+  "center": [
+   0.0,
+   4.0,
+   0.0
+  ],
+  "size": [
+   120.0,
+   8.0,
+   100.0
+  ],
+  "tris": 17024
+ },
+ "GH_Props": {
+  "root": "G",
+  "center": [
+   0.15,
+   3.5,
+   27.15
+  ],
+  "size": [
+   113.7,
+   7.0,
+   135.7
+  ],
+  "tris": 1146
+ },
+ "GH_Roof": {
+  "root": "G",
+  "center": [
+   0.0,
+   18.975,
+   0.0
+  ],
+  "size": [
+   120.8,
+   15.05,
+   100.1474
+  ],
+  "tris": 3812
+ },
+ "GH_Tree": {
+  "root": "G",
+  "center": [
+   -11.5,
+   18.0,
+   -40.0
+  ],
+  "size": [
+   19.0,
+   36.0,
+   20.0
+  ],
+  "tris": 5448
+ },
+ "GH_Walls": {
+  "root": "G",
+  "center": [
+   0.0,
+   8.4,
+   0.0
+  ],
+  "size": [
+   122.0,
+   16.8,
+   102.0
+  ],
+  "tris": 8274
+ },
+ "GHPortal_Portal": {
+  "root": "P",
+  "center": [
+   0.25,
+   14.55,
+   -1.2
+  ],
+  "size": [
+   27.5,
+   29.1,
+   7.6
+  ],
+  "tris": 2550
+ },
+ "Gardener_Art_ArmL": {
+  "root": "M",
+  "center": [
+   -1.75,
+   3.9,
+   -0.5
+  ],
+  "size": [
+   1.5,
+   5.0,
+   2.4
+  ],
+  "tris": 176,
+  "limb": "Art_ArmL"
+ },
+ "Gardener_Art_ArmR": {
+  "root": "M",
+  "center": [
+   1.75,
+   4.6,
+   0.0
+  ],
+  "size": [
+   0.9,
+   3.6,
+   0.9
+  ],
+  "tris": 78,
+  "limb": "Art_ArmR"
+ },
+ "Gardener_Art_Head": {
+  "root": "M",
+  "center": [
+   0.0,
+   8.1,
+   0.0
+  ],
+  "size": [
+   4.8,
+   3.4,
+   4.8
+  ],
+  "tris": 494,
+  "limb": "Art_Head"
+ },
+ "Gardener_Art_LegL": {
+  "root": "M",
+  "center": [
+   -0.65,
+   1.5,
+   -0.2
+  ],
+  "size": [
+   1.0,
+   3.0,
+   1.4
+  ],
+  "tris": 80,
+  "limb": "Art_LegL"
+ },
+ "Gardener_Art_LegR": {
+  "root": "M",
+  "center": [
+   0.65,
+   1.5,
+   -0.2
+  ],
+  "size": [
+   1.0,
+   3.0,
+   1.4
+  ],
+  "tris": 82,
+  "limb": "Art_LegR"
+ },
+ "Gardener_Art_Torso": {
+  "root": "M",
+  "center": [
+   0.0,
+   4.3,
+   0.025
+  ],
+  "size": [
+   3.0,
+   5.4,
+   2.35
+  ],
+  "tris": 434,
+  "limb": "Art_Torso"
+ }
+}

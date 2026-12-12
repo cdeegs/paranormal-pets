@@ -2,9 +2,16 @@
 
 Current phase: 1 (MVP)
 
+Latest (2026-12-12): the greenhouse, its portal and the Gardener now use Blender voxel models (Charlie said yes to uploads on 2026-12-12). Built, tested in Studio and published.
+- Blender source: tools/blender/make_greenhouse.py reads tools/blender/greenhouse_parts.csv (the parts dumped from Studio) and writes art/blender/greenhouse/{greenhouse,greenhouse_portal,gardener}.blend and art/glb/greenhouse/*.glb + greenhouse.json. The same files are in the main project art folder (Desktop/Paranormal Pets/art), which is the folder approved for uploads in Studio's MCP Permissions.
+- Uploaded Model assets on Charlie's account (Deegsdestroyer3000): Gardener 127754900605250, Greenhouse 98097074354022, Greenhouse Portal 119686407846163. The importer also made three palette images.
+- In Studio: ServerStorage.GreenhouseMeshes holds the three imports. GreenhouseArt.apply() builds the parts, then applyMeshes() clones the meshes into a BlenderArt folder under the map, the portal and the Gardener rig and makes the replaced parts invisible (attribute ArtHidden). The parts stay as collision and as the rig. Glass, vine walls, glowing pieces and the lawn are still parts.
+- To change the art: edit a .blend, export its .glb, upload it as a new Model, swap it into ServerStorage.GreenhouseMeshes (mesh names must stay the same) and run GreenhouseArt.apply(). If the layout itself changes, dump the parts again first.
+- Still borrowed: the greenhouse pets (no new pets or pet pictures were made).
+
 Latest (2026-12-12): overhaul batch 9 (Map 3, the Overgrown Greenhouse and the Gardener) is built, tested in Studio and published. The five-part overhaul job (review, clean-up, fun, story, Map 3) is done; what is left is the leftovers list and the launch items.
 - Map id "Greenhouse" (Config/Progression: 8 stars to unlock, quota 200). Its numbers are in Config/Greenhouse. World origin (3000, 0, 0): Workspace.Map3.Greenhouse; the lobby portal is Workspace.Map3.LobbyPortal.
-- The map, the portal and the Gardener's model are voxel Parts built by a script: ServerStorage.GreenhouseArt (repo: tools/blender/GreenhouseArt_module.luau), apply() / revert(). There is NO .blend for them yet. Charlie has not answered whether to upload Blender models to his Roblox account (asked 2026-12-12), so nothing was uploaded and the greenhouse borrows seven pets from the other two maps.
+- The map, the portal and the Gardener rig are first built as Parts by ServerStorage.GreenhouseArt (repo: tools/blender/GreenhouseArt_module.luau), apply() / revert(); see the entry above for the Blender meshes on top.
 - Land maps are now a table: Pets/MapPlaces.Land (Carnival, Greenhouse). A fourth land map is one more row plus its art, its Config/Expedition counts and its monster.
 - New server service Pets/GardenerService (her brain, the lanterns, the vine walls) and client controller Pets/VineController. Server boots 33 modules, client 50.
 - Her live model is still named "Lamplighter" with Monster = "Gardener" and she publishes LamplighterState, so the "!" mark, steps, speech bubbles and HUD line work unchanged. States: Patrol, Investigate (walking to a lantern), Chase, Search (carrying a lantern home), Catch.

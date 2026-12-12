@@ -595,6 +595,119 @@ local function buildGardener(): Model
 	return m
 end
 
+-- ---------------------------------------------------------------- Blender art (tools/blender/make_greenhouse.py)
+-- The voxel meshes made in Blender and uploaded as three models. ServerStorage.GreenhouseMeshes holds the three imports
+-- (any nesting; meshes are found by name). Each mesh's centre is in studs from its root's origin (art/glb/greenhouse/greenhouse.json).
+local MESHES: { [string]: { Root: string, Center: Vector3, Size: Vector3, Limb: string? } } = {
+	GH_Beds = { Root = "G", Center = Vector3.new(0, 2.45, 0), Size = Vector3.new(92, 4.9, 92) },
+	GH_Cart = { Root = "G", Center = Vector3.new(8, 1.7, 96), Size = Vector3.new(8.8, 3.4, 10) },
+	GH_Fence = { Root = "G", Center = Vector3.new(8, 5.25, 77.9), Size = Vector3.new(48.4, 10.5, 54.2) },
+	GH_Grounds_1 = { Root = "G", Center = Vector3.new(0, 0.0525, 23.9), Size = Vector3.new(120, 0.105, 147.8) },
+	GH_Grounds_2 = { Root = "G", Center = Vector3.new(36, 0.08, -2), Size = Vector3.new(47.4, 0.05, 95.4) },
+	GH_Hedges = { Root = "G", Center = Vector3.new(0, 4, 0), Size = Vector3.new(120, 8, 100) },
+	GH_Props = { Root = "G", Center = Vector3.new(0.15, 3.5, 27.15), Size = Vector3.new(113.7, 7, 135.7) },
+	GH_Roof = { Root = "G", Center = Vector3.new(0, 18.975, 0), Size = Vector3.new(120.8, 15.05, 100.147) },
+	GH_Tree = { Root = "G", Center = Vector3.new(-11.5, 18, -40), Size = Vector3.new(19, 36, 20) },
+	GH_Walls = { Root = "G", Center = Vector3.new(0, 8.4, 0), Size = Vector3.new(122, 16.8, 102) },
+	GHPortal_Portal = { Root = "P", Center = Vector3.new(0.25, 14.55, -1.2), Size = Vector3.new(27.5, 29.1, 7.6) },
+	Gardener_Art_ArmL = { Root = "M", Center = Vector3.new(-1.75, 3.9, -0.5), Size = Vector3.new(1.5, 5, 2.4), Limb = "Art_ArmL" },
+	Gardener_Art_ArmR = { Root = "M", Center = Vector3.new(1.75, 4.6, 0), Size = Vector3.new(0.9, 3.6, 0.9), Limb = "Art_ArmR" },
+	Gardener_Art_Head = { Root = "M", Center = Vector3.new(0, 8.1, 0), Size = Vector3.new(4.8, 3.4, 4.8), Limb = "Art_Head" },
+	Gardener_Art_LegL = { Root = "M", Center = Vector3.new(-0.65, 1.5, -0.2), Size = Vector3.new(1, 3, 1.4), Limb = "Art_LegL" },
+	Gardener_Art_LegR = { Root = "M", Center = Vector3.new(0.65, 1.5, -0.2), Size = Vector3.new(1, 3, 1.4), Limb = "Art_LegR" },
+	Gardener_Art_Torso = { Root = "M", Center = Vector3.new(0, 4.3, 0.025), Size = Vector3.new(3, 5.4, 2.35), Limb = "Art_Torso" },
+}
+
+-- True for a block the Blender meshes replace (the same rule make_greenhouse.py's parts dump used): solid, not glowing, not glass,
+-- not a vine wall (those move), not the lawn, not the sign.
+local function replaced(p: Instance): boolean
+	if not p:IsA("BasePart") or p:IsA("MeshPart") then
+		return false
+	end
+	local part = p :: BasePart
+	if part.Transparency > 0.05 or part.Material == Enum.Material.Neon or (part:IsA("Part") and (part :: Part).Shape ~= Enum.PartType.Block) then
+		return false
+	end
+	local parent = part.Parent
+	if parent and string.find(parent.Name, "^Vine_") then
+		return false
+	end
+	return part.Name ~= "Ground" and part.Name ~= "HumanoidRootPart" and part.Name ~= "PortalSign"
+end
+
+-- Swaps the plain blocks for the Blender meshes: the blocks stay (collision, the rig), invisible; the meshes are only looks.
+-- Returns how many meshes were placed (0 = ServerStorage.GreenhouseMeshes is missing: the plain blocks stay visible).
+function M.applyMeshes(): number
+	local store = ServerStorage:FindFirstChild("GreenhouseMeshes")
+	local map3 = Workspace:FindFirstChild("Map3")
+	local monsters = ServerStorage:FindFirstChild("Monsters")
+	local map = if map3 then map3:FindFirstChild("Greenhouse") else nil
+	local portal = if map3 then map3:FindFirstChild("LobbyPortal") else nil
+	local gardener = if monsters then monsters:FindFirstChild("Gardener") else nil
+	if store == nil or map == nil or portal == nil or gardener == nil then
+		return 0
+	end
+	local found: { [string]: MeshPart } = {}
+	for _, d in store:GetDescendants() do
+		if d:IsA("MeshPart") and MESHES[d.Name] then
+			found[d.Name] = d :: MeshPart
+		end
+	end
+	local roots: { [string]: { model: Instance, origin: Vector3 } } = {
+		G = { model = map, origin = ORIGIN },
+		P = { model = portal, origin = PORTAL },
+		M = { model = gardener, origin = Vector3.zero }, -- the rig is built standing on the origin
+	}
+	local placed = 0
+	for key, root in roots do
+		local old = root.model:FindFirstChild("BlenderArt")
+		if old then
+			old:Destroy()
+		end
+		local into = Instance.new("Folder")
+		into.Name = "BlenderArt"
+		local any = false
+		for name, info in MESHES do
+			local source = found[name]
+			if info.Root == key and source then
+				local mesh = source:Clone()
+				mesh.Size = info.Size
+				mesh.CFrame = CFrame.new(root.origin + info.Center) * CFrame.Angles(0, math.pi, 0) -- the importer turns meshes half a turn
+				mesh.Anchored = key ~= "M"
+				mesh.CanCollide = false
+				mesh.CanQuery = false
+				mesh.CanTouch = false
+				mesh.Massless = true
+				mesh.CastShadow = key ~= "G" or name ~= "GH_Grounds_1"
+				mesh.Material = Enum.Material.SmoothPlastic
+				if info.Limb then
+					local limb = root.model:FindFirstChild(info.Limb)
+					if limb and limb:IsA("BasePart") then
+						local weld = Instance.new("WeldConstraint")
+						weld.Part0 = limb
+						weld.Part1 = mesh
+						weld.Parent = mesh
+					end
+				end
+				mesh.Parent = into
+				any = true
+				placed += 1
+			end
+		end
+		if any then
+			for _, d in root.model:GetDescendants() do
+				if replaced(d) then
+					(d :: BasePart).Transparency = 1
+					;(d :: BasePart).CastShadow = false
+					d:SetAttribute("ArtHidden", true)
+				end
+			end
+			into.Parent = root.model
+		end
+	end
+	return placed
+end
+
 function M.revert()
 	local map3 = Workspace:FindFirstChild("Map3")
 	if map3 then
@@ -629,7 +742,8 @@ function M.apply()
 		monsters.Parent = ServerStorage
 	end
 	buildGardener().Parent = monsters
-	print(`[GreenhouseArt] built map 3: {count} parts`)
+	local meshes = M.applyMeshes()
+	print(`[GreenhouseArt] built map 3: {count} parts, {meshes} Blender meshes`)
 	return count
 end
 
