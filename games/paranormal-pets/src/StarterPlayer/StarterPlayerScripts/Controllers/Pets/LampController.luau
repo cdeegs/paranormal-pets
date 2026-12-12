@@ -45,26 +45,30 @@ end
 
 -- The carnival (Map2.MoonlightCarnival) is put away on your screen unless tonight's map is the Carnival, so its lights never show on
 -- the horizon from the Lighthouse sea (v135 review F13). Your screen only: the server still has it, and it comes back for a carnival night.
+-- The same goes for every land map (Pets/MapPlaces.Land): the greenhouse too.
 local stash: any = nil
-local carnival: any = nil
+local landModels: { [string]: any } = {}
 local function showCarnival()
-	local want = MapPlaces.runMap() == "Carnival"
-	local map2 = Workspace:FindFirstChild("Map2")
-	if carnival == nil then
-		carnival = if map2 then map2:FindFirstChild("MoonlightCarnival") else nil
-	end
-	if carnival == nil or map2 == nil then
-		return
-	end
-	if want and carnival.Parent ~= map2 then
-		carnival.Parent = map2
-	elseif not want and carnival.Parent == map2 then
-		if stash == nil then
-			stash = Instance.new("Folder")
-			stash.Name = "HiddenCarnival"
-			stash.Parent = ReplicatedStorage
+	for mapId, land in MapPlaces.Land do
+		local want = MapPlaces.runMap() == mapId
+		local folder = Workspace:FindFirstChild(land.Folder)
+		if landModels[mapId] == nil then
+			landModels[mapId] = if folder then folder:FindFirstChild(land.Model) else nil
 		end
-		carnival.Parent = stash
+		local landModel = landModels[mapId]
+		if landModel == nil or folder == nil then
+			continue
+		end
+		if want and landModel.Parent ~= folder then
+			landModel.Parent = folder
+		elseif not want and landModel.Parent == folder then
+			if stash == nil then
+				stash = Instance.new("Folder")
+				stash.Name = "HiddenCarnival"
+				stash.Parent = ReplicatedStorage
+			end
+			landModel.Parent = stash
+		end
 	end
 end
 

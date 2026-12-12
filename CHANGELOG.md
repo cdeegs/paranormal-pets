@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-12: Overhaul batch 9, Map 3: the Overgrown Greenhouse and the Gardener
+A third map with a monster that plays differently from the other two. The Lamplighter looks for you, the Ringmaster listens for you, and the Gardener does not care about you at all: she follows her lanterns.
+- A green portal in the lobby (left of the Lighthouse one) opens at 8 stars. Chapter 3: "The Garden That Grew Too Much". You bring pets to a garden cart at the gate.
+- Four lanterns hang on posts. Carry one in your mouth and any vine wall within 15 studs shrinks to the floor. Behind the vines are five nooks with the best pets. Lantern or pet, never both, so you have to put the light down to take the pet.
+- The Gardener walks to whichever lantern has left its post. One on the floor she picks up and carries home; one in your mouth she follows, and she catches you if she reaches you. While a lantern is out she notices nobody, so a dog hiding in a nook is safe unless she walks into it. Vines never grow back while a dog is behind them.
+- The screen tells you what she is doing: "She is coming for the lantern!", "Drop the lantern or run!", "She is taking the lantern back."
+- She has her own lines ("A flower for every pet...", "Back on your post, little light.") and Old Wick has three new memories about her (18 in all).
+- The greenhouse holds 8 pets a night, borrowed from the other maps for now (Lantern Duckling, Hermit Hamster, Fog Fox, Anchor Turtle, Cotton Candy Lamb, Ticket Bat, Starmane Cub, plus the every-map pets).
+- The map, portal and Gardener are voxel parts built by a script (ServerStorage.GreenhouseArt), not Blender models yet: uploading models needs Charlie's yes.
+- Under the hood: the code that knew about "the Carnival" now reads a table of land maps (Pets/MapPlaces.Land), so map 4 is a row, not a rewrite.
+- Checked in Studio play: server 33 / client 50 modules, 0 problems; all three portals start a night (Lighthouse with the Lamplighter, Carnival with the Ringmaster, Greenhouse with the Gardener). In the greenhouse: grabbed a lantern, the vine wall opened and stayed open while the dog was inside, she fetched the dropped lantern and hung it back, she caught the dog when it stood still with the lantern, a caged pet was unlocked, carried out and banked ("On the cart!"), the next night started. Found and fixed on the way: her status line said "He heard something...", she chased dogs that had already dropped the lantern, nook cages had their lock facing the back wall, flowers were too big, and she was a little too fast (fetch 10, chase 13.5; a dog with a lantern does 15.2).
+- Not checked: two dogs at once, a phone layout pass of this map, a full five-night week here.
+
 ## 2026-12-12: Overhaul batch 8, the new story, told while you play
 The old story was "the Lamplighter steals pets". The new one (approved 2026-12-12): Pawprint Hollow is where loved pets rest, and the grown-ups who looked after them could not say goodbye. Nobody is wicked. The full story is in STORY.md.
 - Old Wick remembers. After every night you finish he has one new memory, and it is the first thing he says when you come home. Fifteen in order, from "You did it! That pet is home now." to "One day he will see me. Keep going, pup."

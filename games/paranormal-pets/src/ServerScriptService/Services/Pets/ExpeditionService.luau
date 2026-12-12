@@ -19,6 +19,8 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local CarryService = require(script.Parent.CarryService)
 local CreatureService = require(script.Parent.CreatureService)
 local LamplighterService = require(script.Parent.LamplighterService)
+local GardenerService = require(script.Parent.GardenerService)
+local GreenhouseConfig = require(ReplicatedStorage.Shared.Config.Greenhouse)
 local GhostService = require(script.Parent.GhostService)
 local PurchaseService = require(script.Parent.Parent.PurchaseService)
 local EconomyService = require(script.Parent.Parent.EconomyService)
@@ -62,8 +64,18 @@ local function zoneCenter(): Vector3?
 end
 
 -- The map's monster. Lighthouse: the Lamplighter. Carnival: the Ringmaster (the same brain, Config/Lamplighter.Ringmaster).
+-- Greenhouse: the Gardener (her own brain: GardenerService).
 local function spawnMonster(mapId: string)
-	LamplighterService.spawn(mapId)
+	if mapId == "Greenhouse" then
+		GardenerService.spawn()
+	else
+		LamplighterService.spawn(mapId)
+	end
+end
+
+-- A greenhouse lantern is carried like a pet but never banks.
+local function banks(item: Instance?): boolean
+	return item ~= nil and item:GetAttribute(CarryConfig.ItemIdAttribute) ~= GreenhouseConfig.ItemId
 end
 
 -- Flat (ground) distance between two points.
@@ -194,7 +206,7 @@ local function checkBanking(center: Vector3)
 		for _, player in Players:GetPlayers() do
 			local item = CarryService.carriedItem(player)
 			local root = if item then item.PrimaryPart else nil
-			if item and root then
+			if item and root and banks(item) then
 				local ok = BankRules.shouldBank({
 					running = running,
 					carried = true,
@@ -216,7 +228,7 @@ local function checkBanking(center: Vector3)
 			local root = (item :: Model).PrimaryPart
 			local id = item:GetAttribute(CarryConfig.ItemIdAttribute)
 			-- only things a dog has carried (thrown or dropped at the boat); a spook still in its cage or never picked up never banks itself
-			if root and type(id) == "string" and item:GetAttribute("WasCarried") == true and item:GetAttribute("Caged") ~= true then
+			if root and type(id) == "string" and banks(item) and item:GetAttribute("WasCarried") == true and item:GetAttribute("Caged") ~= true then
 				local carried = item:GetAttribute(CarryConfig.CarriedByAttribute) ~= nil
 				local flat = flatDistance(root.Position, center)
 				if BankRules.looseItemBanks(running, carried, flat, root.Position.Y - center.Y) then
@@ -232,7 +244,7 @@ local function checkBanking(center: Vector3)
 	for _, item in CollectionService:GetTagged(CarryConfig.Tag) do
 		local root = (item :: Model).PrimaryPart
 		local id = item:GetAttribute(CarryConfig.ItemIdAttribute)
-		if root and type(id) == "string" and item:GetAttribute("WasCarried") == true and item:GetAttribute("Caged") ~= true then
+		if root and type(id) == "string" and banks(item) and item:GetAttribute("WasCarried") == true and item:GetAttribute("Caged") ~= true then
 			local carried = item:GetAttribute(CarryConfig.CarriedByAttribute) ~= nil
 			local thrown = item:GetAttribute("Thrown") == true
 			local distance = flatDistance(root.Position, center)
@@ -273,7 +285,7 @@ local function startRun()
 	local mapId = MapPlaces.runMap()
 	local placed = CreatureService.spawnRun(mapId)
 	if placed == 0 then
-		warn(`[ExpeditionService] nothing spawned on {mapId}: run builders 80_house and 60_test_items (carnival: CarnivalArt.apply())`)
+		warn(`[ExpeditionService] nothing spawned on {mapId}: run builders 80_house and 60_test_items (carnival: CarnivalArt.apply(), greenhouse: GreenhouseArt.apply())`)
 	end
 	spawnMonster(mapId)
 	local rookieStart = Workspace:GetAttribute("RunRookieStart") == true and mapId == "Lighthouse"
@@ -384,6 +396,7 @@ local function endRun(reason: string)
 	end
 	CarryService.dropEveryone()
 	LamplighterService.despawn()
+	GardenerService.despawn()
 	GlitchService.onRunEnd()
 	local total = SquadPoolService.total()
 	local share = BankRules.share(total, LobbyService.inMapCount())
@@ -535,6 +548,7 @@ local function onFrame()
 					for _, player in Players:GetPlayers() do
 						if LobbyService.isInMap(player) and GhostService.reviveOne(player) then
 							LamplighterService.grantGrace()
+							GardenerService.grantGrace()
 						end
 					end
 				end
@@ -596,6 +610,9 @@ local function onRequestBank(player: Player)
 		return
 	end
 	local carried = CarryService.carriedItem(player)
+	if not banks(carried) then
+		return
+	end
 	local jackpot, spiritOf = isJackpot(carried), if carried then carried:GetAttribute("SpiritOf") else nil
 	local id = CarryService.consume(player)
 	if id then
@@ -607,6 +624,7 @@ end
 function ExpeditionService:Init()
 	PurchaseService.RegisterGrant("Revive", function(player: Player, _data: any, _def: any, _purchaseId: string): boolean
 		if GhostService.reviveOne(player) then
+			GardenerService.grantGrace()
 			LamplighterService.grantGrace() -- a few seconds before he can catch anyone again
 			return true
 		end

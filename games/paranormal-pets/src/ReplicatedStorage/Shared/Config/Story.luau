@@ -46,6 +46,9 @@ local Story: StoryConfig = {
 		"His light is still looking for me.",
 		"The Ringmaster is sad in his own way.",
 		"He won't let his show end. Ever.",
+		"The Gardener grew a flower for each pet.",
+		"She can't cut one back. Not even one.",
+		"Carry her lantern. The vines shy away.",
 		"They aren't bad. They can't say goodbye.",
 		"Each pet you bring home shows them how.",
 		"One day he will see me. Keep going, pup.",
@@ -53,6 +56,7 @@ local Story: StoryConfig = {
 	Chapters = {
 		Lighthouse = { Title = "Chapter 1: The Keeper's Light" },
 		Carnival = { Title = "Chapter 2: The Show That Never Ends" },
+		Greenhouse = { Title = "Chapter 3: The Garden That Grew Too Much" },
 	},
 	HomeTitle = "Home to Pawprint Hollow...",
 	Tips = {
@@ -104,6 +108,28 @@ local Story: StoryConfig = {
 			Catch = {
 				"Take a bow, little star!",
 				"You'll love the show. You'll see.",
+			},
+		},
+		Gardener = {
+			Name = "The Gardener",
+			Color = Color3.fromRGB(150, 255, 140),
+			Patrol = {
+				"A flower for every pet...",
+				"Grow, my darlings. Grow.",
+				"I can't cut a single one.",
+				"Hush now. Roots and all.",
+			},
+			Chase = {
+				"Who took my lantern?",
+				"Little paws in my garden!",
+			},
+			Search = {
+				"Back on your post, little light.",
+				"There. All tidy again.",
+			},
+			Catch = {
+				"I'll plant you somewhere safe.",
+				"Stay and grow with us.",
 			},
 		},
 	},

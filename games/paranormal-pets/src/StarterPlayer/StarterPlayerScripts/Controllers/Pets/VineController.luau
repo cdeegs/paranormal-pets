@@ -1,0 +1,74 @@
+--!strict
+-- VineController: the greenhouse's vine walls shrink away from a lantern's light and grow back (map 3). The server decides which wall is
+-- open (GardenerService sets the Model attribute Open and the collision); this only plays the look on your screen: each vine block sinks
+-- to a low stub on the floor (the blocks above it fade out), then stands back up. Vine walls carry the CollectionService tag "VineWall".
+local CollectionService = game:GetService("CollectionService")
+local TweenService = game:GetService("TweenService")
+
+local Greenhouse = require(game:GetService("ReplicatedStorage").Shared.Config.Greenhouse)
+
+local VineController = {}
+
+local TAG = "VineWall"
+local STUB = 0.12 -- a shrunk vine is this much of its height
+
+type Rest = { size: Vector3, cframe: CFrame, transparency: number }
+local rest: { [BasePart]: Rest } = {}
+
+local function show(model: Instance, instant: boolean)
+	local open = model:GetAttribute("Open") == true
+	local info = TweenInfo.new(if instant then 0 else Greenhouse.Vines.ShrinkSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	local list: { BasePart } = {}
+	local floor = math.huge
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			local part = d :: BasePart
+			local was = rest[part]
+			if was == nil then
+				was = { size = part.Size, cframe = part.CFrame, transparency = part.Transparency }
+				rest[part] = was
+			end
+			table.insert(list, part)
+			floor = math.min(floor, was.cframe.Position.Y - was.size.Y / 2)
+		end
+	end
+	for _, part in list do
+		do
+			local was = rest[part]
+			local goal: { [string]: any }
+			if open then
+				local low = was.size.Y * STUB
+				local bottom = was.cframe.Position.Y - was.size.Y / 2
+				goal = {
+					Size = Vector3.new(was.size.X, low, was.size.Z),
+					CFrame = was.cframe + Vector3.new(0, floor + low / 2 - was.cframe.Position.Y, 0),
+					Transparency = if bottom - floor < 0.5 then 0.35 else 1,
+				}
+			else
+				goal = { Size = was.size, CFrame = was.cframe, Transparency = was.transparency }
+			end
+			TweenService:Create(part, info, goal):Play()
+		end
+	end
+end
+
+local function watch(model: Instance)
+	model:GetAttributeChangedSignal("Open"):Connect(function()
+		show(model, false)
+	end)
+	if model:GetAttribute("Open") == true then
+		show(model, true)
+	end
+end
+
+-- Init: nothing to set up. Must not yield.
+function VineController:Init() end
+
+function VineController:Start()
+	for _, model in CollectionService:GetTagged(TAG) do
+		watch(model)
+	end
+	CollectionService:GetInstanceAddedSignal(TAG):Connect(watch)
+end
+
+return VineController

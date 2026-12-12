@@ -75,7 +75,7 @@ local function escapeLine(results: Results): string
 	end
 	local home, left = names(results.home), names(results.left)
 	local parts: { string } = {}
-	local ride = if MapPlaces.runMap() == "Carnival" then "train" else "boat"
+	local ride = MapPlaces.ride()
 	if #home > 0 then
 		local bonus = results.homeBonus or 0
 		table.insert(parts, `Made the {ride}: {table.concat(home, ", ")}{if bonus > 0 then ` (+{bonus} each)` else ""}`)

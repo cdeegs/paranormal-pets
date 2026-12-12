@@ -2,6 +2,16 @@
 
 Current phase: 1 (MVP)
 
+Latest (2026-12-12): overhaul batch 9 (Map 3, the Overgrown Greenhouse and the Gardener) is built, tested in Studio and published. The five-part overhaul job (review, clean-up, fun, story, Map 3) is done; what is left is the leftovers list and the launch items.
+- Map id "Greenhouse" (Config/Progression: 8 stars to unlock, quota 200). Its numbers are in Config/Greenhouse. World origin (3000, 0, 0): Workspace.Map3.Greenhouse; the lobby portal is Workspace.Map3.LobbyPortal.
+- The map, the portal and the Gardener's model are voxel Parts built by a script: ServerStorage.GreenhouseArt (repo: tools/blender/GreenhouseArt_module.luau), apply() / revert(). There is NO .blend for them yet. Charlie has not answered whether to upload Blender models to his Roblox account (asked 2026-12-12), so nothing was uploaded and the greenhouse borrows seven pets from the other two maps.
+- Land maps are now a table: Pets/MapPlaces.Land (Carnival, Greenhouse). A fourth land map is one more row plus its art, its Config/Expedition counts and its monster.
+- New server service Pets/GardenerService (her brain, the lanterns, the vine walls) and client controller Pets/VineController. Server boots 33 modules, client 50.
+- Her live model is still named "Lamplighter" with Monster = "Gardener" and she publishes LamplighterState, so the "!" mark, steps, speech bubbles and HUD line work unchanged. States: Patrol, Investigate (walking to a lantern), Chase, Search (carrying a lantern home), Catch.
+- Cages in the five vine nooks use FixedFacing markers so the lock faces the way in.
+- Studio test note: a script that PivotTos the dog onto a portal twice can drag it back to the lobby after it has entered. Pivot once. After the results card the dog goes straight into the next night on the same map (ExpeditionService "go again").
+- Not done: a .blend for the greenhouse and Gardener, pets of its own, its own music, the ghost messages still say "boat", a carried lantern does not show on the Gardener's hand in a nice pose (it is welded under her right arm).
+
 Latest (2026-12-12): overhaul batch 8 (the new story) is built, tested in Studio and published. Next: batch 9 (Map 3, the Overgrown Greenhouse and the Gardener).
 - The story is in STORY.md (it replaces story-script.md). Every story line is in Config/Story; the intro and Old Wick's how-to lines are in Config/Intro.
 - New client controller Pets/StoryController (the monsters' speech bubbles). The client now boots 49 modules.

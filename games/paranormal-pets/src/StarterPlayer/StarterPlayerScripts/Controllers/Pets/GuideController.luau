@@ -188,10 +188,10 @@ local function objective(): (Vector3?, string?)
 	local wheel: any = if van then van:FindFirstChild("Wheel") else nil
 	local rowSpot: any = if hull then hull:FindFirstChild("RowSpot") else nil
 	local helmPos: Vector3? = if rowSpot then rowSpot.WorldPosition elseif wheel then wheel.Position else hullPos -- where the Row prompt is
-	local carnival = MapPlaces.runMap() == "Carnival"
+	local carnival = MapPlaces.isLand()
 	if player:GetAttribute(CarryConfig.WeightAttribute) ~= nil then
 		local zone = MapPlaces.bankZone()
-		return (if zone then zone.Position else hullPos), (if carnival then "Bring it to the train" else "Bring it to the boat")
+		return (if zone then zone.Position else hullPos), (if player:GetAttribute(CarryConfig.MouthAttribute) == "Lantern" then "Light up the vines" else `Bring it to the {MapPlaces.ride()}`)
 	end
 	-- in the boat: rowing words, never "find loot"
 	local character = player.Character

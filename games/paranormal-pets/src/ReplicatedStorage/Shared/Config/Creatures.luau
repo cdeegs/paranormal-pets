@@ -37,6 +37,9 @@ export type CreatureConfig = {
 
 local LIGHTHOUSE = { "Lighthouse" }
 local CARNIVAL = { "Carnival" }
+-- Map 3 (the Overgrown Greenhouse) has no pets of its own yet: it borrows these from the other two maps until its own are made.
+local LIGHTHOUSE_GARDEN = { "Lighthouse", "Greenhouse" }
+local CARNIVAL_GARDEN = { "Carnival", "Greenhouse" }
 
 -- The normal pets. SpawnWeights are per map: on each map they add up to 100 (about 66% Common, 24% Rare, 8% Epic, 2% Legendary).
 local Base: { Creature } = {
@@ -49,21 +52,21 @@ local Base: { Creature } = {
 
 	-- the lighthouse (sea pets)
 	{ Id = "JellyKitty", DisplayName = "Jelly Kitty", Rarity = "Common", Weight = "Light", Loudness = 0, BankValue = 25, SpawnWeight = 16, Order = 5, Scale = 1.8, Maps = LIGHTHOUSE },
-	{ Id = "LanternDuckling", DisplayName = "Lantern Duckling", Rarity = "Common", Weight = "Light", Loudness = 0, BankValue = 25, SpawnWeight = 16, Order = 6, Scale = 1.6, Maps = LIGHTHOUSE },
-	{ Id = "HermitHamster", DisplayName = "Hermit Hamster", Rarity = "Common", Weight = "Light", Loudness = 0, BankValue = 30, SpawnWeight = 16, Order = 7, Scale = 1.8, Maps = LIGHTHOUSE },
-	{ Id = "FogFox", DisplayName = "Fog Fox", Rarity = "Rare", Weight = "Medium", Loudness = 15, BankValue = 65, SpawnWeight = 8, Order = 8, Scale = 1.5, Maps = LIGHTHOUSE },
+	{ Id = "LanternDuckling", DisplayName = "Lantern Duckling", Rarity = "Common", Weight = "Light", Loudness = 0, BankValue = 25, SpawnWeight = 16, Order = 6, Scale = 1.6, Maps = LIGHTHOUSE_GARDEN },
+	{ Id = "HermitHamster", DisplayName = "Hermit Hamster", Rarity = "Common", Weight = "Light", Loudness = 0, BankValue = 30, SpawnWeight = 16, Order = 7, Scale = 1.8, Maps = LIGHTHOUSE_GARDEN },
+	{ Id = "FogFox", DisplayName = "Fog Fox", Rarity = "Rare", Weight = "Medium", Loudness = 15, BankValue = 65, SpawnWeight = 8, Order = 8, Scale = 1.5, Maps = LIGHTHOUSE_GARDEN },
 	{ Id = "MoonSeal", DisplayName = "Moon Seal", Rarity = "Rare", Weight = "Medium", Loudness = 15, BankValue = 65, SpawnWeight = 8, Order = 9, Scale = 2.0, Maps = LIGHTHOUSE },
-	{ Id = "AnchorTurtle", DisplayName = "Anchor Turtle", Rarity = "Epic", Weight = "Heavy", Loudness = 35, BankValue = 160, SpawnWeight = 4, Order = 10, Scale = 1.4, Maps = LIGHTHOUSE },
+	{ Id = "AnchorTurtle", DisplayName = "Anchor Turtle", Rarity = "Epic", Weight = "Heavy", Loudness = 35, BankValue = 160, SpawnWeight = 4, Order = 10, Scale = 1.4, Maps = LIGHTHOUSE_GARDEN },
 	{ Id = "KrakenKitten", DisplayName = "Kraken Kitten", Rarity = "Legendary", Weight = "Medium", Loudness = 40, BankValue = 300, SpawnWeight = 2, Order = 11, Scale = 1.8, Maps = LIGHTHOUSE },
 
 	-- the Moonlight Carnival
 	{ Id = "BalloonPup", DisplayName = "Balloon Pup", Rarity = "Common", Weight = "Light", Loudness = 0, BankValue = 25, SpawnWeight = 16, Order = 12, Scale = 1.5, Maps = CARNIVAL },
 	{ Id = "PopcornHamster", DisplayName = "Popcorn Hamster", Rarity = "Common", Weight = "Light", Loudness = 0, BankValue = 30, SpawnWeight = 16, Order = 13, Scale = 1.8, Maps = CARNIVAL },
-	{ Id = "CottonCandyLamb", DisplayName = "Cotton Candy Lamb", Rarity = "Common", Weight = "Light", Loudness = 0, BankValue = 25, SpawnWeight = 16, Order = 14, Scale = 1.9, Maps = CARNIVAL },
+	{ Id = "CottonCandyLamb", DisplayName = "Cotton Candy Lamb", Rarity = "Common", Weight = "Light", Loudness = 0, BankValue = 25, SpawnWeight = 16, Order = 14, Scale = 1.9, Maps = CARNIVAL_GARDEN },
 	{ Id = "ClownPoodle", DisplayName = "Clown Poodle", Rarity = "Rare", Weight = "Medium", Loudness = 15, BankValue = 65, SpawnWeight = 8, Order = 15, Scale = 1.45, Maps = CARNIVAL },
-	{ Id = "TicketBat", DisplayName = "Ticket Bat", Rarity = "Rare", Weight = "Light", Loudness = 15, BankValue = 60, SpawnWeight = 8, Order = 16, Scale = 2.0, Maps = CARNIVAL },
+	{ Id = "TicketBat", DisplayName = "Ticket Bat", Rarity = "Rare", Weight = "Light", Loudness = 15, BankValue = 60, SpawnWeight = 8, Order = 16, Scale = 2.0, Maps = CARNIVAL_GARDEN },
 	{ Id = "CarouselPony", DisplayName = "Carousel Pony", Rarity = "Epic", Weight = "Heavy", Loudness = 35, BankValue = 160, SpawnWeight = 4, Order = 17, Scale = 1.25, Maps = CARNIVAL },
-	{ Id = "StarmaneCub", DisplayName = "Starmane Cub", Rarity = "Legendary", Weight = "Medium", Loudness = 40, BankValue = 300, SpawnWeight = 2, Order = 18, Scale = 1.85, Maps = CARNIVAL },
+	{ Id = "StarmaneCub", DisplayName = "Starmane Cub", Rarity = "Legendary", Weight = "Medium", Loudness = 40, BankValue = 300, SpawnWeight = 2, Order = 18, Scale = 1.85, Maps = CARNIVAL_GARDEN },
 }
 
 -- Rare variants. Chance = odds a picked pet turns into this variant (checked in this order). Worth ValueMultiplier times the pet and

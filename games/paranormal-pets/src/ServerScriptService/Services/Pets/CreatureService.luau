@@ -314,8 +314,9 @@ end
 -- Puts this run's creatures and relics on the map's spawn points (random points, weighted picks). Returns how many it placed.
 function CreatureService.spawnRun(mapId: string?): number
 	local id = mapId or MapPlaces.runMap()
-	local creatureCount = if id == "Carnival" then Expedition.Carnival.CreatureSpawnsPerRun else Expedition.CreatureSpawnsPerRun
-	local relicCount = if id == "Carnival" then Expedition.Carnival.RelicSpawnsPerRun else Expedition.RelicSpawnsPerRun
+	local land: any = if MapPlaces.isLand(id) then (Expedition :: any)[id] else nil -- Expedition.Carnival / Expedition.Greenhouse
+	local creatureCount = if land then land.CreatureSpawnsPerRun else Expedition.CreatureSpawnsPerRun
+	local relicCount = if land then land.RelicSpawnsPerRun else Expedition.RelicSpawnsPerRun
 	CreatureService.clearRun()
 	local models = ReplicatedStorage:FindFirstChild("Models")
 	local ids, weights, values = RosterRules.pool(id) -- this map's pets (Config/Creatures.Maps)

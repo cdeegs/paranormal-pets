@@ -26,7 +26,7 @@ return function(): string
 
 	local stars: { [string]: number } = {}
 	check(Rules.mapOpen("Lighthouse", stars), "the first map is always open")
-	check(not Rules.mapOpen("Mill", stars), "an unbuilt map stays closed")
+	check(not Rules.mapOpen("Mill", stars), "an unknown map stays closed")
 	check(not Rules.mapOpen("Carnival", stars), "the carnival needs stars")
 	check(Rules.mapOpen("Carnival", { Lighthouse = 3 }), "3 lighthouse stars open the carnival")
 	check(not Rules.mapOpen("Carnival", { Lighthouse = 2, Nope = 3 }), "unknown maps add no stars")

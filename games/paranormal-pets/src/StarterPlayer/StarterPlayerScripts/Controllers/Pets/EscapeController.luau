@@ -95,7 +95,7 @@ local function onAlarm()
 	end
 	local by = Workspace:GetAttribute("AlarmBy")
 	if by == player.UserId then
-		showBanner("RUN!", `Get the {name} to the {if MapPlaces.runMap() == "Carnival" then "train" else "boat"}!`, RED, Expedition.Alarm.BannerSeconds)
+		showBanner("RUN!", `Get the {name} to the {MapPlaces.ride()}!`, RED, Expedition.Alarm.BannerSeconds)
 	else
 		local who = if type(by) == "number" then Players:GetPlayerByUserId(by) else nil
 		showBanner("RUN!", `{if who then who.DisplayName else "A friend"} grabbed a {name}!`, RED, Expedition.Alarm.BannerSeconds)
@@ -139,8 +139,9 @@ local function onFrame()
 		hideEscape()
 		return
 	end
-	local carnival = MapPlaces.runMap() == "Carnival"
-	local ride = if carnival then "Train" else "Boat"
+	local carnival = MapPlaces.isLand()
+	local rideWord = MapPlaces.ride()
+	local ride = string.upper(string.sub(rideWord, 1, 1)) .. string.sub(rideWord, 2)
 	if hornFor ~= endsAt then
 		hornFor = endsAt
 		AudioController.play("Horn")

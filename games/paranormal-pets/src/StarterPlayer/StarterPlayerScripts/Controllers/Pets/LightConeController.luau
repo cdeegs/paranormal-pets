@@ -149,6 +149,9 @@ local function draw(dt: number)
 	local now = Workspace:GetServerTimeNow()
 	local sleepy = now < ((Workspace:GetAttribute("LamplighterSafeUntil") :: number?) or 0)
 	local chasing = Workspace:GetAttribute("LamplighterState") == "Chase"
+	if model and model:GetAttribute("Monster") == "Gardener" then
+		model = nil -- the Gardener does not look for you: she follows the lantern. No cone.
+	end
 	if Workspace:GetAttribute("RingPhase") ~= nil and not chasing then
 		model = nil -- the Ringmaster watches for movement when the music stops, not with a light: no cone unless he chases
 	end

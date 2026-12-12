@@ -89,6 +89,9 @@ function AdminController:Start()
 	end
 
 	local after = #Creatures.List + 2
+	button(panel, "Teleport: Greenhouse", after + 2, Color3.fromRGB(40, 120, 60), function()
+		Net.Client.fire("RequestStudioTeleport", "Greenhouse")
+	end)
 	button(panel, "Teleport: Carnival", after, Color3.fromRGB(150, 40, 60), function()
 		Net.Client.fire("RequestStudioTeleport", "Carnival")
 	end)

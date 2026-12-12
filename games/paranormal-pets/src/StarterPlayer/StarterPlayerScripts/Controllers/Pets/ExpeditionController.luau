@@ -111,23 +111,26 @@ local function nameOf(id: string): string
 	return if relic then relic.DisplayName else id
 end
 
--- The carnival portal's sign shows this player's lock: OPEN, or LOCKED with your total stars / the stars it needs.
-local lastSignText = ""
+-- Each land map's portal sign shows this player's lock: the map's name, or your total stars / the stars it needs.
+local lastSignText: { [string]: string } = {}
+local SIGN_COLORS: { [string]: Color3 } = { Carnival = Color3.fromRGB(200, 150, 255), Greenhouse = Color3.fromRGB(150, 255, 140) }
 local function refreshPortalSign()
-	local sign = MapPlaces.portalSign("Carnival")
-	local label: any = if sign then sign:FindFirstChild("Label", true) else nil
-	if label == nil then
-		return
-	end
-	local map = Progression.MapById.Carnival
-	local stars = Players.LocalPlayer:GetAttribute("StarsTotal")
-	local have = if type(stars) == "number" then stars else 0
-	local open = have >= map.StarsToUnlock or (RunService:IsStudio() and Progression.Gate.SkipLockInStudio)
-	local text = if open then "Moonlight Carnival" else `{math.min(have, map.StarsToUnlock)}/{map.StarsToUnlock} Stars`
-	if text ~= lastSignText then
-		lastSignText = text
-		label.Text = text
-		label.TextColor3 = if open then Color3.fromRGB(200, 150, 255) else Color3.fromRGB(255, 110, 110)
+	for mapId in MapPlaces.Land do
+		local sign = MapPlaces.portalSign(mapId)
+		local label: any = if sign then sign:FindFirstChild("Label", true) else nil
+		local map = Progression.MapById[mapId]
+		if label == nil or map == nil then
+			continue
+		end
+		local stars = Players.LocalPlayer:GetAttribute("StarsTotal")
+		local have = if type(stars) == "number" then stars else 0
+		local open = have >= map.StarsToUnlock or (RunService:IsStudio() and Progression.Gate.SkipLockInStudio)
+		local text = if open then map.Name else `{math.min(have, map.StarsToUnlock)}/{map.StarsToUnlock} Stars`
+		if text ~= lastSignText[mapId] then
+			lastSignText[mapId] = text
+			label.Text = text
+			label.TextColor3 = if open then (SIGN_COLORS[mapId] or Color3.fromRGB(200, 150, 255)) else Color3.fromRGB(255, 110, 110)
+		end
 	end
 end
 
@@ -169,7 +172,7 @@ local function refresh()
 			poolLabel.Text = `\u{2B50} {stars}/3`
 		end
 		if goalBar then
-			local where = if mapId == "Carnival" then "the train" else "the boat"
+			local where = "the " .. MapPlaces.ride(mapId)
 			local show = state == "Running" or state == "Countdown"
 			goalBar.Visible = show
 			if show and goalFill and goalText then
@@ -191,6 +194,14 @@ local function refresh()
 			elseif lamp == "Chase" then "RUN!"
 			elseif lamp == "Search" then "He's searching..."
 			else ""
+		if MapPlaces.runMap() == "Greenhouse" then
+			-- the Gardener follows the lantern (Config/Greenhouse): say so, and say what to do when it is in YOUR mouth
+			local mine = Players.LocalPlayer:GetAttribute("CarryingItem") == "Lantern"
+			text = if lamp == "Investigate" then (if mine then "She is coming for the lantern!" else "She wants her lantern...")
+				elseif lamp == "Chase" then (if mine then "Drop the lantern or run!" else "RUN!")
+				elseif lamp == "Search" then "She is taking the lantern back."
+				else ""
+		end
 		local ghost = Players.LocalPlayer:GetAttribute("Ghost") == true -- caught: the "Caught!" beat says what happened, not "He's searching..."
 		local show = text ~= "" and state == "Running" and not ghost and Players.LocalPlayer:GetAttribute("InMap") == true
 		-- "RUN!" is red; the two quieter warnings are amber so red always means run

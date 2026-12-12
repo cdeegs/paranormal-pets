@@ -80,12 +80,12 @@ local function pushBack(player: Player, portal: BasePart)
 	MoveGuardService.reset(player)
 end
 
--- Puts a dog on the carnival's station platform (facing the gate), `slot` spreads the squad along the platform.
-local function placeAtCarnival(player: Player, slot: number)
-	local spot = MapPlaces.carnivalArrival()
+-- Puts a dog at a land map's arrival point (the carnival's station platform, the greenhouse gate), `slot` spreads the squad out.
+local function placeAtLand(player: Player, mapId: string, slot: number)
+	local spot = MapPlaces.arrival(mapId)
 	local character: any = player.Character
 	if spot == nil or character == nil then
-		warn("[LobbyService] no carnival SpawnPoint: apply the carnival art (CarnivalArt module in ServerStorage)")
+		warn(`[LobbyService] no {mapId} SpawnPoint: apply its art (CarnivalArt / GreenhouseArt module in ServerStorage)`)
 		return
 	end
 	local humanoid: any = character:FindFirstChildOfClass("Humanoid")
@@ -96,7 +96,7 @@ local function placeAtCarnival(player: Player, slot: number)
 	if root then
 		root.AssemblyLinearVelocity = Vector3.zero
 	end
-	local offset = ((slot % 4) - 1.5) * Expedition.Carnival.SlotSpacing
+	local offset = ((slot % 4) - 1.5) * (Expedition :: any)[mapId].SlotSpacing
 	character:PivotTo(CFrame.new(spot.Position + Vector3.new(offset, 3.5, 0))) -- unrotated = facing -Z: up the midway to the gate
 	MoveGuardService.reset(player)
 end
@@ -141,8 +141,8 @@ function LobbyService.enter(player: Player, mapId: string?)
 		Workspace:SetAttribute("RunRookieStart", rookieStart)
 	end
 	player:SetAttribute("InMap", true)
-	if id == "Carnival" then
-		placeAtCarnival(player, LobbyService.inMapCount() - 1)
+	if MapPlaces.isLand(id) then
+		placeAtLand(player, id, LobbyService.inMapCount() - 1)
 	else
 		BoatService.placeAtDock(player, LobbyService.inMapCount() - 1)
 	end
@@ -169,10 +169,8 @@ local function asPart(found: Instance?): BasePart?
 end
 
 local function studioSpot(place: string): BasePart?
-	if place == "Carnival" then
-		local map2 = Workspace:FindFirstChild("Map2")
-		local carnival = if map2 then map2:FindFirstChild("MoonlightCarnival") else nil
-		return asPart(if carnival then carnival:FindFirstChild("SpawnPoint") else nil)
+	if MapPlaces.isLand(place) then
+		return MapPlaces.arrival(place)
 	end
 	local map = Workspace:FindFirstChild("Map")
 	local lobby = if map then map:FindFirstChild("Lobby") else nil
@@ -250,7 +248,7 @@ function LobbyService:Start()
 	for _, mapId in MapPlaces.Portals do
 		local trigger = MapPlaces.portal(mapId)
 		if trigger == nil then
-			warn(`[LobbyService] no {mapId} portal found: run builder 75_lobby (lighthouse) or CarnivalArt.apply() (carnival)`)
+			warn(`[LobbyService] no {mapId} portal found: run builder 75_lobby (lighthouse), CarnivalArt.apply() or GreenhouseArt.apply()`)
 			continue
 		end
 		trigger.Touched:Connect(function(other: BasePart)

@@ -55,6 +55,9 @@ local function baseInfo(id: string): (string, number, Color3)
 	if id == Expedition.Rescue.ItemId then
 		return "Friend's spirit", 0, Expedition.Rescue.Color -- carry it to the boat to bring your friend back
 	end
+	if id == "Lantern" then
+		return "Lantern", 0, Color3.fromRGB(255, 214, 120) -- the greenhouse: its light shrinks the vines
+	end
 	local c = Creatures.ById[id]
 	if c then
 		return c.DisplayName, c.BankValue, RARITY_COLORS[c.Rarity] or RARITY_COLORS.Common
@@ -263,7 +266,7 @@ local function step()
 			chipName.Text = name
 			chipName.TextColor3 = color
 			-- a pet is a friend to bring home, not a price tag (v135 review change 2); relics keep their coins
-			chipValue.Text = if Creatures.ById[id] then "Bring me home!" else `{value} coins`
+			chipValue.Text = if Creatures.ById[id] then "Bring me home!" elseif id == "Lantern" then "Vines hate the light!" else `{value} coins`
 			chipPortrait = VoxelUI.portrait(id, chip, 44, UDim2.fromOffset(6, 4))
 			if chipPortrait then
 				chipPortrait.ZIndex = 4

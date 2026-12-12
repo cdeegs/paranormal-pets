@@ -16,6 +16,7 @@ export type ExpeditionConfig = {
 	CreatureSpawnsPerRun: number,
 	RelicSpawnsPerRun: number,
 	Carnival: { CreatureSpawnsPerRun: number, RelicSpawnsPerRun: number, SlotSpacing: number },
+	Greenhouse: { CreatureSpawnsPerRun: number, RelicSpawnsPerRun: number, SlotSpacing: number },
 	Ghost: { FloatSpeed: number, FloatHeight: number, Transparency: number, PingCooldown: number, PingLifetime: number },
 	Rescue: { ItemId: string, RescueCoins: number, Color: Color3, LabelDistance: number },
 	Week: { Nights: number, StepBonus: { number }, FinaleBonus: number, FinaleJackpots: number, AutoNextNight: boolean, Themes: { string }, ThemesFromNights: number },
@@ -58,6 +59,14 @@ local Expedition: ExpeditionConfig = {
 		CreatureSpawnsPerRun = 8,
 		RelicSpawnsPerRun = 12,
 		SlotSpacing = 4, -- studs between dogs arriving on the station platform
+	},
+
+	-- Map 3, the Overgrown Greenhouse (Workspace.Map3.Greenhouse). Markers in Greenhouse.Spawns: Tier 1 in the open beds, Tier 2 and 3
+	-- behind vine walls (you need a lantern: Config/Greenhouse).
+	Greenhouse = {
+		CreatureSpawnsPerRun = 8,
+		RelicSpawnsPerRun = 10,
+		SlotSpacing = 4, -- studs between dogs arriving at the gate
 	},
 
 	Ghost = {
