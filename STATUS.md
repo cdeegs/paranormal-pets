@@ -2,6 +2,12 @@
 
 Current phase: 1 (MVP)
 
+Latest (2026-12-13): Charlie's missed-notes pass, built and installed in Studio (saved v208+), NOT published yet.
+- Maps open by pets found, not stars: Config/Progression PetsToUnlock (Carnival 3, Greenhouse 6 kinds of pet in the Pet Book), ProgressionRules.petsFound / mapOpen(mapId, book). Portal signs say "1/3 Pets".
+- Squad tab: the lobby "Squad" button (PackController) has a Squad tab (your squad with Ready ticks, Leave, every lobby dog with Invite) and a Friends tab. New RemoteEvent RequestSquadInvite (made in Studio by hand). The walk-up "Squad up" prompt is gone.
+- Greenhouse has its own 8 pets + Moonlit/Rainbow variants (SproutPup, LadybugKitten, ToadstoolMouse, PetalPiglet, FireflyFawn, SnailPup, BrambleBear, DewdropDrake): tools/blender/make_garden_pets.py, art/glb/garden/garden_all.glb, Model asset 93912488995749 on Charlie's account, templates in ReplicatedStorage.Models.Creatures (made by a copy of pets_template.lua reading the import). The greenhouse no longer borrows other maps' pets.
+- NOT done: portraits. art/ui/pp_pets3.png is made (Config/UISkin.Portraits3 has the cells) but art/ui is not an approved upload folder, so Ids.pets3 = 0 and the new pets show no picture in the Book until it is uploaded (approve the folder or upload by hand, then set Ids.pets3 to the IMAGE id). No pet animations (Config/Anim) or Greenhouse glass/vines/lighting tuning yet.
+
 Latest (2026-12-12): Charlie's playtest notes (long voice transcript) are built, installed and tested in Studio, saved as place version 204. Not yet published (see the reply in the thread).
 - Intro: every slide has Next and Skip all (Config/Intro). Settings: Music and Sounds sliders (Config/Mix, SoundMixController puts every sound in a group), Reduce Flashing works, PC camera mode (Settings button, Config/Dog.Camera.MouseTurn: the mouse turns the camera during a night, hold Ctrl for the cursor).
 - Middle-of-screen pickup prompt (Config/ActionPrompt), "Pet Book", plot signs face the path, pets and worn skins face forward (pet art faces +Z, dog front is -Z), skins hop/waddle/lean on a Motor6D "FormJoint" (Config/Anim.Skin).

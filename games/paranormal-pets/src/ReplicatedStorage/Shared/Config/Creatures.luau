@@ -37,9 +37,10 @@ export type CreatureConfig = {
 
 local LIGHTHOUSE = { "Lighthouse" }
 local CARNIVAL = { "Carnival" }
--- Map 3 (the Overgrown Greenhouse) has no pets of its own yet: it borrows these from the other two maps until its own are made.
-local LIGHTHOUSE_GARDEN = { "Lighthouse", "Greenhouse" }
-local CARNIVAL_GARDEN = { "Carnival", "Greenhouse" }
+-- Map 3 (the Overgrown Greenhouse) has its own eight pets, listed below the Carnival ones.
+local LIGHTHOUSE_GARDEN = LIGHTHOUSE -- (the greenhouse has its own pets now: no longer borrowed)
+local CARNIVAL_GARDEN = CARNIVAL
+local GARDEN = { "Greenhouse" }
 
 -- The normal pets. SpawnWeights are per map: on each map they add up to 100 (about 66% Common, 24% Rare, 8% Epic, 2% Legendary).
 local Base: { Creature } = {
@@ -67,6 +68,16 @@ local Base: { Creature } = {
 	{ Id = "TicketBat", DisplayName = "Ticket Bat", Rarity = "Rare", Weight = "Light", Loudness = 15, BankValue = 60, SpawnWeight = 8, Order = 16, Scale = 2.0, Maps = CARNIVAL_GARDEN },
 	{ Id = "CarouselPony", DisplayName = "Carousel Pony", Rarity = "Epic", Weight = "Heavy", Loudness = 35, BankValue = 160, SpawnWeight = 4, Order = 17, Scale = 1.25, Maps = CARNIVAL },
 	{ Id = "StarmaneCub", DisplayName = "Starmane Cub", Rarity = "Legendary", Weight = "Medium", Loudness = 40, BankValue = 300, SpawnWeight = 2, Order = 18, Scale = 1.85, Maps = CARNIVAL_GARDEN },
+
+	-- the Overgrown Greenhouse (its own pets, 2026-12-13; made in tools/blender/make_garden_pets.py)
+	{ Id = "SproutPup", DisplayName = "Sprout Pup", Rarity = "Common", Weight = "Light", Loudness = 0, BankValue = 25, SpawnWeight = 14, Order = 19, Scale = 1.7, Maps = GARDEN },
+	{ Id = "LadybugKitten", DisplayName = "Ladybug Kitten", Rarity = "Common", Weight = "Light", Loudness = 0, BankValue = 25, SpawnWeight = 14, Order = 20, Scale = 1.8, Maps = GARDEN },
+	{ Id = "ToadstoolMouse", DisplayName = "Toadstool Mouse", Rarity = "Common", Weight = "Light", Loudness = 0, BankValue = 30, SpawnWeight = 14, Order = 21, Scale = 2.2, Maps = GARDEN },
+	{ Id = "PetalPiglet", DisplayName = "Petal Piglet", Rarity = "Common", Weight = "Light", Loudness = 0, BankValue = 30, SpawnWeight = 14, Order = 22, Scale = 1.8, Maps = GARDEN },
+	{ Id = "FireflyFawn", DisplayName = "Firefly Fawn", Rarity = "Rare", Weight = "Medium", Loudness = 15, BankValue = 65, SpawnWeight = 8, Order = 23, Scale = 1.4, Maps = GARDEN },
+	{ Id = "SnailPup", DisplayName = "Snail Pup", Rarity = "Rare", Weight = "Medium", Loudness = 15, BankValue = 65, SpawnWeight = 8, Order = 24, Scale = 1.7, Maps = GARDEN },
+	{ Id = "BrambleBear", DisplayName = "Bramble Bear", Rarity = "Epic", Weight = "Heavy", Loudness = 35, BankValue = 160, SpawnWeight = 4, Order = 25, Scale = 1.3, Maps = GARDEN },
+	{ Id = "DewdropDrake", DisplayName = "Dewdrop Drake", Rarity = "Legendary", Weight = "Medium", Loudness = 40, BankValue = 300, SpawnWeight = 2, Order = 26, Scale = 1.8, Maps = GARDEN },
 }
 
 -- Rare variants. Chance = odds a picked pet turns into this variant (checked in this order). Worth ValueMultiplier times the pet and

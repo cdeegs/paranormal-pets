@@ -208,6 +208,9 @@ function VoxelUI.portrait(key: string, parent: any, size: number, position: UDim
 	if not cell then -- the pets-pass pets live on a second sheet
 		image, cell, cellSize = uri("pets2"), UISkin.Portraits2[key], UISkin.Portrait2Cell
 	end
+	if not cell then -- and the greenhouse pets on a third
+		image, cell, cellSize = uri("pets3"), UISkin.Portraits3[key], UISkin.Portrait2Cell
+	end
 	if not image or not cell then
 		return nil
 	end

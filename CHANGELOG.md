@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13: maps by pets, a real Squad tab, Greenhouse pets
+- Carnival opens at 3 kinds of pet found, Greenhouse at 6 (was stars). Signs show "N/3 Pets".
+- Squad tab in the lobby (Squad / Friends tabs, Invite buttons, Ready ticks, Leave); walk-up prompt removed.
+- Eight new Greenhouse pets with Moonlit and Rainbow variants, built in Blender in the same voxel style; the Greenhouse stops borrowing pets.
+- Checked in Studio: server 34 / client 55 modules, 0 problems; ProgressionRules spec 106 checks; a Greenhouse night spawns the new pets. Portraits are not uploaded yet.
+
 ## 2026-12-12: playtest notes
 - Intro Next/Skip all, volume sliders, PC camera mode, centred pickup prompt, Pet Book, signs, pets face forward, skin animations.
 - Go home by default, 1 and 2 stars open maps 2 and 3, all pets rescued starts the escape.

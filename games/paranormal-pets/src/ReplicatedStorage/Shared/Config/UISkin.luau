@@ -25,6 +25,7 @@ local Ids = {
 	icons = 103312622262172,
 	pets = 119826659556164,
 	pets2 = 120823738832559, -- art/ui/pp_pets2.png (pets pass: the 48 new pet portraits); 0 = those pets show no picture yet
+	pets3 = 0, -- art/ui/pp_pets3.png (the 24 greenhouse pet portraits, 128 px cells); 0 = those pets show no picture until it is uploaded
 	logo = 90292558543757,
 	loading_bg = 89734283054189,
 }
@@ -103,6 +104,33 @@ local Portraits: { [string]: Vector2 } = {
 -- Pets pass (2026-12-11): the new pets and the Moonlit / Rainbow variants, 128 x 128 cells in pp_pets2 (render_pets.py makes it).
 -- Keyed by game id.
 local Portrait2Cell = 128
+-- The greenhouse pets and their variants (2026-12-13), 128 x 128 cells in pp_pets3.
+local Portraits3: { [string]: Vector2 } = {
+	SproutPup = Vector2.new(0, 0),
+	LadybugKitten = Vector2.new(128, 0),
+	ToadstoolMouse = Vector2.new(256, 0),
+	PetalPiglet = Vector2.new(384, 0),
+	FireflyFawn = Vector2.new(512, 0),
+	SnailPup = Vector2.new(640, 0),
+	BrambleBear = Vector2.new(768, 0),
+	DewdropDrake = Vector2.new(896, 0),
+	MoonlitSproutPup = Vector2.new(0, 128),
+	MoonlitLadybugKitten = Vector2.new(128, 128),
+	MoonlitToadstoolMouse = Vector2.new(256, 128),
+	MoonlitPetalPiglet = Vector2.new(384, 128),
+	MoonlitFireflyFawn = Vector2.new(512, 128),
+	MoonlitSnailPup = Vector2.new(640, 128),
+	MoonlitBrambleBear = Vector2.new(768, 128),
+	MoonlitDewdropDrake = Vector2.new(896, 128),
+	RainbowSproutPup = Vector2.new(0, 256),
+	RainbowLadybugKitten = Vector2.new(128, 256),
+	RainbowToadstoolMouse = Vector2.new(256, 256),
+	RainbowPetalPiglet = Vector2.new(384, 256),
+	RainbowFireflyFawn = Vector2.new(512, 256),
+	RainbowSnailPup = Vector2.new(640, 256),
+	RainbowBrambleBear = Vector2.new(768, 256),
+	RainbowDewdropDrake = Vector2.new(896, 256),
+}
 local Portraits2: { [string]: Vector2 } = {
 	JellyKitty = Vector2.new(0, 0),
 	LanternDuckling = Vector2.new(128, 0),
@@ -216,6 +244,7 @@ local UISkin = {
 	Portraits = Portraits,
 	Portrait2Cell = Portrait2Cell,
 	Portraits2 = Portraits2,
+	Portraits3 = Portraits3,
 	PortraitOf = PortraitOf,
 	ButtonIcons = ButtonIcons,
 	PerkIcons = PerkIcons,
