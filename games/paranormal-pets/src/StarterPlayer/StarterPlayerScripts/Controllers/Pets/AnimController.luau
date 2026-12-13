@@ -57,7 +57,7 @@ end
 
 -- A pet's legs (LegA_n / LegB_n parts, see Config/Anim.Legs): each with its joint, which way it swings (+1 / -1) and half its height
 -- (legs pivot at the top). Cached per model; empty for pets without legs.
-type Leg = { motor: any, sign: number, half: number }
+type Leg = { motor: any, sign: number, half: number, front: boolean }
 local legCache: { [Instance]: { Leg } } = setmetatable({}, { __mode = "k" }) :: any
 local function legsOf(model: Instance): { Leg }
 	local found = legCache[model]
@@ -71,7 +71,7 @@ local function legsOf(model: Instance): { Leg }
 			local part = motor.Part1
 			local group = part and part.Name:match("^Art_Leg([AB])_")
 			if group then
-				table.insert(list, { motor = motor, sign = if group == "A" then 1 else -1, half = part.Size.Y / 2 })
+				table.insert(list, { motor = motor, sign = if group == "A" then 1 else -1, half = part.Size.Y / 2, front = motor.C0.Position.Z < 0 })
 			end
 		end
 	end
@@ -79,9 +79,11 @@ local function legsOf(model: Instance): { Leg }
 	return list
 end
 
--- A leg turned by `angle` about the top of the leg, in the leg part's own space.
-local function legTurn(leg: Leg, angle: number): CFrame
-	return CFrame.new(0, leg.half, 0) * CFrame.Angles(angle * leg.sign, 0, 0) * CFrame.new(0, -leg.half, 0)
+-- A leg turned about its top, in the leg part's own space (a plus angle swings the foot forward, to -Z). `angle` is the gait swing
+-- (the two leg groups go opposite ways); `leap` > 0 reaches the front legs forward and the back legs back, as in a jump.
+local function legTurn(leg: Leg, angle: number, leap: number?): CFrame
+	local a = angle * leg.sign + (leap or 0) * (if leg.front then 1 else -1)
+	return CFrame.new(0, leg.half, 0) * CFrame.Angles(a, 0, 0) * CFrame.new(0, -leg.half, 0)
 end
 
 local function flatSpeed(root: BasePart): number
@@ -133,16 +135,16 @@ local function animateDog(character: Model, dt: number)
 		pose(joint, CFrame.new(0, bob, 0) * CFrame.Angles(-pitch, 0, roll), a)
 		-- and its legs walk, run and spread out in a jump
 		local L = AnimConfig.Legs
-		local legAngle
+		local legAngle, leap = 0, 0
 		if air then
-			legAngle = L.JumpSpread
+			leap = L.JumpSpread
 		elseif sp < 1 then
 			legAngle = math.sin(os.clock() * L.IdleRate) * L.Idle
 		else
 			legAngle = math.sin(ph * 2) * L.Swing * math.clamp(sp / L.FullSpeed, 0.35, 1)
 		end
 		for _, leg in legsOf(skin) do
-			pose(leg.motor, legTurn(leg, legAngle), a)
+			pose(leg.motor, legTurn(leg, legAngle, leap), a)
 		end
 	end
 	local m = motorsOf(character)
@@ -201,12 +203,12 @@ local function animateCreature(model: Model, dt: number)
 	-- legs: kick when carried, spread when thrown, walk when it moves, a little shuffle when it stands
 	local L = AnimConfig.Legs
 	local legs = legsOf(model)
-	local legAngle = 0
+	local legAngle, leap = 0, 0
 	if #legs > 0 then
 		local root = model.PrimaryPart
 		local sp = if root then flatSpeed(root) else 0
 		if thrown then
-			legAngle = L.JumpSpread
+			leap = L.JumpSpread
 		elseif carried then
 			legAngle = math.sin(t * L.KickRate) * L.Kick
 		elseif sp > 0.5 then
@@ -230,7 +232,7 @@ local function animateCreature(model: Model, dt: number)
 			local goal = c0:Inverse() * target * c0
 			local leg = legOf[motor]
 			if leg then
-				goal *= legTurn(leg, legAngle)
+				goal *= legTurn(leg, legAngle, leap)
 			end
 			motor.Transform = motor.Transform:Lerp(goal, alpha)
 		end
