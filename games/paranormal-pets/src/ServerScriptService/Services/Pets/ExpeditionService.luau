@@ -26,6 +26,7 @@ local GardenerService = require(script.Parent.GardenerService)
 local TideService = require(script.Parent.TideService)
 local RidesService = require(script.Parent.RidesService)
 local ParadeService = require(script.Parent.ParadeService)
+local PetTraitService = require(script.Parent.PetTraitService)
 local GreenhouseConfig = require(ReplicatedStorage.Shared.Config.Greenhouse)
 local GhostService = require(script.Parent.GhostService)
 local PurchaseService = require(script.Parent.Parent.PurchaseService)
@@ -297,10 +298,11 @@ local function startRun()
 	end
 	spawnMonster(mapId)
 	-- each map's own rule (Config/MapRules, fun review 2026-12-13): the lighthouse tide and storm, the carnival's moving rides
-	-- and the carnival's parade
+	-- and parade, and the map's pet trait
 	TideService.startNight(mapId)
 	RidesService.startNight(mapId)
 	ParadeService.startNight(mapId)
+	PetTraitService.startNight(mapId)
 	local rookieStart = Workspace:GetAttribute("RunRookieStart") == true and mapId == "Lighthouse"
 	firstNightCalm = rookieStart
 	if rookieStart then
@@ -413,6 +415,7 @@ local function endRun(reason: string)
 	TideService.endNight()
 	RidesService.endNight()
 	ParadeService.endNight()
+	PetTraitService.endNight()
 	GlitchService.onRunEnd()
 	local total = SquadPoolService.total()
 	local share = BankRules.share(total, LobbyService.inMapCount())

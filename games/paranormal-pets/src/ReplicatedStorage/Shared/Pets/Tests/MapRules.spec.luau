@@ -1,5 +1,5 @@
 --!strict
--- Pets/Tests/MapRules.spec: the tide clock, the lamp beam and the rides. Studio: require(ReplicatedStorage.Shared.Pets.Tests["MapRules.spec"])()
+-- Pets/Tests/MapRules.spec: the tide clock, the prize game, the lamp beam and pet worry. Studio: require(ReplicatedStorage.Shared.Pets.Tests["MapRules.spec"])()
 local MapRules = require(script.Parent.Parent.MapRules)
 local Config = require(script.Parent.Parent.Parent.Config.MapRules)
 
@@ -41,6 +41,23 @@ return function(): string
 	check(MapRules.nightShare(100, 100, 240) == 1, "dawn = 1")
 	check(math.abs(MapRules.nightShare(100, 100 - 120, 240) - 0.5) < 1e-6, "half way = 0.5")
 
+	-- the prize game
+	check(MapRules.prizeMarker(0, 1.3) == 0, "the marker starts at the left")
+	check(math.abs(MapRules.prizeMarker(0.65, 1.3) - 1) < 1e-6, "half a period: the right end")
+	check(math.abs(MapRules.prizeMarker(1.3, 1.3)) < 1e-6, "a whole period: back at the left")
+	local m = MapRules.prizeMarker(0.2, 1.3)
+	check(m >= 0 and m <= 1, "the marker stays on the bar")
+	check(MapRules.prizeHit(0.5, 0.5, 0.2, 0), "dead centre is a hit")
+	check(not MapRules.prizeHit(0.8, 0.5, 0.2, 0.04), "far off is a miss")
+	check(MapRules.prizeHit(0.62, 0.5, 0.2, 0.04), "the grace counts")
+	for _, r in { 0, 0.5, 1 } do
+		local c = MapRules.prizeZone(0.2, r)
+		check(c - 0.1 >= -1e-9 and c + 0.1 <= 1 + 1e-9, "the gold zone stays on the bar")
+	end
+	check(MapRules.taps(Config.Prize.Taps, "Legendary") > MapRules.taps(Config.Prize.Taps, "Common"), "rarer prize locks need more good taps")
+	check(MapRules.taps(Config.Prize.Taps, "Nope") == Config.Prize.Taps.Common, "unknown rarity = Common")
+	check(Config.Prize.Taps.Common == 1, "a good tap opens a Common at once (the review: open it in 1 s)")
+
 	-- the lamp beam
 	local lamp = Vector3.new(0, 60, 0)
 	check(MapRules.inBeam(Vector3.new(0, 0, -50), lamp, 0, 9, 200), "angle 0 points along -Z")
@@ -50,7 +67,14 @@ return function(): string
 	check(not MapRules.inBeam(Vector3.new(0, 0, -500), lamp, 0, 9, 200), "out of reach is dark")
 	check(math.abs(MapRules.beamAngle(2, 8, 0) - math.pi / 2) < 1e-6, "a quarter of SecondsPerTurn is a quarter turn")
 
-	-- the rides
+	-- pet worry
+	local w = 0
+	for _ = 1, 40 do
+		w = MapRules.worry(w, true, 0.1, 4, 1)
+	end
+	check(w == 1, "upset for Seconds fills the worry")
+	local w2 = MapRules.worry(0.5, false, 1, 4, 1)
+	check(w2 < 0.5 and w2 >= 0, "calm lets it go down")
 	check(MapRules.rideAngle(9, 36) > 1.5 and MapRules.rideAngle(9, 36) < 1.6, "a ride a quarter of the way round")
 
 	if #failures > 0 then

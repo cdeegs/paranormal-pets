@@ -57,6 +57,7 @@ local ORDER = {
 	"Pets/VineController", -- the greenhouse's vine walls shrink from a lantern's light
 	"Pets/TideController", -- the lighthouse tide water, tide clock, storm and lamp-beam warning
 	"Pets/RidesController", -- turns the carnival's rides smoothly on your screen
+	"Pets/PetTraitController", -- the map's pet trait: the worry line, floating balloons
 	"Pets/StoryController", -- the monsters talk: speech bubbles over the Lamplighter and the Ringmaster (Config/Story.Barks)
 	"Pets/OldWickController", -- Old Wick, the ghost dog by the lobby spawn who tells new dogs how to play
 	"Pets/LobbySignsController", -- PLAY! over the next portal, locks over locked ones (Config/UISkin.LobbySigns)

@@ -5,8 +5,8 @@
 - Wick's Memories page on the Pet Book, and an ending cutscene after the last memory.
 - Lobby buttons are big picture tiles, two to a row; PLAY! floats over the portal to take next, locks show how many more pets a map needs.
 - Z-fighting fixed on the shipwreck island, sea rocks and lobby; skins walk, run and jump; tutorial walks through each first action.
-## 2026-12-13 (fun review, trimmed): each map has its own big moment, the core loop stays the same
-- Charlie: scrap the Greenhouse, don't overcomplicate the core loop. The Greenhouse portal and its Doghouse entry are gone; its 8 pets are out of the Pet Book (still known by Id so old saves load). Every cage opens the same way again (hold); no per-map locks, no pet traits.
+## 2026-12-13 (fun review, Greenhouse scrapped): Lighthouse and Carnival play differently
+- Charlie: scrap the Greenhouse, don't overcomplicate the core loop. The Greenhouse portal and its Doghouse entry are gone; its 8 pets are out of the Pet Book (still known by Id so old saves load). Charlie kept the rest: carnival cages open with a tap-on-the-gold prize game, lighthouse pets get scared of the sea and wriggle free, dropped carnival pets float like balloons then go home to their cage.
 - Lighthouse: a tide clock (low tide opens two sandy tide flats off the shipwreck island with the best pets; high tide floods them and slows wading dogs), a midnight storm (lightning shows every cage through walls), and the lamp beam hears a dog opening a lock out in the open.
 - Carnival: cages ride the Ferris wheel and the carousel; the Ringmaster's "showtime" has a hunting light that gets faster than a walking dog by dawn plus 2-3 lights sweeping the midway; a midnight parade of floats to dodge or ride as a fast lane (not a hiding place).
 - A caught dog's pet goes back into its cage.
