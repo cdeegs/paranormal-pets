@@ -549,7 +549,8 @@ local function ringLook(rootPart: BasePart, seen: Player?, seenDistance: number,
 	for _, player in Players:GetPlayers() do
 		local graceUntil = player:GetAttribute("GraceUntil")
 		local inGrace = type(graceUntil) == "number" and Workspace:GetServerTimeNow() < graceUntil
-		local root = if player:GetAttribute("InMap") == true and not inGrace then dogRoot(player) else nil
+		local onFloat = player:GetAttribute("OnFloat") == true -- riding a parade float (ParadeService): his lights can't see you
+		local root = if player:GetAttribute("InMap") == true and not inGrace and not onFloat then dogRoot(player) else nil
 		if root then
 			local humanoid: any = root.Parent and root.Parent:FindFirstChildOfClass("Humanoid")
 			local v = root.AssemblyLinearVelocity

@@ -98,6 +98,20 @@ export type RidesConfig = {
 	Step: number, -- seconds between ride updates on the server (every screen also turns the rides itself, smoothly)
 }
 
+export type ParadeConfig = {
+	Enabled: boolean,
+	Map: string,
+	At: number, -- share of the night: the midnight parade
+	Warn: number, -- seconds of "The parade is coming!" first
+	Seconds: number, -- how long it rolls
+	Floats: number,
+	Spacing: number, -- studs between floats along the route
+	Speed: number, -- studs a second: faster than a walking dog, slower than a sprinting one
+	DeckHeight: number, -- the deck's top over the route point (jump on)
+	Size: Vector3, -- one float (width, deck thickness, length)
+	Colors: { Color3 },
+}
+
 export type GrowConfig = {
 	Enabled: boolean,
 	Map: string,
@@ -134,6 +148,7 @@ export type MapRulesConfig = {
 	Prize: PrizeConfig,
 	Dig: DigConfig,
 	Rides: RidesConfig,
+	Parade: ParadeConfig,
 	Grow: GrowConfig,
 	Sprinklers: SprinklerConfig,
 	Traits: TraitsConfig,
@@ -219,6 +234,21 @@ local MapRules: MapRulesConfig = {
 		WheelDrop = Vector3.new(8, -36.5, 0),
 		CarouselDrop = 18.5,
 		Step = 1 / 20,
+	},
+	-- The carnival's big moment: the midnight parade. Floats roll round the Ringmaster's route; ride one and his lights can't see you
+	-- and it carries you fast, but it only goes where it goes. Pets/ParadeService.
+	Parade = {
+		Enabled = true,
+		Map = "Carnival",
+		At = 0.45,
+		Warn = 6,
+		Seconds = 45,
+		Floats = 3,
+		Spacing = 26,
+		Speed = 18,
+		DeckHeight = 2,
+		Size = Vector3.new(8, 1, 12),
+		Colors = { Color3.fromRGB(200, 70, 90), Color3.fromRGB(90, 200, 190), Color3.fromRGB(230, 190, 80) },
 	},
 	Grow = {
 		Enabled = true,

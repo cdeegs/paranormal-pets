@@ -1,7 +1,8 @@
 --!strict
 -- RidesController: turns the carnival's rides on YOUR screen every frame, smoothly (Pets/RidesService moves them on the server a
 -- few times a second; Pets/Rides is the shared maths, and Workspace attribute RideT0 the shared clock). Riding cages and the pets
--- still locked in them (attribute RideSlot) ride along. Looks only: the server decides where every lock is.
+-- still locked in them (attribute RideSlot) ride along. Looks only: the server decides where every lock is. Also says the
+-- midnight parade lines (Pets/ParadeService).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
@@ -9,6 +10,8 @@ local Workspace = game:GetService("Workspace")
 local Cages = require(ReplicatedStorage.Shared.Config.Cages)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 local Rides = require(ReplicatedStorage.Shared.Pets.Rides)
+local HudLine = require(ReplicatedStorage.Shared.UI.HudLine)
+local Players = game:GetService("Players")
 
 local RidesController = {}
 
@@ -19,6 +22,29 @@ local setFor: number? = nil -- the RideT0 the set was read for
 function RidesController:Init() end
 
 function RidesController:Start()
+	-- the midnight parade's lines (Pets/ParadeService)
+	local player = Players.LocalPlayer
+	local said = false
+	RunService.Heartbeat:Connect(function()
+		local parade = Workspace:GetAttribute("Parade")
+		local words: string? = nil
+		if player:GetAttribute("InMap") == true then
+			if parade == "Warn" then
+				words = "The midnight parade is coming!"
+			elseif parade == "On" and player:GetAttribute("OnFloat") == true then
+				words = "Riding the parade: his lights can't see you!"
+			elseif parade == "On" then
+				words = "The parade! Jump on a float to hide from his lights!"
+			end
+		end
+		if words then
+			HudLine.set("Map", words, Color3.fromRGB(255, 214, 90))
+			said = true
+		elseif said then
+			HudLine.clear("Map")
+			said = false
+		end
+	end)
 	RunService.RenderStepped:Connect(function()
 		local t0 = Workspace:GetAttribute("RideT0")
 		if type(t0) ~= "number" then
