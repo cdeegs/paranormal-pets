@@ -77,6 +77,10 @@ local function checkPlayer(player: Player, entry: Entry)
 	local now = os.clock()
 	local pos: Vector3 = root.Position
 	local last = entry.last
+	if RunService:IsStudio() and player:GetAttribute("StudioNoGuard") == true then
+		entry.last = nil -- Studio only: the pre-publish bot (tools/prepublish) teleports the dog (and what it carries) on purpose
+		return
+	end
 	if last then
 		local moved = Vector3.new(pos.X - last.X, 0, pos.Z - last.Z).Magnitude
 		local verdict = MoveRules.record(entry.strikes, MoveRules.tooFast(moved, now - entry.lastAt, topSpeed(player)), now)

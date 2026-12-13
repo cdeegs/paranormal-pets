@@ -348,6 +348,7 @@ local function step()
 		-- The message line shows one thing at a time, so louder words (the alert, a tip) cover this by themselves. The guide only
 		-- steps back while Old Wick talks or a button prompt on screen already says what to press (v135 review F3).
 		local quiet = player:GetAttribute("WickTalking") == true or next(promptsShown) ~= nil
+			or player:GetAttribute("TutorialOn") == true -- the step-by-step coach card (TutorialController) says it
 		HudLine.set("Guide", if quiet then nil else text)
 	end
 	-- Combo chip.

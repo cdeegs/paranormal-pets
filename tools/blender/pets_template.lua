@@ -6,6 +6,9 @@
 -- (massless, no collisions, Glow = Neon) joined to Root by Motor6Ds named after them (Pets/AnimController bobs them), tag Grabbable,
 -- attribute ItemId. Pets face -Z. If they come out backwards in Studio, set FLIP = true and run again.
 local FLIP = false
+-- The first four pets were made by make_creatures.py as one solid block each; make_pets.py now rebuilds them with separate legs
+-- (report card 2026-12-13), so their old templates may be replaced too.
+local REPLACE = { SheetPup = true, MothBunny = true, PumpkinHound = true, GlitchKitten = true }
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
@@ -53,7 +56,7 @@ local made, kept, missing = 0, 0, {}
 for _, c in Creatures.List do
 	local list = groups[c.Id]
 	local old = folder:FindFirstChild(c.Id)
-	if old and old:GetAttribute("Placeholder") ~= true and old:GetAttribute("PetArt") ~= true then
+	if old and old:GetAttribute("Placeholder") ~= true and old:GetAttribute("PetArt") ~= true and not (REPLACE[c.Id] and list) then
 		kept += 1 -- hand-made art: leave it
 	elseif list == nil then
 		if old == nil then

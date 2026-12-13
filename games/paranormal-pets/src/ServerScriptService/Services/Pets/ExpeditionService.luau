@@ -566,6 +566,11 @@ local function onFrame()
 			comboCount = 0 -- a chase breaks the combo
 			Workspace:SetAttribute("Combo", 1)
 		end
+		if RunService:IsStudio() and Workspace:GetAttribute("StudioEndNight") == true then
+			-- Studio only (tools/prepublish): the pre-publish check ends a night at once instead of waiting 4 minutes.
+			Workspace:SetAttribute("StudioEndNight", nil)
+			endsAt = now
+		end
 		if count == 0 or now >= endsAt then
 			endRun("Dawn")
 		elseif GhostService.everyoneIsGhost() then

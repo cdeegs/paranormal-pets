@@ -55,6 +55,35 @@ local function motorsOf(model: Instance): Motors
 	return m
 end
 
+-- A pet's legs (LegA_n / LegB_n parts, see Config/Anim.Legs): each with its joint, which way it swings (+1 / -1) and half its height
+-- (legs pivot at the top). Cached per model; empty for pets without legs.
+type Leg = { motor: any, sign: number, half: number }
+local legCache: { [Instance]: { Leg } } = setmetatable({}, { __mode = "k" }) :: any
+local function legsOf(model: Instance): { Leg }
+	local found = legCache[model]
+	if found then
+		return found
+	end
+	local list: { Leg } = {}
+	for _, d in model:GetDescendants() do
+		if d:IsA("Motor6D") then
+			local motor: any = d
+			local part = motor.Part1
+			local group = part and part.Name:match("^Art_Leg([AB])_")
+			if group then
+				table.insert(list, { motor = motor, sign = if group == "A" then 1 else -1, half = part.Size.Y / 2 })
+			end
+		end
+	end
+	legCache[model] = list
+	return list
+end
+
+-- A leg turned by `angle` about the top of the leg, in the leg part's own space.
+local function legTurn(leg: Leg, angle: number): CFrame
+	return CFrame.new(0, leg.half, 0) * CFrame.Angles(angle * leg.sign, 0, 0) * CFrame.new(0, -leg.half, 0)
+end
+
 local function flatSpeed(root: BasePart): number
 	local v = root.AssemblyLinearVelocity
 	return Vector3.new(v.X, 0, v.Z).Magnitude
@@ -102,6 +131,19 @@ local function animateDog(character: Model, dt: number)
 		end
 		-- the skin is turned round (it faces the dog's -Z), so a forward lean is a positive pitch on its joint
 		pose(joint, CFrame.new(0, bob, 0) * CFrame.Angles(-pitch, 0, roll), a)
+		-- and its legs walk, run and spread out in a jump
+		local L = AnimConfig.Legs
+		local legAngle
+		if air then
+			legAngle = L.JumpSpread
+		elseif sp < 1 then
+			legAngle = math.sin(os.clock() * L.IdleRate) * L.Idle
+		else
+			legAngle = math.sin(ph * 2) * L.Swing * math.clamp(sp / L.FullSpeed, 0.35, 1)
+		end
+		for _, leg in legsOf(skin) do
+			pose(leg.motor, legTurn(leg, legAngle), a)
+		end
 	end
 	local m = motorsOf(character)
 	if m.Leg_FL == nil then
@@ -156,9 +198,41 @@ local function animateCreature(model: Model, dt: number)
 	local spin = if thrown then (t * 8) % (math.pi * 2) else 0
 	local target = CFrame.new(0, bob + hop, 0) * CFrame.Angles(0, spin, roll)
 	local alpha = blendAlpha(dt, 12)
+	-- legs: kick when carried, spread when thrown, walk when it moves, a little shuffle when it stands
+	local L = AnimConfig.Legs
+	local legs = legsOf(model)
+	local legAngle = 0
+	if #legs > 0 then
+		local root = model.PrimaryPart
+		local sp = if root then flatSpeed(root) else 0
+		if thrown then
+			legAngle = L.JumpSpread
+		elseif carried then
+			legAngle = math.sin(t * L.KickRate) * L.Kick
+		elseif sp > 0.5 then
+			local ph = (phases[model] or 0) + sp * dt * L.StrideRate
+			phases[model] = ph
+			legAngle = math.sin(ph) * L.Swing * math.clamp(sp / L.FullSpeed, 0.35, 1)
+		else
+			legAngle = math.sin(t * L.IdleRate) * L.Idle
+		end
+	end
+	local legOf: { [any]: Leg } = {}
+	for _, leg in legs do
+		legOf[leg.motor] = leg
+	end
+	local seen: { [any]: boolean } = {}
 	for _, motor in m do
-		if motor.Part0 and motor.Part0.Name == "Root" then
-			motor.Transform = motor.Transform:Lerp(target, alpha)
+		if not seen[motor] and motor.Part0 and motor.Part0.Name == "Root" then
+			seen[motor] = true
+			-- the whole pet bobs and rolls round its middle (not each part round its own), so the legs stay on
+			local c0: CFrame = motor.C0
+			local goal = c0:Inverse() * target * c0
+			local leg = legOf[motor]
+			if leg then
+				goal *= legTurn(leg, legAngle)
+			end
+			motor.Transform = motor.Transform:Lerp(goal, alpha)
 		end
 	end
 end
