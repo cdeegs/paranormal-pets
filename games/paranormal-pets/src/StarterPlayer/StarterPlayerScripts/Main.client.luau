@@ -57,6 +57,7 @@ local ORDER = {
 	"Pets/VineController", -- the greenhouse's vine walls shrink from a lantern's light
 	"Pets/StoryController", -- the monsters talk: speech bubbles over the Lamplighter and the Ringmaster (Config/Story.Barks)
 	"Pets/OldWickController", -- Old Wick, the ghost dog by the lobby spawn who tells new dogs how to play
+	"Pets/LobbySignsController", -- PLAY! over the next portal, locks over locked ones (Config/UISkin.LobbySigns)
 	"Pets/MemoriesController", -- Wick's memories page on the Pet Book, and the story's ending (Config/Story.Memories / Ending)
 	"Pets/GuideController", -- first-night arrow, combo chip, Scout vision
 	"Pets/OnboardingController", -- new players: unlock cards, just-in-time tips, the first catch
