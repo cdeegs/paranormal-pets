@@ -31,6 +31,9 @@ local ORDER = {
 	"Pets/LamplighterService", -- the monster
 	"Pets/GardenerService", -- map 3's monster, her lanterns and vines
 	"Pets/SeaEelService", -- the ghost eel of the lighthouse sea
+	"Pets/TideService", -- the lighthouse's tide, storm and lamp beam (Config/MapRules)
+	"Pets/RidesService", -- the carnival's moving rides and the cages that ride them
+	"Pets/PetTraitService", -- one pet trait per map: scared of water, floaty, sleepy
 	"Pets/GhostService", -- caught players float and ping
 	"Pets/ExtrasService", -- rare nights, push your luck, book, weekly goal, cosmetics
 	"Pets/ComebackService", -- daily gifts, Pet of the Week, treats (Config/Comeback)

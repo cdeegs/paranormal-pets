@@ -111,6 +111,11 @@ local function onFrame(dt: number)
 	end
 	carrySpeed = ProgressionRules.jaw(perks, carrySpeed)
 	h.WalkSpeed = Stamina.speed(state, DogConfig.WalkSpeed, DogConfig.SprintSpeed) * carrySpeed * ProgressionRules.speed(perks)
+	-- a map rule can slow a dog (Config/MapRules: wading through the high tide). TideService sets the Player attribute SpeedMult.
+	local mapSlow = player:GetAttribute("SpeedMult")
+	if type(mapSlow) == "number" and mapSlow > 0 and mapSlow < 1 then
+		h.WalkSpeed *= mapSlow
+	end
 	if wants ~= lastSentWants then
 		lastSentWants = wants
 		Net.Client.fire("RequestSprint", wants)

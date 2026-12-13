@@ -17,6 +17,7 @@ local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local CarryService = require(script.Parent.CarryService)
+local CageService = require(script.Parent.CageService)
 local DataService = require(script.Parent.Parent.DataService)
 
 local CollectionService = game:GetService("CollectionService")
@@ -181,7 +182,11 @@ function GhostService.makeGhost(player: Player)
 	if GhostService.isGhost(player) then
 		return
 	end
+	local held = CarryService.carriedItem(player)
 	CarryService.dropFor(player)
+	if held and Workspace:GetAttribute("RunState") == "Running" then
+		CageService.relock(held) -- the pet goes back into its cage (Config/MapRules.RecageOnCatch): a catch costs you the pet
+	end
 	local character = player.Character
 	local humanoid: any = if character then character:FindFirstChildOfClass("Humanoid") else nil
 	if humanoid and humanoid.SeatPart then

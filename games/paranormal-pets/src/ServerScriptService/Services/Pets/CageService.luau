@@ -17,6 +17,8 @@ local Cages = require(ReplicatedStorage.Shared.Config.Cages)
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local CageRules = require(ReplicatedStorage.Shared.Pets.CageRules)
+local MapRulesConfig = require(ReplicatedStorage.Shared.Config.MapRules)
+local MapRules = require(ReplicatedStorage.Shared.Pets.MapRules)
 local RosterRules = require(ReplicatedStorage.Shared.Pets.RosterRules)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
@@ -34,9 +36,28 @@ type Lock = {
 	tumbler: number,
 	spot: any,
 	conns: { any },
+	-- each map opens its cages its own way (Config/MapRules.LockByMap, fun review 2026-12-13): "Hold" the lamp crank (lighthouse),
+	-- "Prize" tap on the gold (carnival), "Dig" tap to dig (greenhouse). Tap locks count taps instead of held seconds.
+	kind: string,
+	taps: number,
+	needed: number,
+	prizeT0: number, -- server time the prize marker started
+	zone: number, -- the gold zone's centre (0..1)
+	width: number,
+	missUntil: number, -- os.clock(): a missed prize tap locks the game until then
+	lastTap: { [Player]: number },
+	recent: { number }, -- os.clock() of recent dig taps (fast digging is loud)
 }
 
+-- Where a pet was caged (so a caught dog's pet can go back in: Config/MapRules.RecageOnCatch).
+type Home = { pivot: CFrame, mapId: string?, marker: BasePart? }
+
 local locks: { [any]: Lock } = {} -- by cage
+local homes: { [any]: Home } = {} -- by pet
+local openedCage: { [any]: any } = {} -- pet -> the open cage it came out of
+local lastWorked: { [Player]: number } = {} -- os.clock() of a dog's last tap on a tap lock (the Ringmaster counts it as moving)
+local relockHooks: { (cage: any, item: any) -> () } = {}
+local hopResolver: ((cage: any) -> Vector3?)? = nil -- RidesService: where a pet let out of a riding cage hops to
 local warned = false
 
 local function folder(): any
@@ -206,6 +227,8 @@ function CageService.lock(item: any, mapId: string?, marker: BasePart?): any
 	item:SetAttribute(Cages.CagedAttribute, true)
 	item:SetAttribute("Home", nil) -- CreatureService sets home where it is when it is let out
 
+	homes[item] = { pivot = item:GetPivot(), mapId = mapId, marker = marker }
+	local kind = (mapId and MapRulesConfig.LockByMap[mapId :: string]) or "Hold"
 	local spot: any = cage:FindFirstChild("LockSpot")
 	local prompt: any = if spot then spot:FindFirstChildOfClass("ProximityPrompt") else nil
 	local lockData: Lock = {
@@ -218,8 +241,36 @@ function CageService.lock(item: any, mapId: string?, marker: BasePart?): any
 		tumbler = 0,
 		spot = spot,
 		conns = {},
+		kind = kind,
+		taps = 0,
+		needed = if kind == "Prize" then MapRules.taps(MapRulesConfig.Prize.Taps, creature.Rarity)
+			elseif kind == "Dig" then MapRules.taps(MapRulesConfig.Dig.Taps, creature.Rarity)
+			else 0,
+		prizeT0 = Workspace:GetServerTimeNow() - math.random() * MapRulesConfig.Prize.Period,
+		zone = 0.5,
+		width = MapRules.taps(MapRulesConfig.Prize.Zone, creature.Rarity),
+		missUntil = 0,
+		lastTap = {},
+		recent = {},
 	}
-	if prompt then
+	cage:SetAttribute("LockKind", kind)
+	if kind == "Prize" then
+		lockData.zone = MapRules.prizeZone(lockData.width, math.random())
+		cage:SetAttribute("PrizeT0", lockData.prizeT0)
+		cage:SetAttribute("PrizePeriod", MapRulesConfig.Prize.Period)
+		cage:SetAttribute("PrizeZone", lockData.zone)
+		cage:SetAttribute("PrizeWidth", lockData.width)
+		cage:SetAttribute("PrizeTaps", lockData.needed)
+	end
+	if prompt and kind ~= "Hold" then
+		-- a tap lock: every press is one tap (the key, the phone's Action button, a pad button)
+		prompt.HoldDuration = 0
+		prompt.ObjectText = creature.DisplayName
+		prompt.ActionText = if kind == "Prize" then "Tap on the gold" else "Dig"
+		lockData.conns[#lockData.conns + 1] = (prompt.Triggered:Connect(function(player: Player)
+			CageService.tap(lockData, player)
+		end))
+	elseif prompt then
 		prompt.HoldDuration = 600
 		prompt.ObjectText = creature.DisplayName
 		lockData.conns[#lockData.conns + 1] = (prompt.PromptButtonHoldBegan:Connect(function(player: Player)
@@ -296,11 +347,18 @@ local function open(l: Lock)
 	end
 	-- the spook hops out in front of the door
 	local item = l.item
+	openedCage[item] = cage
 	if item.Parent and item.PrimaryPart then
 		local front = cage:GetPivot()
 		local width = (cage:GetAttribute("InnerWidth") or 5) * (cage:GetScale())
 		local pivot = item:GetPivot()
-		item:PivotTo(pivot + front.LookVector * (width / 2 + Cages.HopOut) + Vector3.new(0, 0.5, 0))
+		local resolve = hopResolver
+		local hopTo = if resolve then resolve(cage) else nil -- a cage riding a carnival ride: the pet hops down to the ground by it
+		if hopTo then
+			item:PivotTo(CFrame.new(hopTo + Vector3.new(0, 1.5, 0)) * pivot.Rotation)
+		else
+			item:PivotTo(pivot + front.LookVector * (width / 2 + Cages.HopOut) + Vector3.new(0, 0.5, 0))
+		end
 		item:SetAttribute(Cages.CagedAttribute, nil)
 		item.PrimaryPart.Anchored = false
 		item.PrimaryPart.AssemblyLinearVelocity = Vector3.new(0, 10, 0) + front.LookVector * 2
@@ -320,6 +378,16 @@ local function step(dt: number)
 			end
 			if l.cage.Parent then
 				l.cage:Destroy()
+			end
+			continue
+		end
+		if l.kind ~= "Hold" then
+			continue -- tap locks move on each tap (CageService.tap)
+		end
+		if l.cage:GetAttribute("Underwater") == true then
+			table.clear(l.holders) -- the tide is over it (TideService): nobody can work it
+			if l.cage:GetAttribute("Dogs") ~= 0 then
+				l.cage:SetAttribute("Dogs", 0)
 			end
 			continue
 		end
@@ -358,8 +426,124 @@ local function step(dt: number)
 	end
 end
 
+-- One tap on a tap lock (Prize or Dig) by this dog. The server judges it: in reach, alive, not too fast, and (prize) on the gold.
+function CageService.tap(l: Lock, player: Player)
+	if locks[l.cage] ~= l or l.kind == "Hold" or l.progress >= 1 then
+		return
+	end
+	local root = aliveIn(player)
+	if root == nil or reach(l, root.Position) > Cages.Range or l.cage:GetAttribute("Underwater") == true then
+		return
+	end
+	local now = os.clock()
+	local gap = if l.kind == "Prize" then MapRulesConfig.Prize.MinGap else MapRulesConfig.Dig.MinGap
+	if now - (l.lastTap[player] or -math.huge) < gap then
+		return
+	end
+	l.lastTap[player] = now
+	lastWorked[player] = now
+	local at = l.spot.Position
+	if l.kind == "Prize" then
+		local P = MapRulesConfig.Prize
+		if now < l.missUntil then
+			return
+		end
+		local t = Workspace:GetServerTimeNow() - l.prizeT0
+		local hit = MapRules.prizeHit(MapRules.prizeMarker(t, P.Period), l.zone, l.width, P.Grace)
+			or MapRules.prizeHit(MapRules.prizeMarker(t - P.Latency, P.Period), l.zone, l.width, P.Grace)
+		if not hit then
+			l.missUntil = now + P.MissLock
+			l.cage:SetAttribute("PrizeMiss", Workspace:GetServerTimeNow()) -- every screen: the bell, the red flash, "Missed!"
+			NoiseService.Emit(at, P.MissNoise, "PrizeMiss")
+			return
+		end
+		l.taps += 1
+		l.zone = MapRules.prizeZone(l.width, math.random()) -- the gold jumps somewhere new
+		l.cage:SetAttribute("PrizeZone", l.zone)
+		l.cage:SetAttribute("PrizeHit", Workspace:GetServerTimeNow())
+		NoiseService.Emit(at, P.HitNoise, "PrizeHit")
+	else
+		local D = MapRulesConfig.Dig
+		table.insert(l.recent, now)
+		while #l.recent > 0 and now - l.recent[1] > D.FastWindow do
+			table.remove(l.recent, 1)
+		end
+		l.taps += 1
+		l.cage:SetAttribute("DigAt", Workspace:GetServerTimeNow()) -- every screen: a spray of dirt
+		l.cage:SetAttribute("DigFast", #l.recent >= D.FastTaps)
+		NoiseService.Emit(at, MapRules.digNoise(#l.recent), "Dig")
+	end
+	l.progress = math.min(1, l.taps / math.max(l.needed, 1))
+	l.cage:SetAttribute("Progress", l.progress)
+	local tumbler = CageRules.tumbler(l.progress)
+	if tumbler > l.tumbler then
+		l.tumbler = tumbler
+		l.cage:SetAttribute("Tumbler", tumbler)
+	end
+	if l.progress >= 1 then
+		open(l)
+	end
+end
+
+-- A caught dog's pet goes back into its cage where it started (Config/MapRules.RecageOnCatch, fun review: "the pet you dropped is
+-- lying right there to grab again"). A fresh closed cage replaces the open one. Returns true if it was caged again.
+function CageService.relock(item: any): boolean
+	local home = homes[item]
+	if not MapRulesConfig.RecageOnCatch or home == nil or item.Parent == nil or item.PrimaryPart == nil then
+		return false
+	end
+	if item:GetAttribute(Cages.CagedAttribute) == true or item:GetAttribute(CarryConfig.CarriedByAttribute) ~= nil then
+		return false
+	end
+	local old = openedCage[item]
+	openedCage[item] = nil
+	if old and old.Parent then
+		old:Destroy()
+	end
+	item.PrimaryPart.Anchored = true
+	item.PrimaryPart.AssemblyLinearVelocity = Vector3.zero
+	item:PivotTo(home.pivot + Vector3.new(0, 1, 0))
+	item:SetAttribute("FreedAt", nil)
+	local cage = CageService.lock(item, home.mapId, home.marker)
+	if cage == nil then
+		item.PrimaryPart.Anchored = false
+		return false
+	end
+	for _, hook in relockHooks do
+		task.spawn(hook, cage, item)
+	end
+	return true
+end
+
+-- Called with (cage, pet) each time a pet goes back into a cage (RidesService puts a riding pet back on its ride).
+function CageService.onRelock(hook: (cage: any, item: any) -> ())
+	table.insert(relockHooks, hook)
+end
+
+-- RidesService tells us where a pet let out of a riding cage hops to (nil = in front of the door as usual).
+function CageService.setHopResolver(fn: (cage: any) -> Vector3?)
+	hopResolver = fn
+end
+
+-- The closed lock record for a cage (RidesService, TideService), or nil.
+function CageService.lockOf(cage: any): Lock?
+	return locks[cage]
+end
+
+-- Every closed cage this night (TideService: which ones are under water, the storm's lightning).
+function CageService.closedCages(): { any }
+	local list = {}
+	for cage in locks do
+		table.insert(list, cage)
+	end
+	return list
+end
+
 -- True while this dog is working a lock (LamplighterService: the Ringmaster counts it as moving when the music stops).
 function CageService.isWorking(player: Player): boolean
+	if os.clock() - (lastWorked[player] or -math.huge) < 1 then
+		return true -- a tap on a prize or dig lock in the last second
+	end
 	for _, l in locks do
 		if l.holders[player] then
 			return true
@@ -376,6 +560,9 @@ function CageService.clear()
 		end
 	end
 	table.clear(locks)
+	table.clear(homes)
+	table.clear(openedCage)
+	table.clear(lastWorked)
 	local f = folder()
 	if f then
 		f:ClearAllChildren()
@@ -391,7 +578,9 @@ function CageService:Start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		for _, l in locks do
 			l.holders[player] = nil
+			l.lastTap[player] = nil
 		end
+		lastWorked[player] = nil
 	end)
 	-- The phone Action button, and E when the padlock is off screen: Roblox only takes a hold on a prompt it is showing, so the client
 	-- asks and the server picks the nearest closed lock in reach (v163 review: a cage behind the camera could not be opened). The
@@ -412,7 +601,9 @@ function CageService:Start()
 				best, bestD = l, d
 			end
 		end
-		if best then
+		if best and best.kind ~= "Hold" then
+			CageService.tap(best, player) -- a tap lock: the Action button (or E off screen) is one tap
+		elseif best then
 			best.holders[player] = true
 		end
 	end)

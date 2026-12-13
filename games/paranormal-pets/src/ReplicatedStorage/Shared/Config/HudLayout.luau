@@ -46,6 +46,9 @@ local HudLayout = {
 		Freeze = { Priority = 95, Color = Color3.fromRGB(255, 214, 90), Big = true }, -- the carnival's "Music stopping... 3", "FREEZE!"
 		Rush = { Priority = 90, Color = Color3.fromRGB(255, 96, 86), Big = true }, -- the last minute: "Get back to the boat!"
 		Glitch = { Priority = 85, Color = Color3.fromRGB(190, 120, 255) },
+		Pet = { Priority = 80, Color = Color3.fromRGB(255, 170, 120) }, -- the map's pet trait: "Your pet is scared of the water!" (PetTraitService)
+		Lock = { Priority = 75, Color = Color3.fromRGB(255, 214, 90) }, -- "Missed!", "Under water!", "The lamp sees you!" (CageController)
+		Map = { Priority = 45, Color = Color3.fromRGB(150, 230, 255) }, -- the map's big moments: tide, storm, sprinklers, growing vines
 		Tip = { Priority = 70, Color = Color3.fromRGB(255, 214, 90) }, -- first-nights tips ("Hold Open at the lock")
 		Rescue = { Priority = 60, Color = Color3.fromRGB(255, 220, 90) }, -- "Moth Bunny is safe!"
 		Week = { Priority = 50, Color = Color3.fromRGB(255, 246, 210) }, -- "Night 3 of 5"

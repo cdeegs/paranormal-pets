@@ -7,6 +7,7 @@ local Workspace = game:GetService("Workspace")
 
 local LampConfig = require(ReplicatedStorage.Shared.Config.Lamp)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
+local MapRules = require(ReplicatedStorage.Shared.Pets.MapRules)
 
 local LampController = {}
 
@@ -91,7 +92,9 @@ function LampController:Start()
 				return
 			end
 		end
-		angle = (angle + dt * 2 * math.pi / LampConfig.SecondsPerTurn) % (2 * math.pi)
+		-- the turn comes from the server's clock, so every screen and the server (TideService: the beam hears a dog cranking a lock in
+		-- the open) agree where the beams point
+		angle = MapRules.beamAngle(Workspace:GetServerTimeNow(), LampConfig.SecondsPerTurn, 0)
 		local turn = CFrame.new(axis) * CFrame.Angles(0, angle, 0) * CFrame.new(-axis)
 		for i, bp in parts do
 			bp.CFrame = turn * origins[i]

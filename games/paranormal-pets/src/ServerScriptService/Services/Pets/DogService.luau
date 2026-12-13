@@ -89,6 +89,11 @@ local function stepPlayer(player: Player, entry: Entry, dt: number)
 	local perks = ProgressionService.perksOf(player) -- Doghouse perks: Strong Jaw lessens the slowdown, Fast Paws adds speed
 	carrySpeed = ProgressionRules.jaw(perks, carrySpeed)
 	humanoid.WalkSpeed = Stamina.speed(entry.state, DogConfig.WalkSpeed, DogConfig.SprintSpeed) * carrySpeed * ProgressionRules.speed(perks)
+	-- a map rule can slow a dog (Config/MapRules: wading through the high tide). TideService sets the Player attribute SpeedMult.
+	local mapSlow = player:GetAttribute("SpeedMult")
+	if type(mapSlow) == "number" and mapSlow > 0 and mapSlow < 1 then
+		humanoid.WalkSpeed *= mapSlow
+	end
 	if player:GetAttribute("Ghost") == true then
 		humanoid.WalkSpeed = ExpeditionConfig.Ghost.FloatSpeed -- ghosts float at their own speed (GhostService)
 	end
@@ -101,6 +106,13 @@ local function stepPlayer(player: Player, entry: Entry, dt: number)
 end
 
 -- Init: connects the remotes. Must not yield.
+-- True while this dog is sprinting (PetTraitService: a sleepy greenhouse pet wakes if you sprint the whole way).
+function DogService.isSprinting(player: Player): boolean
+	local entry = entries[player]
+	local humanoid = humanoidOf(player)
+	return entry ~= nil and entry.state.sprinting and humanoid ~= nil and humanoid.MoveDirection.Magnitude > 0.1
+end
+
 function DogService:Init()
 	Net.Server.on("RequestSprint", Remotes.RequestSprint, function(player: Player, wants: boolean)
 		local entry = entries[player]

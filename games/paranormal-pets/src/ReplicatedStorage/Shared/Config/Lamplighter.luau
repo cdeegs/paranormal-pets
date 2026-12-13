@@ -54,7 +54,9 @@ export type LamplighterConfig = {
 			Enabled: boolean,
 			Radius: number,
 			Speed: number,
+			EndSpeed: number,
 			RookieSpeed: number,
+			Sweeps: { Early: number, Late: number, LateAt: number, Span: number, Period: number, EndPeriod: number, RookieCount: number },
 			React: number,
 			Repick: number,
 			Reach: number,
@@ -138,8 +140,16 @@ local Lamplighter: LamplighterConfig = {
 		Spotlight = {
 			Enabled = true,
 			Radius = 8, -- studs: the circle of light
-			Speed = 9.5, -- studs a second (a walking dog does 16)
-			RookieSpeed = 6,
+			-- Fun review 2026-12-13 ("the easiest threat in the game": 9.5, so you just stepped out). SHOWTIME: his hunting light starts
+			-- at Speed and speeds up through the night to EndSpeed, faster than a walking dog (16) and slower than a sprinting one (24):
+			-- a walking dog gets caught by it, a sprinting dog gets out. Sprint is the answer, like the Lamplighter's chase.
+			Speed = 13,
+			EndSpeed = 17.5,
+			RookieSpeed = 7,
+			-- ...and more lights sweep the midway in patterns, like a light show: Early of them from the start, Late after LateAt of the
+			-- night. Each sweeps Span studs back and forth (or round) one of his route points, once every Period seconds at the start and
+			-- EndPeriod by dawn. The patterns are steady, so you can read them and dance through. A rookie night has RookieCount.
+			Sweeps = { Early = 2, Late = 3, LateAt = 0.5, Span = 22, Period = 11, EndPeriod = 6.5, RookieCount = 1 },
 			React = 0.8, -- seconds in the light before he knows (the light turns red at once: that is the warning)
 			Repick = 5,
 			Reach = 140, -- studs from him: a dog further than this is not hunted

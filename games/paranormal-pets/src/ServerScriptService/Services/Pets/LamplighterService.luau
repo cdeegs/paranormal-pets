@@ -19,6 +19,8 @@ local PathfindingService = (game :: any):GetService("PathfindingService")
 local Config = require(ReplicatedStorage.Shared.Config.Lamplighter)
 local Rules = require(ReplicatedStorage.Shared.Pets.LamplighterRules)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
+local MapRules = require(ReplicatedStorage.Shared.Pets.MapRules)
+local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local NoiseService = require(script.Parent.NoiseService)
 local GhostService = require(script.Parent.GhostService)
 local CageService = require(script.Parent.CageService)
@@ -65,6 +67,10 @@ local spotPickAt = 0
 local spotLast = 0
 local spotSentAt = 0
 local inSpot: { [Player]: number } = {}
+-- Showtime (fun review 2026-12-13): the sweeping lights. Each sweeps a steady pattern round one of his route points.
+type Sweep = { center: Vector3, shape: number, phase: number, pos: Vector3? }
+local sweeps: { Sweep } = {}
+local MAX_SWEEPS = 4 -- Workspace attributes RingSpot2..RingSpot5
 local lastFake = false -- the last warning was a trick
 
 -- Returns his Humanoid and root, or nil if he isn't spawned.
@@ -434,7 +440,33 @@ local function spotStep(now: number)
 		end
 	end
 	local rookie = Workspace:GetAttribute("RunRookie") == true
-	local speed = (if rookie then sp.RookieSpeed else sp.Speed) * (Workspace:GetAttribute("RushMult") or 1)
+	local endsAt = Workspace:GetAttribute("RunEndsAt")
+	local share = if type(endsAt) == "number" then MapRules.nightShare(endsAt, Workspace:GetServerTimeNow(), Expedition.DawnSeconds) else 0
+	local hunt = sp.Speed + (sp.EndSpeed - sp.Speed) * share -- showtime: the light speeds up through the night
+	local speed = (if rookie then sp.RookieSpeed else hunt) * (Workspace:GetAttribute("RushMult") or 1)
+	-- the sweeping lights: Early of them, Late after LateAt of the night, their patterns quicker as dawn comes
+	local sw = sp.Sweeps
+	local count = if rookie then sw.RookieCount elseif share >= sw.LateAt then sw.Late else sw.Early
+	local period = sw.Period + (sw.EndPeriod - sw.Period) * share
+	for k, s in sweeps do
+		if k > count or not awake then
+			s.pos = if awake then nil else s.center
+			continue
+		end
+		s.phase = (s.phase + dt / math.max(period, 0.5)) % 1
+		local a = s.phase * 2 * math.pi
+		local offset: Vector3
+		if s.shape == 0 then
+			offset = Vector3.new(math.sin(a), 0, 0) * sw.Span -- side to side
+		elseif s.shape == 1 then
+			offset = Vector3.new(0, 0, math.sin(a)) * sw.Span -- up and down the midway
+		elseif s.shape == 2 then
+			offset = Vector3.new(math.cos(a), 0, math.sin(a)) * sw.Span * 0.7 -- round and round
+		else
+			offset = Vector3.new(math.sin(a), 0, math.sin(2 * a) * 0.5) * sw.Span -- a figure eight
+		end
+		s.pos = s.center + offset
+	end
 	local to = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)
 	local step = speed * dt
 	local move = if to.Magnitude <= step then to else to.Unit * step
@@ -445,6 +477,11 @@ local function spotStep(now: number)
 		spotSentAt = now
 		Workspace:SetAttribute("RingSpot", pos - Vector3.new(0, 3, 0))
 		Workspace:SetAttribute("RingSpotOn", awake)
+		for k = 1, MAX_SWEEPS do
+			local s = sweeps[k]
+			local p = if s then s.pos else nil
+			Workspace:SetAttribute(`RingSpot{k + 1}`, if p then p - Vector3.new(0, 3, 0) else nil)
+		end
 	end
 end
 
@@ -520,8 +557,14 @@ local function ringLook(rootPart: BasePart, seen: Player?, seenDistance: number,
 			local distance = flat(root.Position, rootPart.Position)
 			local noticed = false
 			local spotted = false
-			local sPos = spotPos
-			if lit and sPos and flat(root.Position, sPos) <= sp.Radius and math.abs(root.Position.Y - sPos.Y) <= Config.Vision.MaxHeight then
+			local function inLight(at: Vector3?): boolean
+				return at ~= nil and flat(root.Position, at) <= sp.Radius and math.abs(root.Position.Y - at.Y) <= Config.Vision.MaxHeight
+			end
+			local litHere = inLight(spotPos)
+			for _, s in sweeps do
+				litHere = litHere or inLight(s.pos)
+			end
+			if lit and litHere then
 				local since = inSpot[player] or now
 				inSpot[player] = since
 				spotted = now - since >= sp.React
@@ -850,6 +893,16 @@ function LamplighterService.spawn(onMap: string?): boolean
 	spotPickAt = 0
 	spotLast = os.clock()
 	inSpot = {}
+	sweeps = {}
+	if ringOn and Config.Ringmaster.Spotlight.Enabled then
+		local route = patrolPoints()
+		local most = math.min(MAX_SWEEPS, math.max(Config.Ringmaster.Spotlight.Sweeps.Late, Config.Ringmaster.Spotlight.Sweeps.Early))
+		for k = 1, if #route > 0 then most else 0 do
+			-- spread along his route, away from where he starts
+			local index = (Config.Ringmaster.StartPoint - 1 + math.floor(k * #route / (most + 1))) % #route + 1
+			table.insert(sweeps, { center = route[index], shape = (k - 1) % 4, phase = math.random(), pos = nil })
+		end
+	end
 	if ringOn and Config.Ringmaster.Spotlight.Enabled then
 		phase = "Spot"
 		phaseStart = os.clock()
@@ -919,6 +972,10 @@ function LamplighterService.despawn()
 	Workspace:SetAttribute("RingPhaseEnds", nil)
 	Workspace:SetAttribute("RingSpot", nil)
 	Workspace:SetAttribute("RingSpotOn", nil)
+	for k = 1, MAX_SWEEPS do
+		Workspace:SetAttribute(`RingSpot{k + 1}`, nil)
+	end
+	sweeps = {}
 	for _, p in Players:GetPlayers() do
 		p:SetAttribute("InSpotlight", nil)
 	end

@@ -210,7 +210,16 @@ local function shuffledPoints(folderName: string, mapId: string): { BasePart }
 	for _, p in stale do
 		table.insert(fresh, p)
 	end
-	return fresh
+	-- a marker with AlwaysFill (the lighthouse's tide flats, Config/MapRules.Tide) always gets a pet: the reason to go at low tide
+	local first: { BasePart } = {}
+	local rest: { BasePart } = {}
+	for _, p in fresh do
+		table.insert(if p:GetAttribute("AlwaysFill") == true then first else rest, p)
+	end
+	for _, p in rest do
+		table.insert(first, p)
+	end
+	return first
 end
 
 -- Remembers which spots tonight used (the first `count` of the list fill() was given).

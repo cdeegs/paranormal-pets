@@ -51,6 +51,14 @@ local shownPrompts: { [any]: boolean } = {} -- prompts Roblox is showing right n
 -- Works (or lets go of) the cage lock you are standing at. Roblox only takes a hold on a prompt it is showing, so when the padlock is
 -- off screen the server is asked instead: it picks the nearest closed lock in reach (CageService).
 local function askHold(on: boolean)
+	local kind = CageController.nearKind()
+	if kind == "Prize" or kind == "Dig" then
+		-- a tap lock (the carnival's prize game, the greenhouse's dig): every press is one tap, nothing is held
+		if on then
+			Net.Client.fire("RequestCageHold", true)
+		end
+		return
+	end
 	if on ~= askedHold then
 		askedHold = on
 		Net.Client.fire("RequestCageHold", on)
@@ -281,7 +289,8 @@ local function updatePrompt()
 		if carrying() then
 			key = if canSendNow then "Send" else "Carry"
 		elseif CageController.nearPrompt() then
-			key = "Open"
+			local kind = CageController.nearKind()
+			key = if kind == "Prize" or kind == "Dig" then kind else "Open"
 		elseif target ~= nil then
 			key = "Grab"
 			name = nameOf(target)
@@ -320,7 +329,10 @@ end
 
 local function actionBegan()
 	local mode = actionMode()
-	if mode == "Open" then
+	local tapLock = CageController.nearKind() == "Prize" or CageController.nearKind() == "Dig"
+	if mode == "Open" and tapLock then
+		askHold(true) -- one tap (the server picks the lock you stand at)
+	elseif mode == "Open" then
 		if holdPrompt and holdPrompt.Enabled and shownPrompts[holdPrompt] then
 			heldPrompt = holdPrompt
 			holdPrompt:InputHoldBegin()
