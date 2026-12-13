@@ -32,9 +32,9 @@ function RidesController:Start()
 			if parade == "Warn" then
 				words = "The midnight parade is coming!"
 			elseif parade == "On" and player:GetAttribute("OnFloat") == true then
-				words = "Riding the parade: his lights can't see you!"
+				words = "Riding the parade! Jump off near the train!"
 			elseif parade == "On" then
-				words = "The parade! Jump on a float to hide from his lights!"
+				words = "The parade! Dodge the floats, or jump on for a fast ride!"
 			end
 		end
 		if words then

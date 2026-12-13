@@ -235,8 +235,9 @@ local MapRules: MapRulesConfig = {
 		CarouselDrop = 18.5,
 		Step = 1 / 20,
 	},
-	-- The carnival's big moment: the midnight parade. Floats roll round the Ringmaster's route; ride one and his lights can't see you
-	-- and it carries you fast, but it only goes where it goes. Pets/ParadeService.
+	-- The carnival's big moment: the midnight parade. Floats roll round the Ringmaster's route: dodge them, or jump on one as a fast
+	-- lane home (it carries you, no stamina), but it only goes where it goes and his lights still see you. Not a hiding place.
+	-- Pets/ParadeService.
 	Parade = {
 		Enabled = true,
 		Map = "Carnival",

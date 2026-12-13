@@ -1,8 +1,9 @@
 --!strict
 -- ParadeService: the Moonlight Carnival's big moment, THE MIDNIGHT PARADE (Config/MapRules.Parade, fun review 2026-12-13).
 -- At Parade.At of a carnival night (after a Warn-second warning) a few voxel floats roll round the Ringmaster's route for
--- Parade.Seconds. Jump on one and you ride it: it carries you faster than you walk, and while you stand on it his lights can't see you
--- (Player attribute OnFloat; LamplighterService skips you). But it only goes where it goes, and it leaves at the end.
+-- Parade.Seconds. It is a fast lane, never a hiding place (Charlie: no hiding spots): jump on and it carries you faster than you walk
+-- without using stamina, but his lights see you there like anywhere else, and it only goes where it goes. Walking floats also take up
+-- the midway, so you dodge them. Player attribute OnFloat says who is riding (your screen's line).
 -- The floats are anchored parts moved every frame with their velocity set, so a dog standing on one rides along (a moving-platform
 -- trick), and Workspace attribute Parade ("Warn", "On", "Done") tells every screen.
 local Players = game:GetService("Players")
