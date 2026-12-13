@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 (later): bigger Greenhouse, new Gardener rule
+- Two new wings (Pond Garden, Mushroom Cellar), more pets and loot per night, vine nooks opened from lantern posts.
+- The Gardener waters the garden with a visible circle instead of following a carried lantern.
+
 ## 2026-12-13: maps by pets, a real Squad tab, Greenhouse pets
 - Carnival opens at 3 kinds of pet found, Greenhouse at 6 (was stars). Signs show "N/3 Pets".
 - Squad tab in the lobby (Squad / Friends tabs, Invite buttons, Ready ticks, Leave); walk-up prompt removed.

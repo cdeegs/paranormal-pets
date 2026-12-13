@@ -64,8 +64,8 @@ local Expedition: ExpeditionConfig = {
 	-- Map 3, the Overgrown Greenhouse (Workspace.Map3.Greenhouse). Markers in Greenhouse.Spawns: Tier 1 in the open beds, Tier 2 and 3
 	-- behind vine walls (you need a lantern: Config/Greenhouse).
 	Greenhouse = {
-		CreatureSpawnsPerRun = 8,
-		RelicSpawnsPerRun = 10,
+		CreatureSpawnsPerRun = 10,
+		RelicSpawnsPerRun = 13,
 		SlotSpacing = 4, -- studs between dogs arriving at the gate
 	},
 

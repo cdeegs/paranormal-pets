@@ -207,6 +207,248 @@ local function beam(parent: Instance, from: Vector3, to: Vector3, thick: number)
 	p.Parent = parent
 end
 
+-- ===== The two new wings (2026-12-13): plain-block art in the Wings folder; the Blender meshes never hide it. =====
+-- A wall or pillar that dogs can bump into is recorded here, so a cage or a lantern post is never placed inside one (checked at the end).
+local solids: { { number } } = {}
+local function S(parent: Instance, name: string, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, color: Color3, material: Enum.Material?, props: { [string]: any }?): Part
+	table.insert(solids, { math.min(x0, x1), math.max(x0, x1), math.min(z0, z1), math.max(z0, z1) })
+	return P(parent, name, x0, x1, y0, y1, z0, z1, color, material, props)
+end
+
+local function wallHedge(parent: Instance, axis: string, fixed: number, a: number, b: number, gaps: { { number } })
+	hedge(parent, axis, fixed, a, b, gaps)
+	runs(a, b, gaps, function(s0: number, s1: number)
+		if axis == "x" then
+			table.insert(solids, { s0, s1, fixed - 1.5, fixed + 1.5 })
+		else
+			table.insert(solids, { fixed - 1.5, fixed + 1.5, s0, s1 })
+		end
+	end)
+end
+
+local function nookVine(vines: Folder, name: string, axis: string, fixed: number, a: number, b: number, inside: Vector3, size: Vector3)
+	vine(vines, name, axis, fixed, a, b, inside, size)
+	local m = vines:FindFirstChild(name)
+	if m then
+		m:SetAttribute("Wing", true)
+	end
+end
+
+local function buildWings(map: Model, vines: Folder, lanterns: Folder, creature: Folder, relic: Folder, lights: Folder)
+	local wings = folder(map, "Wings")
+	local MOSSY = rgb(48, 86, 72)
+	local CAVE = rgb(58, 50, 78)
+	local CAVE2 = rgb(44, 36, 64)
+	local SPORE = { rgb(190, 120, 255), rgb(120, 240, 230), rgb(255, 130, 210), rgb(150, 150, 255) }
+	local function spore(): Color3
+		return SPORE[rng:NextInteger(1, #SPORE)]
+	end
+	local function post(i: number, x: number, z: number)
+		S(wings, "LanternPole", x + 1.4, x + 2, 0, 7, z - 0.3, z + 0.3, IRON, Enum.Material.Metal)
+		P(wings, "LanternArm", x - 0.3, x + 2, 6.4, 7, z - 0.3, z + 0.3, IRON, Enum.Material.Metal, DECOR)
+		P(wings, "LanternChain", x - 0.1, x + 0.1, 3.5, 6.4, z - 0.1, z + 0.1, IRON, Enum.Material.Metal, DECOR)
+		P(wings, "PoleFoot", x + 1, x + 2.4, 0, 0.4, z - 0.7, z + 0.7, STONE2)
+		marker(lanterns, string.format("Post%02d", i), x, 2.4, z)
+	end
+	local function tiles(x0: number, x1: number, z0: number, z1: number, step: number, color: Color3)
+		for x = x0, x1 - 2, step do
+			for z = z0, z1 - 2, step do
+				P(wings, "Stone", x + 0.2, x + step - 0.4, 0.05, 0.12, z + 0.2, z + step - 0.4, if rng:NextNumber() < 0.5 then color else STONE2, nil, DECOR)
+			end
+		end
+	end
+	local function bench(x: number, z: number, alongX: boolean)
+		if alongX then
+			S(wings, "Bench", x - 3, x + 3, 0, 1.6, z - 1, z + 1, WOOD2)
+			P(wings, "BenchBack", x - 3, x + 3, 1.6, 3, z + 0.8, z + 1, WOOD, nil, DECOR)
+		else
+			S(wings, "Bench", x - 1, x + 1, 0, 1.6, z - 3, z + 3, WOOD2)
+			P(wings, "BenchBack", x + 0.8, x + 1, 1.6, 3, z - 3, z + 3, WOOD, nil, DECOR)
+		end
+	end
+
+	-- ===== WEST: the Pond Garden (moss, water, willow, a little maze) =====
+	P(wings, "PondFloor", -104, -16, 0, 0.06, 51, 135, MOSSY, Enum.Material.Grass, DECOR)
+	tiles(-100, -16, 60, 72, 4, STONE) -- the path in from the garden
+	tiles(-36, -28, 72, 132, 4, STONE) -- and the path south to the gazebo
+	wallHedge(wings, "z", -104, 50, 135, {})
+	wallHedge(wings, "x", 135, -104, -16, {})
+	wallHedge(wings, "x", 50, -104, -60, {})
+	wallHedge(wings, "z", -16, 104, 135, {})
+	-- the pond: a stone rim round a lid of water. Dogs go round it.
+	S(wings, "PondRim", -80, -40, 0, 1.6, 80, 110, STONE)
+	P(wings, "PondWater", -78, -42, 1.6, 1.8, 82, 108, rgb(70, 200, 190), Enum.Material.Neon, { CanCollide = false, CanQuery = false, CastShadow = false, Transparency = 0.35 })
+	for _, lp in { { -74, 86 }, { -66, 98 }, { -58, 90 }, { -50, 100 }, { -72, 102 }, { -48, 86 } } do
+		P(wings, "LilyPad", lp[1], lp[1] + 3, 1.8, 1.9, lp[2], lp[2] + 3, leaf(), Enum.Material.Grass, DECOR)
+		if rng:NextNumber() < 0.6 then
+			P(wings, "Bloom", lp[1] + 1, lp[1] + 2, 1.9, 2.6, lp[2] + 1, lp[2] + 2, bloom(), Enum.Material.Neon, DECOR)
+		end
+	end
+	for _ = 1, 26 do
+		local onX = rng:NextNumber() < 0.5
+		local x = if onX then rng:NextInteger(-81, -40) else (if rng:NextNumber() < 0.5 then -82 else -39)
+		local z = if onX then (if rng:NextNumber() < 0.5 then 79 else 111) else rng:NextInteger(80, 110)
+		P(wings, "Reed", x, x + 0.6, 0, rng:NextInteger(3, 6), z, z + 0.6, leaf(), Enum.Material.Grass, DECOR)
+	end
+	-- the old willow, by the path
+	S(wings, "WillowTrunk", -52, -48, 0, 16, 55, 59, WOOD)
+	P(wings, "WillowRoot", -55, -45, 0, 1.4, 53, 61, WOOD2, nil, DECOR)
+	for _ = 1, 20 do
+		local x, y, z = rng:NextInteger(-60, -42), rng:NextInteger(14, 19), rng:NextInteger(52, 62)
+		P(wings, "Canopy", x, x + 5, y, y + 4, z, z + 5, leaf(), Enum.Material.Grass, DECOR)
+	end
+	for _ = 1, 34 do
+		local a = rng:NextNumber() * math.pi * 2
+		local r = rng:NextNumber() * 9 + 2
+		local x, z = -50 + math.cos(a) * r, 57 + math.sin(a) * r
+		P(wings, "Strand", x, x + 0.5, rng:NextInteger(2, 8), 16, z, z + 0.5, leaf(), Enum.Material.Grass, DECOR)
+	end
+	-- the gazebo: four pillars, a roof, a wooden floor
+	P(wings, "GazeboFloor", -68, -52, 0, 0.3, 116, 132, WOOD2, nil, DECOR)
+	for _, c in { { -68, 116 }, { -53, 116 }, { -68, 131 }, { -53, 131 } } do
+		S(wings, "GazeboPillar", c[1], c[1] + 1, 0, 9, c[2], c[2] + 1, STONE)
+	end
+	P(wings, "GazeboRoof", -70, -50, 9, 9.8, 114, 134, WOOD, nil, DECOR)
+	P(wings, "GazeboRoof", -66, -54, 9.8, 10.6, 118, 130, WOOD2, nil, DECOR)
+	P(wings, "GazeboRoof", -62, -58, 10.6, 11.4, 122, 126, WOOD, nil, DECOR)
+	-- benches, a statue, a little maze in the south-west corner
+	bench(-26, 90, false)
+	bench(-26, 108, false)
+	bench(-90, 78, true)
+	S(wings, "StatueBase", -99, -95, 0, 2, 98, 102, STONE)
+	S(wings, "StatueBody", -98, -96, 2, 8, 99, 101, STONE2)
+	P(wings, "StatueHead", -98.5, -95.5, 8, 10, 98.5, 101.5, STONE2, nil, DECOR)
+	wallHedge(wings, "x", 118, -104, -84, { { -100, -92 } })
+	wallHedge(wings, "z", -84, 118, 135, { { 126, 134 } })
+	wallHedge(wings, "z", -94, 118, 126, {})
+	-- two nooks, each shut by a vine wall and opened from a lantern post
+	wallHedge(wings, "x", 121, -34, -16, { { -29, -21 } })
+	wallHedge(wings, "z", -34, 121, 135, {})
+	nookVine(vines, "Vine_PondNookS", "x", 121, -29, -21, Vector3.new(-25, 4, 128), Vector3.new(18, 8, 14))
+	post(5, -30, 112)
+	wallHedge(wings, "x", 65, -104, -86, { { -99, -91 } })
+	wallHedge(wings, "z", -86, 51, 65, {})
+	nookVine(vines, "Vine_PondNookN", "x", 65, -99, -91, Vector3.new(-95, 4, 58), Vector3.new(18, 8, 14))
+	post(6, -92, 74)
+	for _ = 1, 30 do
+		local x, z = rng:NextInteger(-102, -18), rng:NextInteger(53, 133)
+		P(wings, "Flower", x, x + 0.5, 0, 1.4, z, z + 0.5, leaf(), Enum.Material.Grass, DECOR)
+		P(wings, "FlowerHead", x - 0.2, x + 0.7, 1.4, 1.9, z - 0.2, z + 0.7, bloom(), Enum.Material.Neon, DECOR)
+	end
+	light(lights, -60, 9, 70, rgb(120, 220, 200), 46, 0.75)
+	light(lights, -60, 9, 124, rgb(255, 214, 140), 40, 0.7)
+	light(lights, -92, 9, 98, rgb(120, 220, 200), 40, 0.7)
+	light(lights, -28, 9, 100, rgb(255, 214, 140), 36, 0.7)
+
+	-- ===== EAST: the Mushroom Cellar (purple stone, giant mushrooms, glowing pools) =====
+	P(wings, "CellarFloor", 32, 116, 0, 0.06, 51, 135, CAVE2, nil, DECOR)
+	tiles(34, 116, 60, 72, 4, CAVE)
+	S(wings, "RockWall", 60, 120, 0, 14, 48, 51, CAVE)
+	S(wings, "RockWall", 116, 120, 0, 14, 48, 138, CAVE)
+	S(wings, "RockWall", 32, 120, 0, 14, 135, 138, CAVE)
+	S(wings, "RockWall", 31, 34, 0, 14, 104, 138, CAVE)
+	for _ = 1, 24 do
+		local x, z = rng:NextInteger(36, 114), rng:NextInteger(54, 132)
+		P(wings, "MossPatch", x, x + 2, 0.06, 0.16, z, z + 2, leaf(), Enum.Material.Grass, DECOR)
+	end
+	-- giant mushrooms: a stem to run round, a cap overhead
+	for _, g in { { 50, 100, 6 }, { 70, 78, 7 }, { 88, 112, 8 }, { 104, 70, 6 }, { 62, 122, 5 }, { 96, 92, 5 } } do
+		local x, z, r = g[1], g[2], g[3]
+		S(wings, "MushroomStem", x - 1.5, x + 1.5, 0, 9, z - 1.5, z + 1.5, rgb(225, 220, 235))
+		local c = spore()
+		P(wings, "MushroomCap", x - r, x + r, 9, 11.5, z - r, z + r, CAVE, nil, DECOR)
+		P(wings, "MushroomCap", x - r + 2, x + r - 2, 11.5, 13, z - r + 2, z + r - 2, CAVE, nil, DECOR)
+		P(wings, "CapGlow", x - r + 1, x + r - 1, 8.7, 9, z - r + 1, z + r - 1, c, Enum.Material.Neon, { CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 0.45 })
+		for _ = 1, 5 do
+			local sx, sz = x + rng:NextInteger(-r + 2, r - 3), z + rng:NextInteger(-r + 2, r - 3)
+			P(wings, "CapSpot", sx, sx + 1.4, 13, 13.3, sz, sz + 1.4, c, Enum.Material.Neon, DECOR)
+		end
+		light(lights, x, 7, z, c, 34, 0.6)
+	end
+	-- rock ridges and stalagmites to hide behind
+	for _, rk in { { 58, 74, 92, 95, 6 }, { 76, 79, 98, 112, 7 }, { 40, 52, 76, 79, 5 }, { 84, 100, 64, 67, 6 }, { 44, 56, 112, 115, 6 }, { 100, 103, 100, 120, 7 } } do
+		S(wings, "Ridge", rk[1], rk[2], 0, rk[5], rk[3], rk[4], CAVE)
+		P(wings, "RidgeMoss", rk[1], rk[2], rk[5], rk[5] + 0.4, rk[3], rk[4], leaf(), Enum.Material.Grass, DECOR)
+	end
+	for _ = 1, 16 do
+		local x, z = rng:NextInteger(36, 112), rng:NextInteger(56, 130)
+		if math.abs(z - 66) > 8 then
+			local h = rng:NextInteger(3, 7)
+			S(wings, "Stalagmite", x, x + 2, 0, h, z, z + 2, CAVE)
+			P(wings, "StalagmiteTip", x + 0.5, x + 1.5, h, h + 1.5, z + 0.5, z + 1.5, CAVE2, nil, DECOR)
+		end
+	end
+	-- glowing spore pools and crystals
+	for _, pl in { { 36, 78 }, { 66, 106 }, { 84, 84 }, { 108, 108 }, { 48, 126 } } do
+		P(wings, "SporePool", pl[1], pl[1] + 6, 0.07, 0.2, pl[2], pl[2] + 5, spore(), Enum.Material.Neon, { CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 0.3 })
+	end
+	for _ = 1, 14 do
+		local x, z = rng:NextInteger(36, 112), rng:NextInteger(56, 130)
+		local h = rng:NextInteger(2, 4)
+		P(wings, "Crystal", x, x + 1, 0, h, z, z + 1, spore(), Enum.Material.Neon, DECOR)
+	end
+	for _ = 1, 45 do
+		local x, z = rng:NextInteger(36, 114), rng:NextInteger(54, 133)
+		P(wings, "Stem", x + 0.3, x + 0.7, 0, 0.9, z + 0.3, z + 0.7, rgb(230, 225, 235), nil, DECOR)
+		P(wings, "Shroom", x, x + 1, 0.9, 1.5, z, z + 1, spore(), Enum.Material.Neon, DECOR)
+	end
+	-- two nooks
+	wallHedge(wings, "x", 121, 98, 116, { { 103, 111 } })
+	wallHedge(wings, "z", 98, 121, 135, {})
+	nookVine(vines, "Vine_CellarNookS", "x", 121, 103, 111, Vector3.new(107, 4, 128), Vector3.new(18, 8, 14))
+	post(7, 92, 112)
+	wallHedge(wings, "x", 65, 98, 116, { { 103, 111 } })
+	wallHedge(wings, "z", 98, 51, 65, {})
+	nookVine(vines, "Vine_CellarNookN", "x", 65, 103, 111, Vector3.new(107, 4, 58), Vector3.new(18, 8, 14))
+	post(8, 92, 78)
+	light(lights, 60, 9, 62, rgb(190, 130, 255), 44, 0.7)
+	light(lights, 96, 9, 126, rgb(120, 240, 230), 40, 0.7)
+	light(lights, 60, 9, 110, rgb(255, 130, 210), 40, 0.6)
+	light(lights, 100, 9, 96, rgb(150, 150, 255), 40, 0.6)
+
+	-- ===== pets, treasure =====
+	local function cage(i: number, x: number, z: number, tier: number, lockFaces: number?)
+		local m = marker(creature, string.format("K%02d", i), x, 0.1, z, tier)
+		if lockFaces then
+			m:SetAttribute("FixedFacing", true)
+			m.CFrame = CFrame.lookAt(m.Position, m.Position + Vector3.new(0, 0, lockFaces))
+		end
+	end
+	cage(14, -34, 84, 1)
+	cage(15, -62, 68, 1)
+	cage(16, -92, 90, 1)
+	cage(17, -94, 126, 1)
+	cage(18, -60, 124, 1)
+	cage(19, -25, 128, 3, -1)
+	cage(20, -95, 58, 2, 1)
+	cage(21, 44, 86, 1)
+	cage(22, 62, 68, 1)
+	cage(23, 80, 100, 1)
+	cage(24, 93, 104, 1)
+	cage(25, 58, 128, 1)
+	cage(26, 107, 128, 3, -1)
+	cage(27, 107, 58, 2, 1)
+	for i, f in {
+		{ -30, 76, 1 }, { -46, 70, 1 }, { -72, 72, 1 }, { -98, 80, 1 }, { -100, 106, 1 }, { -76, 114, 1 }, { -42, 122, 1 }, { -22, 100, 1 },
+		{ -100, 56, 2 }, { -22, 126, 3 }, { 40, 72, 1 }, { 52, 58, 1 }, { 70, 70, 1 }, { 84, 58, 1 }, { 90, 88, 1 }, { 78, 118, 1 },
+		{ 46, 110, 1 }, { 108, 112, 1 }, { 66, 104, 1 }, { 108, 126, 3 }, { 107, 62, 2 },
+	} do
+		marker(relic, string.format("F%02d", 15 + i), f[1], 0.6, f[2], f[3])
+	end
+end
+
+-- Returns the first of these spots that sits inside a solid, or nil.
+local function stuckSpot(spots: { { number } }): { number }?
+	for _, s in spots do
+		for _, r in solids do
+			if s[1] >= r[1] - 1.5 and s[1] <= r[2] + 1.5 and s[2] >= r[3] - 1.5 and s[2] <= r[4] + 1.5 then
+				return s
+			end
+		end
+	end
+	return nil
+end
+
 local function buildMap(map: Model)
 	base = ORIGIN
 	local grounds = folder(map, "Grounds")
@@ -381,7 +623,14 @@ local function buildMap(map: Model)
 	end
 
 	-- The front garden: fence, gate, and the garden cart you bring pets to.
-	local function fence(axis: string, fixed: number, a: number, b: number)
+	local function fence(axis: string, fixed: number, a: number, b: number, gaps: { { number } }?)
+		if gaps then
+			-- the side fences have a gate-sized gap into each wing
+			runs(a, b, gaps, function(s0: number, s1: number)
+				fence(axis, fixed, s0, s1)
+			end)
+			return
+		end
 		if axis == "x" then
 			P(colliders, "FenceWall", a, b, 0, 30, fixed - 0.5, fixed + 0.5, STONE, nil, WALL)
 			P(props, "FenceRail", a, b, 3.6, 4, fixed - 0.2, fixed + 0.2, IRON, Enum.Material.Metal, DECOR)
@@ -396,8 +645,8 @@ local function buildMap(map: Model)
 			end
 		end
 	end
-	fence("z", -16, 51, 104)
-	fence("z", 32, 51, 104)
+	fence("z", -16, 51, 104, { { 60, 72 } })
+	fence("z", 32, 51, 104, { { 60, 72 } })
 	fence("x", 104, -16, 32)
 	P(props, "GatePost", 2, 4, 0, 9, 103, 105, STONE)
 	P(props, "GatePost", 12, 14, 0, 9, 103, 105, STONE)
@@ -457,8 +706,29 @@ local function buildMap(map: Model)
 	} do
 		marker(relic, string.format("F%02d", i), f[1], 0.6, f[2], f[3])
 	end
-	for i, r in { { -38, -26 }, { -10, -16 }, { -8, 10 }, { -36, 24 }, { -8, 38 }, { 38, 24 }, { 40, -20 }, { 6, -24 } } do
+	-- her round: the greenhouse, out the door, the Pond Garden, back through the garden, the Mushroom Cellar, home
+	local round = {
+		{ -38, -26 }, { -10, -16 }, { -8, 10 }, { -36, 24 }, { -8, 38 }, { 8, 60 }, { -30, 66 }, { -60, 72 }, { -94, 96 }, { -60, 124 },
+		{ -30, 100 }, { 8, 68 }, { 46, 66 }, { 62, 100 }, { 94, 100 }, { 68, 128 }, { 46, 100 }, { 8, 58 }, { 38, 24 }, { 40, -20 }, { 6, -24 },
+	}
+	for i, r in round do
 		marker(patrol, string.format("Patrol_%02d", i), r[1], 0.1, r[2])
+	end
+	buildWings(map, vines, lanterns, creature, relic, lights)
+	local spots: { { number } } = {}
+	for _, r in round do
+		table.insert(spots, r)
+	end
+	for _, folderOf in { creature, relic, lanterns } do
+		for _, m in folderOf:GetChildren() do
+			if m:IsA("BasePart") and m.Position.Z > 51 then
+				table.insert(spots, { m.Position.X - ORIGIN.X, m.Position.Z - ORIGIN.Z })
+			end
+		end
+	end
+	local bad = stuckSpot(spots)
+	if bad then
+		warn(`[GreenhouseArt] a marker or patrol point is inside a wall at {bad[1]}, {bad[2]}`)
 	end
 end
 
@@ -671,10 +941,22 @@ local MESHES: { [string]: { Root: string, Center: Vector3, Size: Vector3, Glow: 
 
 -- The plain blocks the Blender meshes stand in for are made invisible (they stay as collision, as the rig and as the vine walls the
 -- server opens). These keep their own look: the glass panes, the cart's green disc, the portal's glowing pane and its sign.
-local KEEP = { Glass = true, BankZone = true, PortalTrigger = true, PortalSign = true, HumanoidRootPart = true }
+local KEEP = { Glass = true, BankZone = true, PortalTrigger = true, PortalSign = true, HumanoidRootPart = true, FenceBar = true, FenceRail = true }
+local SKIP = { Fence = true } -- the garden fence mesh is left out: the plain bars show, with a gate-sized gap into each wing
+
+local function inWing(p: Instance): boolean
+	local at: Instance? = p.Parent
+	while at and at.Name ~= "Greenhouse" do
+		if at.Name == "Wings" or at:GetAttribute("Wing") == true then
+			return true
+		end
+		at = at.Parent
+	end
+	return false
+end
 
 local function replaced(p: Instance): boolean
-	return p:IsA("BasePart") and not p:IsA("MeshPart") and (p :: BasePart).Transparency < 1 and not KEEP[p.Name]
+	return p:IsA("BasePart") and not p:IsA("MeshPart") and (p :: BasePart).Transparency < 1 and not KEEP[p.Name] and not inWing(p)
 end
 
 -- Swaps the plain blocks for the Blender meshes: the meshes are only looks (no collision). A Gardener mesh is welded to its limb,
@@ -713,7 +995,7 @@ function M.applyMeshes(): number
 		local any = false
 		for name, info in MESHES do
 			local source = found[name]
-			if info.Root == key and source then
+			if info.Root == key and source and not SKIP[name] then
 				local mesh = source:Clone()
 				mesh.Size = info.Size
 				mesh.CFrame = CFrame.new(root.origin + info.Center) * CFrame.Angles(0, math.pi, 0) -- the importer turns meshes half a turn
