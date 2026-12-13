@@ -33,7 +33,7 @@ local Tutorial: TutorialConfig = {
 	NiceSeconds = 1.1,
 	Steps = {
 		{ Id = "Portal", Where = "Lobby", Target = "Portal",
-			Words = { Pc = "Walk into the glowing portal to start!", Phone = "Walk into the glowing portal to start!", Pad = "Walk into the glowing portal to start!" } },
+			Words = { Pc = "Walk into the glowing portal with [W A S D] to start!", Phone = "Drag the [left stick] to walk into the glowing portal!", Pad = "Walk into the glowing portal with the [left stick]!" } },
 		{ Id = "Move",
 			Words = { Pc = "Walk with [W A S D]", Phone = "Drag the [left stick] to walk", Pad = "Walk with the [left stick]" } },
 		{ Id = "Boat", Boat = true,

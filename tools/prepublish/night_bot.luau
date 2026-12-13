@@ -24,12 +24,23 @@ local function root()
 	local c = player.Character
 	return c and c.PrimaryPart
 end
--- every teleport stands up first (a seated dog drags the boat along) and needs StudioNoGuard (server_check.luau sets it)
+local function carried()
+	local items = workspace:FindFirstChild("Live") and workspace.Live:FindFirstChild("Items")
+	for _, it in (items and items:GetChildren() or {}) do
+		if it:GetAttribute("CarriedBy") == player.UserId then return it end
+	end
+	return nil
+end
+-- every teleport stands up first (a seated dog drags the boat along) and needs StudioNoGuard (server_check.luau sets it).
+-- A carried pet hangs from the mouth on a rope (BallSocket), not a weld: it is moved too, or the rope yanks the dog back.
 local function tp(cf)
 	local h = player.Character:FindFirstChildOfClass("Humanoid")
 	h.Sit = false
 	task.wait(0.2)
+	local item = carried()
+	local delta = cf.Position - player.Character:GetPivot().Position
 	player.Character:PivotTo(cf)
+	if item then item:PivotTo(item:GetPivot() + delta) end
 	task.wait(0.3)
 end
 -- back in the lobby first

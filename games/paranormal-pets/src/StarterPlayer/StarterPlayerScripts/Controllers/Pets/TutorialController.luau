@@ -219,7 +219,7 @@ function TutorialController:Init() end
 
 function TutorialController:Start()
 	local gui = Instance.new("ScreenGui")
-	gui.Name = "Tutorial"
+	gui.Name = "PetCoach" -- not "Tutorial": DoghouseController hides the kit's old Tutorial gui by that name
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = false
 	gui.DisplayOrder = 6
@@ -229,7 +229,7 @@ function TutorialController:Start()
 	local card = Instance.new("Frame")
 	card.Name = "Coach"
 	card.AnchorPoint = Vector2.new(0.5, 0)
-	card.Position = UDim2.new(0.5, 0, 0, 92)
+	card.Position = UDim2.new(0.5, 0, 0, 160) -- under the timer bar and the HUD message line
 	card.Size = UDim2.new(0.62, 0, 0, 96)
 	card.BackgroundColor3 = Color3.fromRGB(30, 18, 52)
 	card.BackgroundTransparency = 0.08
@@ -317,18 +317,21 @@ function TutorialController:Start()
 		wasRunning = running
 		local visibleNow = learning and player:GetAttribute("Ghost") ~= true and player:GetAttribute("BigMoment") ~= true
 			and (inMap and state == "Running" or not inMap and (state == "Lobby" or state == "Countdown"))
-		-- the next step to do
-		local nextStep: Tutorial.Step? = nil
-		local index, count = 0, 0
+		-- the next step to do: the first one not done after the last one done (doing a later step means you are past the earlier
+		-- ones, e.g. a squadmate rowed the boat while you rode on the deck)
+		local list: { Tutorial.Step } = {}
+		local lastDone = 0
 		for _, s in Tutorial.Steps do
 			if applies(s) then
-				count += 1
-				if nextStep == nil and not done[s.Id] then
-					nextStep = s
-					index = count
+				table.insert(list, s)
+				if done[s.Id] then
+					lastDone = #list
 				end
 			end
 		end
+		local count = #list
+		local index = lastDone + 1
+		local nextStep: Tutorial.Step? = list[index]
 		local now = os.clock()
 		local show: Tutorial.Step? = nextStep
 		if now < monsterUntil then
@@ -376,6 +379,8 @@ function TutorialController:Start()
 		elseif s.Id == "Done" then
 			badge.Text = "ALL DONE!"
 			stroke.Color = GREEN
+		elseif s.Where == "Lobby" then
+			badge.Text = "YOUR FIRST NIGHT"
 		else
 			badge.Text = `STEP {index} OF {count}`
 			stroke.Color = GOLD
