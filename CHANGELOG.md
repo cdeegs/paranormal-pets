@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-13 (fun review): every map plays differently
+- Lighthouse: a tide clock (low tide opens two sandy tide flats off the shipwreck island with the best pets; high tide floods them and slows wading dogs), a midnight storm (lightning shows every cage through walls), and the lamp beam hears a dog cranking a lock out in the open.
+- Carnival: cages ride the Ferris wheel and the carousel; its locks are a tap-on-the-gold prize game; the Ringmaster's "showtime" has a hunting light that gets faster than a walking dog by dawn plus 2-3 lights sweeping the midway in patterns.
+- Greenhouse: two doorways grow shut during the night, sprinklers make the vines grow at once, locks are dug out by tapping (fast digging is loud); the Gardener now chases faster than walking (sprint still escapes).
+- Pet traits: lighthouse pets get scared by the sea and wriggle free, dropped carnival pets float like balloons then go home to their cage, greenhouse pets wake and squirm free if you sprint the whole way.
+- A caught dog's pet goes back into its cage.
+- Code only so far (branch claude/project-thread-etkrvy): not installed in Studio, not walk-tested.
+
 ## 2026-12-13 (later): bigger Greenhouse, new Gardener rule
 - Two new wings (Pond Garden, Mushroom Cellar), more pets and loot per night, vine nooks opened from lantern posts.
 - The Gardener waters the garden with a visible circle instead of following a carried lantern.

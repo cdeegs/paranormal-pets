@@ -2,6 +2,14 @@
 
 Current phase: 1 (MVP)
 
+Latest (2026-12-13, fun review build, branch claude/project-thread-etkrvy): every map gets its own rule, lock and big moment. CODE ONLY: not installed or walk-tested in Studio yet.
+- Numbers: Config/MapRules (Tide, Storm, Beam, LockByMap, Prize, Dig, Rides, Grow, Sprinklers, Traits, RecageOnCatch). Pure maths + spec: Pets/MapRules (MapRules.spec). Ride maths shared by server and screens: Pets/Rides.
+- New server services: Pets/TideService (tide, wading SpeedMult, Underwater cages, storm, lamp beam), Pets/RidesService (wheel + carousel turn, cages ride), Pets/PetTraitService. ExpeditionService calls startNight/endNight on each. New client controllers: TideController, RidesController, PetTraitController.
+- CageService: lock kinds per map ("Hold", "Prize", "Dig"; cage attribute LockKind), tap(), relock() (GhostService calls it on a catch), setHopResolver/onRelock (rides). The phone Action button and RequestCageHold(true) are one tap on a tap lock. No new remotes.
+- LamplighterService: the Ringmaster's spotlight ramps Speed 13 -> EndSpeed 17.5 over the night; showtime sweep lights publish Workspace RingSpot2..RingSpot5. GardenerService: GrowVines folder (GrowAt), sprinklers; Gardener ChaseSpeed 18.
+- Studio install needs: Workspace.Map.Tide (run tools/blender/TideFlats_module.luau apply(): flats, flood zones, 4 Tide markers with AlwaysFill); GreenhouseArt.apply() again for GrowVines + Sprinklers; set Config/MapRules.Beam.Yaw0 from the lamp's beam direction; check gondola floor (Rides.GondolaFloor 7) and carousel slots in a carnival night.
+- Not done from the review: the carnival parade, cannon and coaster fast lane; Greenhouse "chase whoever carries her lantern" was replaced by Charlie's watering-circle Gardener (2026-12-13), so lanterns stay on posts; the 40 s row (the report-card thread owns boat fixes).
+
 Latest (2026-12-13): Charlie's missed-notes pass, built and installed in Studio (saved v208+), NOT published yet.
 - Maps open by pets found, not stars: Config/Progression PetsToUnlock (Carnival 3, Greenhouse 6 kinds of pet in the Pet Book), ProgressionRules.petsFound / mapOpen(mapId, book). Portal signs say "1/3 Pets".
 - Squad tab: the lobby "Squad" button (PackController) has a Squad tab (your squad with Ready ticks, Leave, every lobby dog with Invite) and a Friends tab. New RemoteEvent RequestSquadInvite (made in Studio by hand). The walk-up "Squad up" prompt is gone.
