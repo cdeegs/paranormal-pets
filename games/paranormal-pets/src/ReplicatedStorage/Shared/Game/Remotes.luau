@@ -239,6 +239,14 @@ local Remotes: { [string]: Def } = {
 		burst = 4,
 		note = "(mapId) the squad leader picks where the squad goes (the map button in the Squad tab)",
 	},
+	RequestEndingSeen = {
+		dir = "ToServer",
+		kind = "Event",
+		args = {},
+		rate = 1,
+		burst = 2,
+		note = "() the ending played to the end (or was skipped): saved as Pets.EndingSeen so it does not play by itself again",
+	},
 	SquadInvite = {
 		dir = "ToClient",
 		kind = "Event",

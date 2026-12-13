@@ -315,7 +315,7 @@ function TutorialController:Start()
 			boatNight = not MapPlaces.isLand() and dock ~= nil and r ~= nil and (r.Position - dock.Position).Magnitude < 45 and not done.Cage
 		end
 		wasRunning = running
-		local visibleNow = learning and player:GetAttribute("Ghost") ~= true and player:GetAttribute("BigMoment") ~= true
+		local visibleNow = learning and player:GetAttribute("Ghost") ~= true and player:GetAttribute("BigMoment") ~= true and player:GetAttribute("Cutscene") ~= true
 			and (inMap and state == "Running" or not inMap and (state == "Lobby" or state == "Countdown"))
 		-- the next step to do: the first one not done after the last one done (doing a later step means you are past the earlier
 		-- ones, e.g. a squadmate rowed the boat while you rode on the deck)

@@ -21,6 +21,30 @@ export type Barks = {
 	Catch: { string }, -- he caught a dog
 }
 
+-- Wick's memories page (Pets/MemoriesController): the Memories button on the Pet Book. Every memory you have earned, in order,
+-- and the next one as a locked line. When all of them are earned the ending can be watched again from here.
+export type MemoriesPage = {
+	Title: string,
+	ButtonText: string,
+	Locked: string, -- the next memory you have not earned yet
+	Count: string, -- "{have} of {total} memories" ({have} and {total} are filled in)
+	EndingButton: string, -- shows when the ending is earned
+}
+
+-- The ending (report card 2026-12-13, STORY.md "Where it goes next"): when a dog has earned the last memory, the next time it is
+-- in the lobby it sees the Lamplighter's light find Old Wick at last. He puts the lantern down and opens the cages himself.
+-- Plays once by itself (the save remembers: Pets.EndingSeen), then any time from the memories page. Shots like the intro's:
+-- Lamp = his lantern light sweeping the dark, Found = his light lands on Wick, Lantern = he puts it down, Cages = every cage opens,
+-- Home = the Hollow with every candle lit, then the end card.
+export type EndingShot = { Kind: string, Seconds: number, Line: string }
+export type EndingConfig = {
+	Enabled: boolean,
+	Shots: { EndingShot },
+	EndTitle: string,
+	EndLine: string,
+	EndSeconds: number,
+}
+
 export type StoryConfig = {
 	Beats: { string }, -- Old Wick's memories, in order: beat N is told after N finished nights
 	Chapters: { [string]: { Title: string } }, -- by map id: the loading screen says it on the way in
@@ -30,6 +54,8 @@ export type StoryConfig = {
 	BarkSeconds: number, -- a bubble stays this long
 	MutterEvery: { number }, -- seconds between Patrol lines: { min, max }
 	BarkDistance: number, -- studs: bubbles show to dogs this close
+	Memories: MemoriesPage,
+	Ending: EndingConfig,
 }
 
 local Story: StoryConfig = {
@@ -136,6 +162,26 @@ local Story: StoryConfig = {
 	BarkSeconds = 3.5,
 	MutterEvery = { 16, 28 },
 	BarkDistance = 80,
+	Memories = {
+		Title = "WICK'S MEMORIES",
+		ButtonText = "Memories",
+		Locked = "Finish a night to hear the next one.",
+		Count = "{have} of {total} memories",
+		EndingButton = "Watch the ending",
+	},
+	Ending = {
+		Enabled = true,
+		Shots = {
+			{ Kind = "Lamp", Seconds = 4, Line = "One night, the light stopped moving." },
+			{ Kind = "Found", Seconds = 5, Line = "It found me. He could see me!" },
+			{ Kind = "Lantern", Seconds = 4.5, Line = "\"Wick... there you are, boy.\"" },
+			{ Kind = "Cages", Seconds = 5, Line = "He opened every cage himself." },
+			{ Kind = "Home", Seconds = 5, Line = "Every pet came home. Thank you, pup." },
+		},
+		EndTitle = "THE END",
+		EndLine = "...for now. More pets still need you!",
+		EndSeconds = 4,
+	},
 }
 
 return Story
