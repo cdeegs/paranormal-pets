@@ -36,8 +36,8 @@ local Hunted: HuntedConfig = {
 			},
 			Greenhouse = {
 				Name = "The Gardener",
-				Rule = "She follows the LANTERN. Carry one and the vines move away, but she comes for it!",
-				Tip = "A dog carries a lantern or a pet, never both.",
+				Rule = "Stay out of her glowing watering circle! Stand by a lantern post to open the vines.",
+				Tip = "She stops to water at every stop. Slip past while she is busy.",
 			},
 		},
 	},

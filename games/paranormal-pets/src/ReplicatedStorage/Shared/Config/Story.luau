@@ -48,7 +48,7 @@ local Story: StoryConfig = {
 		"He won't let his show end. Ever.",
 		"The Gardener grew a flower for each pet.",
 		"She can't cut one back. Not even one.",
-		"Carry her lantern. The vines shy away.",
+		"Stand by her lantern. The vines shy away.",
 		"They aren't bad. They can't say goodbye.",
 		"Each pet you bring home shows them how.",
 		"One day he will see me. Keep going, pup.",
@@ -120,7 +120,7 @@ local Story: StoryConfig = {
 				"Hush now. Roots and all.",
 			},
 			Chase = {
-				"Who took my lantern?",
+				"Who is in my watering circle?",
 				"Little paws in my garden!",
 			},
 			Search = {

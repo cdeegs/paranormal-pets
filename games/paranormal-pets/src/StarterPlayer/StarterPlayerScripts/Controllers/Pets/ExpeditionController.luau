@@ -195,12 +195,8 @@ local function refresh()
 			elseif lamp == "Search" then "He's searching..."
 			else ""
 		if MapPlaces.runMap() == "Greenhouse" then
-			-- the Gardener follows the lantern (Config/Greenhouse): say so, and say what to do when it is in YOUR mouth
-			local mine = Players.LocalPlayer:GetAttribute("CarryingItem") == "Lantern"
-			text = if lamp == "Investigate" then (if mine then "She is coming for the lantern!" else "She wants her lantern...")
-				elseif lamp == "Chase" then (if mine then "Drop the lantern or run!" else "RUN!")
-				elseif lamp == "Search" then "She is taking the lantern back."
-				else ""
+			-- the Gardener waters the garden (Config/Greenhouse): she only has a state to shout about when she chases
+			text = if lamp == "Chase" then "RUN!" else ""
 		end
 		local ghost = Players.LocalPlayer:GetAttribute("Ghost") == true -- caught: the "Caught!" beat says what happened, not "He's searching..."
 		local show = text ~= "" and state == "Running" and not ghost and Players.LocalPlayer:GetAttribute("InMap") == true

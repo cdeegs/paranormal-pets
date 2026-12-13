@@ -1,18 +1,14 @@
 --!strict
--- GardenerService: map 3's monster (the Overgrown Greenhouse) and the two things she cares about: lanterns and vines. Config/Greenhouse.
---   HER ONE TRICK: she follows the lantern.
---   * Lanterns hang on posts (Greenhouse.Lanterns.PostNN). A dog can carry one in its mouth like a pet (ItemId "Lantern"): lantern or
---     pet, never both. A lantern never banks.
---   * Vine walls (Greenhouse.Vines, one Model each) shrink away while a lit lantern is within Vines.Range, carried or lying on the floor.
---     They grow back a moment after the light leaves, but never while a dog is behind them (the vine's InsideCenter / InsideSize box).
---   * She walks her round until a lantern leaves its post. Then she goes to it: a lantern on the floor she picks up and carries back
---     to its post; a lantern in a dog's mouth she follows, and she catches the dog if she reaches it. She does not look for dogs: on
---     her round she only notices one that is within Gardener.NoticeRadius, and while a lantern is out she notices nobody (she still
---     catches any dog she walks into).
--- Her live model is Workspace.Live.Lamplighter with the attribute Monster = "Gardener", and she publishes LamplighterState, so every
--- client effect made for the other two monsters (the "!" mark, steps, music, speech bubbles) works for her too.
+-- GardenerService: map 3's monster (the Overgrown Greenhouse), her watering circle and the vine walls. Config/Greenhouse.
+--   HER ONE TRICK: SHE WATERS THE GARDEN. She walks a loop between the greenhouse wings and stops to water at each stop. A glowing green
+--   circle on the floor in front of her is her watering circle (bigger while she waters). A dog that stands in it for Cone.SpotSeconds is
+--   spotted and she chases it; a dog she walks into is caught.
+--   * Vine walls (Greenhouse.Vines, one Model each) block the shortcuts. They shrink away while a dog stands near a lantern post (the
+--     lanterns hang on posts, Greenhouse.Lanterns.PostNN, and cannot be carried) and grow back a few seconds after the dog leaves, but
+--     never while a dog is behind them (the vine's InsideCenter / InsideSize box).
+-- Her live model is Workspace.Live.Lamplighter with the attribute Monster = "Gardener", and she publishes LamplighterState (Patrol, Chase,
+-- Catch), so every client effect made for the other two monsters (the "!" mark, steps, music, speech bubbles) works for her too.
 -- ExpeditionService calls spawn() and despawn() around a Greenhouse night.
-local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -21,16 +17,14 @@ local Workspace = game:GetService("Workspace")
 local PathfindingService = (game :: any):GetService("PathfindingService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Greenhouse)
-local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local GhostService = require(script.Parent.GhostService)
 
 local G = Config.Gardener
 local MAP = "Greenhouse"
-local HELD_BY_HER = -1 -- the CarriedBy value on a lantern in her hand (no dog can grab it)
 
-type Lantern = { model: Model, body: BasePart, post: Vector3, postCFrame: CFrame, told: boolean }
+type Lantern = { model: Model, body: BasePart, post: Vector3 }
 type Vine = { model: Model, center: Vector3, insideCenter: Vector3, insideSize: Vector3, open: boolean, litAt: number, parts: { BasePart } }
 
 local GardenerService = {}
@@ -51,9 +45,11 @@ local probeAt = 0
 local probePos = Vector3.zero
 local stuckCount = 0
 local noticed: Player? = nil
-local inHand: Lantern? = nil
-local handWeld: WeldConstraint? = nil
 local vineAt = 0
+local cone: Part? = nil
+local coneRadius = 0
+local waterUntil = 0
+local inCone: { [Player]: number } = {}
 
 local function flat(a: Vector3, b: Vector3): number
 	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
@@ -135,55 +131,9 @@ local function makeLantern(at: CFrame, parent: Instance): Lantern
 	light.Brightness = Config.Lantern.LightBrightness
 	light.Shadows = false
 	light.Parent = glow
-	local grab = Instance.new("Attachment")
-	grab.Name = "GrabPoint"
-	grab.Position = Vector3.new(0, 0.9, 0)
-	grab.Parent = body
 	m.PrimaryPart = body
-	m:SetAttribute(CarryConfig.ItemIdAttribute, Config.ItemId)
-	CollectionService:AddTag(m, CarryConfig.Tag)
 	m.Parent = parent
-	return { model = m, body = body, post = at.Position, postCFrame = at, told = false }
-end
-
--- Hangs a lantern back on its post.
-local function hang(l: Lantern)
-	if l.model.Parent == nil then
-		return
-	end
-	if handWeld then
-		handWeld:Destroy()
-		handWeld = nil
-	end
-	l.body.AssemblyLinearVelocity = Vector3.zero
-	l.body.AssemblyAngularVelocity = Vector3.zero
-	l.body.Anchored = true
-	l.body.CanCollide = true
-	l.model:PivotTo(l.postCFrame)
-	l.model:SetAttribute(CarryConfig.CarriedByAttribute, nil)
-	l.model:SetAttribute("WasCarried", nil)
-	l.told = false
-end
-
--- She takes a lantern off the floor: it rides in her hand until she reaches its post.
-local function pickUp(l: Lantern, rootPart: BasePart)
-	local m = model
-	local hand: any = if m then (m:FindFirstChild("Art_ArmR") or rootPart) else rootPart
-	l.model:SetAttribute(CarryConfig.CarriedByAttribute, HELD_BY_HER)
-	l.body.Anchored = false
-	l.body.CanCollide = false
-	l.body.AssemblyLinearVelocity = Vector3.zero
-	l.model:PivotTo(hand.CFrame * CFrame.new(0, -hand.Size.Y / 2 - 1, -0.8))
-	local weld = Instance.new("WeldConstraint")
-	weld.Part0 = hand
-	weld.Part1 = l.body
-	weld.Parent = l.body
-	handWeld = weld
-	inHand = l
-end
-
-local function offPost(l: Lantern): boolean
-	return l.model.Parent ~= nil and (l.body.Position - l.post).Magnitude > Config.Lantern.OffPost
+	return { model = m, body = body, post = at.Position }
 end
 
 -- Starts walking toward `point`: computes a path (async) and follows it; falls back to a straight walk.
@@ -263,8 +213,16 @@ local function stepVines(now: number)
 	for _, v in vines do
 		local lit = false
 		for _, l in lanterns do
-			if l.model.Parent and (l.body.Position - v.center).Magnitude <= Config.Vines.Range then
-				lit = true
+			if l.model.Parent and flat(l.body.Position, v.center) <= Config.Vines.Range then
+				for _, player in Players:GetPlayers() do
+					local root = dogRoot(player)
+					if root and flat(root.Position, l.body.Position) <= Config.Lantern.OpenRadius then
+						lit = true
+						break
+					end
+				end
+			end
+			if lit then
 				break
 			end
 		end
@@ -275,6 +233,26 @@ local function stepVines(now: number)
 			setVine(v, false)
 		end
 	end
+end
+
+-- Her watering circle: a glowing disc on the floor in front of her, bigger while she waters. Returns its centre.
+local function placeCone(rootPart: BasePart, now: number): Vector3
+	local C = Config.Cone
+	local radius = if now < waterUntil then C.WaterRadius else C.Radius
+	local look = rootPart.CFrame.LookVector
+	look = Vector3.new(look.X, 0, look.Z)
+	look = if look.Magnitude > 0.01 then look.Unit else Vector3.new(0, 0, -1)
+	local floorY = rootPart.Position.Y - rootPart.Size.Y / 2 - G.HipHeight + 0.2
+	local centre = Vector3.new(rootPart.Position.X, floorY, rootPart.Position.Z) + look * C.Ahead
+	local disc = cone
+	if disc then
+		if radius ~= coneRadius then
+			coneRadius = radius
+			disc.Size = Vector3.new(0.2, radius * 2, radius * 2)
+		end
+		disc.CFrame = CFrame.new(centre) * CFrame.Angles(0, 0, math.pi / 2)
+	end
+	return centre
 end
 
 local function catchDog(player: Player)
@@ -295,20 +273,6 @@ local function onFrame()
 	if now - vineAt >= Config.Vines.Step then
 		vineAt = now
 		stepVines(now)
-		for _, l in lanterns do
-			-- a lantern thrown out of the world goes back to its post
-			if l.model.Parent and l.body.Position.Y < l.post.Y - 40 then
-				hang(l)
-			end
-			local by = l.model:GetAttribute(CarryConfig.CarriedByAttribute)
-			if type(by) == "number" and by > 0 and not l.told then
-				l.told = true
-				local who = Players:GetPlayerByUserId(by)
-				if who then
-					Net.Server.fire(who, "Notify", "Vines shrink from the light. She follows it!", "Info")
-				end
-			end
-		end
 	end
 	if now < safeUntil then
 		humanoid.WalkSpeed = 0
@@ -331,88 +295,46 @@ local function onFrame()
 	end
 	local goal: Vector3? = nil
 	local speed = G.PatrolSpeed
-	local held = inHand
-	if held and held.model.Parent == nil then
-		held = nil
-		inHand = nil
+	local centre = placeCone(rootPart, now)
+	-- A dog standing in her circle (or right beside her) for Cone.SpotSeconds is spotted.
+	local seen = noticed
+	local seenRoot = if seen then dogRoot(seen) else nil
+	if seenRoot and flat(seenRoot.Position, here) > G.LoseRadius then
+		noticed = nil
+		seenRoot = nil
 	end
-	if held then
-		-- She is taking a lantern home.
-		setState("Search")
-		speed = G.CarrySpeed
-		goal = held.post
-		if flat(here, held.post) <= G.PostDistance then
-			inHand = nil
-			hang(held)
-			goal = nil
+	if seenRoot == nil then
+		noticed = nil
+		for _, player in Players:GetPlayers() do
+			local root = dogRoot(player)
+			if root and math.abs(root.Position.Y - here.Y) < 8
+				and (flat(root.Position, centre) <= coneRadius or flat(root.Position, here) <= G.NoticeRadius) then
+				local since = inCone[player] or now
+				inCone[player] = since
+				if now - since >= Config.Cone.SpotSeconds then
+					noticed = player
+					seenRoot = root
+					break
+				end
+			else
+				inCone[player] = nil
+			end
 		end
+	end
+	if seenRoot then
+		setState("Chase")
+		speed = G.ChaseSpeed
+		goal = seenRoot.Position
 	else
-		-- The nearest lantern that is off its post; with every lantern at home, a dog she has noticed (very close).
-		local anyOff = false
-		for _, l in lanterns do
-			if offPost(l) then
-				anyOff = true
-				break
-			end
-		end
-		local seen = noticed
-		local seenRoot = if seen then dogRoot(seen) else nil
-		if anyOff then
-			noticed = nil -- a lantern is out: she has eyes for nothing else (so a dog in a nook is safe unless she bumps into it)
-			seenRoot = nil
-		elseif seenRoot == nil or flat(seenRoot.Position, here) > G.LoseRadius then
-			noticed = nil
-			seenRoot = nil
-			local best = G.NoticeRadius
-			for _, player in Players:GetPlayers() do
-				local root = dogRoot(player)
-				if root and math.abs(root.Position.Y - here.Y) < 8 then
-					local d = flat(root.Position, here)
-					if d <= best then
-						best = d
-						noticed = player
-						seenRoot = root
-					end
-				end
-			end
-		end
-		local nearest: Lantern? = nil
-		local nearestD = math.huge
-		for _, l in lanterns do
-			if offPost(l) then
-				local d = flat(l.body.Position, here)
-				if d < nearestD then
-					nearest, nearestD = l, d
-				end
-			end
-		end
-		local by = if nearest then nearest.model:GetAttribute(CarryConfig.CarriedByAttribute) else nil
-		local carrier = if type(by) == "number" and by > 0 then Players:GetPlayerByUserId(by) else nil
-		local carrierRoot = if carrier then dogRoot(carrier) else nil
-		if seenRoot then
-			setState("Chase")
-			speed = G.ChaseSpeed
-			goal = seenRoot.Position
-		elseif nearest and carrierRoot then
-			-- the lantern is in a dog's mouth: she comes for it (a chase once she is close)
-			local close = nearestD < 30
-			setState(if close then "Chase" else "Investigate")
-			speed = if close then G.ChaseSpeed else G.FetchSpeed
-			goal = carrierRoot.Position
-		elseif nearest then
-			setState("Investigate")
-			speed = G.FetchSpeed
-			goal = nearest.body.Position
-			if nearestD <= G.PickUpDistance and nearest.model:GetAttribute("Thrown") ~= true then
-				pickUp(nearest, rootPart)
-				goal = nil
-			end
-		else
-			setState("Patrol")
-			if #patrol > 0 then
-				if flat(here, patrol[patrolIndex]) < 4 then
-					patrolIndex = patrolIndex % #patrol + 1
-				end
+		setState("Patrol")
+		if now < waterUntil then
+			speed = 0 -- she stops to water
+		elseif #patrol > 0 then
+			if flat(here, patrol[patrolIndex]) < 4 then
+				patrolIndex = patrolIndex % #patrol + 1
+				waterUntil = now + Config.Cone.WaterSeconds
+				speed = 0
+			else
 				goal = patrol[patrolIndex]
 			end
 		end
@@ -532,11 +454,26 @@ function GardenerService.spawn(): boolean
 	if root then
 		root:SetNetworkOwner(nil) -- the server drives her
 	end
+	local disc = Instance.new("Part")
+	disc.Name = "WateringCircle"
+	disc.Shape = Enum.PartType.Cylinder
+	disc.Material = Enum.Material.Neon
+	disc.Color = Config.Cone.Color
+	disc.Transparency = Config.Cone.Transparency
+	disc.Anchored = true
+	disc.CanCollide = false
+	disc.CanQuery = false
+	disc.CanTouch = false
+	disc.CastShadow = false
+	disc.Parent = copy
+	cone = disc
 	model = copy :: Model
 	state = ""
 	setState("Patrol")
 	noticed = nil
-	inHand = nil
+	inCone = {}
+	waterUntil = 0
+	coneRadius = 0
 	destination = nil
 	waypoints = {}
 	pathing = false
@@ -548,7 +485,7 @@ function GardenerService.spawn(): boolean
 	Workspace:SetAttribute("LamplighterSafeUntil", Workspace:GetServerTimeNow() + G.SafeSeconds)
 	for _, player in Players:GetPlayers() do
 		if player:GetAttribute("InMap") == true then
-			Net.Server.fire(player, "Notify", "Carry a lantern to shrink the vines!", "Info")
+			Net.Server.fire(player, "Notify", "Stay out of her glowing circle! Lanterns open the vines.", "Info")
 		end
 	end
 	return true
@@ -563,11 +500,7 @@ end
 
 -- Removes her and the lanterns, and every vine wall grows back (the end of a night).
 function GardenerService.despawn()
-	if handWeld then
-		handWeld:Destroy()
-		handWeld = nil
-	end
-	inHand = nil
+	cone = nil
 	for _, l in lanterns do
 		if l.model.Parent then
 			l.model:Destroy()
