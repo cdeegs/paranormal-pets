@@ -2,6 +2,13 @@
 
 Current phase: 1 (MVP)
 
+Latest (2026-12-13): report card to 10 (branch claude/report-card-10, installed in Studio, saved v230+).
+- Z-fighting: lighthouse island + sea rocks (asset 102148938205292, 29 meshes) and lobby (127399971889040, 40 meshes; glow meshes left alone, they sit 0.04 out on purpose) re-uploaded; each swapped mesh keeps attribute MeshBeforeZFixRC = the old MeshId.
+- Squads: Ready button (squad chip + Squad tab), leader picks the map (RequestSquadMap), everyone ready = Config/Squad.GoSeconds countdown, then SquadService sends the whole squad through LobbyService.enter. New RemoteEvents RequestSquadReady, RequestSquadMap.
+- Story: Wick's Memories page (MemoriesController, button on the Pet Book, Config/Story.Memories) and a 5-shot ending cutscene (Config/Story.Ending) that plays once in the lobby after the last memory; RequestEndingSeen saves Pets.EndingSeen. Player attribute Cutscene = true hides the coach card. Beats 13-15 are about the Ringmaster now (the Greenhouse is gone).
+- Lobby: the side buttons are square Blender app tiles (tools/blender/make_ui_tiles.py; Ids tile/tile_glow/play_arrow; Config/UISkin.RailButton.Tile), two to a row (Config/HudLayout.TileColumns). LobbySignsController puts a bobbing PLAY! sign over the newest open portal and a lock + "N more pets" over locked ones; it sets the client attribute NextPortal and the guide arrow follows it.
+- GitHub: main fast-forwarded to claude/lamplighter-cone (the published code); 20 merged feature branches deleted. Left alone: batch-2-grab, batch-3-toss, claude/brighter-nights, claude/dev-tooling, ui-playtest-shots (not merged), the project-thread branches, and the old branch in Julian's vault (not reachable from here).
+- Uploads must come from Desktop/Paranormal Pets/art/glb (the approved folder); art/ui is not approved.
 Latest (2026-12-13, fun review build, branch claude/project-thread-etkrvy): each map gets its own big moment; the core loop (find, hold to open, carry, bank) is the same everywhere. CODE ONLY: not installed or walk-tested in Studio yet.
 - Charlie (2026-12-13 06:35 UTC): scrap the Greenhouse, don't overcomplicate the core loop. Done in code: Greenhouse removed from Config/Progression.Maps and MapPlaces.Portals; its 8 pets moved to Config/Creatures `Retired` (in Creatures.ById for old saves, not in List/Book, never spawn). GardenerService/VineController/Config/Greenhouse are dormant (back to 52c38d6). Per-map lock kinds (Prize/Dig) and pet traits were cut.
 - Numbers: Config/MapRules (Tide, Storm, Beam, Rides, Parade, RecageOnCatch). Pure maths + spec: Pets/MapRules (MapRules.spec). Ride maths shared by server and screens: Pets/Rides.

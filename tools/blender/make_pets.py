@@ -453,7 +453,73 @@ def apply_variant(grid, v, variant, seed):
 
 # ---------------------------------------------------------------- build + export
 def cells_of(prims, v, seed):
-    return cr.voxelize(prims, v, seed)
+    return rig_split(cr.voxelize(prims, v, seed))
+
+
+def _comps(cells, nbrs):
+    """Connected groups of cells (flood fill)."""
+    left, out = set(cells), []
+    while left:
+        stack = [left.pop()]
+        comp = set(stack)
+        while stack:
+            c = stack.pop()
+            for d in nbrs:
+                n = tuple(c[a] + d[a] for a in range(len(c)))
+                if n in left:
+                    left.remove(n)
+                    comp.add(n)
+                    stack.append(n)
+        out.append(comp)
+    return out
+
+
+N2 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+N3 = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+
+
+def rig_split(grid):
+    """Report card 2026-12-13 ("skins are just blocks"): cut a pet's legs off its Body so Studio can swing them.
+    Legs are the bottom layers of Body where the footprint is two or more small separate blobs. Each leg becomes its own part:
+    LegA_n / LegB_n, the two gait groups (front-left + back-right vs front-right + back-left; left vs right for two-legged pets).
+    Pets that sit on their belly (no separate feet) are left whole. Pets face -Z, so front = lower k."""
+    body = {k for k, (p, _) in grid.items() if p == "Body"}
+    if not body:
+        return grid
+    layers = {}
+    for c in body:
+        layers.setdefault(c[1], set()).add((c[0], c[2]))
+    j0, j1 = min(layers), max(layers)
+    biggest = max(len(x) for x in layers.values())
+    top, below, count = None, None, 0
+    for j in range(j0, j0 + int((j1 - j0 + 1) * 0.45) + 1):
+        blobs = _comps(layers.get(j, set()), N2)
+        if len(blobs) < 2 or any(len(b) > 0.2 * biggest for b in blobs):
+            break
+        # a blob with nothing under it is the belly starting: the legs end on the layer below
+        if below is not None and (any(not (b & below) for b in blobs) or len(blobs) < count):
+            break  # (two feet joining up is the body too)
+        top, below, count = j, layers[j], len(blobs)
+    if top is None or top - j0 + 1 < 2:
+        return grid
+    legs = [c for c in _comps([c for c in body if c[1] <= top], N3) if len(c) >= 4]
+    if len(legs) < 2:
+        return grid
+    cent = [tuple(sum(c[a] for c in leg) / len(leg) for a in range(3)) for leg in legs]
+    xs, zs = [c[0] for c in cent], [c[2] for c in cent]
+    mx, mz = (min(xs) + max(xs)) / 2, (min(zs) + max(zs)) / 2
+    biped = max(zs) - min(zs) < 3
+    out = dict(grid)
+    count = {"A": 0, "B": 0}
+    for leg, (cx, _, cz) in sorted(zip(legs, cent), key=lambda t: (t[1][2], t[1][0])):
+        left, front = cx < mx, cz < mz
+        g = ("A" if left else "B") if biped else ("A" if left == front else "B")
+        count[g] += 1
+        name = f"Leg{g}_{count[g]}"
+        for c in leg:
+            out[c] = (name, grid[c][1])
+    print("RIG", len(legs), "legs", top - j0 + 1, "voxels tall", "biped" if biped else "")
+    return out
 
 
 def mesh_parts(model_id, grid, v):
@@ -532,6 +598,10 @@ def all_pets():
     for n, (pid, fn) in enumerate(NEW):
         prims, v = fn()
         out.append((pid, None, prims, v, 100 + n))
+    # the first four pets too (same seeds as make_creatures.py), so their legs can move; pets_template.lua swaps them in
+    for n, (pid, fn) in enumerate(OLD + [("GlitchKitten", cr.glitch_kitten)]):
+        prims, v = fn()
+        out.append((pid, None, prims, v, n + 2))
     for n, (pid, fn) in enumerate(NEW + OLD):
         prims, v = fn()
         for vi, var in enumerate(VARIANTS):

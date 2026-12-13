@@ -277,6 +277,103 @@ local function mirrorText(host: any, padX: number, lip: number, wantPixel: boole
 	t.Parent = host
 end
 
+-- The lobby's side buttons as square app tiles: the tinted voxel tile, a big picture and one short word under it.
+-- Words set later by code (btn.Text or its Label child) follow. Returns false when the tile image is not uploaded.
+local function railTile(btn: any): boolean
+	local image = uri("tile")
+	local cfg = UISkin.RailButton.Tile
+	if image == nil then
+		return false
+	end
+	stripBorder(btn)
+	btn.Size = UDim2.fromOffset(cfg.Size, cfg.Size)
+	btn.BackgroundTransparency = 1
+	btn:SetAttribute("RailTile", true)
+	if btn:IsA("TextButton") then
+		btn.AutoButtonColor = false
+		btn.TextTransparency = 1
+		btn.TextStrokeTransparency = 1
+	end
+	for _, c in btn:GetChildren() do
+		if c:IsA("UIStroke") or c:IsA("UIPadding") then
+			c:Destroy()
+		end
+	end
+	local skin: any = Instance.new("ImageLabel")
+	skin.Name = "VoxSkin"
+	skin.BackgroundTransparency = 1
+	skin.Image = image
+	skin.ScaleType = Enum.ScaleType.Fit
+	skin.Size = UDim2.fromScale(1, 1)
+	skin.ZIndex = -2
+	skin.Active = false
+	skin.Parent = btn
+	local fixed = cfg.Colors[btn.Name]
+	local function tint()
+		skin.ImageColor3 = fixed or btn.BackgroundColor3
+	end
+	tint()
+	if fixed == nil then
+		btn:GetPropertyChangedSignal("BackgroundColor3"):Connect(tint)
+	end
+	-- the picture
+	local ic = btn:GetAttribute("VoxIcon") or UISkin.ButtonIcons[btn.Name]
+	local pic: any = nil
+	if ic then
+		pic = VoxelUI.icon(ic, btn, math.floor(cfg.Size * cfg.IconShare), UDim2.new(0.5, 0, 0.42, 0), Vector2.new(0.5, 0.5))
+	end
+	-- the word: from the button's own text, or its Label child (hidden, kept for code that writes to it)
+	local label: any = btn:FindFirstChild("Label")
+	local source: any = if btn:IsA("TextButton") and btn.Text ~= "" then btn elseif label and label:IsA("TextLabel") then label else nil
+	if label and label:IsA("TextLabel") then
+		label.TextTransparency = 1
+		label.TextStrokeTransparency = 1
+		label:SetAttribute("VoxDone", "label")
+	end
+	local word: any = Instance.new("TextLabel")
+	word.Name = "VoxText"
+	word.BackgroundTransparency = 1
+	word.AnchorPoint = Vector2.new(0.5, 1)
+	word.Position = UDim2.new(0.5, 0, 1, -math.floor(cfg.Size * 0.14))
+	word.Size = UDim2.new(1, -8, 0, cfg.TextSize + 4)
+	word.FontFace = BODY
+	word.TextScaled = true
+	word.TextColor3 = Color3.new(1, 1, 1)
+	word.ZIndex = 4
+	word.Active = false
+	local cap: any = Instance.new("UITextSizeConstraint")
+	cap.MaxTextSize = cfg.TextSize
+	cap.MinTextSize = 9
+	cap.Parent = word
+	local stroke: any = Instance.new("UIStroke")
+	stroke.Color = UISkin.Ink
+	stroke.Thickness = 2
+	stroke.Parent = word
+	local function sync()
+		word.Text = if source then source.Text else ""
+	end
+	sync()
+	if source then
+		source:GetPropertyChangedSignal("Text"):Connect(sync)
+	end
+	word.Parent = btn
+	btn:SetAttribute("VoxDone", "tile")
+	-- feel: the picture wiggles on hover and the tile darkens while pressed
+	btn.MouseEnter:Connect(function()
+		if pic then
+			pic.Rotation = -8
+			game:GetService("TweenService"):Create(pic, TweenInfo.new(0.35, Enum.EasingStyle.Elastic), { Rotation = 0 }):Play()
+		end
+	end)
+	btn.MouseButton1Down:Connect(function()
+		local c = fixed or btn.BackgroundColor3
+		skin.ImageColor3 = Color3.new(c.R * 0.75, c.G * 0.75, c.B * 0.75)
+	end)
+	btn.MouseButton1Up:Connect(tint)
+	btn.MouseLeave:Connect(tint)
+	return true
+end
+
 -- Voxel button. colour: a kit colour name, or nil to follow the button's BackgroundColor3 (also when code changes it).
 function VoxelUI.button(btn: any, color: string?, iconName: string?)
 	if uri("btn_teal") == nil or btn:GetAttribute("VoxDone") then
@@ -287,6 +384,9 @@ function VoxelUI.button(btn: any, color: string?, iconName: string?)
 	-- the lobby's side buttons: one size and one colour (Config/UISkin.RailButton)
 	local rail = UISkin.RailButton.Names[btn.Name]
 	local parent = btn.Parent
+	if rail ~= nil and parent ~= nil and parent:IsA("LayerCollector") and railTile(btn) then
+		return
+	end
 	if rail ~= nil and parent ~= nil and parent:IsA("LayerCollector") then
 		btn.Size = UDim2.fromOffset(UISkin.RailButton.Size.X, UISkin.RailButton.Size.Y)
 		if btn:IsA("TextButton") then

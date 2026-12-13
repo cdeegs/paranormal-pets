@@ -13,6 +13,12 @@ local HudLayout = {
 	Gap = 6, -- pixels between stacked things
 	Edge = 10, -- pixels from the screen edge
 	ThumbstickTop = 0.62, -- on touch, the left rail wraps to a new column before this share of the height
+	-- The lobby's app tiles (Config/UISkin.RailButton.Tile): this many to a row, each this share of the screen height,
+	-- clamped to MinTile..MaxTile px.
+	TileColumns = 2,
+	TileShare = 0.12,
+	MinTile = 56,
+	MaxTile = 84,
 	Interval = 0.1, -- seconds between layout passes
 	-- top-left, in order; hidden ones take no room
 	LeftRail = {

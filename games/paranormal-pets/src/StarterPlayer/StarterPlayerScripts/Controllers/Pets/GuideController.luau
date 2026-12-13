@@ -172,7 +172,9 @@ local function objective(): (Vector3?, string?)
 	local map = Workspace:FindFirstChild("Map")
 	if player:GetAttribute("InMap") ~= true then
 		local lobby = if map then map:FindFirstChild("Lobby") else nil
-		local portal = if lobby then lobby:FindFirstChild("PortalTrigger") else nil
+		local nextPortal = player:GetAttribute("NextPortal") -- LobbySignsController: the portal with the PLAY! sign
+		local portal = (if type(nextPortal) == "string" then MapPlaces.portal(nextPortal) else nil)
+			or (if lobby then lobby:FindFirstChild("PortalTrigger") else nil)
 		if portal and (state == "Lobby" or state == "Countdown") then
 			return pivotOf(portal), "Go through the portal"
 		end
@@ -348,6 +350,7 @@ local function step()
 		-- The message line shows one thing at a time, so louder words (the alert, a tip) cover this by themselves. The guide only
 		-- steps back while Old Wick talks or a button prompt on screen already says what to press (v135 review F3).
 		local quiet = player:GetAttribute("WickTalking") == true or next(promptsShown) ~= nil
+			or player:GetAttribute("TutorialOn") == true -- the step-by-step coach card (TutorialController) says it
 		HudLine.set("Guide", if quiet then nil else text)
 	end
 	-- Combo chip.

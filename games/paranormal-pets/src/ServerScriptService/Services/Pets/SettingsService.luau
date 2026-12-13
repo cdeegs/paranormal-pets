@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local DataService = require(script.Parent.Parent.DataService)
+local Story = require(ReplicatedStorage.Shared.Config.Story)
 
 local SettingsService = {}
 
@@ -41,6 +42,15 @@ function SettingsService:Init()
 		end
 		data.Settings.MouseTurn = on
 		DataService.Replicate(player, "Settings")
+	end)
+	-- The ending (Config/Story.Ending) played once: remember it, so it only plays again from the memories page.
+	Net.Server.on("RequestEndingSeen", (Remotes :: any).RequestEndingSeen, function(player: Player)
+		local data: any = DataService.Get(player)
+		if data == nil or type(data.Pets) ~= "table" or (data.Pets.Runs or 0) < #Story.Beats then
+			return
+		end
+		data.Pets.EndingSeen = true
+		DataService.Replicate(player, "Pets")
 	end)
 	-- The Music and Sounds sliders (playtest 2026-12-12): a level from 0 to 1.
 	Net.Server.on("RequestSetVolume", (Remotes :: any).RequestSetVolume, function(player: Player, key: string, level: number)

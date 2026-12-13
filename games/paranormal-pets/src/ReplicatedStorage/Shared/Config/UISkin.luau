@@ -25,9 +25,13 @@ local Ids = {
 	icons = 103312622262172,
 	pets = 119826659556164,
 	pets2 = 120823738832559, -- art/ui/pp_pets2.png (pets pass: the 48 new pet portraits); 0 = those pets show no picture yet
-	pets3 = 0, -- art/ui/pp_pets3.png (the 24 greenhouse pet portraits, 128 px cells); 0 = those pets show no picture until it is uploaded
+	pets3 = 113005823784791, -- art/ui/pp_pets3.png (the 24 greenhouse pet portraits, 128 px cells); 0 = those pets show no picture until it is uploaded
 	logo = 90292558543757,
 	loading_bg = 89734283054189,
+	-- lobby app tiles (tools/blender/make_ui_tiles.py): one white-grey tile the game tints, its glow ring, the PLAY arrow
+	tile = 125267548642664,
+	tile_glow = 77784834548985,
+	play_arrow = 117018445316066,
 }
 
 -- Pixel sizes of each image and its 9-slice centre (left, top, right, bottom), from slices.json.
@@ -47,6 +51,9 @@ local Slices: { [string]: { Size: Vector2, Center: Rect? } } = {
 	panel = { Size = Vector2.new(192, 192), Center = Rect.new(40, 40, 152, 152) },
 	tile_night = { Size = Vector2.new(64, 64) },
 	title = { Size = Vector2.new(128, 64), Center = Rect.new(24, 24, 104, 40) },
+	tile = { Size = Vector2.new(112, 112) },
+	tile_glow = { Size = Vector2.new(128, 128) },
+	play_arrow = { Size = Vector2.new(112, 128) },
 }
 
 -- On-screen scale of the slice borders (1 voxel = 8 px in the image, 4 px on screen at 0.5).
@@ -262,6 +269,34 @@ local UISkin = {
 		TextSize = 22,
 		Color = "purple",
 		Names = { BookButton = true, OpenDoghouse = true, GiftsButton = true, FriendsButton = true, SettingsButton = true, Invite = true } :: { [string]: boolean },
+		-- Lobby overhaul: the side buttons are square app tiles (big picture, short word under it), each its own colour so a
+		-- kid finds "the orange house" without reading. Laid out two to a row by HudLayoutController. 0 id = old wide look.
+		Tile = {
+			Size = 84, -- px at 1280x720 (HudLayout scales it)
+			TextSize = 17,
+			IconShare = 0.56, -- the picture is this share of the tile
+			Colors = {
+				BookButton = Color3.fromRGB(138, 79, 214), -- purple
+				OpenDoghouse = Color3.fromRGB(255, 138, 43), -- orange
+				GiftsButton = Color3.fromRGB(232, 72, 79), -- red
+				FriendsButton = Color3.fromRGB(46, 211, 176), -- teal
+				Invite = Color3.fromRGB(91, 203, 91), -- green
+				SettingsButton = Color3.fromRGB(110, 97, 148), -- slate
+			} :: { [string]: Color3 },
+		},
+	},
+	-- Lobby signs over the portals (LobbySignsController): PLAY! over the next one, a lock and "3 pets" over locked ones.
+	-- Width/Height/Above/MaxDistance in studs; Bob is a share of the sign's height; Refresh in seconds.
+	LobbySigns = {
+		Width = 18,
+		Height = 13,
+		Above = 1, -- studs above the top of the portal's arch
+		MaxDistance = 260,
+		PlayText = "PLAY!",
+		NeedText = "{n} more pet{s}",
+		Bob = 0.06,
+		BobSpeed = 4,
+		Refresh = 1,
 	},
 	-- The Pet Book is a grid of picture tiles (it was one pet per row: three pets on a phone screen, now nine).
 	BookGrid = { Columns = 3, Gap = 8, TileHeight = 164, Portrait = 84, NameSize = 18, ButtonHeight = 36 },

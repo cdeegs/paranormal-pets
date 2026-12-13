@@ -131,13 +131,36 @@ local function step()
 	local barLeft = if bar then bar.AbsolutePosition.X else math.huge
 	local barRight = if bar then bar.AbsolutePosition.X + bar.AbsoluteSize.X else -math.huge
 
-	-- Left rail
+	-- Left rail. App tiles (RailTile) go two to a row; anything else (the Moon Week chip) takes its own row.
 	local x = Layout.Edge
 	local colW = 0
 	local limit = screen.Y * (if UserInputService.TouchEnabled then Layout.ThumbstickTop else 0.92)
 	local y = -1
+	local tileH = math.clamp(math.floor(screen.Y * Layout.TileShare), Layout.MinTile, Layout.MaxTile)
+	local inRow = 0
+	local rowH = 0
 	for _, item in Layout.LeftRail do
 		local o = find(pg, item[1], item[2])
+		if o and o:GetAttribute("RailTile") == true then
+			local size = fitHeight(o, tileH)
+			local colTop = if barLeft < x + 2 * size.X + gap + 4 then math.max(Layout.Edge, barBottom) else Layout.Edge
+			if y < 0 then
+				y = colTop
+			end
+			if inRow >= Layout.TileColumns then
+				inRow = 0
+				y += size.Y + gap
+			end
+			place(o, x + inRow * (size.X + gap) - away, y, false)
+			rowH = size.Y
+			inRow += 1
+			colW = math.max(colW, inRow * (size.X + gap) - gap)
+			continue
+		elseif o and inRow > 0 then
+			-- a wide item after a row of tiles starts under that row
+			y += rowH + gap
+			inRow = 0
+		end
 		if o then
 			local size = fitHeight(o, h)
 			local colTop = if barLeft < x + size.X + 4 then math.max(Layout.Edge, barBottom) else Layout.Edge

@@ -1,33 +1,63 @@
 --!strict
--- Config/Tutorial: the first-night checklist (playtest 2026-12-12: "the first time a player plays, it should tell them what to do...
--- exactly what buttons to press"). A card on the right lists each first thing to do with the exact button for your device; each line
--- ticks off when you do it, and the next one to do is lit. It shows on nights while you have finished fewer than Nights nights.
--- Pets/TutorialController. The middle-of-screen prompt (Config/ActionPrompt) still says what to press at the moment it matters.
--- Data only.
+-- Config/Tutorial: the step-by-step first night (report card 2026-12-13: "a tutorial that walks a new player through each first
+-- action... like 'here's your first pet, hold Q to throw'"). One step at a time: a coach card at the top says exactly what to do
+-- with the exact button for your device ([keys] turn gold, and the phone button itself glows), GuideController's paw trail leads to
+-- the thing to go to, and the step ticks off by itself when you do it ("Nice!" pop), then the next one comes in.
+-- Pets/TutorialController. It runs while you have finished fewer than Nights nights, and a step you have already done (on an
+-- earlier night) is skipped. Data only.
 export type Words = { Pc: string, Phone: string, Pad: string }
-export type Step = { Id: string, Words: Words }
+export type Step = {
+	Id: string,
+	Words: Words,
+	Button: string?, -- the phone button that glows during this step (a child of PlayerGui.DogHUD)
+	Target: string?, -- what the paw trail leads to: "Portal", "Cage", "Pet", "Bank", or nil (none)
+	Seconds: number?, -- a step with no action ends by itself after this long
+	Where: string?, -- "Lobby" = shown before the night (in the lobby), else during a night
+	Boat: boolean?, -- only on a night that starts at the start dock with the boat (the Lighthouse)
+}
 
 export type TutorialConfig = {
 	Nights: number,
-	Title: string,
-	MoveStuds: number, -- studs walked that tick "Move"
-	SprintSpeed: number, -- flat speed (studs a second) that ticks "Sprint"
-	DoneSeconds: number, -- the card stays this long once every line is ticked
+	MoveStuds: number, -- studs walked that finish "Move"
+	SprintSpeed: number, -- flat speed (studs a second) that finishes "Run"
+	TossSpeed: number, -- a pet leaving your mouth this fast counts as a throw
+	NiceSeconds: number, -- how long the "Nice!" tick shows before the next step
 	Steps: { Step },
 }
 
 local Tutorial: TutorialConfig = {
 	Nights = 1,
-	Title = "Your first night",
 	MoveStuds = 10,
 	SprintSpeed = 20,
-	DoneSeconds = 4,
+	TossSpeed = 14,
+	NiceSeconds = 1.1,
 	Steps = {
-		{ Id = "Move", Words = { Pc = "Move: W A S D", Phone = "Move: drag the left stick", Pad = "Move: left stick" } },
-		{ Id = "Sprint", Words = { Pc = "Run: hold Shift", Phone = "Run: tap Sprint", Pad = "Run: hold L3" } },
-		{ Id = "Open", Words = { Pc = "Free a pet: stand by a cage, hold E", Phone = "Free a pet: stand by a cage, hold Open", Pad = "Free a pet: stand by a cage, hold RB" } },
-		{ Id = "Grab", Words = { Pc = "Pick it up: E", Phone = "Pick it up: Grab", Pad = "Pick it up: RB" } },
-		{ Id = "Bank", Words = { Pc = "Take it to the boat (or hold Q to throw)", Phone = "Take it to the boat (or hold Toss to throw)", Pad = "Take it to the boat (or hold RT to throw)" } },
+		{ Id = "Portal", Where = "Lobby", Target = "Portal",
+			Words = { Pc = "Walk into the glowing portal with [W A S D] to start!", Phone = "Drag the [left stick] to walk into the glowing portal!", Pad = "Walk into the glowing portal with the [left stick]!" } },
+		{ Id = "Move",
+			Words = { Pc = "Walk with [W A S D]", Phone = "Drag the [left stick] to walk", Pad = "Walk with the [left stick]" } },
+		{ Id = "Boat", Boat = true,
+			Words = { Pc = "Get in the boat: hold [G] at the wheel", Phone = "Get in the boat: hold [Row]", Pad = "Get in the boat: hold the [Row] button" } },
+		{ Id = "Row", Boat = true,
+			Words = { Pc = "Row to the lighthouse with [W A S D]", Phone = "Row to the lighthouse with the [stick]", Pad = "Row to the lighthouse with the [left stick]" } },
+		{ Id = "HopOut", Boat = true,
+			Words = { Pc = "Press [Space] to hop out", Phone = "Tap [Jump] to hop out", Pad = "Press [A] to hop out" } },
+		{ Id = "Cage", Target = "Cage",
+			Words = { Pc = "Follow the paws to a locked pet!", Phone = "Follow the paws to a locked pet!", Pad = "Follow the paws to a locked pet!" } },
+		{ Id = "Open", Target = "Cage", Button = "Grab",
+			Words = { Pc = "Hold [E] to open the lock", Phone = "Hold the [Open] button", Pad = "Hold [RB] to open the lock" } },
+		{ Id = "Grab", Target = "Pet", Button = "Grab",
+			Words = { Pc = "Here's your first pet! Press [E] to pick it up", Phone = "Here's your first pet! Tap [Grab]", Pad = "Here's your first pet! Press [RB]" } },
+		{ Id = "Run", Target = "Bank", Button = "Sprint",
+			Words = { Pc = "Hold [Shift] to run to the {ride}!", Phone = "Hold [Sprint] and run to the {ride}!", Pad = "Hold [L3] and run to the {ride}!" } },
+		{ Id = "Bank", Target = "Bank",
+			Words = { Pc = "Bring it into the {ride}!", Phone = "Bring it into the {ride}!", Pad = "Bring it into the {ride}!" } },
+		{ Id = "Toss", Target = "Pet", Button = "Toss",
+			Words = { Pc = "Grab another pet, then hold [Q] and let go to throw it!", Phone = "Grab another pet, then hold [Toss] and let go to throw!", Pad = "Grab another pet, then hold [RT] and let go to throw!" } },
+		{ Id = "Monster", Seconds = 5,
+			Words = { Pc = "He's awake! Stay out of his light!", Phone = "He's awake! Stay out of his light!", Pad = "He's awake! Stay out of his light!" } },
+		{ Id = "Done", Seconds = 5,
+			Words = { Pc = "You've got it! Save every pet before dawn!", Phone = "You've got it! Save every pet before dawn!", Pad = "You've got it! Save every pet before dawn!" } },
 	},
 }
 

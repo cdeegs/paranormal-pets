@@ -20,6 +20,7 @@ export type AnimConfig = {
 	},
 	Creature: { [string]: CreatureAnim },
 	CreatureDefault: CreatureAnim,
+	Legs: { Swing: number, StrideRate: number, FullSpeed: number, Kick: number, KickRate: number, Idle: number, IdleRate: number, JumpSpread: number },
 	Skin: { StrideRate: number, WalkBob: number, RunBob: number, Waddle: number, Lean: number, RunSpeed: number, JumpTilt: number, Breath: number, BreathSpeed: number, Blend: number },
 	CreatureRange: number, -- studs from your camera: further ones are not animated
 	Lamplighter: {
@@ -47,6 +48,9 @@ local Anim: AnimConfig = {
 		Blend = 11, -- playtest 2026-12-12: "make the animations a little better... blocky and weird" (was 16: snappy, now eased)
 	},
 	-- A worn pet skin (Forms): the whole pet hops along as you move (studs and radians). Playtest 2026-12-12.
+	-- Pet legs (LegA_n / LegB_n, cut by tools/blender/make_pets.py rig_split): the two groups swing opposite ways, pivoting at the top of
+	-- each leg. Used by loose and carried pets and by worn skins. Report card 2026-12-13: "skins are just blocks, give them walk, run, jump".
+	Legs = { Swing = 0.7, StrideRate = 1.6, FullSpeed = 16, Kick = 0.55, KickRate = 14, Idle = 0.08, IdleRate = 2.5, JumpSpread = 0.6 },
 	Skin = { StrideRate = 0.8, WalkBob = 0.35, RunBob = 0.6, Waddle = 0.12, Lean = 0.12, RunSpeed = 20, JumpTilt = 0.3, Breath = 0.05, BreathSpeed = 2, Blend = 12 },
 	Creature = {
 		SheetPup = { BobHeight = 0.18, BobSpeed = 2.4, Roll = 0.08, RollSpeed = 1.6, Hop = 0, StruggleScale = 2.5 },

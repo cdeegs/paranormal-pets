@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 (report card): squads go in together, Wick's memories and the ending, a clearer lobby
+- Squad Ready button: the leader picks the map, and when everyone is ready the squad counts down 3 s and goes in together.
+- Wick's Memories page on the Pet Book, and an ending cutscene after the last memory.
+- Lobby buttons are big picture tiles, two to a row; PLAY! floats over the portal to take next, locks show how many more pets a map needs.
+- Z-fighting fixed on the shipwreck island, sea rocks and lobby; skins walk, run and jump; tutorial walks through each first action.
 ## 2026-12-13 (fun review, trimmed): each map has its own big moment, the core loop stays the same
 - Charlie: scrap the Greenhouse, don't overcomplicate the core loop. The Greenhouse portal and its Doghouse entry are gone; its 8 pets are out of the Pet Book (still known by Id so old saves load). Every cage opens the same way again (hold); no per-map locks, no pet traits.
 - Lighthouse: a tide clock (low tide opens two sandy tide flats off the shipwreck island with the best pets; high tide floods them and slows wading dogs), a midnight storm (lightning shows every cage through walls), and the lamp beam hears a dog opening a lock out in the open.
