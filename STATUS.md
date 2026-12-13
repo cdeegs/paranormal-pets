@@ -2,6 +2,14 @@
 
 Current phase: 1 (MVP)
 
+Latest (2026-12-13): report card to 10 (branch claude/report-card-10, installed in Studio, saved v230+).
+- Z-fighting: lighthouse island + sea rocks (asset 102148938205292, 29 meshes) and lobby (127399971889040, 40 meshes; glow meshes left alone, they sit 0.04 out on purpose) re-uploaded; each swapped mesh keeps attribute MeshBeforeZFixRC = the old MeshId.
+- Squads: Ready button (squad chip + Squad tab), leader picks the map (RequestSquadMap), everyone ready = Config/Squad.GoSeconds countdown, then SquadService sends the whole squad through LobbyService.enter. New RemoteEvents RequestSquadReady, RequestSquadMap.
+- Story: Wick's Memories page (MemoriesController, button on the Pet Book, Config/Story.Memories) and a 5-shot ending cutscene (Config/Story.Ending) that plays once in the lobby after the last memory; RequestEndingSeen saves Pets.EndingSeen. Player attribute Cutscene = true hides the coach card. Beats 13-15 are about the Ringmaster now (the Greenhouse is gone).
+- Lobby: the side buttons are square Blender app tiles (tools/blender/make_ui_tiles.py; Ids tile/tile_glow/play_arrow; Config/UISkin.RailButton.Tile), two to a row (Config/HudLayout.TileColumns). LobbySignsController puts a bobbing PLAY! sign over the newest open portal and a lock + "N more pets" over locked ones; it sets the client attribute NextPortal and the guide arrow follows it.
+- GitHub: main fast-forwarded to claude/lamplighter-cone (the published code); 20 merged feature branches deleted. Left alone: batch-2-grab, batch-3-toss, claude/brighter-nights, claude/dev-tooling, ui-playtest-shots (not merged), the project-thread branches, and the old branch in Julian's vault (not reachable from here).
+- Uploads must come from Desktop/Paranormal Pets/art/glb (the approved folder); art/ui is not approved.
+
 Latest (2026-12-13): Charlie's missed-notes pass, built and installed in Studio (saved v208+), NOT published yet.
 - Maps open by pets found, not stars: Config/Progression PetsToUnlock (Carnival 3, Greenhouse 6 kinds of pet in the Pet Book), ProgressionRules.petsFound / mapOpen(mapId, book). Portal signs say "1/3 Pets".
 - Squad tab: the lobby "Squad" button (PackController) has a Squad tab (your squad with Ready ticks, Leave, every lobby dog with Invite) and a Friends tab. New RemoteEvent RequestSquadInvite (made in Studio by hand). The walk-up "Squad up" prompt is gone.

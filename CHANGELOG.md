@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13 (report card): squads go in together, Wick's memories and the ending, a clearer lobby
+- Squad Ready button: the leader picks the map, and when everyone is ready the squad counts down 3 s and goes in together.
+- Wick's Memories page on the Pet Book, and an ending cutscene after the last memory.
+- Lobby buttons are big picture tiles, two to a row; PLAY! floats over the portal to take next, locks show how many more pets a map needs.
+- Z-fighting fixed on the shipwreck island, sea rocks and lobby; skins walk, run and jump; tutorial walks through each first action.
+
 ## 2026-12-13 (later): bigger Greenhouse, new Gardener rule
 - Two new wings (Pond Garden, Mushroom Cellar), more pets and loot per night, vine nooks opened from lantern posts.
 - The Gardener waters the garden with a visible circle instead of following a carried lantern.
