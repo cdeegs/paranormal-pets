@@ -223,6 +223,22 @@ local Remotes: { [string]: Def } = {
 		burst = 3,
 		note = "() leave your lobby squad",
 	},
+	RequestSquadReady = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.boolean() },
+		rate = 2,
+		burst = 4,
+		note = "(on: boolean) the Ready button in the Squad tab / squad chip: when every dog in the squad is ready, they all go in together",
+	},
+	RequestSquadMap = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.enum({ "Lighthouse", "Carnival", "Greenhouse" }) },
+		rate = 2,
+		burst = 4,
+		note = "(mapId) the squad leader picks where the squad goes (the map button in the Squad tab)",
+	},
 	SquadInvite = {
 		dir = "ToClient",
 		kind = "Event",
@@ -231,7 +247,7 @@ local Remotes: { [string]: Def } = {
 	SquadChanged = {
 		dir = "ToClient",
 		kind = "Event",
-		note = "({ names: {string}, ready: {boolean} }) your squad, and who is in the map (ready); empty = no squad",
+		note = "({ names: {string}, ready: {boolean}, map: string, leader: number, going: number? }) your squad, who is ready (pressed Ready or in the map), where it goes, who picks, and when it goes in (server time); empty = no squad",
 	},
 	RequestSetMouseTurn = {
 		dir = "ToServer",

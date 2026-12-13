@@ -3,13 +3,19 @@
 -- Squad (a text id) and the Workspace never needs to know. The night waits for squad mates (ExpeditionService asks waitingFor()).
 --   * The Squad tab (Pets/PackController) lists the dogs in the lobby; Invite sends them a card (RequestSquadInvite -> SquadInvite).
 --   * RequestSquadAnswer(fromUserId, yes) joins the inviter's squad (making one if needed). RequestSquadLeave leaves.
---   * Squad members get SquadChanged({ names, ready }) whenever the squad or who is in the map changes.
+--   * Squad members get SquadChanged({ names, ready, map, leader, going }) whenever the squad, who is ready or who is in the map changes.
+--   * RequestSquadReady(on): the Ready button (player attribute SquadReady). When every dog in the squad is ready (pressed Ready, or
+--     already in the map), a Config.GoSeconds countdown runs and then LobbyService.enter puts the rest of them in, together.
+--   * RequestSquadMap(mapId): the leader (the first dog in the squad) picks the map; only a map everyone has unlocked.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config.Squad)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
+local LobbyService = require(script.Parent.LobbyService)
 
 local SquadService = {}
 
@@ -18,6 +24,8 @@ local invites: { [Player]: { [number]: number } } = {} -- invitee -> inviter use
 local nextId = 0
 local waitStarted: number? = nil
 local lastNudge = 0
+local squadMap: { [string]: string } = {} -- squad id -> the map the leader picked
+local goingAt: { [string]: number } = {} -- squad id -> server time it goes in (everyone pressed Ready)
 
 local function notify(player: Player, text: string, kind: string?)
 	Net.Server.fire(player, "Notify", text, kind or "Info")
@@ -31,7 +39,37 @@ local function squadOf(player: Player): ({ Player }?, string?)
 	return nil, nil
 end
 
--- Sends every member the list of names and who is ready (in the map).
+local function isReady(p: Player): boolean
+	return p:GetAttribute("SquadReady") == true or p:GetAttribute("InMap") == true
+end
+
+-- The map the squad goes to: where its dogs already are, else the leader's pick, else the first map everyone has unlocked.
+local function mapOf(id: string): string
+	local list = squads[id] or {}
+	for _, p in list do
+		if p:GetAttribute("InMap") == true then
+			return MapPlaces.runMap()
+		end
+	end
+	local picked = squadMap[id]
+	if picked then
+		return picked
+	end
+	for _, mapId in MapPlaces.Portals do
+		local all = true
+		for _, p in list do
+			if not LobbyService.canEnter(p, mapId) then
+				all = false
+			end
+		end
+		if all then
+			return mapId
+		end
+	end
+	return MapPlaces.Portals[1]
+end
+
+-- Sends every member the list of names, who is ready, where the squad goes, who picks it and when it goes in.
 local function publish(id: string)
 	local list = squads[id]
 	if list == nil then
@@ -40,16 +78,67 @@ local function publish(id: string)
 	local names, ready = {}, {}
 	for _, p in list do
 		table.insert(names, p.DisplayName)
-		table.insert(ready, p:GetAttribute("InMap") == true)
+		table.insert(ready, isReady(p))
 	end
+	local info = { names = names, ready = ready, map = mapOf(id), leader = if list[1] then list[1].UserId else 0, going = goingAt[id] }
 	for _, p in list do
-		Net.Server.fire(p, "SquadChanged", { names = names, ready = ready })
+		Net.Server.fire(p, "SquadChanged", info)
 	end
+end
+
+-- Everyone ready? Then count down and send the whole squad in together. Anyone un-readying (or leaving) calls it off.
+local function checkGo(id: string)
+	local list = squads[id]
+	if list == nil then
+		goingAt[id] = nil
+		return
+	end
+	local state = Workspace:GetAttribute("RunState")
+	local all = #list >= 2 and (state == "Lobby" or state == "Countdown")
+	local anyLobby = false
+	for _, p in list do
+		if not isReady(p) then
+			all = false
+		end
+		if p:GetAttribute("InMap") ~= true then
+			anyLobby = true
+		end
+	end
+	if not all or not anyLobby then
+		if goingAt[id] then
+			goingAt[id] = nil
+			publish(id)
+		end
+		return
+	end
+	if goingAt[id] then
+		return
+	end
+	local stamp = Workspace:GetServerTimeNow() + Config.GoSeconds
+	goingAt[id] = stamp
+	for _, p in list do
+		notify(p, "Everyone's ready! Going in together...", "Reward")
+	end
+	publish(id)
+	task.delay(Config.GoSeconds, function()
+		if goingAt[id] ~= stamp or squads[id] == nil then
+			return
+		end
+		goingAt[id] = nil
+		local mapId = mapOf(id)
+		for _, p in squads[id] do
+			if p.Parent and p:GetAttribute("InMap") ~= true and p:GetAttribute("SquadReady") == true then
+				LobbyService.enter(p, mapId)
+			end
+		end
+		publish(id)
+	end)
 end
 
 local function leave(player: Player)
 	local list, id = squadOf(player)
 	player:SetAttribute("Squad", nil)
+	player:SetAttribute("SquadReady", nil)
 	if list == nil or id == nil then
 		Net.Server.fire(player, "SquadChanged", { names = {}, ready = {} })
 		return
@@ -62,17 +151,22 @@ local function leave(player: Player)
 	if #list <= 1 then
 		for _, p in list do
 			p:SetAttribute("Squad", nil)
+			p:SetAttribute("SquadReady", nil)
 			Net.Server.fire(p, "SquadChanged", { names = {}, ready = {} })
 			if p.Parent then
 				notify(p, `{player.DisplayName} left your squad.`)
 			end
 		end
 		squads[id] = nil
+		squadMap[id] = nil
+		goingAt[id] = nil
 	else
 		for _, p in list do
 			notify(p, `{player.DisplayName} left your squad.`)
 		end
+		goingAt[id] = nil -- the countdown starts again once everyone left is ready
 		publish(id)
+		checkGo(id)
 	end
 end
 
@@ -102,8 +196,10 @@ local function join(player: Player, leader: Player)
 	end
 	table.insert(list, player)
 	player:SetAttribute("Squad", id)
+	player:SetAttribute("SquadReady", nil)
+	goingAt[id :: string] = nil
 	for _, p in list do
-		notify(p, `{player.DisplayName} joined the squad! Step into a portal together.`, "Reward")
+		notify(p, `{player.DisplayName} joined the squad! Press Ready when you're set.`, "Reward")
 	end
 	publish(id :: string)
 end
@@ -197,14 +293,48 @@ function SquadService:Init()
 			leave(player)
 		end
 	end)
+	Net.Server.on("RequestSquadReady", Remotes.RequestSquadReady, function(player: Player, on: boolean)
+		local _, id = squadOf(player)
+		if id == nil or not inLobby(player) then
+			return
+		end
+		player:SetAttribute("SquadReady", if on then true else nil)
+		publish(id)
+		checkGo(id)
+	end)
+	Net.Server.on("RequestSquadMap", Remotes.RequestSquadMap, function(player: Player, mapId: string)
+		local list, id = squadOf(player)
+		if list == nil or id == nil or list[1] ~= player or not inLobby(player) then
+			return
+		end
+		for _, p in list do
+			if p:GetAttribute("InMap") == true then
+				return -- part of the squad is already out there: that map it is
+			end
+			if not LobbyService.canEnter(p, mapId) then
+				notify(player, `{p.DisplayName} hasn't unlocked that map yet.`)
+				return
+			end
+		end
+		squadMap[id] = mapId
+		goingAt[id] = nil
+		for _, p in list do
+			p:SetAttribute("SquadReady", nil) -- a new map: everyone readies up again
+		end
+		publish(id)
+	end)
 end
 
 function SquadService:Start()
 	local function onPlayer(player: Player)
 		player:GetAttributeChangedSignal("InMap"):Connect(function()
+			if player:GetAttribute("InMap") == true then
+				player:SetAttribute("SquadReady", nil)
+			end
 			local _, id = squadOf(player)
 			if id then
 				publish(id)
+				checkGo(id)
 			end
 		end)
 	end

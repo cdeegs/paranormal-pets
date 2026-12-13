@@ -1,6 +1,7 @@
 --!strict
 -- PackController: the lobby Squad button and its panel with two tabs (Config/Extras.Friends, Config/Squad).
---   * Squad tab: your squad (names, a tick when they are in the portal, Leave) and every other dog in the lobby with an Invite button.
+--   * Squad tab: your squad (names, Ready ticks, your Ready button, where the squad goes and the leader's Change button, Leave) and
+--     every other dog in the lobby with an Invite button. When everyone is ready the whole squad goes in together (SquadService).
 --   * Invite friends (the Roblox invite box).
 --   * Friends playing Paranormal Pets right now, each with a Join button (asks the server: RequestJoinFriend).
 --   * Friends already in this server, and the Pack bonus: more coins for every real friend in your squad.
@@ -13,6 +14,8 @@ local Extras = require(ReplicatedStorage.Shared.Config.Extras)
 local Onboarding = require(ReplicatedStorage.Shared.Config.Onboarding)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local SquadConfig = require(ReplicatedStorage.Shared.Config.Squad)
+local Progression = require(ReplicatedStorage.Shared.Config.Progression)
+local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
 
 local PackController = {}
@@ -36,6 +39,7 @@ local tabButtons: { [string]: any } = {}
 local refresh: () -> ()
 local INVITED_FOR = 20 -- seconds the Invited tag stays (Config/Squad.InviteSeconds)
 local invitedAt: { [number]: number } = {}
+local squadInfo: any = { names = {}, ready = {} } -- the last SquadChanged (map, leader, going)
 
 local function label(parent: any, text: string, size: number, color: Color3, pos: UDim2, extent: UDim2, align: Enum.TextXAlignment?): any
 	local l: any = Instance.new("TextLabel")
@@ -106,17 +110,40 @@ local function refreshSquad()
 			Net.Client.fire("RequestSquadLeave")
 			task.delay(0.3, refresh)
 		end)
+		-- where the squad goes: the leader can change it
+		count += 1
+		local mapId = if type(squadInfo.map) == "string" then squadInfo.map else MapPlaces.Portals[1]
+		local mapDef = Progression.MapById[mapId]
+		local leader = squadInfo.leader == player.UserId
+		local going = type(squadInfo.going) == "number" and squadInfo.going > Workspace:GetServerTimeNow() - 0.5
+		local where = row(`Going to: {if mapDef then mapDef.Name else mapId}`, if going then "Everyone's ready! Going in together..." elseif leader then "You pick the map" else "Your squad leader picks the map", count)
+		if leader and not going then
+			local change = smallButton(where, "Change", BLUE)
+			change.Activated:Connect(function()
+				local i = table.find(MapPlaces.Portals, mapId) or 0
+				Net.Client.fire("RequestSquadMap", MapPlaces.Portals[i % #MapPlaces.Portals + 1])
+			end)
+		end
 		for _, other in Players:GetPlayers() do
 			if other:GetAttribute("Squad") == mySquad then
 				count += 1
-				local r = row(if other == player then `{other.DisplayName} (you)` else other.DisplayName, if other:GetAttribute("InMap") == true then "In the portal: ready!" else "Waiting in the lobby", count)
-				local ready = other:GetAttribute("InMap") == true
-				local tag = label(r, if ready then "Ready" else "...", 18, if ready then GREEN else SOFT, UDim2.new(1, -118, 0, 0), UDim2.fromOffset(110, 52))
-				tag.TextXAlignment = Enum.TextXAlignment.Center
+				local inMap = other:GetAttribute("InMap") == true
+				local ready = inMap or other:GetAttribute("SquadReady") == true
+				local r = row(if other == player then `{other.DisplayName} (you)` else other.DisplayName, if inMap then "In the portal: ready!" elseif ready then "Ready!" else "Not ready yet", count)
+				if other == player and not inMap then
+					-- your own Ready button: green when you are ready (press again to take it back)
+					local b = smallButton(r, if ready then "Ready ✓" else "Ready", if ready then GREEN else Color3.fromRGB(200, 140, 40))
+					b.Activated:Connect(function()
+						Net.Client.fire("RequestSquadReady", not ready)
+					end)
+				else
+					local tag = label(r, if ready then "Ready ✓" else "...", 18, if ready then GREEN else SOFT, UDim2.new(1, -118, 0, 0), UDim2.fromOffset(110, 52))
+					tag.TextXAlignment = Enum.TextXAlignment.Center
+				end
 			end
 		end
 		count += 1
-		local gap = row("Squad up, then walk into a portal together", "Everyone in the squad gets a Ready tick when they step in", count)
+		local gap = row("Everyone presses Ready, then you all go in together", "Or walk into the portal: that counts as ready too", count)
 		gap.BackgroundTransparency = 1
 	end
 	local others = 0
@@ -381,9 +408,15 @@ function PackController:Start()
 			setMode(name)
 		end)
 	end
-	-- the Squad tab follows the squads and who is in a portal
+	-- the Squad tab follows the squads, who is ready and who is in a portal
+	Net.Client.on("SquadChanged", function(info: any)
+		squadInfo = info or { names = {}, ready = {} }
+		if p.Visible and mode == "Squad" then
+			task.defer(refresh)
+		end
+	end)
 	local function watch(other: Player)
-		for _, attr in { "Squad", "InMap" } do
+		for _, attr in { "Squad", "InMap", "SquadReady" } do
 			other:GetAttributeChangedSignal(attr):Connect(function()
 				if p.Visible and mode == "Squad" then
 					task.defer(refresh)

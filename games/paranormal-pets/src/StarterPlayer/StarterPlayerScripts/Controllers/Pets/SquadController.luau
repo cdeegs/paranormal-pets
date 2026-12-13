@@ -2,9 +2,11 @@
 -- SquadController: lobby squads on your screen (Config/Squad, Services/Pets/SquadService).
 --   * Squads are made in the Squad tab (Pets/PackController), not by walking up to a dog.
 --   * An invite shows a card: "Bob wants you in their squad!" with Join and No thanks (goes away after InviteSeconds).
---   * Your squad shows as a chip at the top: each dog's name with a tick once they are in the portal, and a Leave button.
+--   * Your squad shows as a chip at the top: each dog's name with a tick once they are ready, a Ready button and a Leave button.
+--     When everyone is ready the chip counts down ("Going in 3...") and the whole squad goes in together (SquadService).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config.Squad)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
@@ -140,9 +142,16 @@ function SquadController:Start()
 	names.LayoutOrder = 1
 	names:SetAttribute("Vox", "none")
 	names.Parent = chip
+	local myReady = false
+	local readyBtn = btn(chip, "Ready", Color3.fromRGB(200, 140, 40), UDim2.new(), UDim2.fromOffset(96, 34))
+	readyBtn.TextSize = 18
+	readyBtn.LayoutOrder = 2
+	readyBtn.Activated:Connect(function()
+		Net.Client.fire("RequestSquadReady", not myReady)
+	end)
 	local leaveBtn = btn(chip, "Leave", Color3.fromRGB(200, 80, 80), UDim2.new(), UDim2.fromOffset(80, 34))
 	leaveBtn.TextSize = 18
-	leaveBtn.LayoutOrder = 2
+	leaveBtn.LayoutOrder = 3
 	leaveBtn.Activated:Connect(function()
 		Net.Client.fire("RequestSquadLeave")
 	end)
@@ -157,12 +166,29 @@ function SquadController:Start()
 			table.insert(parts, (if info.ready[i] then "✓ " else "") .. n)
 		end
 		names.Text = "Squad: " .. table.concat(parts, ", ")
+		myReady = player:GetAttribute("SquadReady") == true
+		readyBtn.Text = if myReady then "Ready ✓" else "Ready"
+		readyBtn.BackgroundColor3 = if myReady then GREEN else Color3.fromRGB(200, 140, 40)
 		chip.Visible = true
+		-- everyone ready: count down on the chip until the squad goes in
+		local going = info.going
+		if type(going) == "number" then
+			task.spawn(function()
+				while info.going == going and Workspace:GetServerTimeNow() < going and chip.Visible do
+					names.Text = `Going in together... {math.ceil(going - Workspace:GetServerTimeNow())}`
+					task.wait(0.2)
+				end
+			end)
+		end
 	end)
-	-- the chip is for the lobby: hidden during a night, back after
-	player:GetAttributeChangedSignal("InMap"):Connect(function()
-		leaveBtn.Visible = player:GetAttribute("InMap") ~= true
-	end)
+	-- the chip is for the lobby: the buttons hide during a night, back after
+	local function lobbyButtons()
+		local inLobby = player:GetAttribute("InMap") ~= true
+		leaveBtn.Visible = inLobby
+		readyBtn.Visible = inLobby
+	end
+	player:GetAttributeChangedSignal("InMap"):Connect(lobbyButtons)
+	lobbyButtons()
 end
 
 return SquadController
