@@ -287,9 +287,11 @@ function PackController:Start()
 	local tabLayout = Instance.new("UIListLayout")
 	tabLayout.FillDirection = Enum.FillDirection.Horizontal
 	tabLayout.Padding = UDim.new(0, 10)
+	tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	tabLayout.Parent = tabs
-	for _, name in { "Squad", "Friends" } do
+	for order, name in { "Squad", "Friends" } do
 		local t: any = Instance.new("TextButton")
+		t.LayoutOrder = order
 		t.Name = name .. "Tab"
 		t.Size = UDim2.fromOffset(150, 40)
 		t.FontFace = FONT
