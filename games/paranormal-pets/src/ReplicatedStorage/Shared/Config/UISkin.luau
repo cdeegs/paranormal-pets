@@ -25,7 +25,7 @@ local Ids = {
 	icons = 103312622262172,
 	pets = 119826659556164,
 	pets2 = 120823738832559, -- art/ui/pp_pets2.png (pets pass: the 48 new pet portraits); 0 = those pets show no picture yet
-	pets3 = 0, -- art/ui/pp_pets3.png (the 24 greenhouse pet portraits, 128 px cells); 0 = those pets show no picture until it is uploaded
+	pets3 = 113005823784791, -- art/ui/pp_pets3.png (the 24 greenhouse pet portraits, 128 px cells), uploaded 2026-12-13
 	logo = 90292558543757,
 	loading_bg = 89734283054189,
 }
