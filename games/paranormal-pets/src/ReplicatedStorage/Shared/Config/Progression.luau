@@ -5,7 +5,7 @@
 --   * Coins buy permanent dog PERKS in the Doghouse (lobby), 5 levels each.
 -- Change numbers here only.
 
-export type MapDef = { Id: string, Name: string, Blurb: string, Quota: number, StarsToUnlock: number, Available: boolean }
+export type MapDef = { Id: string, Name: string, Blurb: string, Quota: number, PetsToUnlock: number, Available: boolean }
 export type PerkDef = { Id: string, Name: string, Blurb: string, MaxLevel: number, Costs: { number }, PerLevel: number }
 
 export type Contract = { Id: string, Name: string, Event: string, Target: number, Reward: number }
@@ -26,11 +26,11 @@ export type ProgressionConfig = {
 	RetiredPerks: { [string]: { number } }, -- perks taken out of the shop: what each level cost, paid back once when the dog next joins
 }
 
--- playtest 2026-12-12: "you should be able to just go to the next world after the first night": one star opens the carnival, two the greenhouse
+-- playtest 2026-12-13: maps open by pets found, not stars: rescue 3 different kinds of pet to open the carnival, 6 for the greenhouse (shown as "1/3 Pets")
 local Maps: { MapDef } = {
-	{ Id = "Lighthouse", Name = "The Stilt Lighthouse", Blurb = "Rescue pets from the Lamplighter!", Quota = 120, StarsToUnlock = 0, Available = true },
-	{ Id = "Carnival", Name = "Moonlight Carnival", Blurb = "Rescue pets from the Ringmaster!", Quota = 180, StarsToUnlock = 1, Available = true },
-	{ Id = "Greenhouse", Name = "Overgrown Greenhouse", Blurb = "Rescue pets from the Gardener!", Quota = 200, StarsToUnlock = 2, Available = true },
+	{ Id = "Lighthouse", Name = "The Stilt Lighthouse", Blurb = "Rescue pets from the Lamplighter!", Quota = 120, PetsToUnlock = 0, Available = true },
+	{ Id = "Carnival", Name = "Moonlight Carnival", Blurb = "Rescue pets from the Ringmaster!", Quota = 180, PetsToUnlock = 3, Available = true },
+	{ Id = "Greenhouse", Name = "Overgrown Greenhouse", Blurb = "Rescue pets from the Gardener!", Quota = 200, PetsToUnlock = 6, Available = true },
 }
 
 local Perks: { PerkDef } = {
@@ -65,7 +65,7 @@ local Progression: ProgressionConfig = {
 	Daily = { PerDay = 3, LoginBonus = 40, LoginBonusMaxDays = 7, Contracts = Contracts },
 	Bonus = { VipCoins = 0.25, BoostMultiplier = 2 },
 	Gather = { GatherSeconds = 20 },
-	-- A locked portal (too few total stars) pushes your dog back this many studs (at most once per cooldown seconds). In Studio the lock is
+	-- A locked portal (too few kinds of pet found) pushes your dog back this many studs (at most once per cooldown seconds). In Studio the lock is
 	-- skipped so every map can be tested.
 	Gate = { SkipLockInStudio = true, LockedPushBack = 8, LockedPushCooldown = 1 },
 	StarMultipliers = { 1, 1.5, 2 },

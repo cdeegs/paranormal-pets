@@ -35,7 +35,7 @@ local ORDER = {
 	"Pets/ExtrasService", -- rare nights, push your luck, book, weekly goal, cosmetics
 	"Pets/ComebackService", -- daily gifts, Pet of the Week, treats (Config/Comeback)
 	"Pets/PackService", -- join a friend, the Pack bonus, "your friend is here!" (Config/Extras.Friends)
-	"Pets/SquadService", -- lobby squads: "Squad up", invites, the night waits for squad mates (Config/Squad)
+	"Pets/SquadService", -- lobby squads: the Squad tab, invites, the night waits for squad mates (Config/Squad)
 	"Pets/GrowService", -- grow pets, snacks, coin cosmetics (Config/PetGrow)
 	"Pets/ProgressionService", -- stars, quota and the Doghouse perks
 	"Pets/FormService", -- Forms unlock and equip

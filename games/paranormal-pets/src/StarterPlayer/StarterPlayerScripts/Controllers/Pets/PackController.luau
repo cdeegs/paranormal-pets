@@ -1,5 +1,6 @@
 --!strict
--- PackController: the lobby Friends button and panel (Config/Extras.Friends).
+-- PackController: the lobby Squad button and its panel with two tabs (Config/Extras.Friends, Config/Squad).
+--   * Squad tab: your squad (names, a tick when they are in the portal, Leave) and every other dog in the lobby with an Invite button.
 --   * Invite friends (the Roblox invite box).
 --   * Friends playing Paranormal Pets right now, each with a Join button (asks the server: RequestJoinFriend).
 --   * Friends already in this server, and the Pack bonus: more coins for every real friend in your squad.
@@ -11,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 local Extras = require(ReplicatedStorage.Shared.Config.Extras)
 local Onboarding = require(ReplicatedStorage.Shared.Config.Onboarding)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
+local SquadConfig = require(ReplicatedStorage.Shared.Config.Squad)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
 
 local PackController = {}
@@ -29,6 +31,11 @@ local panel: any = nil
 local list: any = nil
 local status: any = nil
 local loading = false
+local mode = "Squad" -- which tab is open: "Squad" or "Friends"
+local tabButtons: { [string]: any } = {}
+local refresh: () -> ()
+local INVITED_FOR = 20 -- seconds the Invited tag stays (Config/Squad.InviteSeconds)
+local invitedAt: { [number]: number } = {}
 
 local function label(parent: any, text: string, size: number, color: Color3, pos: UDim2, extent: UDim2, align: Enum.TextXAlignment?): any
 	local l: any = Instance.new("TextLabel")
@@ -87,8 +94,57 @@ local function row(name: string, note: string, order: number): any
 	return r
 end
 
+-- The Squad tab: your squad first, then every other dog in the lobby with Invite.
+local function refreshSquad()
+	local mySquad = player:GetAttribute("Squad")
+	local count = 0
+	if type(mySquad) == "string" then
+		count += 1
+		local head = row("Your squad", `Up to {SquadConfig.MaxSize} dogs go in together`, count)
+		local leave = smallButton(head, "Leave", Color3.fromRGB(180, 70, 70))
+		leave.Activated:Connect(function()
+			Net.Client.fire("RequestSquadLeave")
+			task.delay(0.3, refresh)
+		end)
+		for _, other in Players:GetPlayers() do
+			if other:GetAttribute("Squad") == mySquad then
+				count += 1
+				local r = row(if other == player then `{other.DisplayName} (you)` else other.DisplayName, if other:GetAttribute("InMap") == true then "In the portal: ready!" else "Waiting in the lobby", count)
+				local ready = other:GetAttribute("InMap") == true
+				local tag = label(r, if ready then "Ready" else "...", 18, if ready then GREEN else SOFT, UDim2.new(1, -118, 0, 0), UDim2.fromOffset(110, 52))
+				tag.TextXAlignment = Enum.TextXAlignment.Center
+			end
+		end
+		count += 1
+		local gap = row("Squad up, then walk into a portal together", "Everyone in the squad gets a Ready tick when they step in", count)
+		gap.BackgroundTransparency = 1
+	end
+	local others = 0
+	for _, other in Players:GetPlayers() do
+		if other ~= player and (type(mySquad) ~= "string" or other:GetAttribute("Squad") ~= mySquad) then
+			others += 1
+			count += 1
+			local inSquad = other:GetAttribute("Squad") ~= nil
+			local busy = other:GetAttribute("InMap") == true
+			local r = row(other.DisplayName, if busy then "Out on a night" elseif inSquad then "Already in a squad" else "In the lobby", count)
+			if not busy and not inSquad then
+				local asked = os.clock() - (invitedAt[other.UserId] or -100) < INVITED_FOR
+				local b = smallButton(r, if asked then "Invited" else "Invite", if asked then Color3.fromRGB(90, 80, 120) else GREEN)
+				b.Activated:Connect(function()
+					invitedAt[other.UserId] = os.clock()
+					b.Text = "Invited"
+					b.BackgroundColor3 = Color3.fromRGB(90, 80, 120)
+					Net.Client.fire("RequestSquadInvite", other.UserId)
+				end)
+			end
+		end
+	end
+	status.Text = if others == 0 and type(mySquad) ~= "string" then "Nobody else is here yet. Use the Friends tab to invite friends!" else ""
+	loading = false
+end
+
 -- Friends already in this server first, then friends playing in other servers (Roblox's online list).
-local function refresh()
+function refresh()
 	if list == nil or loading then
 		return
 	end
@@ -97,6 +153,14 @@ local function refresh()
 		if not child:IsA("UIListLayout") then
 			child:Destroy()
 		end
+	end
+	for name, tab in tabButtons do
+		tab.BackgroundColor3 = if name == mode then GOLD else BLUE
+		tab.TextColor3 = if name == mode then Color3.fromRGB(30, 20, 50) else Color3.new(1, 1, 1)
+	end
+	if mode == "Squad" then
+		refreshSquad()
+		return
 	end
 	status.Text = "Looking for your friends..."
 	local count = 0
@@ -165,7 +229,7 @@ function PackController:Start()
 	b.Size = UDim2.fromOffset(200, 52)
 	b.BackgroundColor3 = BLUE
 	b.FontFace = FONT
-	b.Text = "Friends"
+	b.Text = "Squad"
 	b.TextSize = 18
 	b.TextColor3 = Color3.new(1, 1, 1)
 	b:SetAttribute("VoxIcon", "friends")
@@ -191,9 +255,9 @@ function PackController:Start()
 	panel = p
 	if VoxelUI.ready() then
 		p:SetAttribute("Vox", "panel")
-		VoxelUI.titlePlate(p, "FRIENDS", "friends", 300)
+		VoxelUI.titlePlate(p, "SQUAD", "friends", 300)
 	else
-		label(p, "FRIENDS", 30, GOLD, UDim2.fromOffset(18, 8), UDim2.new(1, -80, 0, 36), Enum.TextXAlignment.Left)
+		label(p, "SQUAD", 30, GOLD, UDim2.fromOffset(18, 8), UDim2.new(1, -80, 0, 36), Enum.TextXAlignment.Left)
 	end
 	local close: any = Instance.new("TextButton")
 	close.Name = "Close"
@@ -215,13 +279,43 @@ function PackController:Start()
 	body.Size = UDim2.new(1, -40, 1, -76)
 	body.Parent = p
 
+	-- the two tabs
+	local tabs: any = Instance.new("Frame")
+	tabs.BackgroundTransparency = 1
+	tabs.Size = UDim2.new(1, 0, 0, 40)
+	tabs.Parent = body
+	local tabLayout = Instance.new("UIListLayout")
+	tabLayout.FillDirection = Enum.FillDirection.Horizontal
+	tabLayout.Padding = UDim.new(0, 10)
+	tabLayout.Parent = tabs
+	for _, name in { "Squad", "Friends" } do
+		local t: any = Instance.new("TextButton")
+		t.Name = name .. "Tab"
+		t.Size = UDim2.fromOffset(150, 40)
+		t.FontFace = FONT
+		t.TextSize = 20
+		t.Text = name
+		t:SetAttribute("Vox", "none")
+		round(t, 8)
+		t.Parent = tabs
+		tabButtons[name] = t
+	end
+	local friendsHead: any = Instance.new("Frame")
+	friendsHead.Name = "FriendsHead"
+	friendsHead.BackgroundTransparency = 1
+	friendsHead.Position = UDim2.fromOffset(0, 48)
+	friendsHead.Size = UDim2.new(1, 0, 0, 100)
+	friendsHead.Visible = false
+	friendsHead.Parent = body
+
 	local per = math.floor(Extras.Friends.PerPal * 100 + 0.5)
-	label(body, `Play with friends! +{per}% coins for each friend in your squad (up to +{per * Extras.Friends.MaxPals}%).`, 16, GOLD, UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0, 40))
+	label(friendsHead, `Play with friends! +{per}% coins for each friend in your squad (up to +{per * Extras.Friends.MaxPals}%).`, 16, GOLD, UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0, 40))
 
 	local invite: any = Instance.new("TextButton")
 	invite.Name = "InviteFriends"
 	invite.AnchorPoint = Vector2.new(0.5, 0)
-	invite.Position = UDim2.new(0.5, 0, 0, 46)
+	invite.Position = UDim2.new(0.5, 0, 0, 44)
+	invite.Size = UDim2.fromOffset(260, 44)
 	invite.Size = UDim2.fromOffset(260, 52)
 	invite.FontFace = FONT
 	invite.TextSize = 20
@@ -229,7 +323,7 @@ function PackController:Start()
 	invite.BackgroundColor3 = BLUE
 	invite.Text = "Invite friends"
 	round(invite, 8)
-	invite.Parent = body
+	invite.Parent = friendsHead
 	invite.Activated:Connect(function()
 		pcall(function()
 			local SocialService: any = (game :: any):GetService("SocialService")
@@ -239,10 +333,10 @@ function PackController:Start()
 		end)
 	end)
 
-	label(body, "Friends playing now", 17, Color3.new(1, 1, 1), UDim2.fromOffset(0, 108), UDim2.new(1, 0, 0, 22), Enum.TextXAlignment.Left)
+	label(friendsHead, "Friends playing now", 17, Color3.new(1, 1, 1), UDim2.fromOffset(0, 80), UDim2.new(1, 0, 0, 20), Enum.TextXAlignment.Left)
 	local scroll: any = Instance.new("ScrollingFrame")
-	scroll.Position = UDim2.fromOffset(0, 134)
-	scroll.Size = UDim2.new(1, 0, 1, -134)
+	scroll.Position = UDim2.fromOffset(0, 52)
+	scroll.Size = UDim2.new(1, 0, 1, -52)
 	scroll.BackgroundTransparency = 1
 	scroll.BorderSizePixel = 0
 	scroll.ScrollBarThickness = 8
@@ -255,7 +349,7 @@ function PackController:Start()
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = scroll
 	list = scroll
-	status = label(body, "", 16, SOFT, UDim2.fromOffset(0, 150), UDim2.new(1, -8, 0, 40))
+	status = label(body, "", 16, SOFT, UDim2.fromOffset(0, 70), UDim2.new(1, -8, 0, 40))
 	status.Name = "Status"
 
 	-- phones: the panel shrinks to fit the screen
@@ -271,6 +365,34 @@ function PackController:Start()
 		Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
 	end
 
+	local function setMode(name: string)
+		mode = name
+		friendsHead.Visible = name == "Friends"
+		scroll.Position = UDim2.fromOffset(0, if name == "Friends" then 152 else 52)
+		scroll.Size = UDim2.new(1, 0, 1, if name == "Friends" then -152 else -52)
+		status.Position = UDim2.fromOffset(0, if name == "Friends" then 170 else 70)
+		loading = false
+		task.spawn(refresh)
+	end
+	for name, t in tabButtons do
+		t.Activated:Connect(function()
+			setMode(name)
+		end)
+	end
+	-- the Squad tab follows the squads and who is in a portal
+	local function watch(other: Player)
+		for _, attr in { "Squad", "InMap" } do
+			other:GetAttributeChangedSignal(attr):Connect(function()
+				if p.Visible and mode == "Squad" then
+					task.defer(refresh)
+				end
+			end)
+		end
+	end
+	for _, other in Players:GetPlayers() do
+		watch(other)
+	end
+	Players.PlayerAdded:Connect(watch)
 	b.Activated:Connect(function()
 		p.Visible = not p.Visible and inLobby()
 		if p.Visible then

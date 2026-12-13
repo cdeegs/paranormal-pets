@@ -69,10 +69,23 @@ function ProgressionRules.totalStars(stars: { [string]: number }): number
 	return total
 end
 
--- True if a map is playable now: it exists, is built, and you have the stars.
-function ProgressionRules.mapOpen(mapId: string, stars: { [string]: number }): boolean
+-- How many different kinds of pet a dog has rescued (the Pet Book: Pets.Book, id -> times rescued).
+function ProgressionRules.petsFound(book: { [string]: number }?): number
+	local n = 0
+	if book then
+		for _, c in Creatures.List do
+			if (book[c.Id] or 0) > 0 then
+				n += 1
+			end
+		end
+	end
+	return n
+end
+
+-- True if a map is playable now: it exists, is built, and you have found enough kinds of pet.
+function ProgressionRules.mapOpen(mapId: string, book: { [string]: number }?): boolean
 	local map = Progression.MapById[mapId]
-	return map ~= nil and map.Available and ProgressionRules.totalStars(stars) >= map.StarsToUnlock
+	return map ~= nil and map.Available and ProgressionRules.petsFound(book) >= map.PetsToUnlock
 end
 
 -- Records a run's stars: keeps the best. Returns the new best and whether it improved.

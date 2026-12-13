@@ -2,6 +2,7 @@
 -- Pets/Tests/ProgressionRules.spec: stars, map unlocks and perks. Studio: require(ReplicatedStorage.Shared.Pets.Tests["ProgressionRules.spec"])()
 local Rules = require(script.Parent.Parent.ProgressionRules)
 local Progression = require(script.Parent.Parent.Parent.Config.Progression)
+local Creatures = require(script.Parent.Parent.Parent.Config.Creatures)
 local PetGrow = require(script.Parent.Parent.Parent.Config.PetGrow)
 
 return function(): string
@@ -25,18 +26,15 @@ return function(): string
 	check(Rules.nextTarget("Lighthouse", quota * 5) == nil, "no target after three stars")
 
 	local stars: { [string]: number } = {}
-	check(Rules.mapOpen("Lighthouse", stars), "the first map is always open")
-	check(not Rules.mapOpen("Mill", stars), "an unknown map stays closed")
-	check(not Rules.mapOpen("Carnival", stars), "the carnival needs stars")
-	check(Rules.mapOpen("Carnival", { Lighthouse = 3 }), "3 lighthouse stars open the carnival")
-	check(not Rules.mapOpen("Carnival", { Lighthouse = 2, Nope = 3 }), "unknown maps add no stars")
-	-- Every open map can really be unlocked: its star cost fits in the stars of the open maps listed before it (3 each).
-	local reachable = 0
+	check(Rules.mapOpen("Lighthouse", {}), "the first map is always open")
+	check(not Rules.mapOpen("Mill", {}), "an unknown map stays closed")
+	check(not Rules.mapOpen("Carnival", {}), "the carnival needs pets")
+	check(not Rules.mapOpen("Carnival", { SheetPup = 2, MothBunny = 1, Nope = 5 }), "unknown pets add nothing")
+	check(Rules.mapOpen("Carnival", { SheetPup = 1, MothBunny = 1, [Creatures.List[3].Id] = 1 }), "3 kinds of pet open the carnival")
+	check(Rules.petsFound({ SheetPup = 4 }) == 1, "the same pet twice counts once")
+	-- Every open map can really be unlocked: there are enough kinds of pet in the game.
 	for _, map in Progression.Maps do
-		if map.Available then
-			check(map.StarsToUnlock <= reachable, `{map.Id} needs {map.StarsToUnlock} stars but only {reachable} can be earned before it`)
-			reachable += 3
-		end
+		check(map.PetsToUnlock <= #Creatures.List, `{map.Id} needs {map.PetsToUnlock} pets`)
 	end
 	local best, improved = Rules.recordStars(stars, "Lighthouse", 2)
 	check(best == 2 and improved, "first record improves")

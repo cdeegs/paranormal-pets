@@ -4,7 +4,7 @@
 --   * Lighthouse portal (Map.Lobby.PortalTrigger): the start dock next to the boat.
 --   * Carnival portal (Map2.LobbyPortal.PortalTrigger, west of the lighthouse gate): the station platform next to the train (the bank).
 -- The first dog through a portal picks the night's map (Workspace attribute RunMap); during the countdown only that portal lets friends in.
--- A map needs Progression.Maps[..].StarsToUnlock total stars (player attribute StarsTotal); a locked portal pushes you back. In Studio the
+-- A map needs Progression.Maps[..].PetsToUnlock kinds of pet found (Pets.Book); a locked portal pushes you back. In Studio the
 -- lock is skipped (Config/Progression.Gate). Only dogs that are InMap count for the run (ExpeditionService), the ghost check, the monster and
 -- the boat. When the run's results are over, returnAll() sends everyone back to the lobby.
 local Players = game:GetService("Players")
@@ -22,6 +22,7 @@ local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 local Onboarding = require(ReplicatedStorage.Shared.Config.Onboarding)
 local FormService = require(script.Parent.FormService)
 local DataService = require(script.Parent.Parent.DataService)
+local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
 
 local LobbyService = {}
 
@@ -50,8 +51,9 @@ function LobbyService.canEnter(player: Player, mapId: string): boolean
 	if RunService:IsStudio() and Progression.Gate.SkipLockInStudio then
 		return true
 	end
-	local stars = player:GetAttribute("StarsTotal")
-	return (if type(stars) == "number" then stars else 0) >= map.StarsToUnlock
+	local data: any = DataService.Get(player)
+	local book: any = if data and data.Pets then data.Pets.Book else nil
+	return ProgressionRules.petsFound(book) >= map.PetsToUnlock
 end
 
 local pushedAt: { [Player]: number } = {}

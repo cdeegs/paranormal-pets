@@ -122,10 +122,10 @@ local function refreshPortalSign()
 		if label == nil or map == nil then
 			continue
 		end
-		local stars = Players.LocalPlayer:GetAttribute("StarsTotal")
-		local have = if type(stars) == "number" then stars else 0
-		local open = have >= map.StarsToUnlock or (RunService:IsStudio() and Progression.Gate.SkipLockInStudio)
-		local text = if open then map.Name else `{math.min(have, map.StarsToUnlock)}/{map.StarsToUnlock} Stars`
+		local petsData: any = DataController.Get("Pets")
+		local have = ProgressionRules.petsFound(if petsData then petsData.Book else nil)
+		local open = have >= map.PetsToUnlock or (RunService:IsStudio() and Progression.Gate.SkipLockInStudio)
+		local text = if open then map.Name else `{math.min(have, map.PetsToUnlock)}/{map.PetsToUnlock} Pets`
 		if text ~= lastSignText[mapId] then
 			lastSignText[mapId] = text
 			label.Text = text

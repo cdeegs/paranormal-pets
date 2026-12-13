@@ -10,6 +10,8 @@ local Workspace = game:GetService("Workspace")
 
 local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local Progression = require(ReplicatedStorage.Shared.Config.Progression)
+local ProgressionRules = require(ReplicatedStorage.Shared.Pets.ProgressionRules)
+local DataController = require(script.Parent.Parent.DataController)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 
 local PartyController = {}
@@ -68,14 +70,15 @@ local function refresh()
 	end
 	local count = #names
 	local left = (Workspace:GetAttribute("RunEndsAt") or 0) - Workspace:GetServerTimeNow()
-	local stars = Players.LocalPlayer:GetAttribute("StarsTotal") or 0
+	local petsData: any = DataController.Get("Pets")
+	local found = ProgressionRules.petsFound(if petsData then petsData.Book else nil)
 	for mapId, s in signs do
 		local map = Progression.MapById[mapId]
 		local mine = count > 0 and runMap == mapId
 		-- one short line (the portal's own sign names the map)
 		if map and not map.Available then
 			s.count.Text = "Coming soon"
-		elseif map and stars < map.StarsToUnlock and not (game:GetService("RunService"):IsStudio() and Progression.Gate.SkipLockInStudio) then
+		elseif map and found < map.PetsToUnlock and not (game:GetService("RunService"):IsStudio() and Progression.Gate.SkipLockInStudio) then
 			s.count.Text = "" -- the portal's sign shows the stars it needs
 		elseif state == "Running" or state == "Results" then
 			s.count.Text = if mine then `{count}/{Expedition.MaxSquadSize} playing` else "Next night soon"

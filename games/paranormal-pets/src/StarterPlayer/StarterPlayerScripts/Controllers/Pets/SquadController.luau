@@ -1,6 +1,6 @@
 --!strict
 -- SquadController: lobby squads on your screen (Config/Squad, Services/Pets/SquadService).
---   * Your own "Squad up" prompt is hidden (you can't squad with yourself).
+--   * Squads are made in the Squad tab (Pets/PackController), not by walking up to a dog.
 --   * An invite shows a card: "Bob wants you in their squad!" with Join and No thanks (goes away after InviteSeconds).
 --   * Your squad shows as a chip at the top: each dog's name with a tick once they are in the portal, and a Leave button.
 local Players = game:GetService("Players")
@@ -39,29 +39,9 @@ local function btn(parent: Instance, text: string, color: Color3, pos: UDim2, si
 	return b
 end
 
-local function hideOwnPrompt(character: Model)
-	local root = character:WaitForChild("HumanoidRootPart", 10)
-	local prompt = root and root:WaitForChild("SquadPrompt", 10)
-	if prompt and prompt:IsA("ProximityPrompt") then
-		prompt.Enabled = false
-		prompt:GetPropertyChangedSignal("Enabled"):Connect(function()
-			if prompt.Enabled then
-				prompt.Enabled = false
-			end
-		end)
-	end
-end
-
 function SquadController:Init() end
 
 function SquadController:Start()
-	player.CharacterAdded:Connect(function(c)
-		task.spawn(hideOwnPrompt, c)
-	end)
-	if player.Character then
-		task.spawn(hideOwnPrompt, player.Character)
-	end
-
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Squad"
 	gui.ResetOnSpawn = false

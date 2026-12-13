@@ -164,6 +164,7 @@ local function refresh()
 	local stars: { [string]: number } = pets.Stars or {}
 	local money: number = DataController.Get("Money") or 0
 	local total = ProgressionRules.totalStars(stars)
+	local found = ProgressionRules.petsFound(pets.Book)
 	local order = 0
 	local function nextOrder(): number
 		order += 1
@@ -240,11 +241,11 @@ local function refresh()
 		round(row, 8)
 		row.Parent = content
 		local best = stars[map.Id] or 0
-		local open = ProgressionRules.mapOpen(map.Id, stars)
+		local open = ProgressionRules.mapOpen(map.Id, pets.Book)
 		local pad = rowIcon(row, if not open then "lock" elseif map.Id == "Lighthouse" then "lantern" else "star", nil, 44)
 		local status = if open then `Best: {best} of 3 stars   {map.Quota} coins for a star`
-			elseif not map.Available then `Coming soon. Needs {map.StarsToUnlock} stars ({math.min(total, map.StarsToUnlock)}/{map.StarsToUnlock})`
-			else `Locked: needs {map.StarsToUnlock} stars`
+			elseif not map.Available then `Coming soon. Needs {map.PetsToUnlock} pets`
+			else `Locked: find {map.PetsToUnlock} kinds of pet ({math.min(found, map.PetsToUnlock)}/{map.PetsToUnlock})`
 		label(row, map.Name, 20, if open then Color3.new(1, 1, 1) else Color3.fromRGB(150, 150, 165), UDim2.fromOffset(pad, 6), UDim2.new(1, -12 - pad, 0, 24))
 		label(row, status, 14, Color3.fromRGB(190, 196, 215), UDim2.fromOffset(pad, 30), UDim2.new(1, -12 - pad, 0, 22))
 	end

@@ -207,6 +207,14 @@ local Remotes: { [string]: Def } = {
 		burst = 4,
 		note = "(fromUserId: number, yes: boolean) answer a lobby squad invite",
 	},
+	RequestSquadInvite = {
+		dir = "ToServer",
+		kind = "Event",
+		args = { Validate.number({ min = 1, max = 1e13, integer = true }) },
+		rate = 2,
+		burst = 4,
+		note = "(userId: number) ask a dog in the lobby to join your squad (the Squad tab)",
+	},
 	RequestSquadLeave = {
 		dir = "ToServer",
 		kind = "Event",

@@ -1,7 +1,7 @@
 --!strict
 -- SquadService: squads made in the lobby (Config/Squad). Each squad is a list of players; every member carries the player attribute
 -- Squad (a text id) and the Workspace never needs to know. The night waits for squad mates (ExpeditionService asks waitingFor()).
---   * A "Squad up" ProximityPrompt rides on every dog in the lobby. Using it on a dog sends them an invite (SquadInvite).
+--   * The Squad tab (Pets/PackController) lists the dogs in the lobby; Invite sends them a card (RequestSquadInvite -> SquadInvite).
 --   * RequestSquadAnswer(fromUserId, yes) joins the inviter's squad (making one if needed). RequestSquadLeave leaves.
 --   * Squad members get SquadChanged({ names, ready }) whenever the squad or who is in the map changes.
 local Players = game:GetService("Players")
@@ -112,42 +112,20 @@ local function inLobby(player: Player): boolean
 	return player:GetAttribute("InMap") ~= true
 end
 
--- Puts the "Squad up" prompt on a dog's body.
-local function addPrompt(player: Player, character: Model)
-	local root = character:WaitForChild("HumanoidRootPart", 10)
-	if root == nil then
+-- One dog asks another to join its squad (from the Squad tab). Both must be in the lobby.
+local function invite(by: Player, target: Player)
+	if by == target or not inLobby(by) or not inLobby(target) then
 		return
 	end
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "SquadPrompt"
-	prompt.ActionText = Config.PromptText
-	prompt.ObjectText = player.DisplayName
-	prompt.MaxActivationDistance = Config.PromptDistance
-	prompt.KeyboardKeyCode = Enum.KeyCode.F
-	prompt.GamepadKeyCode = Enum.KeyCode.ButtonY
-	prompt.HoldDuration = 0
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = root
-	prompt.Triggered:Connect(function(by: Player)
-		if by == player or not inLobby(by) or not inLobby(player) then
-			return
-		end
-		local a, b = squadOf(by), squadOf(player)
-		if a and a == b then
-			notify(by, `{player.DisplayName} is already in your squad.`)
-			return
-		end
-		invites[player] = invites[player] or {}
-		;(invites[player] :: any)[by.UserId] = os.clock()
-		Net.Server.fire(player, "SquadInvite", by.UserId, by.DisplayName)
-		notify(by, `Asked {player.DisplayName} to join your squad...`)
-	end)
-	-- only in the lobby: the prompt turns off while the dog is in a night
-	local function sync()
-		prompt.Enabled = inLobby(player)
+	local a, b = squadOf(by), squadOf(target)
+	if a and a == b then
+		notify(by, `{target.DisplayName} is already in your squad.`)
+		return
 	end
-	sync()
-	player:GetAttributeChangedSignal("InMap"):Connect(sync)
+	invites[target] = invites[target] or {}
+	;(invites[target] :: any)[by.UserId] = os.clock()
+	Net.Server.fire(target, "SquadInvite", by.UserId, by.DisplayName)
+	notify(by, `Asked {target.DisplayName} to join your squad...`)
 end
 
 -- How many squad mates of the dogs already in the map are still in the lobby, and their names.
@@ -208,6 +186,12 @@ function SquadService:Init()
 			join(player, leader)
 		end
 	end)
+	Net.Server.on("RequestSquadInvite", Remotes.RequestSquadInvite, function(player: Player, userId: number)
+		local target = Players:GetPlayerByUserId(userId)
+		if target then
+			invite(player, target)
+		end
+	end)
 	Net.Server.on("RequestSquadLeave", Remotes.RequestSquadLeave, function(player: Player)
 		if inLobby(player) then
 			leave(player)
@@ -217,12 +201,6 @@ end
 
 function SquadService:Start()
 	local function onPlayer(player: Player)
-		player.CharacterAdded:Connect(function(character)
-			task.spawn(addPrompt, player, character)
-		end)
-		if player.Character then
-			task.spawn(addPrompt, player, player.Character)
-		end
 		player:GetAttributeChangedSignal("InMap"):Connect(function()
 			local _, id = squadOf(player)
 			if id then
