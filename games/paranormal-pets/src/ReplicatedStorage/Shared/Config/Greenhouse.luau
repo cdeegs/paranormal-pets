@@ -53,12 +53,9 @@ local Greenhouse: GreenhouseConfig = {
 	Gardener = {
 		SafeSeconds = 12, -- a calm start: she does not move
 		PatrolSpeed = 7, -- her round, when every lantern is on its post
-		-- Fun review 2026-12-13: at 13.5 she was slower than a walking dog, so she could never catch anyone. Now she is faster than a
-		-- walking dog (16) and slower than a sprinting one (24): once she has you, sprint, or she gets you (the house rule: a sprinting
-		-- dog always gets away). Her circle is still the fair warning: she only chases a dog it has lit for SpotSeconds.
-		ChaseSpeed = 18,
-		NoticeRadius = 6, -- a dog this close beside her is spotted at once (her circle is how she sees)
-		LoseRadius = 28, -- a dog she noticed gets this far away: she forgets it
+		ChaseSpeed = 13.5, -- after a dog (a walking dog does 16, so you can always get away with an empty or light mouth)
+		NoticeRadius = 4, -- a dog this close beside her is spotted at once (her circle is how she sees)
+		LoseRadius = 16, -- a dog she noticed gets this far away: she forgets it
 		CatchDistance = 4,
 		CatchCooldown = 3,
 		RepathEvery = 0.6,

@@ -22,7 +22,7 @@ MapPlaces.Land = {
 	Greenhouse = { Folder = "Map3", Model = "Greenhouse", Ride = "cart" },
 } :: { [string]: Land }
 
-MapPlaces.Portals = { "Lighthouse", "Carnival", "Greenhouse" } -- every map with a lobby portal
+MapPlaces.Portals = { "Lighthouse", "Carnival" } -- every map with a lobby portal
 
 -- The map of the run that is on (or being gathered for).
 function MapPlaces.runMap(): string

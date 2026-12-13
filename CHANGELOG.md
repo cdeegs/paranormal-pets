@@ -1,10 +1,9 @@
 # Changelog
 
-## 2026-12-13 (fun review): every map plays differently
-- Lighthouse: a tide clock (low tide opens two sandy tide flats off the shipwreck island with the best pets; high tide floods them and slows wading dogs), a midnight storm (lightning shows every cage through walls), and the lamp beam hears a dog cranking a lock out in the open.
-- Carnival: cages ride the Ferris wheel and the carousel; its locks are a tap-on-the-gold prize game; the Ringmaster's "showtime" has a hunting light that gets faster than a walking dog by dawn plus 2-3 lights sweeping the midway in patterns; a midnight parade of floats to dodge or ride as a fast lane (not a hiding place).
-- Greenhouse: two doorways grow shut during the night, sprinklers make the vines grow at once, locks are dug out by tapping (fast digging is loud); the Gardener now chases faster than walking (sprint still escapes).
-- Pet traits: lighthouse pets get scared by the sea and wriggle free, dropped carnival pets float like balloons then go home to their cage, greenhouse pets wake and squirm free if you sprint the whole way.
+## 2026-12-13 (fun review, trimmed): each map has its own big moment, the core loop stays the same
+- Charlie: scrap the Greenhouse, don't overcomplicate the core loop. The Greenhouse portal and its Doghouse entry are gone; its 8 pets are out of the Pet Book (still known by Id so old saves load). Every cage opens the same way again (hold); no per-map locks, no pet traits.
+- Lighthouse: a tide clock (low tide opens two sandy tide flats off the shipwreck island with the best pets; high tide floods them and slows wading dogs), a midnight storm (lightning shows every cage through walls), and the lamp beam hears a dog opening a lock out in the open.
+- Carnival: cages ride the Ferris wheel and the carousel; the Ringmaster's "showtime" has a hunting light that gets faster than a walking dog by dawn plus 2-3 lights sweeping the midway; a midnight parade of floats to dodge or ride as a fast lane (not a hiding place).
 - A caught dog's pet goes back into its cage.
 - Code only so far (branch claude/project-thread-etkrvy): not installed in Studio, not walk-tested.
 

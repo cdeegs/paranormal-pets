@@ -37,7 +37,6 @@ export type CreatureConfig = {
 
 local LIGHTHOUSE = { "Lighthouse" }
 local CARNIVAL = { "Carnival" }
--- Map 3 (the Overgrown Greenhouse) has its own eight pets, listed below the Carnival ones.
 local LIGHTHOUSE_GARDEN = LIGHTHOUSE -- (the greenhouse has its own pets now: no longer borrowed)
 local CARNIVAL_GARDEN = CARNIVAL
 local GARDEN = { "Greenhouse" }
@@ -68,8 +67,11 @@ local Base: { Creature } = {
 	{ Id = "TicketBat", DisplayName = "Ticket Bat", Rarity = "Rare", Weight = "Light", Loudness = 15, BankValue = 60, SpawnWeight = 8, Order = 16, Scale = 2.0, Maps = CARNIVAL_GARDEN },
 	{ Id = "CarouselPony", DisplayName = "Carousel Pony", Rarity = "Epic", Weight = "Heavy", Loudness = 35, BankValue = 160, SpawnWeight = 4, Order = 17, Scale = 1.25, Maps = CARNIVAL },
 	{ Id = "StarmaneCub", DisplayName = "Starmane Cub", Rarity = "Legendary", Weight = "Medium", Loudness = 40, BankValue = 300, SpawnWeight = 2, Order = 18, Scale = 1.85, Maps = CARNIVAL_GARDEN },
+}
 
-	-- the Overgrown Greenhouse (its own pets, 2026-12-13; made in tools/blender/make_garden_pets.py)
+-- The Overgrown Greenhouse's pets. Charlie scrapped that map (2026-12-13), so they are out of the Book and never spawn. They stay
+-- known by Id (Creatures.ById) so a save that already holds one still loads. Made in tools/blender/make_garden_pets.py.
+local Retired: { Creature } = {
 	{ Id = "SproutPup", DisplayName = "Sprout Pup", Rarity = "Common", Weight = "Light", Loudness = 0, BankValue = 25, SpawnWeight = 14, Order = 19, Scale = 1.7, Maps = GARDEN },
 	{ Id = "LadybugKitten", DisplayName = "Ladybug Kitten", Rarity = "Common", Weight = "Light", Loudness = 0, BankValue = 25, SpawnWeight = 14, Order = 20, Scale = 1.8, Maps = GARDEN },
 	{ Id = "ToadstoolMouse", DisplayName = "Toadstool Mouse", Rarity = "Common", Weight = "Light", Loudness = 0, BankValue = 30, SpawnWeight = 14, Order = 21, Scale = 2.2, Maps = GARDEN },
@@ -139,6 +141,10 @@ local function variantsOf(list: { Creature }, rules: { VariantRule }): { [string
 end
 
 local List = build(Base, Variants)
+local Known = table.clone(List) -- every Id a save may hold: the live pets plus the retired ones
+for _, c in build(Retired, Variants) do
+	table.insert(Known, c)
+end
 
 local Creatures: CreatureConfig = {
 	RarityColors = {
@@ -158,7 +164,7 @@ local Creatures: CreatureConfig = {
 		Rainbow = Color3.fromRGB(255, 210, 120),
 	},
 	List = List,
-	ById = index(List),
+	ById = index(Known),
 	VariantsOf = variantsOf(List, Variants),
 }
 

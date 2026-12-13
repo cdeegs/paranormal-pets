@@ -563,42 +563,6 @@ local function buildMap(map: Model)
 	hedge(hedges, "x", -38, 2, 14, { { 5, 11 } })
 	vine(vines, "Vine_NookN", "x", -38, 5, 11, Vector3.new(8, 4, -44), Vector3.new(9, 8, 10))
 
-	-- THE GARDEN GROWS (fun review 2026-12-13, Config/MapRules.Grow): two open doorways that vines grow over during the night, so the
-	-- greenhouse shrinks. GardenerService opens them at the start of a night and lets each grow shut at its GrowAt share of the night
-	-- (the sprinklers grow them all at once). The west-south one has a lantern post inside its room (-34, 22) so a dog in there can
-	-- always open it to get out; nothing is ever shut with a dog in the doorway. Plain vine blocks, kept visible (attribute Wing).
-	local grow = folder(map, "GrowVines")
-	grow:SetAttribute("Wing", true)
-	vine(grow, "Grow_EastNorth", "z", 20, -30, -22, Vector3.new(20, 4, -26), Vector3.new(4, 8, 8))
-	vine(grow, "Grow_WestSouth", "z", -20, 20, 28, Vector3.new(-20, 4, 24), Vector3.new(4, 8, 8))
-	for name, at in { Grow_EastNorth = 0.3, Grow_WestSouth = 0.7 } do
-		local wall = grow:FindFirstChild(name)
-		if wall then
-			wall:SetAttribute("GrowAt", at)
-		end
-	end
-	-- the sprinklers (Config/MapRules.Sprinklers): brass heads on short pipes; Pets/VineController turns their spray on while they run
-	local heads = folder(map, "Sprinklers")
-	heads:SetAttribute("Wing", true)
-	for i, at in { { 0, -40 }, { 0, 30 }, { -38, -8 }, { 38, 8 } } do
-		local x, z = at[1], at[2]
-		S(heads, "SprinklerPipe", x - 0.3, x + 0.3, 0, 1.6, z - 0.3, z + 0.3, IRON, Enum.Material.Metal)
-		local head = P(heads, "SprinklerHead", x - 0.6, x + 0.6, 1.6, 2.2, z - 0.6, z + 0.6, rgb(200, 160, 70), Enum.Material.Metal, DECOR)
-		head.Name = string.format("Sprinkler%02d", i)
-		local spray = Instance.new("ParticleEmitter")
-		spray.Enabled = false
-		spray.Rate = 60
-		spray.Lifetime = NumberRange.new(0.8, 1.2)
-		spray.Speed = NumberRange.new(14, 20)
-		spray.SpreadAngle = Vector2.new(180, 25)
-		spray.EmissionDirection = Enum.NormalId.Top
-		spray.Acceleration = Vector3.new(0, -30, 0)
-		spray.Size = NumberSequence.new(0.25, 0.1)
-		spray.Color = ColorSequence.new(Color3.fromRGB(170, 220, 255))
-		spray.Transparency = NumberSequence.new(0.3, 1)
-		spray.Parent = head
-	end
-
 	-- Planting beds (things to run round).
 	bed(beds, -16, -10, 34, 46)
 	bed(beds, 14, 18, 6, 16)

@@ -11,7 +11,7 @@ export type ActionPromptConfig = {
 	TextSize: number,
 	Rim: Color3,
 	KeyColor: Color3,
-	Words: { Grab: Words, Open: Words, Prize: Words, Dig: Words, Carry: Words, Send: Words },
+	Words: { Grab: Words, Open: Words, Carry: Words, Send: Words },
 	Home: { [string]: string }, -- {home}: where pets are taken on each map (Workspace attribute RunMap)
 }
 
@@ -24,8 +24,6 @@ local ActionPrompt: ActionPromptConfig = {
 	Words = {
 		Grab = { Pc = "[E] Pick up {name}", Phone = "[Grab] Pick up {name}", Pad = "[RB] Pick up {name}" },
 		Open = { Pc = "[Hold E] Open the cage", Phone = "[Hold Open] Open the cage", Pad = "[Hold RB] Open the cage" },
-		Prize = { Pc = "[E] Tap when it's on the gold!", Phone = "[Open] Tap when it's on the gold!", Pad = "[RB] Tap when it's on the gold!" }, -- the carnival's prize game
-		Dig = { Pc = "[Tap E] Dig the pet out", Phone = "[Tap Open] Dig the pet out", Pad = "[Tap RB] Dig the pet out" }, -- the greenhouse's dig
 		Carry = { Pc = "[Hold Q] Throw it (E drops it)", Phone = "[Hold Toss] Throw it", Pad = "[Hold RT] Throw it (RB drops it)" },
 		Send = { Pc = "[R] Send it to the {home}", Phone = "[Send] Send it to the {home}", Pad = "[Y] Send it to the {home}" },
 	},

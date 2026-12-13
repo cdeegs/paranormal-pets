@@ -1,17 +1,14 @@
 --!strict
--- Config/MapRules: each map's own rule, its own way to open a cage and its own big moment (fun review 2026-12-13: "every map plays the
--- same, just a different skin"). The three one-line pitches:
+-- Config/MapRules: each map's own big moment (fun review 2026-12-13: "every map plays the same, just a different skin"). The core loop
+-- stays the same everywhere (find a pet, hold to open its cage, carry it home, bank it); only the map around you changes:
 --   * Stilt Lighthouse: the TIDE. The sea rises and falls on a clock everyone can see. Low tide opens the sandbar and its best cages;
 --     high tide floods them and slows every dog wading through. At midnight a STORM: lightning shows every cage through the walls.
---     Its lock is the lamp crank: hold to open, but the lighthouse beam sweeps the outside, and a dog it catches cranking is heard.
+--     The lighthouse beam sweeps the outside, and a dog it catches opening a cage is heard.
 --   * Moonlight Carnival: the RIDES MOVE. Some cages ride the Ferris wheel (open them as they come down) and the carousel (they spin
---     past you). Its lock is the PRIZE GAME: tap when the marker is on the gold. Its monster's eyes are "showtime" spotlights.
---   * Overgrown Greenhouse: the GARDEN GROWS. Vine walls grow over paths through the night, so the map shrinks; the SPRINKLERS make
---     them all grow at once. Its lock is DIGGING: tap to dig a pet out of its flowerpot, and fast digging is loud.
--- Plus one pet trait per map, so pets carry the map's flavour: lighthouse pets are scared of the water, carnival pets float off like
--- balloons when you drop them, greenhouse pets are sleepy and squirm awake if you sprint the whole way.
--- Change numbers here only. Pure maths: Pets/MapRules. Server: Pets/TideService, Pets/RidesService, Pets/PetTraitService,
--- Pets/CageService (locks), Pets/GardenerService (growing vines, sprinklers). Screens: Pets/TideController, Pets/CageController.
+--     past you). At midnight the PARADE rolls round. Its monster's eyes are "showtime" spotlights.
+-- (Charlie, 2026-12-13: Greenhouse scrapped; keep the core loop simple, so no per-map lock kinds and no pet traits.)
+-- Change numbers here only. Pure maths: Pets/MapRules. Server: Pets/TideService, Pets/RidesService, Pets/ParadeService,
+-- Pets/CageService. Screens: Pets/TideController, Pets/RidesController.
 
 export type TideConfig = {
 	Enabled: boolean,
@@ -57,29 +54,6 @@ export type BeamConfig = {
 	Yaw0: number, -- degrees: the beams' direction at turn 0 (set from the lamp art in Studio)
 }
 
-export type PerRarity = { Common: number, Rare: number, Epic: number, Legendary: number, Secret: number }
-
-export type PrizeConfig = {
-	Period: number, -- seconds for the marker to go across and back
-	Taps: PerRarity, -- good taps needed to open
-	Zone: PerRarity, -- the gold zone's width (share of the bar)
-	Grace: number, -- share of the bar each side of the gold that still counts (lag)
-	Latency: number, -- seconds: a tap is also judged where the marker was this long ago
-	MissLock: number, -- seconds a miss locks the game
-	MissNoise: number, -- the bell of a miss (calls the Ringmaster)
-	HitNoise: number,
-	MinGap: number, -- seconds between taps that count (no button mashing)
-}
-
-export type DigConfig = {
-	Taps: PerRarity, -- taps to dig a pet out
-	MinGap: number, -- seconds between taps that count
-	Noise: number, -- noise of one calm dig
-	FastWindow: number, -- seconds looked back...
-	FastTaps: number, -- ...this many taps or more in it is "fast digging"
-	FastMultiplier: number, -- fast digging is this much louder
-}
-
 export type RidesConfig = {
 	Enabled: boolean,
 	Map: string,
@@ -112,46 +86,12 @@ export type ParadeConfig = {
 	Colors: { Color3 },
 }
 
-export type GrowConfig = {
-	Enabled: boolean,
-	Map: string,
-	Folder: string, -- the map's folder of growing vine walls (same shape as Vines; attribute GrowAt = share of the night)
-	GrowSeconds: number, -- how long one wall takes to grow (your screen; the collision comes at the end)
-	Warn: number, -- seconds of "The vines are growing!" before a wall closes
-}
-
-export type SprinklerConfig = {
-	Enabled: boolean,
-	Map: string,
-	At: number, -- share of the night
-	Warn: number,
-	Seconds: number,
-	RegrowSeconds: number, -- while they run, an opened vine grows back this fast (Greenhouse.Vines.RegrowSeconds otherwise)
-}
-
-export type TraitsConfig = {
-	Enabled: boolean,
-	-- Lighthouse: scared of the water. Carried near the sea (feet below NearY, or wading) for Seconds and it wriggles free.
-	Water: { Map: string, NearY: number, Seconds: number, Calm: number },
-	-- Carnival: a dropped pet floats up like a balloon, bobs there for Hover seconds (still in reach), then floats home to its cage.
-	Float: { Map: string, Rise: number, RiseSeconds: number, Hover: number },
-	-- Greenhouse: sleepy. Sprint with it for Seconds in a row and it wakes and squirms out. Walking lets it doze off again (Calm a second).
-	Sleepy: { Map: string, Seconds: number, Calm: number },
-	WarnAt: number, -- share of the way to "squirms free" when the HUD warns you
-}
-
 export type MapRulesConfig = {
 	Tide: TideConfig,
 	Storm: StormConfig,
 	Beam: BeamConfig,
-	LockByMap: { [string]: string }, -- "Hold" (the crank), "Prize" or "Dig"
-	Prize: PrizeConfig,
-	Dig: DigConfig,
 	Rides: RidesConfig,
 	Parade: ParadeConfig,
-	Grow: GrowConfig,
-	Sprinklers: SprinklerConfig,
-	Traits: TraitsConfig,
 	RecageOnCatch: boolean, -- a caught dog's pet goes back into its cage (it doesn't lie on the floor to grab again)
 }
 
@@ -199,26 +139,6 @@ local MapRules: MapRulesConfig = {
 		RoofCheck = 40,
 		Yaw0 = 0,
 	},
-	LockByMap = { Lighthouse = "Hold", Carnival = "Prize", Greenhouse = "Dig" },
-	Prize = {
-		Period = 1.3,
-		Taps = { Common = 1, Rare = 2, Epic = 2, Legendary = 3, Secret = 3 },
-		Zone = { Common = 0.26, Rare = 0.22, Epic = 0.18, Legendary = 0.15, Secret = 0.13 },
-		Grace = 0.04,
-		Latency = 0.15,
-		MissLock = 1,
-		MissNoise = 45,
-		HitNoise = 14,
-		MinGap = 0.25,
-	},
-	Dig = {
-		Taps = { Common = 6, Rare = 9, Epic = 12, Legendary = 14, Secret = 16 },
-		MinGap = 0.17, -- (RequestCageHold allows 6 a second)
-		Noise = 10,
-		FastWindow = 1.5,
-		FastTaps = 6,
-		FastMultiplier = 3,
-	},
 	Rides = {
 		Enabled = true,
 		Map = "Carnival",
@@ -250,28 +170,6 @@ local MapRules: MapRulesConfig = {
 		DeckHeight = 2,
 		Size = Vector3.new(8, 1, 12),
 		Colors = { Color3.fromRGB(200, 70, 90), Color3.fromRGB(90, 200, 190), Color3.fromRGB(230, 190, 80) },
-	},
-	Grow = {
-		Enabled = true,
-		Map = "Greenhouse",
-		Folder = "GrowVines",
-		GrowSeconds = 2.5,
-		Warn = 5,
-	},
-	Sprinklers = {
-		Enabled = true,
-		Map = "Greenhouse",
-		At = 0.55,
-		Warn = 5,
-		Seconds = 20,
-		RegrowSeconds = 1.5,
-	},
-	Traits = {
-		Enabled = true,
-		Water = { Map = "Lighthouse", NearY = 3.5, Seconds = 4, Calm = 1.5 },
-		Float = { Map = "Carnival", Rise = 3.5, RiseSeconds = 1.5, Hover = 7 },
-		Sleepy = { Map = "Greenhouse", Seconds = 6, Calm = 1 },
-		WarnAt = 0.5,
 	},
 	RecageOnCatch = true,
 }

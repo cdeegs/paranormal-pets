@@ -6,11 +6,6 @@
 --   * Vine walls (Greenhouse.Vines, one Model each) block the shortcuts. They shrink away while a dog stands near a lantern post (the
 --     lanterns hang on posts, Greenhouse.Lanterns.PostNN, and cannot be carried) and grow back a few seconds after the dog leaves, but
 --     never while a dog is behind them (the vine's InsideCenter / InsideSize box).
---   * THE GARDEN GROWS (Config/MapRules.Grow and .Sprinklers, fun review 2026-12-13): the walls in the map's GrowVines folder start the
---     night open and grow shut at their GrowAt share of the night, so the map shrinks as the night goes on (a lantern still opens them).
---     At Sprinklers.At the sprinklers come on: every wall still to grow grows at once, and for Sprinklers.Seconds an opened vine grows
---     back almost at once. Workspace attributes VinesGrowAt (server time of the next wall) and Sprinklers ("Warn", "On", "Done") tell
---     every screen (Pets/VineController).
 -- Her live model is Workspace.Live.Lamplighter with the attribute Monster = "Gardener", and she publishes LamplighterState (Patrol, Chase,
 -- Catch), so every client effect made for the other two monsters (the "!" mark, steps, music, speech bubbles) works for her too.
 -- ExpeditionService calls spawn() and despawn() around a Greenhouse night.
@@ -24,16 +19,13 @@ local PathfindingService = (game :: any):GetService("PathfindingService")
 local Config = require(ReplicatedStorage.Shared.Config.Greenhouse)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
-local MapRulesConfig = require(ReplicatedStorage.Shared.Config.MapRules)
-local MapRules = require(ReplicatedStorage.Shared.Pets.MapRules)
-local Expedition = require(ReplicatedStorage.Shared.Config.Expedition)
 local GhostService = require(script.Parent.GhostService)
 
 local G = Config.Gardener
 local MAP = "Greenhouse"
 
 type Lantern = { model: Model, body: BasePart, post: Vector3 }
-type Vine = { model: Model, center: Vector3, insideCenter: Vector3, insideSize: Vector3, open: boolean, litAt: number, parts: { BasePart }, growAt: number? }
+type Vine = { model: Model, center: Vector3, insideCenter: Vector3, insideSize: Vector3, open: boolean, litAt: number, parts: { BasePart } }
 
 local GardenerService = {}
 
@@ -58,8 +50,6 @@ local cone: Part? = nil
 local coneRadius = 0
 local waterUntil = 0
 local inCone: { [Player]: number } = {}
-local sprinkler = "" -- "", "Warn", "On", "Done"
-local sprinklerEnds = 0
 
 local function flat(a: Vector3, b: Vector3): number
 	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
@@ -219,61 +209,8 @@ local function dogBehind(v: Vine): boolean
 	return false
 end
 
--- How far through tonight we are (0..1).
-local function nightShare(): number
-	local endsAt = Workspace:GetAttribute("RunEndsAt")
-	return if type(endsAt) == "number" then MapRules.nightShare(endsAt, Workspace:GetServerTimeNow(), Expedition.DawnSeconds) else 0
-end
-
--- The growing garden: walls that grow shut through the night, and the sprinklers.
-local function stepGrowth(now: number)
-	if Workspace:GetAttribute("RunState") ~= "Running" then
-		return
-	end
-	local share = nightShare()
-	local S = MapRulesConfig.Sprinklers
-	if S.Enabled then
-		local warnShare = S.Warn / Expedition.DawnSeconds
-		if sprinkler == "" and share >= S.At - warnShare then
-			sprinkler = "Warn"
-			Workspace:SetAttribute("Sprinklers", "Warn")
-		elseif sprinkler == "Warn" and share >= S.At then
-			sprinkler = "On"
-			sprinklerEnds = now + S.Seconds
-			Workspace:SetAttribute("Sprinklers", "On")
-			for _, v in vines do
-				v.growAt = nil -- every wall still waiting grows now
-			end
-		elseif sprinkler == "On" and now >= sprinklerEnds then
-			sprinkler = "Done"
-			Workspace:SetAttribute("Sprinklers", "Done")
-		end
-	end
-	-- the next wall to grow, so screens can warn "The vines are growing!"
-	local nextShare = math.huge
-	for _, v in vines do
-		local g = v.growAt
-		if g then
-			if share >= g then
-				v.growAt = nil
-			elseif g < nextShare then
-				nextShare = g
-			end
-		end
-	end
-	local nextAt = if nextShare < math.huge then Workspace:GetServerTimeNow() + (nextShare - share) * Expedition.DawnSeconds else nil
-	if nextAt == nil or math.abs(((Workspace:GetAttribute("VinesGrowAt") :: number?) or 0) - nextAt) > 1 then
-		Workspace:SetAttribute("VinesGrowAt", nextAt)
-	end
-end
-
 local function stepVines(now: number)
-	stepGrowth(now)
-	local regrow = if sprinkler == "On" then MapRulesConfig.Sprinklers.RegrowSeconds else Config.Vines.RegrowSeconds
 	for _, v in vines do
-		if v.growAt then
-			continue -- not grown yet: stays open
-		end
 		local lit = false
 		for _, l in lanterns do
 			if l.model.Parent and flat(l.body.Position, v.center) <= Config.Vines.Range then
@@ -292,7 +229,7 @@ local function stepVines(now: number)
 		if lit then
 			v.litAt = now
 			setVine(v, true)
-		elseif v.open and now - v.litAt > regrow and not dogBehind(v) then
+		elseif v.open and now - v.litAt > Config.Vines.RegrowSeconds and not dogBehind(v) then
 			setVine(v, false)
 		end
 	end
@@ -453,15 +390,8 @@ local function readMap(): boolean
 		table.insert(patrol, p.Position)
 	end
 	vines = {}
-	local folders: { Instance } = {}
-	for _, name in { "Vines", MapRulesConfig.Grow.Folder } do
-		local f = map:FindFirstChild(name)
-		if f then
-			table.insert(folders, f)
-		end
-	end
-	for _, vineFolder in folders do
-		local growing = vineFolder.Name == MapRulesConfig.Grow.Folder and MapRulesConfig.Grow.Enabled
+	local vineFolder = map:FindFirstChild("Vines")
+	if vineFolder then
 		for _, child in vineFolder:GetChildren() do
 			if child:IsA("Model") then
 				local vineParts: { BasePart } = {}
@@ -481,7 +411,6 @@ local function readMap(): boolean
 					open = child:GetAttribute("Open") == true,
 					litAt = 0,
 					parts = vineParts,
-					growAt = if growing and type(child:GetAttribute("GrowAt")) == "number" then child:GetAttribute("GrowAt") :: number else nil,
 				})
 			end
 		end
@@ -497,15 +426,6 @@ function GardenerService.spawn(): boolean
 	if template == nil or not template:IsA("Model") or not readMap() then
 		warn("[GardenerService] no Gardener model or greenhouse map: run GreenhouseArt.apply() (ServerStorage)")
 		return false
-	end
-	-- the growing garden: walls still to grow start the night open
-	sprinkler = ""
-	Workspace:SetAttribute("Sprinklers", nil)
-	for _, v in vines do
-		if v.growAt then
-			v.open = false
-			setVine(v, true)
-		end
 	end
 	local live = Workspace:FindFirstChild("Live")
 	local items = if live then live:FindFirstChild("Items") else nil
@@ -590,9 +510,6 @@ function GardenerService.despawn()
 	for _, v in vines do
 		setVine(v, false)
 	end
-	sprinkler = ""
-	Workspace:SetAttribute("Sprinklers", nil)
-	Workspace:SetAttribute("VinesGrowAt", nil)
 	local m = model
 	if m then
 		model = nil
@@ -615,13 +532,11 @@ function GardenerService:Start()
 		physics:CollisionGroupSetCollidable("Monster", "Vine", false)
 	end)
 	local map = MapPlaces.landModel(MAP)
-	for _, name in { "Vines", MapRulesConfig.Grow.Folder } do
-		local vineFolder = if map then map:FindFirstChild(name) else nil
-		if vineFolder then
-			for _, d in vineFolder:GetDescendants() do
-				if d:IsA("BasePart") then
-					(d :: any).CollisionGroup = "Vine"
-				end
+	local vineFolder = if map then map:FindFirstChild("Vines") else nil
+	if vineFolder then
+		for _, d in vineFolder:GetDescendants() do
+			if d:IsA("BasePart") then
+				(d :: any).CollisionGroup = "Vine"
 			end
 		end
 	end

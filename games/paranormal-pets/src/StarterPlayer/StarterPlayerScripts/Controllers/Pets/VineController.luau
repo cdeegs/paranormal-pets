@@ -6,12 +6,6 @@ local CollectionService = game:GetService("CollectionService")
 local TweenService = game:GetService("TweenService")
 
 local Greenhouse = require(game:GetService("ReplicatedStorage").Shared.Config.Greenhouse)
-local MapRulesConfig = require(game:GetService("ReplicatedStorage").Shared.Config.MapRules)
-local HudLine = require(game:GetService("ReplicatedStorage").Shared.UI.HudLine)
-local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-local Workspace = game:GetService("Workspace")
-local MapPlaces = require(game:GetService("ReplicatedStorage").Shared.Pets.MapPlaces)
 
 local VineController = {}
 
@@ -23,10 +17,7 @@ local rest: { [BasePart]: Rest } = {}
 
 local function show(model: Instance, instant: boolean)
 	local open = model:GetAttribute("Open") == true
-	-- a growing wall (Config/MapRules.Grow) grows shut slowly, so you see the garden closing in
-	local growing = not open and model.Parent ~= nil and model.Parent.Name == MapRulesConfig.Grow.Folder
-	local seconds = if instant then 0 elseif growing then MapRulesConfig.Grow.GrowSeconds else Greenhouse.Vines.ShrinkSeconds
-	local info = TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	local info = TweenInfo.new(if instant then 0 else Greenhouse.Vines.ShrinkSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 	local list: { BasePart } = {}
 	local floor = math.huge
 	for _, d in model:GetDescendants() do
@@ -79,48 +70,6 @@ function VineController:Start()
 		watch(model)
 	end
 	CollectionService:GetInstanceAddedSignal(TAG):Connect(watch)
-	-- the growing garden's warnings (GardenerService): "The vines are growing!", "Sprinklers!"
-	local player = Players.LocalPlayer
-	local GREEN = Color3.fromRGB(150, 255, 150)
-	local said = false
-	local spraying = false
-	RunService.Heartbeat:Connect(function()
-		-- the sprinkler heads (the map's Sprinklers folder) spray while they run
-		local on = Workspace:GetAttribute("Sprinklers") == "On"
-		if on ~= spraying then
-			spraying = on
-			local map = MapPlaces.landModel(MapRulesConfig.Grow.Map)
-			local heads = if map then map:FindFirstChild("Sprinklers") else nil
-			if heads then
-				for _, d in heads:GetDescendants() do
-					if d:IsA("ParticleEmitter") then
-						d.Enabled = on
-					end
-				end
-			end
-		end
-		local onMap = player:GetAttribute("InMap") == true and Workspace:GetAttribute("RunState") == "Running"
-			and Workspace:GetAttribute("RunMap") == MapRulesConfig.Grow.Map
-		local words: string? = nil
-		if onMap then
-			local sprinklers = Workspace:GetAttribute("Sprinklers")
-			local growAt = Workspace:GetAttribute("VinesGrowAt")
-			if sprinklers == "Warn" then
-				words = "The sprinklers are coming on! Get out from behind the vines!"
-			elseif sprinklers == "On" then
-				words = "Sprinklers! The vines grow back fast!"
-			elseif type(growAt) == "number" and growAt - Workspace:GetServerTimeNow() <= MapRulesConfig.Grow.Warn then
-				words = "The vines are growing over a path!"
-			end
-		end
-		if words then
-			HudLine.set("Map", words, GREEN)
-			said = true
-		elseif said then
-			HudLine.clear("Map")
-			said = false
-		end
-	end)
 end
 
 return VineController

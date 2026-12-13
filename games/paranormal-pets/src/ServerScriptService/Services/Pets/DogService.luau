@@ -106,13 +106,6 @@ local function stepPlayer(player: Player, entry: Entry, dt: number)
 end
 
 -- Init: connects the remotes. Must not yield.
--- True while this dog is sprinting (PetTraitService: a sleepy greenhouse pet wakes if you sprint the whole way).
-function DogService.isSprinting(player: Player): boolean
-	local entry = entries[player]
-	local humanoid = humanoidOf(player)
-	return entry ~= nil and entry.state.sprinting and humanoid ~= nil and humanoid.MoveDirection.Magnitude > 0.1
-end
-
 function DogService:Init()
 	Net.Server.on("RequestSprint", Remotes.RequestSprint, function(player: Player, wants: boolean)
 		local entry = entries[player]

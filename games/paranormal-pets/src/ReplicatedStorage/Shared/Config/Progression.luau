@@ -26,11 +26,10 @@ export type ProgressionConfig = {
 	RetiredPerks: { [string]: { number } }, -- perks taken out of the shop: what each level cost, paid back once when the dog next joins
 }
 
--- playtest 2026-12-13: maps open by pets found, not stars: rescue 3 different kinds of pet to open the carnival, 6 for the greenhouse (shown as "1/3 Pets")
+-- playtest 2026-12-13: maps open by pets found, not stars: rescue 3 different kinds of pet to open the carnival (shown as "1/3 Pets")
 local Maps: { MapDef } = {
 	{ Id = "Lighthouse", Name = "The Stilt Lighthouse", Blurb = "Rescue pets from the Lamplighter!", Quota = 120, PetsToUnlock = 0, Available = true },
 	{ Id = "Carnival", Name = "Moonlight Carnival", Blurb = "Rescue pets from the Ringmaster!", Quota = 180, PetsToUnlock = 3, Available = true },
-	{ Id = "Greenhouse", Name = "Overgrown Greenhouse", Blurb = "Rescue pets from the Gardener!", Quota = 200, PetsToUnlock = 6, Available = true },
 }
 
 local Perks: { PerkDef } = {

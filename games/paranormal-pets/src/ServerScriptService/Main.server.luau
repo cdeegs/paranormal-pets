@@ -34,7 +34,6 @@ local ORDER = {
 	"Pets/TideService", -- the lighthouse's tide, storm and lamp beam (Config/MapRules)
 	"Pets/RidesService", -- the carnival's moving rides and the cages that ride them
 	"Pets/ParadeService", -- the carnival's midnight parade: ride a float, safe from his lights
-	"Pets/PetTraitService", -- one pet trait per map: scared of water, floaty, sleepy
 	"Pets/GhostService", -- caught players float and ping
 	"Pets/ExtrasService", -- rare nights, push your luck, book, weekly goal, cosmetics
 	"Pets/ComebackService", -- daily gifts, Pet of the Week, treats (Config/Comeback)
