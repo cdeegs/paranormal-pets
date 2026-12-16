@@ -116,14 +116,18 @@ function RidesService.startNight(mapId: string)
 	active = true
 	t0 = Workspace:GetServerTimeNow()
 	Workspace:SetAttribute("RideT0", t0)
-	-- which cages ride: ones that fit, picked at random
+	-- which cages ride, picked at random: a gondola only takes a cage that fits inside it; the carousel's open deck takes any
+	-- (playtest 2026-12-16: every carnival cage is taller than a gondola, so none rode at all)
 	local candidates: { any } = {}
 	for _, cage in CageService.closedCages() do
-		if fits(cage) and petIn(cage) ~= nil then
+		if petIn(cage) ~= nil then
 			table.insert(candidates, cage)
 		end
 	end
 	shuffle(candidates)
+	table.sort(candidates, function(a, b)
+		return fits(a) and not fits(b) -- the ones that fit a gondola go first
+	end)
 	local wheelSlots: { number } = {}
 	for i = 1, Rides.count(set, "Wheel") do
 		table.insert(wheelSlots, i)
@@ -132,13 +136,13 @@ function RidesService.startNight(mapId: string)
 	local k = 1
 	for i = 1, math.min(Config.Rides.WheelCages, #wheelSlots) do
 		local cage = candidates[k]
-		if cage == nil then
+		if cage == nil or not fits(cage) then
 			break
 		end
 		k += 1
 		mount(cage, petIn(cage), `Wheel:{wheelSlots[i]}`)
 	end
-	for i = 1, Rides.count(set, "Carousel") do
+	for i = 1, math.min(Config.Rides.CarouselCages, Rides.count(set, "Carousel")) do
 		local cage = candidates[k]
 		if cage == nil then
 			break

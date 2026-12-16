@@ -13,6 +13,7 @@ export type CarryConfig = {
 	CarriedByAttribute: string,
 	CarriedDensity: number,
 	TargetSlack: number,
+	PetFirst: number,
 	LagGrace: number,
 	GrabRange: number,
 	GrabCooldown: number,
@@ -45,6 +46,7 @@ local Carry: CarryConfig = {
 	CarriedByAttribute = "CarriedBy", -- the Model's carrier UserId while it is in someone's mouth
 	CarriedDensity = 0.05, -- a carried item is made this light so it swings without yanking the dog's head
 	TargetSlack = 1.5, -- your screen only offers (highlights) items this much closer than GrabRange, so lag can't make the server say "too far"
+	PetFirst = 3, -- playtest 2026-12-16: E by an open cage grabbed a chew toy, not the pet. A pet counts this many studs closer than loot
 	LagGrace = 0.15, -- seconds of movement the server forgives when it measures a grab (the dog and the item both moved since your screen looked)
 	GrabRange = 9, -- (was 7.5: on a phone a pet right beside the dog was "too far" because the mouth points forward) studs from the Jaw's MouthAttachment to the item; the server rejects anything further
 	GrabCooldown = 0.35, -- seconds between grab or drop requests

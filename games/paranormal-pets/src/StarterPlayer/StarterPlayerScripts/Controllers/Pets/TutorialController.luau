@@ -11,11 +11,13 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
+local GuiService = game:GetService("GuiService")
 
 local Tutorial = require(ReplicatedStorage.Shared.Config.Tutorial)
 local CarryConfig = require(ReplicatedStorage.Shared.Config.Carry)
 local Net = require(ReplicatedStorage.Shared.Net.Net)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
+local MapRulesConfig = require(ReplicatedStorage.Shared.Config.MapRules)
 local OnboardingRules = require(ReplicatedStorage.Shared.Pets.OnboardingRules)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
 local DataController = require(script.Parent.Parent.DataController)
@@ -90,7 +92,11 @@ end
 
 local function deviceWords(step: Tutorial.Step): string
 	local dev = OnboardingRules.deviceOf((UserInputService :: any).PreferredInput.Name)
-	local words = (step.Words :: any)[dev] or step.Words.Pc
+	local set: any = step.Words
+	if step.PrizeWords and MapRulesConfig.LockByMap[MapPlaces.runMap()] == "Prize" then
+		set = step.PrizeWords
+	end
+	local words = set[dev] or set.Pc
 	return (string.gsub(words, "{ride}", MapPlaces.ride()))
 end
 
@@ -229,7 +235,7 @@ function TutorialController:Start()
 	local card = Instance.new("Frame")
 	card.Name = "Coach"
 	card.AnchorPoint = Vector2.new(0.5, 0)
-	card.Position = UDim2.new(0.5, 0, 0, 160) -- under the timer bar and the HUD message line
+	card.Position = UDim2.new(0.5, 0, 0, Tutorial.CoachTop) -- under the timer bar (and under the HUD message line: see below)
 	card.Size = UDim2.new(0.62, 0, 0, 96)
 	card.BackgroundColor3 = Color3.fromRGB(30, 18, 52)
 	card.BackgroundTransparency = 0.08
@@ -315,7 +321,22 @@ function TutorialController:Start()
 			boatNight = not MapPlaces.isLand() and dock ~= nil and r ~= nil and (r.Position - dock.Position).Magnitude < 45 and not done.Cage
 		end
 		wasRunning = running
-		local visibleNow = learning and player:GetAttribute("Ghost") ~= true and player:GetAttribute("BigMoment") ~= true and player:GetAttribute("Cutscene") ~= true
+		-- the monster's rule card is up: the coach waits (playtest 2026-12-16: the two cards sat on top of each other)
+		local pg = player:FindFirstChild("PlayerGui")
+		local monsterGui: any = pg and pg:FindFirstChild("MonsterCard")
+		local monsterCard: any = monsterGui and monsterGui:FindFirstChild("Card")
+		local monsterUp = monsterGui ~= nil and monsterGui.Enabled and monsterCard ~= nil and monsterCard.Visible
+		-- the HUD message line ("RUN!", "Shh! He can hear the lock") is showing: sit just under it, never over it
+		local hudGui: any = pg and pg:FindFirstChild("HudLine")
+		local plate: any = hudGui and hudGui:FindFirstChild("Plate")
+		local top = Tutorial.CoachTop
+		if plate and hudGui.Enabled and plate.Visible then
+			local inset = GuiService:GetGuiInset().Y
+			local plateBottom = plate.AbsolutePosition.Y + plate.AbsoluteSize.Y + (if hudGui.IgnoreGuiInset then 0 else inset)
+			top = math.max(top, plateBottom + Tutorial.CoachGap - (if gui.IgnoreGuiInset then 0 else inset))
+		end
+		card.Position = UDim2.new(0.5, 0, 0, top)
+		local visibleNow = learning and not monsterUp and player:GetAttribute("Ghost") ~= true and player:GetAttribute("BigMoment") ~= true and player:GetAttribute("Cutscene") ~= true
 			and (inMap and state == "Running" or not inMap and (state == "Lobby" or state == "Countdown"))
 		-- the next step to do: the first one not done after the last one done (doing a later step means you are past the earlier
 		-- ones, e.g. a squadmate rowed the boat while you rode on the deck)

@@ -30,6 +30,9 @@ export type TideConfig = {
 	ZoneFolder: { string }, -- path under Workspace to the flood zones (invisible parts: where the tide water is drawn and felt)
 	WaterColor: Color3,
 	WaterTransparency: number,
+	ChipAnchor: Vector2, -- the tide chip on your screen (TideController)
+	ChipPosition: UDim2,
+	AlwaysFillCount: number, -- how many tide-flat pet spots are filled first each night (the rest take their turn like any spot)
 }
 
 export type StormConfig = {
@@ -67,6 +70,11 @@ export type PrizeConfig = {
 	MissNoise: number, -- the bell of a miss (calls the Ringmaster)
 	HitNoise: number,
 	MinGap: number, -- seconds between taps that count (no button mashing)
+	-- the bar is on the screen, not over the cage: over the cage it sat behind the night bar at the top (playtest 2026-12-16)
+	BarAnchor: Vector2,
+	BarPosition: UDim2,
+	BarSize: UDim2,
+	BarDisplayOrder: number,
 }
 
 export type RidesConfig = {
@@ -144,6 +152,10 @@ local MapRules: MapRulesConfig = {
 		ZoneFolder = { "Map", "Tide", "Zones" },
 		WaterColor = Color3.fromRGB(40, 120, 140),
 		WaterTransparency = 0.35,
+		-- top right, under the coins (it sat at y 92, hidden behind the night bar's "Rescue pets" line: playtest 2026-12-16)
+		ChipAnchor = Vector2.new(1, 0),
+		ChipPosition = UDim2.new(1, -16, 0, 150),
+		AlwaysFillCount = 1,
 	},
 	Storm = {
 		Enabled = true,
@@ -177,6 +189,10 @@ local MapRules: MapRulesConfig = {
 		MissNoise = 45,
 		HitNoise = 14,
 		MinGap = 0.25,
+		BarAnchor = Vector2.new(0.5, 0),
+		BarPosition = UDim2.new(0.5, 0, 0.72, 0),
+		BarSize = UDim2.fromOffset(260, 34),
+		BarDisplayOrder = 12,
 	},
 	Rides = {
 		Enabled = true,
@@ -212,7 +228,9 @@ local MapRules: MapRulesConfig = {
 	},
 	Traits = {
 		Enabled = true,
-		Water = { Map = "Lighthouse", NearY = 3.5, Seconds = 4, Calm = 1.5 },
+		-- NearY was 3.5: the docks and the island are at about 0, so every pet carried outdoors wriggled free after 4 s (playtest
+		-- 2026-12-16). Now only a dog down in the sea or wading in the tide scares it.
+		Water = { Map = "Lighthouse", NearY = -0.5, Seconds = 4, Calm = 1.5 },
 		Float = { Map = "Carnival", Rise = 3.5, RiseSeconds = 1.5, Hover = 7 },
 		WarnAt = 0.5,
 	},

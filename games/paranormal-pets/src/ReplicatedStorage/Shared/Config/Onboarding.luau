@@ -53,6 +53,8 @@ local Onboarding: OnboardingConfig = {
 		Heavy = { Id = "Heavy", Pc = "Heavy! Hold Q to throw it", Phone = "Heavy! Hold Toss to throw it", Pad = "Heavy! Hold RT to throw it" },
 		Chase = { Id = "Chase", Pc = "He sees you! Run out of his light", Phone = "He sees you! Run out of his light", Pad = "He sees you! Run out of his light" },
 		Cage = { Id = "Cage", Pc = "Hold E on the lock", Phone = "Hold Open at the lock", Pad = "Hold R1 on the lock" },
+		-- the carnival's lock is the prize game: a tap, not a hold (playtest 2026-12-16)
+		CagePrize = { Id = "CagePrize", Pc = "Tap E when it's on the gold", Phone = "Tap Open when it's on the gold", Pad = "Tap R1 when it's on the gold" },
 		Shh = { Id = "Shh", Pc = "Shh! He can hear the lock", Phone = "Shh! He can hear the lock", Pad = "Shh! He can hear the lock" },
 		Caught = { Id = "Caught", Pc = "Caught! Click to point at pets", Phone = "Caught! Tap to point at pets", Pad = "Caught! Press RT to point at pets" },
 	},

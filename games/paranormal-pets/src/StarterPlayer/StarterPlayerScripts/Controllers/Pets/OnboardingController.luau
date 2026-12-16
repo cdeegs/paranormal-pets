@@ -22,6 +22,8 @@ local Net = require(ReplicatedStorage.Shared.Net.Net)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
 local DataController = require(script.Parent.Parent.DataController)
 local HudLine = require(ReplicatedStorage.Shared.UI.HudLine)
+local MapRulesConfig = require(ReplicatedStorage.Shared.Config.MapRules)
+local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 
 local OnboardingController = {}
 
@@ -150,7 +152,7 @@ local function watchTips()
 	if player:GetAttribute("Unlocking") == true then
 		showTip("Shh") -- CageController sets these two (your screen only)
 	elseif player:GetAttribute("NearCage") == true and player:GetAttribute(CarryConfig.MouthAttribute) == nil then
-		showTip("Cage")
+		showTip(if MapRulesConfig.LockByMap[MapPlaces.runMap()] == "Prize" then "CagePrize" else "Cage")
 	end
 end
 

@@ -102,9 +102,11 @@ local function findTarget(): Model?
 		if inst:IsA("Model") and inst:IsDescendantOf(Workspace) and inst:GetAttribute(CarryConfig.CarriedByAttribute) == nil and inst:GetAttribute("Caged") ~= true then
 			local model = inst :: Model
 			local distance = (grabPointOf(model) - m.WorldPosition).Magnitude
-			if distance <= bestDistance then
+			local id = model:GetAttribute(CarryConfig.ItemIdAttribute)
+			local score = if type(id) == "string" and Creatures.ById[id] then distance - CarryConfig.PetFirst else distance -- pets first
+			if distance <= CarryConfig.GrabRange - CarryConfig.TargetSlack and score <= bestDistance then
 				best = model
-				bestDistance = distance
+				bestDistance = score
 			end
 		end
 	end

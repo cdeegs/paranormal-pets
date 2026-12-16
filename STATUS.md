@@ -2,6 +2,8 @@
 
 Current phase: 1 (MVP)
 
+Latest (2026-12-16): fun-review build installed, playtested (Lighthouse + Carnival), fixed and PUBLISHED as place v237 (branch claude/project-thread-5sybrg). Greenhouse is in ServerStorage.Removed_Greenhouse_20261216. Not done: phone layout check, shop Preview Robux buttons have no product, SheetPup textures fail to load, product/badge ids still 0.
+
 Latest (2026-12-13): report card to 10 (branch claude/report-card-10, installed in Studio, saved v230+).
 - Z-fighting: lighthouse island + sea rocks (asset 102148938205292, 29 meshes) and lobby (127399971889040, 40 meshes; glow meshes left alone, they sit 0.04 out on purpose) re-uploaded; each swapped mesh keeps attribute MeshBeforeZFixRC = the old MeshId.
 - Squads: Ready button (squad chip + Squad tab), leader picks the map (RequestSquadMap), everyone ready = Config/Squad.GoSeconds countdown, then SquadService sends the whole squad through LobbyService.enter. New RemoteEvents RequestSquadReady, RequestSquadMap.

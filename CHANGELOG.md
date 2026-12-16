@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-16: playtest fixes, fun-review build installed and PUBLISHED (place v237)
+- Installed the fun-review build (claude/project-thread-etkrvy) in Studio. Greenhouse map, lobby portal and art moved to ServerStorage.Removed_Greenhouse_20261216 (move back to restore). Tide flats built (TideFlats apply()).
+- Fixes from the live playtest: E by an open cage grabs the pet before a toy (Carry.PetFirst); carried pets no longer wriggle free on the docks (Water.NearY -0.5); the coach card waits for the monster card and sits under the HUD message line; shorter toasts that fit.
+- Tide chip moved top right (was hidden behind the night bar); only 1 tide-flat spot is filled first (a first night put 4 of 6 pets out on the far flats).
+- Carnival: the prize bar is on screen (it sat behind the night bar); cages ride the carousel (all cages were too big for the size check, so none rode); tutorial, guide and tip say "Tap ... on the gold" there, not "Hold".
+
 ## 2026-12-13 (report card): squads go in together, Wick's memories and the ending, a clearer lobby
 - Squad Ready button: the leader picks the map, and when everyone is ready the squad counts down 3 s and goes in together.
 - Wick's Memories page on the Pet Book, and an ending cutscene after the last memory.

@@ -15,6 +15,7 @@ local AudioController = require(script.Parent.AudioController)
 local VoxelUI = require(ReplicatedStorage.Shared.UI.VoxelUI)
 local HudLine = require(ReplicatedStorage.Shared.UI.HudLine)
 local MapRules = require(ReplicatedStorage.Shared.Pets.MapRules)
+local MapRulesConfig = require(ReplicatedStorage.Shared.Config.MapRules)
 
 local CageController = {}
 
@@ -100,20 +101,18 @@ local function watch(cage: Instance)
 	-- the carnival's prize game: a bar with a gold zone and a marker that slides across and back. Tap when it's on the gold.
 	local game: any, zone: any, marker: any = nil, nil, nil
 	if kind == "Prize" then
-		game = Instance.new("BillboardGui")
+		-- on the screen, not over the cage: a bar over the cage sat behind the night bar at the top (playtest 2026-12-16)
+		game = Instance.new("ScreenGui")
 		game.Name = "PrizeGame"
 		game.ResetOnSpawn = false
-		game.Size = UDim2.fromOffset(200, 34)
-		game.StudsOffsetWorldSpace = Vector3.new(0, size.Y + 2.6, 0)
-		game.MaxDistance = 40
-		game.LightInfluence = 0
-		game.AlwaysOnTop = true
-		game.Adornee = base
+		game.DisplayOrder = MapRulesConfig.Prize.BarDisplayOrder
 		game.Enabled = false
 		game:SetAttribute("Vox", "none")
 		local prizeTrack = Instance.new("Frame")
 		prizeTrack.Name = "Track"
-		prizeTrack.Size = UDim2.fromScale(1, 1)
+		prizeTrack.AnchorPoint = MapRulesConfig.Prize.BarAnchor
+		prizeTrack.Position = MapRulesConfig.Prize.BarPosition
+		prizeTrack.Size = MapRulesConfig.Prize.BarSize
 		prizeTrack.BackgroundColor3 = Color3.fromRGB(30, 14, 44)
 		prizeTrack.BorderSizePixel = 0
 		prizeTrack.Parent = game

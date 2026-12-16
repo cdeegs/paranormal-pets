@@ -78,7 +78,7 @@ local function stepCarriers(dt: number)
 			worry[player] = 0
 			setWorry(player, 0, trait)
 			CarryService.dropFor(player)
-			Net.Server.fire(player, "Notify", "Your pet got scared of the water and wriggled free!", "Info")
+			Net.Server.fire(player, "Notify", "Scared of the water, it wriggled free!", "Info")
 		end
 	end
 end

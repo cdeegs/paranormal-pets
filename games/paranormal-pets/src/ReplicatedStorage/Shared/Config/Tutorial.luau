@@ -14,6 +14,7 @@ export type Step = {
 	Seconds: number?, -- a step with no action ends by itself after this long
 	Where: string?, -- "Lobby" = shown before the night (in the lobby), else during a night
 	Boat: boolean?, -- only on a night that starts at the start dock with the boat (the Lighthouse)
+	PrizeWords: Words?, -- said instead on a map whose cages open by the prize game (Config/MapRules.LockByMap: the carnival)
 }
 
 export type TutorialConfig = {
@@ -22,6 +23,8 @@ export type TutorialConfig = {
 	SprintSpeed: number, -- flat speed (studs a second) that finishes "Run"
 	TossSpeed: number, -- a pet leaving your mouth this fast counts as a throw
 	NiceSeconds: number, -- how long the "Nice!" tick shows before the next step
+	CoachTop: number, -- pixels from the top: where the coach card sits when no HUD message line is showing
+	CoachGap: number, -- ...and its gap under the HUD message line when one is (it used to cover "RUN!" and "Shh!")
 	Steps: { Step },
 }
 
@@ -31,6 +34,8 @@ local Tutorial: TutorialConfig = {
 	SprintSpeed = 20,
 	TossSpeed = 14,
 	NiceSeconds = 1.1,
+	CoachTop = 160,
+	CoachGap = 8,
 	Steps = {
 		{ Id = "Portal", Where = "Lobby", Target = "Portal",
 			Words = { Pc = "Walk into the glowing portal with [W A S D] to start!", Phone = "Drag the [left stick] to walk into the glowing portal!", Pad = "Walk into the glowing portal with the [left stick]!" } },
@@ -45,7 +50,9 @@ local Tutorial: TutorialConfig = {
 		{ Id = "Cage", Target = "Cage",
 			Words = { Pc = "Follow the paws to a locked pet!", Phone = "Follow the paws to a locked pet!", Pad = "Follow the paws to a locked pet!" } },
 		{ Id = "Open", Target = "Cage", Button = "Grab",
-			Words = { Pc = "Hold [E] to open the lock", Phone = "Hold the [Open] button", Pad = "Hold [RB] to open the lock" } },
+			Words = { Pc = "Hold [E] to open the lock", Phone = "Hold the [Open] button", Pad = "Hold [RB] to open the lock" },
+			-- the carnival's lock is a tap, not a hold (playtest 2026-12-16: it said "Hold" there)
+			PrizeWords = { Pc = "Tap [E] when the marker is on the gold!", Phone = "Tap [Open] when the marker is on the gold!", Pad = "Tap [RB] when the marker is on the gold!" } },
 		{ Id = "Grab", Target = "Pet", Button = "Grab",
 			Words = { Pc = "Here's your first pet! Press [E] to pick it up", Phone = "Here's your first pet! Tap [Grab]", Pad = "Here's your first pet! Press [RB]" } },
 		{ Id = "Run", Target = "Bank", Button = "Sprint",

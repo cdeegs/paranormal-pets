@@ -21,6 +21,7 @@ local TierRules = require(ReplicatedStorage.Shared.Pets.TierRules)
 local MapPlaces = require(ReplicatedStorage.Shared.Pets.MapPlaces)
 local RosterRules = require(ReplicatedStorage.Shared.Pets.RosterRules)
 local Cages = require(ReplicatedStorage.Shared.Config.Cages)
+local MapRulesConfig = require(ReplicatedStorage.Shared.Config.MapRules)
 local CageService = require(script.Parent.CageService)
 
 local Comeback = require(ReplicatedStorage.Shared.Config.Comeback)
@@ -213,8 +214,10 @@ local function shuffledPoints(folderName: string, mapId: string): { BasePart }
 	-- a marker with AlwaysFill (the lighthouse's tide flats, Config/MapRules.Tide) always gets a pet: the reason to go at low tide
 	local first: { BasePart } = {}
 	local rest: { BasePart } = {}
+	-- ...but only Tide.AlwaysFillCount of them: with all four first, a 6-pet first night put 4 pets out on the far flats (playtest 2026-12-16)
 	for _, p in fresh do
-		table.insert(if p:GetAttribute("AlwaysFill") == true then first else rest, p)
+		local always = p:GetAttribute("AlwaysFill") == true and #first < MapRulesConfig.Tide.AlwaysFillCount
+		table.insert(if always then first else rest, p)
 	end
 	for _, p in rest do
 		table.insert(first, p)

@@ -203,7 +203,7 @@ function GhostService.makeGhost(player: Player)
 		local spirit = makeSpirit(player, caughtAt + Vector3.new(0, 0.5, 0))
 		if spirit then
 			spirits[player] = spirit
-			Net.Server.fire(player, "Notify", "Caught! A friend can carry your spirit to the boat.", "Info")
+			Net.Server.fire(player, "Notify", "Caught! A friend can carry you home.", "Info")
 			for _, p in Players:GetPlayers() do
 				if p ~= player and p:GetAttribute("InMap") == true and not GhostService.isGhost(p) then
 					Net.Server.fire(p, "Notify", `Carry {player.DisplayName}'s spirit to the boat!`, "Info")

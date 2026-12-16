@@ -126,8 +126,8 @@ function TideController:Start()
 	gui.Parent = player:WaitForChild("PlayerGui")
 	local chip: any = Instance.new("TextLabel")
 	chip.Name = "Chip"
-	chip.AnchorPoint = Vector2.new(0.5, 0)
-	chip.Position = UDim2.new(0.5, 0, 0, 92)
+	chip.AnchorPoint = Config.Tide.ChipAnchor
+	chip.Position = Config.Tide.ChipPosition
 	chip.Size = UDim2.fromOffset(280, 30)
 	chip.BackgroundColor3 = Color3.fromRGB(14, 22, 34)
 	chip.BackgroundTransparency = 0.15

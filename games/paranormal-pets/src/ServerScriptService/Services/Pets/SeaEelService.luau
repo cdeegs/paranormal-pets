@@ -115,7 +115,8 @@ local function splash(center: Vector3)
 			local away = Vector3.new(root.Position.X - center.X, 0, root.Position.Z - center.Z)
 			away = if away.Magnitude > 0.1 then away.Unit else Vector3.xAxis
 			root.AssemblyLinearVelocity = away * Config.Knock + Vector3.new(0, Config.Lift, 0)
-			Net.Server.fire(player, "Notify", "Splash! The sea monster got you. Stay off the bottom floor and watch for the glowing ring!", "Info")
+			-- kept short: the longer toast was cut off at "Stay..." (playtest 2026-12-16)
+			Net.Server.fire(player, "Notify", "Splash! Stay out of the glowing rings!", "Info")
 		end
 	end
 end

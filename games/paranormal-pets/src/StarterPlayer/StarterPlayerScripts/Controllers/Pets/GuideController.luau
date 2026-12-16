@@ -221,6 +221,9 @@ local function objective(): (Vector3?, string?)
 		local dev = device()
 		if caged then
 			local hold = if dev == "Phone" then "Hold the lock button" elseif dev == "Pad" then "Hold RB on the lock" else "Hold E on the lock"
+			if carnival then -- the carnival's lock is the prize game: a tap, not a hold (playtest 2026-12-16)
+				hold = if dev == "Phone" then "Tap Open on the gold" elseif dev == "Pad" then "Tap RB on the gold" else "Tap E on the gold"
+			end
 			return loot, (if d < 9 then hold else "Free the pet")
 		end
 		local press = if dev == "Phone" then "Tap Grab" elseif dev == "Pad" then "Press RB to grab" else "Press E to grab"
